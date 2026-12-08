@@ -8,7 +8,7 @@ import { makeRng, hashString } from './rng.js';
 import {
   STYLES, SKILLS, LANGS, CAP, FIT, FIGHT, DOWN, ENEMY, FAME_WIN, FAME, SECTION, RANKS, PROMOTION,
   MONEY, HOUSEHOLD, TRAIN, ENVY, BACKGROUNDS, SEGMENTS, MISSIONS, MISSION_PAIRS, OBJECTIVE,
-  TIMELINE, DEEDS, DEED, CORBULO_FALL, FINALE, GRADE, KINDS, RUMOURS,
+  TIMELINE, DEEDS, DEED, CORBULO_FALL, FINALE, GRADE, KINDS, RUMOURS, TURNS,
 } from './data.js';
 import { POLICIES } from './policies.js';
 
@@ -48,7 +48,7 @@ export function newGame(seed, opts = {}) {
     finale: { cand: null, impact: 0, won: false, changed: false, part: false, switched: false },
     stats: {
       fought: Object.fromEntries(KINDS.map((k) => [k, 0])), won: Object.fromEntries(KINDS.map((k) => [k, 0])),
-      downs: 0, covers: 0, coveredBack: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
+      downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], rng,
@@ -120,36 +120,55 @@ function readChance(s, st, kind) {
 const rpsOf = (a, b) => (a === b ? 0 : BEATS[a] === b ? 1 : BEATS[b] === a ? -1 : 0);
 const counter = (em, list) => { const c = Object.keys(BEATS).find((k) => BEATS[k] === em); return list.includes(c) ? c : 'guard'; };
 
-function enemy(s, danger, r) {
+function enemy(s, danger, r, pw) {
   const burden = off(s, 'fameBurden') ? 1 : 1 + s.fame / ENEMY.fameBurden;
-  return (ENEMY.base + ENEMY.perYear * (s.year - 43)) * danger * burden + r.float(-ENEMY.spread, ENEMY.spread);
+  const e = (ENEMY.base + ENEMY.perYear * (s.year - 43)) * danger * burden + r.float(-ENEMY.spread, ENEMY.spread);
+  return e + ENEMY.match * Math.max(0, pw - e);
+}
+
+// The style he turns to when the fight changes kind: the best he knows at breadthLevel, or
+// the one he started in (a man with one style fights the new fight in it).
+function turnStyle(s, st, kind) {
+  let best = st, bp = power(s, st, kind);
+  for (const o of STYLES) if (usable(s, o) && lvl(s, o) >= ENEMY.breadthLevel) { const p = power(s, o, kind); if (p > bp) { bp = p; best = o; } }
+  return best;
 }
 
 export function fight(s, kind, danger) {
   const r = s.rng.fight;
   let st = P(s).style(s, kind, bestStyle(s, kind));
   if (!usable(s, st)) st = bestStyle(s, kind);
-  const pw = power(s, st, kind);
-  const E = enemy(s, danger, r);
-  const mv = moves(s, st);
+  let k = kind;
+  let pw = power(s, st, k);
+  let E = enemy(s, danger, r, pw);
+  let mv = moves(s, st);
   const temper = r.pick(TEMPERS);
-  const read = readChance(s, st, kind);
+  let read = readChance(s, st, k);
   const N = 3 + r.int(3);
+  const turnAt = !off(s, 'turns') && r.chance(ENEMY.turn) ? 1 + r.int(N - 1) : -1;
   const lads = alive(s);
   const mateAt = (kind === 'line' || kind === 'close') && lads.length && r.chance(FIGHT.mateDanger) ? r.int(N) : -1;
   const endurance = BACKGROUNDS[s.background].endurance || 0;
   let blood = FIGHT.blood + (endurance && r.chance(endurance) ? 1 : 0), breath = FIGHT.breath, footing = 0, usedSpecial = false;
   let result = null;
   s.fights++; s.stats.fought[kind]++;
+  const trained = FIT[kind][st] === 1 && lvl(s, st) >= 3;
+  if (trained) s.stats.trainedFought++;
 
   for (let i = 0; i < N && !result; i++) {
+    if (i === turnAt) {
+      k = TURNS[kind];
+      st = turnStyle(s, st, k);
+      pw = power(s, st, k); mv = moves(s, st); read = readChance(s, st, k);
+      s.stats.turned++;
+    }
     if (i === mateAt) {
       const mate = lads[s.rng.section.int(lads.length)];
       const f = s.force.cover;
       const cover = !off(s, 'cover') && (f === 'always' ? true : f === 'never' ? false : P(s).cover(s, mate, kind));
       if (cover) {
         s.stats.covers++;
-        if (r.chance(FIGHT.coverHit)) blood -= kind === 'close' ? 2 : 1;
+        if (r.chance(FIGHT.coverHit)) blood -= k === 'close' ? 2 : 1;
         footing -= FIGHT.coverFooting;
         mate.bond = Math.min(SECTION.bondMax, mate.bond + SECTION.bondCover); addFame(s, FAME.cover);
         if (r.chance(0.06)) { s.decorations++; say(s, 'the civic crown: he saved a citizen'); }
@@ -176,7 +195,7 @@ export function fight(s, kind, danger) {
     if (edge > 0) footing += edge > FIGHT.bigEdge ? 2 : 1;
     else {
       footing -= 1;
-      const owed = (kind === 'line' || kind === 'close') && !off(s, 'cover')
+      const owed = (k === 'line' || k === 'close') && !off(s, 'cover')
         ? Math.min(FIGHT.coveredBackCap, FIGHT.coveredBack * alive(s).filter((l) => l.bond >= FIGHT.coveredBackBond).length) : 0;
       if (owed && s.rng.section.chance(owed)) s.stats.coveredBack++;
       else blood -= edge < -FIGHT.bigEdge ? 2 : 1;
@@ -191,6 +210,7 @@ export function fight(s, kind, danger) {
   if (kind === 'skirmish') grow(s, 'fieldcraft', TRAIN.fieldcraftSkirmish);
   if (result === 'won' || result === 'decisive') {
     s.stats.won[kind]++;
+    if (trained) s.stats.trainedWon++;
     addFame(s, FAME_WIN[kind] * (result === 'decisive' ? FAME.decisive : 1));
     if (kind === 'single' && result === 'decisive' && r.chance(0.25)) { s.decorations++; say(s, 'decorated for a single combat'); }
   }

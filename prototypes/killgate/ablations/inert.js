@@ -3,7 +3,7 @@
 // some end states. Every policy and background pooled, so each is reachable by someone.
 //   node prototypes/killgate/ablate.js prototypes/killgate/ablations/inert.js --adapter=prototypes/killgate/adapter.js
 import { STYLES, SKILLS, LANGS } from '../data.js';
-const keys = [...STYLES, ...SKILLS, ...LANGS, 'cover', 'rescue', 'fameBurden', 'envy', 'household', 'trade'];
+const keys = [...STYLES, ...SKILLS, ...LANGS, 'cover', 'rescue', 'fameBurden', 'envy', 'household', 'trade', 'turns'];
 export default {
   runs: 4, by: [], pool: ['policy', 'background', 'focus'], inert: true,
   base: {},

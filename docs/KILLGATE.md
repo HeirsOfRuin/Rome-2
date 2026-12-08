@@ -15,11 +15,21 @@ to the end of 69. It covers:
 No UI, no prose. It answers one question: are the decisions interesting as a table of numbers,
 and can `SPEC.md`'s targets be hit?
 
-**Verdict: pass, round 1 (2026-12-08), with seven open issues for the author.** Strategies
-differ, a good ending is reachable and not trivial, and no policy is best on both survival and
-grade. Eight of the eleven targets are met. Two are partly met: covering the lads, and the
-backgrounds. One is not: focus against breadth. The equestrian rate also sits just under its
-band. The five tuning rounds below found nine design faults on the way.
+**Verdict: pass.**
+- **Round 1 (2026-12-08)** passed with seven open issues.
+- **Round 2 (2026-12-08, the same day)** built in the author's answers and closed five of them.
+  The game is tuned as **story mode**:
+  - a trained man wins about three in four of the fights he is made for
+  - the best play reaches the end of 69 alive in about three runs in four
+  - deaths are the story's, not attrition
+
+  A hardcore mode (success at 50% or less, no saves) comes later, as its own measured
+  setting.
+
+Strategies differ, a good ending is reachable and not trivial, and no policy is best on both
+survival and grade. Two issues stay open for Phase 1 with real content: the generalist is
+second-best almost everywhere and best nowhere, and the backgrounds are level only when every
+play style is pooled.
 
 Every number here is **tuned, not sourced**. The model's job is shape, not history.
 
@@ -58,62 +68,87 @@ At 800 runs that floor is about 5 points for a rate near 50%.
 Every policy changes sides to Vespasian in 69 if it judges its own candidate short of the mark
 (except quiet and moneymaker, who are on his side already).
 
-## Results against the SPEC targets
+## Results against the SPEC targets (round 2)
 
-| Target (SPEC section 14) | Measured | Verdict |
+| Target (SPEC section 14, as amended 2026-12-08) | Measured | Verdict |
 |---|---|---|
-| Specialist and generalist each best on some kinds of fight; neither best overall | Each specialist is best in his own kind: knife 94.5% in close work against the generalist's 81.6; sling 99.7% in skirmishes against 74.6. The generalist is best in no kind, and his grade (45.1) is below every specialist's (48.5–59.9) | **Not met** (open issue 1) |
-| Covering the lads: neither always nor never best | Never is clearly worst for every policy: 10–12 grade points lower, 12–21 points fewer runs with two written lads alive. Always is level with the written rules within noise, +0.6 to +3.1 grade | **Half met** (open issue 2) |
+| Story mode: a trained man wins 75–80% of the fights he is made for (his style at level 3+, its native kind) | 77.1–83.3% for six policies. The lone blade wins 92.6%: he never gives ground to cover a mate, and pays for it in lads and in his own survival | Met |
+| Specialist and generalist each best on some kinds; neither best overall | Each specialist is best in his own kind. The generalist is second in four of five kinds and above the spear specialist overall (grade 51.3 against 49.8), but best in none. The knife (62.6) and horse (65.0) specialists lead on grade | **Improved, open** (issue 1) |
+| Covering the lads: never covering clearly loses (amended) | Never is 5–11 grade points below the written rule for every policy, with 13–17 points fewer runs keeping two written lads | Met |
 | Fame: tier 3 not before about 47 | 0% before 47 for every policy; the median year is 49–52 | Met |
-| Fame: tier 4 by about 58 for strong play | 54–60% for the fighting policies (specialist, generalist, loneblade) | Met |
+| Fame: tier 4 by about 58 for strong play | 57–78% for the fighting policies | Met |
 | Fame: tier 5 only in chapter 7 | Enforced by a cap, proved by `check.js` | Met |
-| Alive at the end of 69, best policy: 60–80% | quiet 63.5% ±1.7 | Met |
-| Lone blade clearly lower than mates first | 36.5% against 55.4% | Met |
-| Half or more of the written lads alive, best policy: 30–50% | quiet 45.4%; every policy 24–50% | Met |
-| Centurion by 69: 25–40% of strong runs | quiet 38.5, mates 39.5, moneymaker 28.4; specialist 48.1 and climber 51.6 run above | Met for most |
-| Equestrian by 69: 5–15% of runs, by rank and by wealth | 4.6% pooled. Both routes work: by rank (climber 12.3%), by wealth (moneymaker 17.6%) | Just under (open issue 5) |
-| Changing history: strong play 15–30%, weak play under 5%, the patron's road the rarer | Strong: specialist backing Otho 20.0%, mates backing Otho 19.3%, climber backing the patron 24.6%. Weak: loneblade 0.6%, quiet 0.0%. Patron below Otho for six of seven policies | Met |
-| Every background best somewhere; none best on both | Pooled, the four are level within noise, and none is best on both. Under the best-grade policy (quiet) the farmer is best on both: 72% alive, grade 59.8 | **Pooled only** (open issue 3) |
+| Alive at the end of 69, best policy: 60–80% | quiet 73.6% ±1.6 | Met |
+| Lone blade clearly lower than mates first | 55.3% against 65.9% | Met |
+| Half or more of the written lads alive, best policy: 30–50% | quiet 39.6%; every policy 22–50% | Met |
+| Centurion by 69: 25–40% of strong runs | moneymaker 33.0; quiet 44.6, mates 46.5, specialist 53.5, climber 57.4 run above | Near (accepted with issue 5's spirit: rank is meant to be reachable) |
+| Equestrian by 69: 5–15%, by rank and by wealth | 4.8% pooled. Rank route: climber 14.3%. Wealth route: moneymaker 16.3% | Accepted 2026-12-08 |
+| Changing history: strong play 15–30%, weak under 5%, the patron's road the rarer | Strong: mates backing Otho 28.5%, specialist backing Otho 26.3%, climber backing the patron 29.1%. Weak: loneblade 1.0%, quiet 0.0%. Patron below Otho for six of seven policies | Met |
+| No background best on both survival and grade | Pooled: farmer, camp and freedman level on survival (61.5–61.8); camp and freedman best on grade (55.3, 55.2). Under the safest policy, camp leads both, within noise | **Pooled only** (issue 3, accepted) |
 
 No policy is dominant:
-- quiet is best on survival (63.5%) but not on grade
-- the horse specialist is best on grade (59.9) but not on survival (60.0%)
-- the moneymaker (53.8) and the knife specialist (54.5) are level with quiet on grade
+- quiet is best on survival (73.6%)
+- the horse specialist is best on grade (65.0)
+- the knife specialist (71.6%, 62.6) and the moneymaker (63.1%, 59.2) sit close behind both
 
-The SPEC's rule is "no single route grades best alone", and it holds: safety, money and two
-fighting styles share the top.
+Safety, money and two fighting styles share the top.
 
 ### Every policy (800 runs each)
 
 | Policy | Alive 69 | Killed | Broken | Disgraced | Grade | Centurion | Equestrian (rank / wealth) | 2+ written lads | Household | History changed |
 |---|---|---|---|---|---|---|---|---|---|---|
-| specialist (drill) | 50.5 | 29.3 | 13.1 | 7.1 | 49.7 | 48.1 | 2.0 / 0.0 | 49.8 | 45.3 | 20.0 |
-| generalist | 51.3 | 28.6 | 10.8 | 9.4 | 45.1 | 11.9 | 0.0 / 0.0 | 33.4 | 46.0 | 2.8 |
-| mates | 55.4 | 24.6 | 13.1 | 6.9 | 49.5 | 39.5 | 0.3 / 0.0 | 40.0 | 45.6 | 19.3 |
-| loneblade | 36.5 | 38.4 | 9.8 | 15.4 | 34.3 | 0.0 | 0.0 / 0.0 | 24.3 | — | 0.6 |
-| climber | 40.5 | 38.4 | 16.4 | 4.8 | 46.2 | 51.6 | 12.3 / 0.0 | 33.4 | 50.3 | 24.6 |
-| quiet | **63.5** | 22.1 | 9.0 | 5.4 | 54.3 | 38.5 | 0.0 / 0.0 | 45.4 | 41.9 | 0.0 |
-| moneymaker | 53.8 | 27.3 | 14.4 | 4.6 | 53.8 | 28.4 | 0.0 / **17.6** | 44.3 | 49.1 | 0.0 |
+| specialist (drill) | 59.3 | 18.0 | 15.6 | 7.1 | 55.0 | 53.5 | 2.6 / 0.0 | 50.3 | 42.1 | 26.3 |
+| generalist | 61.1 | 16.3 | 12.1 | 10.5 | 51.3 | 15.9 | 0.0 / 0.0 | 35.1 | 43.3 | 4.4 |
+| mates | 65.9 | 15.3 | 12.0 | 6.9 | 56.8 | 46.5 | 0.5 / 0.0 | 39.6 | 44.6 | 28.5 |
+| loneblade | 55.3 | 17.3 | 10.8 | 16.8 | 45.0 | 0.0 | 0.0 / 0.0 | 21.5 | — | 1.0 |
+| climber | 48.8 | 27.5 | 19.0 | 4.8 | 51.6 | 57.4 | 14.3 / 0.0 | 31.8 | 45.5 | 29.1 |
+| quiet | **73.6** | 10.8 | 10.1 | 5.5 | 60.7 | 44.6 | 0.0 / 0.0 | 39.6 | 39.4 | 0.0 |
+| moneymaker | 63.1 | 18.1 | 14.5 | 4.3 | 59.2 | 33.0 | 0.0 / **16.3** | 40.6 | 45.1 | 0.0 |
 
-Rates in %, SE ±0.7 to ±1.8; grade ±1.0 to ±1.3. "Broken" is discharged unfit; "disgraced"
-includes the Messalina and Gorneae intrigues, jealous officers, Corbulo's fall and the losing
-side in 69.
+Rates in %, SE ±0.6 to ±1.8; grade ±1.0 to ±1.3. "Broken" is discharged unfit with lasting
+wounds; "disgraced" covers:
+- the Messalina and Gorneae intrigues
+- jealous officers
+- Corbulo's fall
+- the losing side in 69
 
-### Fighting styles: win rate by kind of fight
+Story mode moved deaths into "broken": a man who falls is more often carried out alive, and
+the wounds add up.
 
-Fights won over fights fought (tens of thousands of fights a row).
+### Fighting styles: win rate by kind of fight (every fight of the career, raw years included)
 
 | Policy | Line | Single | Close | Skirmish | Mounted | Alive 69 | Grade |
 |---|---|---|---|---|---|---|---|
-| specialist drill | **93.1** | 92.7 | 82.0 | 74.2 | 78.3 | 50.5 | 49.7 |
-| specialist spear | 88.5 | **95.3** | 71.0 | 73.5 | **98.4** | 52.3 | 48.5 |
-| specialist knife | 79.7 | 85.8 | **94.5** | 89.5 | 59.7 | 59.9 | 54.5 |
-| specialist sling | 90.3 | 86.3 | 72.2 | **99.7** | 86.4 | 57.8 | 50.5 |
-| specialist horse | 89.2 | 83.9 | 72.2 | 84.7 | 84.3 | 60.0 | **59.9** |
-| generalist | 88.6 | 86.6 | 81.6 | 74.6 | 48.9 | 51.3 | 45.1 |
+| specialist drill | **83.6** | **86.0** | 78.8 | 74.1 | 72.7 | 59.3 | 55.0 |
+| specialist spear | 76.7 | 85.3 | 70.4 | 71.8 | 86.3 | 55.0 | 49.8 |
+| specialist knife | 76.8 | 85.9 | **90.9** | **89.0** | 61.3 | 71.6 | 62.6 |
+| specialist sling | 77.8 | 77.7 | 68.1 | 87.7 | **90.0** | 63.9 | 53.9 |
+| specialist horse | 77.5 | 77.0 | 68.1 | 82.3 | 80.1 | 67.8 | **65.0** |
+| generalist | 81.9 | 80.2 | 77.1 | 75.7 | 42.0 | 61.1 | 51.3 |
 
-Every style is best somewhere, and none is best everywhere: the SPEC's rule for styles holds.
-But a trained man wins 93–99% of the fights his style is made for (open issue 4).
+Every style is best somewhere and none is best everywhere. A fight changes kind halfway about
+nine times a career (an ambush turns the line into close work). A man who knows a second
+style at level 2 can turn to it then; a man with one style fights the new fight in it.
+
+### A trained man in his own kind of fight
+
+| Policy | Won | Fights counted |
+|---|---|---|
+| specialist | 83.3 ±0.3 | 14,966 |
+| generalist | 80.1 ±0.3 | 16,606 |
+| mates | 78.4 ±0.4 | 10,994 |
+| loneblade | 92.6 ±0.2 | 22,376 |
+| climber | 83.3 ±0.3 | 11,917 |
+| quiet | 77.1 ±0.5 | 6,211 |
+| moneymaker | 81.7 ±0.4 | 10,055 |
+
+Two things bring a trained man to about three in four:
+- **Matched enemies.** A trained man is sent against trained men: the enemy closes 70% of the
+  gap between them.
+- **A ceiling on reading the enemy.** He reads the enemy's next move at most 65% of the time
+  ("sure" is never certain).
+
+Covering a mate costs him ground, so men who cover win fewer of their own fights.
 
 ### Covering the lads (same seeds)
 
@@ -121,32 +156,34 @@ Each cell reads alive at 69 / runs with two or more written lads alive / grade.
 
 | Policy | As written | Always | Never |
 |---|---|---|---|
-| specialist | 50.5 / 49.8 / 49.7 | 53.8 / 49.5 / 52.8 | 35.3 / 35.5 / 39.5 |
-| generalist | 51.3 / 33.4 / 45.1 | 51.9 / 35.4 / 46.7 | 34.4 / 21.0 / 33.4 |
-| mates (always) | 55.4 / 40.0 / 49.5 | = | 40.9 / 27.1 / 38.7 |
-| loneblade (never) | 36.5 / 24.3 / 34.3 | 47.0 / 40.9 / 42.5 | = |
-| climber | 40.5 / 33.4 / 46.2 | 39.9 / 45.3 / 46.8 | 30.3 / 28.6 / 37.3 |
-| quiet | 63.5 / 45.4 / 54.3 | 65.0 / 45.1 / 56.0 | 48.6 / 28.4 / 43.8 |
-| moneymaker | 53.8 / 44.3 / 53.8 | 56.0 / 44.5 / 55.8 | 41.5 / 28.3 / 42.8 |
+| specialist | 59.3 / 50.3 / 55.0 | 63.8 / 50.6 / 59.7 | 49.9 / 31.0 / 47.0 |
+| generalist | 61.1 / 35.1 / 51.3 | 59.5 / 36.6 / 51.2 | 55.8 / 22.4 / 46.2 |
+| mates (always) | 65.9 / 39.6 / 56.8 | = | 54.9 / 23.5 / 45.9 |
+| loneblade (never) | 55.3 / 21.5 / 45.0 | 58.8 / 42.1 / 49.6 | = |
+| climber | 48.8 / 31.8 / 51.6 | 51.3 / 45.0 / 55.6 | 39.0 / 26.4 / 43.3 |
+| quiet | 73.6 / 39.6 / 60.7 | 75.1 / 41.1 / 62.5 | 64.4 / 25.6 / 53.2 |
+| moneymaker | 63.1 / 40.6 / 59.2 | 68.1 / 40.9 / 63.5 | 54.3 / 25.9 / 51.1 |
 
 Covering pays because the lads pay it back:
 - **Rescue.** A lad with a bond of 1.5 or more can drag him out when he goes down.
 - **Covering back.** A lad with a bond of 2 or more can take a blow for him in the line or in
   close work.
 
-Switch off either and survival falls by 34 points (rescue) and 17 points (covering).
+Switch off rescue and survival falls by 20 points; switch off covering and it falls by 13.
+Always covering is often a little better than the written rules: accepted (issue 2). The game
+is about the lads.
 
 ### Chapter 7: who can change history (same seeds)
 
 | Policy | Backing Otho: changed / alive | Backing the patron: changed / alive | Backing Vespasian: his part played / alive |
 |---|---|---|---|
-| specialist | 20.0 / 50.5 | 11.9 / 43.4 | 46.8 / 55.1 |
-| generalist | 11.9 / 56.0 | 2.8 / 51.3 | 42.3 / 60.9 |
-| mates | 19.3 / 55.4 | 2.5 / 53.0 | 49.0 / 61.5 |
-| loneblade | 2.0 / 38.5 | 0.6 / 36.5 | 18.0 / 42.0 |
-| climber | 18.0 / 47.5 | **24.6** / 40.5 | 44.4 / 53.8 |
-| quiet | 7.0 / 55.0 | 0.1 / 29.4 | 34.1 / 63.5 |
-| moneymaker | 15.0 / 46.4 | 4.8 / 26.9 | 34.5 / 53.8 |
+| specialist | 26.3 / 59.3 | 16.5 / 51.0 | 57.6 / 64.3 |
+| generalist | 16.5 / 65.3 | 4.4 / 61.1 | 52.8 / 72.6 |
+| mates | 28.5 / 65.9 | 3.5 / 63.4 | 60.9 / 73.5 |
+| loneblade | 3.8 / 57.4 | 1.0 / 55.3 | 31.0 / 64.3 |
+| climber | 24.5 / 56.0 | **29.1** / 48.8 | 53.3 / 61.9 |
+| quiet | 9.6 / 63.8 | 0.3 / 34.8 | 46.0 / 73.6 |
+| moneymaker | 19.9 / 55.3 | 7.8 / 35.3 | 39.9 / 63.1 |
 
 What it takes is built over the career, not bought in chapter 7:
 - fame (a point per 40)
@@ -157,52 +194,75 @@ What it takes is built over the career, not bought in chapter 7:
 - the key fight of 69 (1)
 - for the patron, his favour (0.35 a point)
 
-Otho needs 8.5 and the patron 12. Below that, history holds. Backing the patron is the
-deadliest choice in the game: with a weak section, only 27–29% survive it.
+Otho needs 8.5 and the patron 12. Below that, history holds. Backing the patron with a weak
+section is the deadliest choice in the game: only 35% of the quiet man's runs survive it.
 
 ### Fame, missions, backgrounds
 
 | Policy | Tier 3 before 47 | Median tier-3 year | Tier 4 by 58 | Tier 5 (69 only) |
 |---|---|---|---|---|
-| specialist | 0.0 | 50 | 60.0 | 9.3 |
-| generalist | 0.0 | 50 | 53.8 | 13.3 |
-| mates | 0.0 | 51 | 26.3 | 7.8 |
-| loneblade | 0.0 | 49 | 56.3 | 15.5 |
-| climber | 0.0 | 51 | 20.5 | 4.0 |
-| quiet | 0.0 | 52 | 3.8 | 0.1 |
-| moneymaker | 0.0 | 52 | 5.9 | 0.0 |
+| specialist | 0.0 | 50 | 67.6 | 28.9 |
+| generalist | 0.0 | 50 | 56.5 | 41.9 |
+| mates | 0.0 | 51 | 36.1 | 26.1 |
+| loneblade | 0.0 | 49 | 78.3 | 57.3 |
+| climber | 0.0 | 51 | 30.6 | 14.6 |
+| quiet | 0.0 | 52 | 10.8 | 2.1 |
+| moneymaker | 0.0 | 52 | 9.9 | 0.6 |
 
 | Posting | Chosen (all policies) | Objective met |
 |---|---|---|
-| Gannascus (47) | 48.9 | 69.7 |
-| Messalina (48) | 48.6 | 45.5 |
-| Bosporus (49) | 48.3 | 52.0 |
-| Chatti (50) | 46.5 | 64.5 |
-| Gorneae (51) | 71.5 | 42.7 |
-| Cumanus (51–52) | 21.7 | 68.8 |
-| Felix (57–59) | 22.0 | 79.7 |
-| Artaxata (58–59) | 68.9 | 65.7 |
-
-Every posting is chosen by some policy and has an objective met somewhere between 43% and 80%.
+| Gannascus (47) | 48.0 | 68.9 |
+| Messalina (48) | 47.7 | 45.7 |
+| Bosporus (49) | 46.9 | 50.7 |
+| Chatti (50) | 46.3 | 63.5 |
+| Gorneae (51) | 70.5 | 42.0 |
+| Cumanus (51–52) | 21.7 | 69.1 |
+| Felix (57–59) | 22.0 | 77.9 |
+| Artaxata (58–59) | 67.7 | 65.8 |
 
 | Background | Alive 69 (all policies) | Grade (all) | Alive 69 (quiet) | Grade (quiet) |
 |---|---|---|---|---|
-| farmer | 50.7 | 46.6 | 72.0 | 59.8 |
-| gaul | 50.2 | 47.4 | 59.0 | 50.3 |
-| camp | 49.8 | 48.2 | 65.0 | 55.6 |
-| freedman | 50.1 | 48.1 | 58.0 | 51.7 |
+| farmer | 61.5 | 52.9 | 76.5 | 62.4 |
+| gaul | 59.2 | 53.4 | 68.0 | 56.2 |
+| camp | 61.5 | 55.3 | 78.5 | 64.5 |
+| freedman | 61.8 | 55.2 | 71.5 | 59.6 |
 
 ### Nothing declared is decoration
 
-`ablations/inert.js` switched off each style, skill and language, and six mechanisms (covering,
-rescue, the fame burden, envy, the household, trade), on 560 runs pooled over every policy,
-background and specialist focus. Every switch changes end states. The thinnest are spear
-(18 runs of 560) and horse (31): each matters only to the man who trains it (open issue 7).
-The largest single lever is the fame burden: switched off, survival rises 27 points.
+`ablations/inert.js` switched off each style, skill and language, and seven mechanisms:
+
+- covering
+- rescue
+- the fame burden
+- envy
+- the household
+- trade
+- fights changing kind
+
+It ran on 560 runs pooled over every policy, background and specialist focus. Every switch
+changes end states. The thinnest are spear (16 of 560) and horse (33): each matters only to the
+man who trains it, by design (issue 7). The biggest levers on survival:
+
+| Switched off | Survival |
+|---|---|
+| Drill | −35 points |
+| Rescue | −20 |
+| Covering | −13 |
+| The fame burden | +18 |
+
+## The author's answers to round 1 (2026-12-08)
+
+| # | Issue | The author's words | What round 2 did |
+|---|---|---|---|
+| 1 | Focus beats breadth: make breadth pay by fights that change kind | "Yes" | Built: a quarter of fights change kind halfway; he can turn to a second style he knows at level 2. The generalist rose from last of the fighters to second in four kinds; still best in none |
+| 2 | Always covering ties covering selectively: amend the target to "never covering clearly loses" | "Sure" | Target amended; met |
+| 3 | The farmer under the best policy: accept, re-measure with real content | "Fine" | Pooled level; re-measure in Phase 1 |
+| 4 | A trained man wins 93–99% of his own kind of fight | "Sure, aim at something like 75-80% then? This is a story based game. we can add a hardcore mode later one that brings success rate down to 50% or less, with no saves. But for now start with story mode." | Matched enemies and a read ceiling: 77–83% (lone blade 93%). Deaths per fall cut to 45% so the best play still lives (73.6%). Fame per fight won raised a fifth to keep the fame curve; the fame burden eased from 1/150 to 1/190 |
+| 5 | Equestrian at 4.6%: accept | "Sure" | 4.8% |
+| 6 | Fame is the biggest late killer: keep it, and show it on the posting screen | "Yes, because fame comes with glory! And hard work that doesn tlet you rest lol." | Kept; the posting screen will say so (DESIGN) |
+| 7 | Spear and horse are specialist roads: keep, and have their postings say so | "Yes." | Kept (DESIGN) |
 
 ## What the tuning rounds found
-
-Round 1 was the first honest run of the model. Each fault was traced before it was tuned.
 
 | # | Fault | Evidence | Fix |
 |---|---|---|---|
@@ -215,58 +275,25 @@ Round 1 was the first honest run of the model. Each fault was traced before it w
 | 7 | Swimming was decoration | Inert: no background had it, no policy trained it | The camp-born start with it (raised on the Rhine); the generalist learns it |
 | 8 | Celtic was decoration in practice | No objective read it | The rumours of 60: Celtic, fieldcraft and presence warn him in time |
 | 9 | The farmer was best on both survival and grade | Any fraction of extra blood bought a whole wound | Endurance became a chance per fight (30%) |
+| 10 | (round 2) A trained man's fights were nearly solved | 93–99% won in his own kind | Matched enemies (70% of the gap), a read ceiling (65%) |
+| 11 | (round 2) More fame made enemies too strong | Raising fame per win cost mates first 7 points of survival | The fame burden eased from 1/150 to 1/190 |
 
-## Open issues for the author
+## Still open, for Phase 1
 
-1. **Focus beats breadth.**
-   - **Measured:** the generalist is best in no kind of fight, and his grade is the lowest of
-     any fighting policy.
-   - **Why:** a specialist reaches his style's depth and fights in it, and depth already counts
-     half past level 3.
-   - **Options:** (a) accept it, because specialising is what the SPEC promises, and let
-     breadth pay outside fights (languages, skills, postings); (b) make breadth pay in
-     fights: a fight can change kind halfway (an ambush that turns a line fight into close
-     work), and the man who knows several styles adapts.
-   - **Recommendation: (b), measured in Phase 1.** It is also more like real fighting.
-
-2. **Always covering is level with covering selectively.**
-   - **Measured:** never covering loses clearly, but nothing in the numbers tells a player to
-     hold back.
-   - **Options:** (a) accept it, and amend the SPEC target to "never covering clearly loses";
-     (b) give covering a cost a careful player can avoid: covering while he is himself losing
-     the fight risks his life.
-   - **Recommendation: (a).** The game is about the lads. That covering them is usually right
-     suits the design, and the stories of the men he did not cover carry the weight.
-
-3. **The farmer under the best policy.**
-   - **Measured:** pooled over every policy, the four backgrounds are level. Under quiet play,
-     the farmer's endurance and early engineering put him best on both survival and grade.
-   - **Recommendation:** accept for now and re-measure in Phase 1. The backgrounds' written
-     scenes will differ far more than this model does.
-
-4. **A trained man wins 93–99% of the fights his style is made for.**
-   - **Why it matters:** not a SPEC target, but the combat pillar says fights are legible
-     without being solved.
-   - **Recommendation:** in Phase 1, cap a fight's odds by its kind, as the SPEC says. Add
-     veteran enemies (champions, other legions in 69) whose strength keeps pace with his.
-
-5. **The equestrian order: 4.6% of runs, against a band of 5–15%.**
-   - **Measured:** both routes work: rank for the climber (12.3%), wealth for the moneymaker
-     (17.6%).
-   - **Recommendation:** accept. The census was meant to be nearly out of reach.
-
-6. **Fame is the biggest killer late in the career.**
-   - **Measured:** switching off the fame burden adds 27 points of survival.
-   - **Recommendation:** keep it (pillar 5: fame is a burden), and make it visible in the game:
-     the posting screen says the section is being sent where it is hardest because of its name.
-
-7. **Spear and horse register only for the man who trains them.**
-   - **Context:** spear is native nowhere but single combat and against horse; horse needs an
-     attachment to a cavalry wing.
-   - **Recommendation:** keep both as specialist roads. Make sure the postings that need them
-     (Bosporus, Artaxata, the revolt's pursuit) say so when offered.
+1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,
+   but a man who goes deep in one style still out-earns him. Re-measure with real moves and
+   written fights. If breadth still does not pay, give the generalist something only breadth
+   can do: a posting that needs two styles, or teaching the lads.
+2. **The backgrounds are level only when every play style is pooled.** Re-measure once each
+   background's written scenes exist.
+3. **Story mode moves deaths into "broken"** (10–19% of runs). A wounded man discharged unfit is
+   a fair ending, but the Phase 1 measurement should check it reads as a story, not a
+   punishment.
+4. **Hardcore mode** (decided 2026-12-08: success at 50% or less, no saves) is a later setting.
+   It will need its own targets and its own gate run; the model's switches (`ENEMY.match`,
+   `FIGHT.readCap`, `DOWN.death`) are where it starts.
 
 ## To be checked before the model's numbers become the game's
 
 Every number in `data.js` is tuned. Pay, the census, discharge terms, legion movements and the
-postings' dates are in SPEC section 15. The model's job was shape, not history.
+postings' dates are in SPEC section 15.

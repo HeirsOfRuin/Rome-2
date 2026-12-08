@@ -69,6 +69,12 @@ for (const st of STYLES) spec[st] = st === 'drill' ? all.specialist : batch({ po
 for (const st of STYLES) row([`specialist ${st}`.padEnd(17), ...KINDS.map((k) => kindRate(spec[st], k)), rate(spec[st], (x) => x.s.ending === 'alive'), gm(spec[st])]);
 row(['generalist       ', ...KINDS.map((k) => kindRate(all.generalist, k)), rate(all.generalist, (x) => x.s.ending === 'alive'), gm(all.generalist)]);
 
+console.log('\nA TRAINED MAN IN HIS OWN KIND OF FIGHT (style level 3+, native kind): fights won (story mode target 75-80%)');
+for (const p of policies) {
+  const r = all[p], f = r.reduce((a, x) => a + x.s.stats.trainedFought, 0), w = r.reduce((a, x) => a + x.s.stats.trainedWon, 0);
+  row([p.padEnd(10), f ? pct(w, f) : '-', `${f} fights`, `${mean(r.map((x) => x.s.stats.turned)).toFixed(1)} fights a career changed kind`]);
+}
+
 console.log('\nCOVERING THE LADS: each policy as written, then forced always and never (same seeds)');
 row(['policy    ', 'cover as written: alive / 2+ lads / grade', 'always: alive / 2+ lads / grade', 'never: alive / 2+ lads / grade']);
 for (const p of policies) {

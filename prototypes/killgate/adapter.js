@@ -37,6 +37,7 @@ export function metrics(s) {
     changedHistory: s.finale.changed, throneWon: s.finale.won, part: s.finale.part, switched: s.finale.switched,
     impact: Math.round(s.finale.impact * 10) / 10,
     missionsWon: s.stats.missionsWon, decorations: s.decorations, money: s.money, fame: Math.round(s.fame),
+    trainedFought: s.stats.trainedFought, trainedWon: s.stats.trainedWon, turned: s.stats.turned,
     downs: s.stats.downs, covers: s.stats.covers, matesLost: s.stats.matesLost, lasting: s.lasting,
   };
   for (const k of KINDS) { m[`f_${k}`] = s.stats.fought[k]; m[`w_${k}`] = s.stats.won[k]; }

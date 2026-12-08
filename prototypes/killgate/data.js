@@ -29,7 +29,7 @@ export const FIGHT = {
   bigEdge: 1.2,        // an exchange won or lost by this much counts double
   breathPenalty: 0.6,
   special: 0.6,        // a level-4 style's own move: once a fight
-  readBase: 0.30, readPerExp: 0.06, readStyle3: 0.10, readFieldcraft: 0.05, readCap: 0.85,
+  readBase: 0.30, readPerExp: 0.06, readStyle3: 0.10, readFieldcraft: 0.05, readCap: 0.65,
   readBreadth: 0.05,   // per other style at level 2+: he knows how other men fight
   expPerFights: 8,     // a point of experience per this many fights, up to 5
   mateDanger: 0.40,    // chance a mate is in danger in a line or close fight
@@ -46,17 +46,25 @@ export const FIGHT = {
 
 // Going down: death by kind, before the lads drag him out.
 export const DOWN = {
-  death: { line: 0.20, single: 0.30, close: 0.24, skirmish: 0.17, mounted: 0.22 },
+  // story mode (2026-12-08): falls kill less often, so the dead are the story's, not attrition
+  death: { line: 0.09, single: 0.135, close: 0.11, skirmish: 0.075, mounted: 0.10 },
   rescuePerLad: 0.20, rescueCap: 0.85, rescueBond: 1.5,
   lasting: 0.25, crippling: 0.03, lastingMax: 5,
 };
 
 // Enemy strength: rises with the years (better enemies, harder jobs) and with fame
 // (the burden: a famous section is sent where it is hardest).
-export const ENEMY = { base: 1.2, perYear: 0.06, fameBurden: 150, spread: 0.3 };
+// match: the share of the gap between his strength and the enemy's that the enemy closes. A
+// trained man is sent against trained men (veterans, champions, other legions): his own kind
+// of fight stays a fight (story mode: a trained man wins 75-80% of them; decided 2026-12-08).
+// turn: the chance a fight changes kind halfway (an ambush turns the line into close work);
+// TURNS says into what. He may change style then only to one he knows at level 2 or more.
+export const ENEMY = { base: 1.2, perYear: 0.06, fameBurden: 190, spread: 0.3, match: 0.7, turn: 0.25, breadthLevel: 2 };
+export const TURNS = { line: 'close', single: 'close', close: 'single', skirmish: 'close', mounted: 'skirmish' };
 
 // What a fight is worth to the section's name.
-export const FAME_WIN = { line: 0.6, single: 2.5, close: 1.2, skirmish: 0.8, mounted: 1.2 };
+// Raised by a fifth in round 2: matched enemies mean fewer fights won, and fame had fallen behind.
+export const FAME_WIN = { line: 0.72, single: 3.0, close: 1.44, skirmish: 0.96, mounted: 1.44 };
 export const FAME = {
   tiers: [0, 20, 45, 80, 120], decisive: 1.5, cover: 0.3,
   capBefore68: 119, // tier 5 only in chapter 7 (SPEC section 8)

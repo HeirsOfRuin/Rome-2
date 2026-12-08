@@ -9,11 +9,13 @@ The title is the legion's own: *Martia Victrix*, "martial and victorious", the n
 Fourteenth earned against Boudica.
 
 Status: **approved, 2026-12-08.** The author's answers to the open questions are
-recorded below. Kill gate: **passed, round 1 (2026-12-08), with seven open issues for the
-author** (`docs/KILLGATE.md`). This is Stage 1 of the game-building workflow
-(`Game-Workshop/skills/game-building/SKILL.md`). Next gate: the kill gate, a numbers-only
-model in `prototypes/`, with its results in `docs/KILLGATE.md`. History in this spec is from
-memory until it is checked. Every claim to check is listed in section 15.
+recorded below. Kill gate: **passed (2026-12-08)**: round 1 raised seven issues, the author
+answered them the same day, and round 2 built the answers in and closed five; two stay open
+for Phase 1 (`docs/KILLGATE.md`). The game is tuned as **story mode**; a hardcore mode comes
+later. This is Stage 1 of the game-building workflow
+(`Game-Workshop/skills/game-building/SKILL.md`). Next: Phase 0, the design document
+(`docs/DESIGN.md`), for the author's approval. History in this spec is from memory until it
+is checked. Every claim to check is listed in section 15.
 
 ---
 
@@ -37,6 +39,13 @@ memory until it is checked. Every claim to check is listed in section 15.
 | 2026-12-08 | Title: *Martial and Victorious* (the Fourteenth's title *Martia Victrix*); the repo is `Rome-2` | "Martial and Victorious" |
 | 2026-12-08 | Kill-gate targets set easier: a story RPG, where deaths are rarer and wounds and losses do the hurting | "Easier" |
 | 2026-12-08 | Spec approved; go to the kill gate | "Go ahead" |
+| 2026-12-08 | Kill gate 1: make breadth pay by fights that change kind halfway | "Yes" |
+| 2026-12-08 | Kill gate 2: always covering the lads may tie covering selectively; the target becomes "never covering clearly loses" | "Sure" |
+| 2026-12-08 | Kill gate 3: accept the farmer's lead under the safest policy for now; re-measure with real content | "Fine" |
+| 2026-12-08 | Kill gate 4: **story mode first.** A trained man wins about 75–80% of the fights he is made for. A hardcore mode later: success 50% or less, no saves | "Sure, aim at something like 75-80% then? This is a story based game. we can add a hardcore mode later one that brings success rate down to 50% or less, with no saves. But for now start with story mode." |
+| 2026-12-08 | Kill gate 5: accept equestrian by 69 at about 5% | "Sure" |
+| 2026-12-08 | Kill gate 6: keep the fame burden (fame brings harder postings and harder enemies) and show it on the posting screen | "Yes, because fame comes with glory! And hard work that doesn tlet you rest lol." |
+| 2026-12-08 | Kill gate 7: spear and horse stay specialist roads; the postings that need them say so | "Yes." |
 
 ---
 
@@ -334,18 +343,20 @@ easier than the tables say.
 | Moneymaker | Any | Sometimes | Takes the paying ones | Trades and saves |
 
 Targets (set easier, 2026-12-08: a story RPG where deaths are rarer and wounds and losses do
-the hurting):
+the hurting; amended after round 1, 2026-12-08, for story mode). Hardcore mode, later, gets
+its own targets: success 50% or less, no saves.
 
 | Measure | Target |
 |---|---|
 | Specialist vs generalist | Each best on some kinds of fight; neither best overall |
-| Covering the lads | Costs him measurably (wounds, deaths) and pays measurably (lads alive, the section's skill and loyalty); neither *always* nor *never* is best |
+| Covering the lads | Costs him measurably (wounds, deaths) and pays measurably (lads alive, the section's skill and loyalty); *never* covering clearly loses (amended: *always* may tie covering selectively) |
+| A trained man in his own kind of fight (story mode) | Wins 75–80% |
 | Fame curve | Tier 3 not before about 47; tier 4 for strong play by about 58; tier 5 only in chapter 7 |
 | Alive at the end of 69, best policy | 60–80% |
 | Alive at the end of 69, lone blade | Clearly lower than mates first |
 | Half or more of the written lads alive at the end, best policy | 30–50% (losses do the hurting) |
 | Centurion by 69 | 25–40% of strong runs |
-| Equestrian by 69 | 5–15% of runs; reachable by rank and by wealth |
+| Equestrian by 69 | 5–15% of runs (about 5% accepted, 2026-12-08); reachable by rank and by wealth |
 | Changing history (Otho or the patron holds the throne) | Reachable by strong play, about 15–30% of its runs; under 5% for weak play; the patron's road the rarer of the two |
 | Every background | Best somewhere; none best on both survival and grade |
 
@@ -370,10 +381,12 @@ the hurting):
 
 ## 16. Open questions for the author
 
-All nine questions from the first draft are answered (Decisions, above). One remains:
+All nine questions from the first draft, and the seven the kill gate raised, are answered
+(Decisions, above).
 
 The spec was approved on 2026-12-08, which opened the kill gate.
 
 To be settled in later frames, not now: the original patron's name and career; the exact
 impact threshold for changing history (measured at the kill gate, set in the chapter 7
-frame); the final eight postings after the history check.
+frame); the final eight postings after the history check; hardcore mode's targets and its
+own gate run.
