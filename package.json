@@ -1,0 +1,12 @@
+{
+  "name": "martial-and-victorious",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gate": "node prototypes/killgate/gate.js 200",
+    "gate:check": "node prototypes/killgate/check.js",
+    "inert": "node prototypes/killgate/ablate.js prototypes/killgate/ablations/inert.js --adapter=prototypes/killgate/adapter.js",
+    "trace": "node prototypes/killgate/run.js --adapter=prototypes/killgate/adapter.js --trace",
+    "run": "node prototypes/killgate/run.js --adapter=prototypes/killgate/adapter.js"
+  }
+}

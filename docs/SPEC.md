@@ -8,8 +8,9 @@ and the section helps decide who holds it.
 The title is the legion's own: *Martia Victrix*, "martial and victorious", the name the
 Fourteenth earned against Boudica.
 
-Status: **Stage 1 spec, draft for approval, 2026-12-08.** The author's answers to the
-open questions are recorded below. This is Stage 1 of the game-building workflow
+Status: **approved, 2026-12-08.** The author's answers to the open questions are
+recorded below. Kill gate: **passed, round 1 (2026-12-08), with seven open issues for the
+author** (`docs/KILLGATE.md`). This is Stage 1 of the game-building workflow
 (`Game-Workshop/skills/game-building/SKILL.md`). Next gate: the kill gate, a numbers-only
 model in `prototypes/`, with its results in `docs/KILLGATE.md`. History in this spec is from
 memory until it is checked. Every claim to check is listed in section 15.
@@ -35,6 +36,7 @@ memory until it is checked. Every claim to check is listed in section 15.
 | 2026-12-08 | Art: pixel scenes from photo sources, as Vikingr and In the Trenches | "Pixel scenes" |
 | 2026-12-08 | Title: *Martial and Victorious* (the Fourteenth's title *Martia Victrix*); the repo is `Rome-2` | "Martial and Victorious" |
 | 2026-12-08 | Kill-gate targets set easier: a story RPG, where deaths are rarer and wounds and losses do the hurting | "Easier" |
+| 2026-12-08 | Spec approved; go to the kill gate | "Go ahead" |
 
 ---
 
@@ -370,7 +372,7 @@ the hurting):
 
 All nine questions from the first draft are answered (Decisions, above). One remains:
 
-**Approve the spec as a whole**, which opens the kill gate.
+The spec was approved on 2026-12-08, which opened the kill gate.
 
 To be settled in later frames, not now: the original patron's name and career; the exact
 impact threshold for changing history (measured at the kill gate, set in the chapter 7

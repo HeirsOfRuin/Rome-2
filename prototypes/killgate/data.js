@@ -1,0 +1,184 @@
+// Kill-gate data: every tunable number in one place. Numbers are TUNED, not sourced
+// (docs/SPEC.md section 15 lists what to check). The model reads nothing else.
+
+export const STYLES = ['drill', 'spear', 'knife', 'sling', 'horse'];
+export const SKILLS = ['fieldcraft', 'swimming', 'engineering', 'medicine', 'letters', 'command', 'presence'];
+export const LANGS = ['greek', 'celtic', 'germanic', 'aramaic'];
+export const KINDS = ['line', 'single', 'close', 'skirmish', 'mounted'];
+
+export const CAP = { style: 5, skill: 5, lang: 3 };
+
+// How well a style serves a kind of fight (SPEC section 7). Each style is native (1.0)
+// somewhere and poor somewhere; spear is the all-rounder with no native kind of its own
+// except single combat, where reach tells.
+export const FIT = {
+  line:     { drill: 1.00, spear: 0.85, knife: 0.40, sling: 0.55, horse: 0.40 },
+  single:   { drill: 0.85, spear: 0.95, knife: 0.75, sling: 0.30, horse: 0.60 },
+  close:    { drill: 0.60, spear: 0.45, knife: 1.00, sling: 0.35, horse: 0.25 },
+  skirmish: { drill: 0.45, spear: 0.50, knife: 0.55, sling: 1.00, horse: 0.85 },
+  mounted:  { drill: 0.55, spear: 0.85, knife: 0.30, sling: 0.70, horse: 1.00 },
+};
+
+// The fight (SPEC section 7): 3-5 exchanges; press, guard, feint; each beats one and loses to one.
+export const FIGHT = {
+  blood: 4,            // wounds he can take before he goes down
+  breath: 3,
+  footingToWin: 3,     // the enemy breaks
+  rps: 0.8,            // what reading the enemy is worth in an exchange
+  noise: 0.15,         // chance moves numbers by about +-15% (both sides)
+  bigEdge: 1.2,        // an exchange won or lost by this much counts double
+  breathPenalty: 0.6,
+  special: 0.6,        // a level-4 style's own move: once a fight
+  readBase: 0.30, readPerExp: 0.06, readStyle3: 0.10, readFieldcraft: 0.05, readCap: 0.85,
+  readBreadth: 0.05,   // per other style at level 2+: he knows how other men fight
+  expPerFights: 8,     // a point of experience per this many fights, up to 5
+  mateDanger: 0.40,    // chance a mate is in danger in a line or close fight
+  coverHit: 0.5,       // chance covering him costs a wound (two in close work and single combat)
+  coverFooting: 1,     // and he gives ground: he turned from his own man
+  coveredBack: 0.10,   // per lad who owes him (bond >= coveredBackBond): a mate takes the blow for him (line, close)
+  coveredBackCap: 0.5, coveredBackBond: 2,
+  mateDeath: 0.30, mateWound: 0.25, mateMedicine: 0.10,
+  lineSupport: 0.15,   // the section at his shoulder in the line, per point of section strength (skill x bond)
+  lastingPower: 0.25,  // each lasting wound
+  depthFrom: 3, depthRate: 0.5, // a style's levels past 3 count half: depth pays, but less than breadth
+  agePower: 0.05,      // a year past 35
+};
+
+// Going down: death by kind, before the lads drag him out.
+export const DOWN = {
+  death: { line: 0.20, single: 0.30, close: 0.24, skirmish: 0.17, mounted: 0.22 },
+  rescuePerLad: 0.20, rescueCap: 0.85, rescueBond: 1.5,
+  lasting: 0.25, crippling: 0.03, lastingMax: 5,
+};
+
+// Enemy strength: rises with the years (better enemies, harder jobs) and with fame
+// (the burden: a famous section is sent where it is hardest).
+export const ENEMY = { base: 1.2, perYear: 0.06, fameBurden: 150, spread: 0.3 };
+
+// What a fight is worth to the section's name.
+export const FAME_WIN = { line: 0.6, single: 2.5, close: 1.2, skirmish: 0.8, mounted: 1.2 };
+export const FAME = {
+  tiers: [0, 20, 45, 80, 120], decisive: 1.5, cover: 0.3,
+  capBefore68: 119, // tier 5 only in chapter 7 (SPEC section 8)
+  missionWin: 1.0, missionLose: -4, deed: 5,
+};
+
+export const SECTION = {
+  size: 7, written: 3, startSkill: 0.5, startBond: 1, skillPerSeason: 0.15, skillCap: 3,
+  bondMax: 3, bondPerSeason: 0.1, bondCover: 1, bondIgnored: -0.5, bondTend: 0.5,
+  attrition: 0.045, attritionCommand: 0.08, veteranSkill: 2,
+};
+
+// Rank (SPEC section 8): miles, immunis, tesserarius, optio, centurion, primus pilus.
+export const RANKS = ['miles', 'immunis', 'tesserarius', 'optio', 'centurion', 'primus pilus'];
+export const PROMOTION = {
+  base: 0.25, perCommand: 0.05, perFavour: 0.02, bribe: 0.15, bribeCost: 2000,
+  // what each step needs: [skill, level] pairs (any one of `anyOf`, all of `all`)
+  needs: [
+    null,
+    { anyOf: [['engineering', 2], ['medicine', 2], ['letters', 2], ['fieldcraft', 2]] },
+    { all: [['letters', 1], ['command', 1]] },
+    { all: [['letters', 1], ['command', 2]], fame: 20 },
+    { all: [['letters', 2], ['command', 3]], fame: 60, orFavour: 5, chance: 0.08 },
+    { all: [['command', 4]], fame: 100, favour: 5, years: 8, chance: 0.10 },
+  ],
+  fieldAfterBattle: 0.12, // an officer falls and he is stepped up
+};
+
+// Money, in sesterces (tuned; SPEC section 15 lists the real figures to check).
+export const MONEY = {
+  savedPerYear: [300, 300, 450, 600, 6000, 25000],
+  patronGift: 1500, // per fame tier, on a mission's success
+  plunder: 300, census: 400000, courtCost: 1500, upkeep: 120, perChild: 60,
+  trade: { min: 1000, share: 0.6, maxStake: 150000, mean: 0.20, sd: 0.25, perContact: 0.03 }, // once a winter
+  buyInFavour: 3, // the census and a patron to vouch for him
+  courtWhenRich: 100000, // a trader with money to spare courts a patron too
+};
+
+export const HOUSEHOLD = { childPerYear: 0.2, maxChildren: 3, lostIfBroke: 0.25, lostAbroad: 0.05,
+  revoltLost: 0.75, revoltGoLost: 0.25 };
+
+export const TRAIN = { legionDrill: 0.5, legionDrillTo: 2, actions: 2, actionsImmunis: 3, perAction: 0.45, bgMult: 1.3, languageLocal: 0.5, languagePassive: 0.2, fightXp: 0.04, winXp: 0.02,
+  commandPerSeason: 0.05, fieldcraftSkirmish: 0.05 };
+
+export const ENVY = { perTier: 0.02, fromTier: 3, disgrace: 0.05, presence: 0.15 };
+
+// The four backgrounds (SPEC section 12). Starting levels and what grows faster.
+export const BACKGROUNDS = {
+  farmer:   { start: { engineering: 1, drill: 0.5 }, fast: ['engineering', 'drill'], endurance: 0.3 }, // chance a fight finds him with a wound to spare
+  gaul:     { start: { celtic: 1, letters: 1 }, fast: ['celtic', 'letters'] },
+  camp:     { start: { germanic: 1, drill: 1, spear: 0.5, swimming: 1 }, fast: ['drill', 'germanic'], favour: 1 },
+  freedman: { start: { greek: 1, knife: 1, presence: 0.5 }, fast: ['knife', 'presence'], missionBonus: { messalina: 0.8 } },
+};
+
+// Campaign segments: where the section is, what the fighting is like.
+export const SEGMENTS = {
+  britannia: { lang: 'celtic', danger: 0.9, fights: 3, kinds: { line: 0.45, single: 0.15, close: 0.15, skirmish: 0.15, mounted: 0.10 }, plunder: true },
+  garrison:  { lang: 'celtic', danger: 0.8, fights: 1.5, kinds: { line: 0.3, close: 0.2, skirmish: 0.4, single: 0.1 } },
+  revolt:    { lang: 'celtic', danger: 1.3, fights: 3, kinds: { line: 0.6, close: 0.2, single: 0.1, skirmish: 0.1 }, plunder: true },
+  quiet:     { lang: 'celtic', danger: 0.5, fights: 0.5, kinds: { close: 0.4, skirmish: 0.4, line: 0.2 } },
+  civilwar:  { lang: null, danger: 1.1, fights: 2, kinds: { line: 0.6, close: 0.3, single: 0.1 } },
+};
+
+// The eight postings of chapters 2-5 (SPEC section 4). obj: what the real objective needs
+// (style, skill or language levels, weighted). contact: what success leaves behind.
+export const MISSIONS = {
+  gannascus: { ch: 2, lang: 'germanic', danger: 1.1, fights: 2, kinds: { close: 0.5, skirmish: 0.3, single: 0.2 }, obj: { germanic: 1, fieldcraft: 1, knife: 1 }, diff: 3.0, contact: 'corbulo', money: 2000, fame: 10, patron: 'corbulo' },
+  messalina: { ch: 2, lang: 'greek', danger: 0.7, fights: 1, kinds: { close: 0.8, single: 0.2 }, obj: { presence: 1.2, letters: 1, greek: 0.8 }, diff: 2.9, contact: 'rome', money: 5000, fame: 8, intrigue: 0.12 },
+  bosporus:  { ch: 3, lang: 'greek', danger: 1.2, fights: 3, kinds: { line: 0.4, mounted: 0.4, skirmish: 0.2 }, obj: { command: 1.2, greek: 0.8, presence: 0.6 }, diff: 3.2, contact: 'bosporus', money: 6000, fame: 10, ala: true },
+  chatti:    { ch: 3, lang: 'germanic', danger: 1.1, fights: 3, kinds: { skirmish: 0.45, close: 0.35, single: 0.2 }, obj: { fieldcraft: 1.2, germanic: 1, swimming: 0.4 }, diff: 3.0, contact: 'germany', money: 3000, fame: 10 },
+  gorneae:   { ch: 4, lang: 'greek', danger: 1.3, fights: 3, kinds: { line: 0.5, close: 0.3, single: 0.2 }, obj: { engineering: 1, presence: 0.6, greek: 0.4, command: 0.6 }, diff: 3.0, contact: 'armenia', money: 3000, fame: 12, intrigue: 0.08, wall: true },
+  cumanus:   { ch: 4, lang: 'aramaic', danger: 1.0, fights: 2, kinds: { close: 0.7, line: 0.3 }, obj: { aramaic: 1.2, greek: 0.6, presence: 0.8 }, diff: 3.2, contact: 'judaea', money: 2500, fame: 9 },
+  felix:     { ch: 5, lang: 'aramaic', danger: 1.2, fights: 3, kinds: { close: 0.8, single: 0.2 }, obj: { aramaic: 1.2, fieldcraft: 0.6, knife: 0.8 }, diff: 4.6, contact: 'judaea', money: 4000, fame: 12 },
+  artaxata:  { ch: 5, lang: 'greek', danger: 1.3, fights: 3, kinds: { line: 0.4, skirmish: 0.3, single: 0.1, mounted: 0.2 }, obj: { fieldcraft: 1, engineering: 1, swimming: 0.3, command: 0.6 }, diff: 4.2, contact: 'corbulo', money: 12000, fame: 14, patron: 'corbulo', ala: true, wall: true },
+};
+export const MISSION_PAIRS = { 2: ['gannascus', 'messalina'], 3: ['bosporus', 'chatti'], 4: ['gorneae', 'cumanus'], 5: ['felix', 'artaxata'] };
+// sectionWeight multiplies the section's strength: the sum of each living lad's skill times
+// his bond factor, over the section's size (about 0.3 for a green section, 3 for veterans).
+export const OBJECTIVE = { slope: 1.2, sectionWeight: 0.3, rankWeight: 0.3 };
+
+// The career, season by season (SPEC section 3). A year is a campaign season and a winter.
+// Chapters 2-5 are filled with the chosen posting at run time.
+export const TIMELINE = [
+  { y: 42, ch: 0, seg: null },
+  { y: 43, ch: 1, seg: 'britannia', deed: 'medway' },
+  { y: 44, ch: 1, seg: 'britannia' }, { y: 45, ch: 1, seg: 'britannia' }, { y: 46, ch: 1, seg: 'britannia' },
+  { y: 47, ch: 2, mission: 1 }, { y: 48, ch: 2, mission: 2 },
+  { y: 49, ch: 3, mission: 1 }, { y: 50, ch: 3, mission: 2 },
+  { y: 51, ch: 4, mission: 1 }, { y: 52, ch: 4, mission: 2 },
+  { y: 53, ch: 4, seg: 'garrison' }, { y: 54, ch: 4, seg: 'garrison' }, { y: 55, ch: 4, seg: 'garrison' }, { y: 56, ch: 4, seg: 'garrison' },
+  { y: 57, ch: 5, mission: 1 }, { y: 58, ch: 5, mission: 2 }, { y: 59, ch: 5, mission: 3 },
+  { y: 60, ch: 6, seg: 'revolt', deed: 'mona', revolt: true }, { y: 61, ch: 6, seg: 'revolt', battle: true },
+  { y: 62, ch: 6.5, seg: 'quiet' }, { y: 63, ch: 6.5, seg: 'quiet' }, { y: 64, ch: 6.5, seg: 'quiet' },
+  { y: 65, ch: 6.5, seg: 'quiet' }, { y: 66, ch: 6.5, seg: 'quiet' }, { y: 67, ch: 6.5, seg: 'quiet', corbuloFalls: true },
+  { y: 68, ch: 7, seg: 'civilwar' }, { y: 69, ch: 7, seg: 'civilwar', finale: true },
+];
+export const DEEDS = { medway: 'swimming', mona: 'swimming' };
+export const DEED = { chanceAt1: 0.5, perLevel: 0.15, risk: 0.04 };
+
+// The rumours of 60 (chapter 6): who hears what the Iceni and Trinovantes are saying, and in time.
+// Success: fame, the household warned (its loss chance halved), the governor's thanks.
+export const RUMOURS = { obj: { celtic: 1.0, fieldcraft: 0.5, presence: 0.5 }, diff: 2.5, slope: 1.2, fame: 6, warned: 0.5, favour: 1 };
+
+// Corbulo's fall (67): his men are watched.
+export const CORBULO_FALL = { favourFrom: 3, risk: 0.15, patronShield: 0.10, presence: 0.02 };
+
+// Chapter 7 (SPEC section 11): the impact that can change history.
+export const FINALE = {
+  impact: { famePer: 40, veteran: 0.45, rank: 0.35, contact: 1.0, keyFight: 1.0, patronFavour: 0.35, presence: 0.3, command: 0.2 },
+  contacts: { otho: ['rome'], vespasian: ['judaea', 'bosporus'], patron: ['corbulo', 'armenia'] },
+  threshold: { otho: 8.5, patron: 12.0, vespasianPart: 7.0 }, slope: 1.5,
+  keyFight: { otho: ['line', 1.4], vespasian: ['line', 1.3], patron: ['close', 1.5] },
+  switchRisk: 0.10, switchImpact: -1,
+  loserDeath: { otho: 0.12, patron: 0.40 }, loserDisgrace: { otho: 0.05, patron: 0.30 }, contactShield: 0.10,
+};
+
+// The grade at the end of 69 (or at death or discharge).
+export const GRADE = {
+  alive: 20, throneWon: 15, throneChanged: 25, partPlayed: 5,
+  rank: 4, decoration: 2, decorationsCap: 10,
+  writtenLad: 3, otherVeteran: 1, household: 6, child: 1,
+  wealthPer: 40000, wealthCap: 10, equestrian: 12, contact: 1, contactsCap: 6,
+  fameTier: 3, // per tier above the first: the section's name is the career
+  ending: { alive: 1.0, broken: 0.7, killed: 0.5, disgraced: 0.2 },
+};
