@@ -1,0 +1,377 @@
+# Martial and Victorious: spec
+
+A legionary's life, AD 43 to 69. A recruit in the Fourteenth Legion lands in Britain with
+Claudius's invasion, rises through the ranks, and becomes one of a section of men so trusted
+that governors and generals send them where ordinary soldiers fail. In 69 the empire breaks,
+and the section helps decide who holds it.
+
+The title is the legion's own: *Martia Victrix*, "martial and victorious", the name the
+Fourteenth earned against Boudica.
+
+Status: **Stage 1 spec, draft for approval, 2026-12-08.** The author's answers to the
+open questions are recorded below. This is Stage 1 of the game-building workflow
+(`Game-Workshop/skills/game-building/SKILL.md`). Next gate: the kill gate, a numbers-only
+model in `prototypes/`, with its results in `docs/KILLGATE.md`. History in this spec is from
+memory until it is checked. Every claim to check is listed in section 15.
+
+---
+
+## Decisions
+
+| Date | Decision | The author's words |
+|---|---|---|
+| 2026-12-08 | The premise: a Roman RPG with individual fighting, scenes and a traditional RPG's individuality. A recruit in a major campaign rises with his section until they are a specialist team used by generals, governors and the emperor. They are inserted into other units, sent on missions and given secret objectives. Inspired by the tone of the *Eagles of the Empire* novels, without their characters or plots | "I really enjoy the Eagles of the Empire series about Macro and Cato ... having them develop into a specialized 'death squad' or some such thing ... the generals, governors or even emperor himself begin using them as a highly specialized, tactical team they insert into other units to bolster or build them up (late game) go on missions or join other units with secret objectives" |
+| 2026-12-08 | Fighting is individual, with narrative and sentiment, not a squad-tactics layer | "I don't want it as a tactical team fighter like Vikingr. I want the fighting to be a bit more individual based, with more narrative and sentimentality in it." |
+| 2026-12-08 | Individuality: weapon styles, languages, relationships across the empire, wealth, land, the equestrian order | "Your legionary could specialise in different weapons or fighting styles, learn plenty of languages, build relationships around the empire that could help later in the story, or even grow his wealth to buy land or become an equestrian." |
+| 2026-12-08 | The Fourteenth Legion (XIV Gemina), not the Second. The career runs from 43 to 69. Fantasy is limited to plausible exaggeration of real Roman practice. The individual combat and the reputation curve are measured first, at the kill gate | "1. Yes your recommendations. 2. Yes 3. Yes" |
+| 2026-12-08 | The shape of the career: Britain until the invasion settles, then several hard missions abroad, then back to Britain for the revolt, then helping a candidate take the throne | "I don't want it all to be around Britannia. They leave once the invasion is settled a bit, then they do several hard missions over the next few years, then return for the revolt when they hear rumours of trouble spilling over and are sent. Then ending the game by helping a candidate take the throne, maybe even personally" |
+| 2026-12-08 | "Personally" means a personal part at the deciding moment, not a claim to the throne himself | "1. Yes" |
+| 2026-12-08 | History is the default, but the section can change who wins in 69. A couple of candidates, and enough impact to change history | "No, I want there to be a couple options and they are able to make enough impact for it to change history. But history is the default." |
+| 2026-12-08 | The candidates in 69: Otho, Vespasian, or the section's own patron making his own bid | "Otho, Vespasian, or an original (patron)" |
+| 2026-12-08 | Four mission chapters with two postings each: eight written, four played in a run | "4 chapters x 2" |
+| 2026-12-08 | The four backgrounds as proposed | "Accept all four" |
+| 2026-12-08 | Free reloads: death ends the run, but any save can be loaded | "Free reloads" |
+| 2026-12-08 | A woman and children, unofficial as the law required, as a thread with real stakes | "Yes, real stakes" |
+| 2026-12-08 | Art: pixel scenes from photo sources, as Vikingr and In the Trenches | "Pixel scenes" |
+| 2026-12-08 | Title: *Martial and Victorious* (the Fourteenth's title *Martia Victrix*); the repo is `Rome-2` | "Martial and Victorious" |
+| 2026-12-08 | Kill-gate targets set easier: a story RPG, where deaths are rarer and wounds and losses do the hurting | "Easier" |
+
+---
+
+## 1. Setting
+
+The Roman Empire under Claudius and Nero, and the civil war that followed Nero's death. The
+player is a legionary of the Fourteenth. That legion landed in Britain in 43, broke Boudica in
+61 and earned the title *Martia Victrix* for it, and was pulled into the civil wars of 69.
+
+The setting is a game because a legionary's life ran on things that were scarce and pulled
+against each other:
+- **His body.** Wounds and age accumulate over 25 years.
+- **The men beside him.** They are the reason he lives and the thing he can lose.
+- **Favour.** Centurions, tribunes and legates gave the good postings, the exemptions and the
+  promotions, and sold some of them.
+- **Money.** Pay was small, deductions were real, and plunder and donatives were large and
+  irregular.
+
+A soldier could not legally marry, could be posted anywhere in the empire, and in 69 could be
+asked to swear to four emperors in a year.
+
+**The historical fantasy is plausible exaggeration, not magic.** Rome already detached
+legionaries as scouts, couriers, staff, escorts and executioners: the speculatores, the
+exploratores, men seconded to a governor, and centurions lent to train allied armies. The one
+invention is a single section becoming the instrument powerful men reach for, and, at the
+end, being able to tip the year 69. Nothing supernatural happens.
+
+**Distance from the novels.** No Macro, no Cato and no plots from the books. A veteran
+mentoring a recruit is a stock pairing and may appear, but the mentor is not a gruff centurion
+of the Second under Vespasian. The recurring patrons are an original officer and Corbulo, not
+an imperial secretary running spies (that is the novels' device). Vitellius is not made a
+personal nemesis (also the novels' device).
+
+## 2. Pillars
+
+1. **One man's life, told like a book.** Scenes with dialogue, humour, physicality and grief.
+   The prose follows the house voice settled in Knight of Adalia and In the Trenches.
+2. **Fights are personal.** Every fight is his fight, with his weapons, his body and the man
+   beside him. A battle is the backdrop to his part in it.
+3. **You become what you practise.** Styles, languages and contacts come only from doing,
+   being posted somewhere or being taught by someone, never from points to spend. Each one
+   opens choices; none of them only adds to a number.
+4. **The section is the heart.** The lads have names, wants, grudges and endings. Fame is
+   earned together and paid for together.
+5. **Fame is a burden as well as a prize.** A greater name brings harder missions, jealous
+   officers and the attention of men who use soldiers up.
+6. **Grounded.** Real campaigns, real commanders and real institutions; fictional men inside
+   them. Historical numbers go in data tables with sources once checked.
+7. **Agency grows.** In 43 he chooses only how he fights. By 69 he is choosing what the
+   section is for, and with enough built up, who rules.
+
+## 3. Structure: a prologue, seven chapters and the end of the year 69
+
+| Chapter | Years | Where | What it is about | Rank at entry (typical) |
+|---|---|---|---|---|
+| Prologue | 42–43 | The Fourteenth's base on the Rhine; the Channel | Enlistment, training, the lads, the mutiny on the beach (the troops refused to sail at first) | Recruit |
+| 1. Britannia | 43–47 | The Medway, the Thames, Camulodunum, the push north-west | The invasion. His first fights and first deed of note. The section forms around him. It ends with the section detached: the original patron, then a young tribune, asks for them | Miles |
+| 2–5. The missions | 47–59 | Abroad (section 4) | Four mission chapters. In each, the section's patrons offer two postings, and the player takes one. The section's name grows from the cohort to the governor's staff and the army | Immunis to optio |
+| 6. The revolt | 60–61 | Britain: Mona, the march, the battle | Rumours of trouble in Britain reach them abroad, and they are sent back. They return to their own legion as men with a name: Mona, Camulodunum burned, the last battle. *Martia Victrix* | Optio to centurion |
+| Interlude | 61–68 | Time skip | The quiet years told in one sitting: discharge comes into view, the patron's rise, Corbulo's death (67), the Fourteenth leaving Britain | |
+| 7. The year of four emperors | 68–69 | Italy, the Danube, Rome | His discharge is due just as the empire breaks. The section is the most valuable small thing a claimant can own. They help a candidate take the throne (section 11) | Centurion, or out |
+
+**Containment.** Eight mission postings are written (two a chapter), and a player sees four.
+Chapters 1, 6 and 7 are shared by every run, as In the Trenches shares its battles between
+towns. Chapter 7 has three roads, one for each candidate.
+
+## 4. The missions (chapters 2–5)
+
+Each candidate is a real event where a small group of capable men could plausibly have
+mattered. Each has an official objective and a real one. The pairs below are the proposal;
+the final eight are fixed after the history is checked.
+
+| Chapter | Years | Posting A | Posting B |
+|---|---|---|---|
+| 2 | 47–48 | **Lower Germany, 47.** Corbulo against the Chauci raiders. Their leader, Gannascus, a deserter from the auxiliaries, was killed on Corbulo's arrangement. The first quiet killing: the section learns what it is being made into | **Rome, 48.** The fall of Messalina. A palace job and a test of which master to serve. Backing the wrong one can end a career |
+| 3 | 49–50 | **The Bosporus, about 49.** A few Roman cohorts sent to put a client king on his throne against his brother. Inserted into a small force far from home to stiffen an allied army: the first "build them up" mission | **Upper Germany, 50.** A raid by the Chatti, answered from the Rhine. Among the freed captives were survivors of Varus's legions, held for forty years. A hunt through forest, and men who remember Rome as it was |
+| 4 | 51–52 | **Armenia, 51.** A small Roman garrison in a fortress (Gorneae) is besieged and then betrayed by its own commander's dealing with the usurper Radamistus. Inserted into the garrison with a secret objective | **Judaea, 51–52.** Unrest under the governor Cumanus; Galileans against Samaritans. A secret objective inside a riot-control posting; languages decide it |
+| 5 | 56–59 | **Judaea, under Felix.** The knife-men in the crowds, and the Egyptian prophet. Close work; a contact made here matters in 69 | **Armenia, 58–59.** Corbulo takes Artaxata and Tigranocerta. The section scouts and takes a fortress by a way no one else would try, and becomes known to a man the whole army respects |
+
+Corbulo is a recurring patron for those who serve him (47, 58). Nero forced him to kill
+himself in 67, and his death in the interlude is the emotional hinge before 69 whichever
+postings were taken.
+
+## 5. Core loop (one turn = one season)
+
+1. **Campaign season (spring to autumn).** The season's orders play out as scenes: a battle,
+   a march, a duty, or the mission's next stage. Generic duties draw their steps from decks
+   of written situations, as In the Trenches does. Story scenes are authored.
+2. **Fights** are resolved inside those scenes (section 7).
+3. **Winter quarters.** One or two choices: train a style, learn a language, tend to a mate,
+   spend or bank money, write to a contact, court a patron, see his woman and children. Quiet
+   winters take one tap.
+4. **The section** is updated: wounds, deaths, replacements, bonds, grudges.
+5. **Fame** is updated. A new tier of fame brings a new kind of offer.
+
+## 6. The scarce resources
+
+**The lads, and his body.** The section's veterans are irreplaceable. A replacement is a
+stranger and a green one. Fame brings harder missions, so the section is spent faster as it
+becomes more valuable. His own wounds leave lasting marks (a bad knee, a weak shield arm,
+failing eyes), and with age they close options a young man had.
+
+This differs from the earlier games. In the Trenches spends nerve. Vikingr spends men as
+crew. Knight of Adalia spends coin and honour. Here the thing at stake is a few named men
+over 26 years, and a body that does not recover what it loses. With free reloads (decided
+2026-12-08), death is rarer and these losses do most of the hurting.
+
+Supporting resources: **favour** (with each patron, spent for postings, exemptions and rescue
+from trouble) and **money** (section 9).
+
+## 7. Fighting: individual, legible, with the lads in it
+
+**A fight is a short scene of 3 to 5 exchanges.** In each exchange he chooses one of three
+moves from his active style. State carries from exchange to exchange: blood (wounds), breath,
+footing (ground given or taken) and shield. The fight ends when one side breaks, falls or
+yields, or after the last exchange.
+
+**Kinds of fight:**
+
+| Kind | What it is | Example |
+|---|---|---|
+| The line | He in the front rank, the man beside him at his shoulder, the battle around them | The Medway; the battle against Boudica |
+| Single combat | A challenge, a duel, a champion | A Briton's challenge at a river crossing |
+| Close work | A sentry, an arrest, a brawl, a killing in a crowd | Gannascus; Judaea |
+| Mounted | Attached to an auxiliary cavalry wing | A pursuit; a scouting ride |
+
+**Styles open moves; they do not add percentages.** Each style has its own moves, and skill
+in it opens a third or fourth move and better reads of the enemy. A legion-drill man has the
+shield punch and the close press. A knife-and-fists man can grapple and fight dirty. Draft
+styles:
+
+| Style | Learned by | Strong in | Weak in |
+|---|---|---|---|
+| Legion drill (scutum and gladius) | Training; every line fight | The line | Close work, mounted |
+| Spear and pilum | Training; the line; auxiliaries | The line's opening; against horsemen | Crowds, cramped ground |
+| Knife and fists | Brawls; the street background; close work | Close work | The line |
+| Sling or bow | Auxiliaries; a mate who teaches him | Scouting; open ground | Anything close |
+| Spatha from horseback | Attachment to a cavalry wing | Mounted; pursuit | On foot in the line |
+
+**The lads are in the fight.** Some exchanges offer *cover him*: he takes the blow or the risk
+so a mate does not. That choice changes outcomes in the story, not just a bonus on a roll.
+The section remembers who covered them, and the dead stay dead (game-narrative continuity
+tool).
+
+**Legibility, from Vikingr's three tries.** A move's button says what it does and costs, not
+what will happen. His read of the enemy's next move depends on his experience (sure / likely /
+one of two). Chance moves numbers by about ±15%; it never decides which move beats which.
+
+**Not Knight of Adalia's ceiling.** There, a focused archer won every fighting check at the
+95% cap. Here no style is best in every kind of fight, and a fight's odds are capped by the
+kind of fight, not just by his skill.
+
+**Big battles are scenes, not a tactics layer.** The battle is authored; his part in it is a
+handful of fights and choices. He never moves units on a map.
+
+## 8. Growth: skills, rank, fame
+
+**Skills** (about 12, plus languages). Each must change an outcome, or it is cut (the inert
+check):
+- the five styles
+- fieldcraft (scouting, tracking, moving unseen)
+- swimming (river crossings, which mattered in 43)
+- engineering (bridges, siege works, camps)
+- medicine (keeping a mate alive)
+- letters (reading and writing; opens clerk and staff postings)
+- command (leading men; the rank path)
+- presence (talking to officers, chiefs, crowds)
+
+**Languages:** Latin for everyone, then Greek, Celtic (Gaulish and British), Germanic and
+Aramaic. Three levels: phrases, speaks, passes for a local. Learned by being posted where it
+is spoken, faster with a teacher (a mate, his woman, a prisoner). Each level opens choices:
+interrogation, passing as a local, reading a letter not meant for him.
+
+**Rank:** miles, immunis (exempt from fatigues as a specialist), tesserarius, optio,
+centurion. Primus pilus (the legion's senior centurion) is rare and carries equestrian rank on
+retirement. Promotion is earned, bought or granted by a patron, and each route has a cost.
+
+**Fame: the section's name, in tiers.** Each tier changes who calls on them:
+
+| Tier | Known to | Brings |
+|---|---|---|
+| 1 | The century | Better duties; the centurion's eye |
+| 2 | The cohort and the legion | Detached duties; envy |
+| 3 | A legate or governor | Missions abroad (chapters 2–5) |
+| 4 | The army; Corbulo's men | Inserted into other units to build them up; secret objectives |
+| 5 | The emperor's household and the claimants | Chapter 7: the section is worth buying |
+
+## 9. Money, land, family and the equestrian order
+
+- **Income:** pay, minus deductions for food and kit; donatives (new emperors paid them);
+  plunder; gifts from patrons; side trade on postings.
+- **Spending:** better kit; buying exemptions from fatigues (centurions sold them); bribes for
+  postings; his woman and children; land; the census.
+- **Savings** are banked with the standard-bearer, as real soldiers' savings were. If the
+  standard is lost, so is the money.
+- **Family.** Soldiers could not legally marry. A woman and children are an unofficial
+  household outside the fort, and a thread with real stakes: a posting abroad can leave them
+  behind, money keeps them or fails to, danger can reach them (Camulodunum in 60), and a
+  child born in 45 is grown by 69. One or more women over the career, as the player chooses.
+- **The equestrian order** has two honest routes: rank (primus pilus, rare) or wealth plus a
+  patron. A legionary's pay alone never reaches the census. Plunder, patronage and trade can.
+  The wealth route should feel like buying in and should cost standing with the men.
+- **Land** comes on discharge (land or a cash payment), or earlier by purchase. Land is where
+  a surviving career ends well.
+
+## 10. The ways to lose
+
+1. **Killed.** Death ends the run. The record stands: rank, decorations, what the section
+   remembers. Reloads are free (decided 2026-12-08): any save can be loaded, and loading
+   gives new luck.
+2. **Broken or crippled.** Wounds end his service: discharged unfit, with less than he earned.
+3. **Disgraced.** Dishonourable discharge, the beating for sleeping on watch, or execution
+   for backing the losing master at the wrong moment (Messalina in 48, Corbulo in 67, any
+   claimant in 69).
+
+## 11. The way to win: the end of 69
+
+**History is the default; the section can change it.** In chapter 7 the section serves one of
+three candidates, and can change sides while there is time:
+
+| Candidate | History | What the section can do |
+|---|---|---|
+| **Otho** | Emperor in January 69; his army beaten at Bedriacum in April; he killed himself. The Fourteenth was his, and claimed it was never beaten | With enough built up, turn Bedriacum or what follows it: Otho holds the throne |
+| **Vespasian** | Proclaimed in the East in July; his Danube legions took Italy and Rome by December. History's winner | Put him there sooner or at less cost, with a personal part at the deciding moment |
+| **The patron** | The original officer, a young tribune in 43, risen with the section to command legions by 69 | With enough built up, the patron's own bid succeeds. The furthest from history and the hardest road |
+
+**"Enough impact"** is built over the whole career, not bought in chapter 7: the section's fame
+tier, the lads still alive, contacts made on the missions (a Judaean contact, Corbulo's men,
+the Danube legions), favour with the right men, and his own rank and choices in chapter 7.
+Below the threshold, history holds: the candidate who won in 69 wins. The exact threshold is a
+measured number (section 14) set in the chapter 7 frame.
+
+**"Personally"** (decided 2026-12-08): he is the man at the candidate's side at the deciding
+moment. He carries the message that turns a legion, opens a gate, or arrests or kills a
+rival. He does not claim the throne himself.
+
+The run is graded at the end of 69 (or earlier, at death or discharge) on:
+- whether his candidate holds the throne, and what part he played
+- whether he is alive, and in what state
+- rank and decorations
+- the lads still alive
+- his household
+- wealth, land and equestrian status
+- contacts and favour
+
+The best endings combine several of these. No single route (all fame, all money, all safety)
+grades best alone.
+
+## 12. Backgrounds (character creation)
+
+Legionaries had to be citizens. Four backgrounds (accepted 2026-12-08), each with a starting
+language and a hometown skill. To be checked against the Fourteenth's recruiting grounds:
+
+| Background | Starts with | Opens |
+|---|---|---|
+| Farmer's son, northern Italy | Endurance; beasts and carts | Supply and engineering postings |
+| Townsman, southern Gaul | Gaulish phrases; letters | Clerk and staff postings; Celtic faster |
+| Camp-born, son of a veteran on the Rhine | Germanic phrases; early weapons | Legion drill faster; an old soldier's name opens doors |
+| Freedman's son, Rome | Street Greek; knife and fists | The Rome posting (48); close work |
+
+As in In the Trenches, a background sets where a skill starts and how fast it grows. It never
+stands in for the skill.
+
+## 13. What carries over, and what does not
+
+| From | Carries over |
+|---|---|
+| Knight of Adalia | The story engine (game-narrative), chapter structure with time jumps, the life arc, the house voice |
+| In the Trenches | Decks of written situations for duties and missions; the section of named men, two or three written in full and the rest generated; the Soldier tab; the sweetheart thread, widened to a household; the glossary of period words |
+| Vikingr | Combat legibility: what a move does and costs, reads by experience, chance moves numbers; the art pipeline from photo to pixel scene (`Vikingr/tools/art.ts`, `docs/ART.md`), with its own master palette for Rome |
+| Imperator | Research for 68–69: provinces, legions, the claimants' timeline |
+
+Does not carry over: Vikingr's shield-wall team layer; Imperator's strategic map; any
+tactics layer where the player moves units; In the Trenches' save dice (reloads are free here).
+
+Platform as every workshop game: phone first, installable, offline, turn-based, no accounts.
+Shape C (Vite + Preact + TS strict + YAML) with game-narrative.
+
+## 14. Kill gate (Stage 2)
+
+A numbers-only model of the career, with no prose and no UI, in `prototypes/`: seasons,
+fights by kind, wounds, the section, fame, money, the household, the chapter structure with
+generic missions, and chapter 7's impact threshold. About 200 seeds per policy, from each
+background. The model plays each run straight, with no reloads: reloading makes the game
+easier than the tables say.
+
+| Policy | Fights in | Covers the lads | Takes missions | Money |
+|---|---|---|---|---|
+| Specialist | One style only | Sometimes | All offered | Spends |
+| Generalist | Spreads training over three styles | Sometimes | All offered | Spends |
+| Mates first | Any | Always | All offered | Spends |
+| Lone blade | Best style | Never | All offered | Spends |
+| Climber | Best style | When it earns favour | Seeks the most dangerous | Bribes for postings |
+| Quiet man | Any | Sometimes | Declines the extras | Saves |
+| Moneymaker | Any | Sometimes | Takes the paying ones | Trades and saves |
+
+Targets (set easier, 2026-12-08: a story RPG where deaths are rarer and wounds and losses do
+the hurting):
+
+| Measure | Target |
+|---|---|
+| Specialist vs generalist | Each best on some kinds of fight; neither best overall |
+| Covering the lads | Costs him measurably (wounds, deaths) and pays measurably (lads alive, the section's skill and loyalty); neither *always* nor *never* is best |
+| Fame curve | Tier 3 not before about 47; tier 4 for strong play by about 58; tier 5 only in chapter 7 |
+| Alive at the end of 69, best policy | 60–80% |
+| Alive at the end of 69, lone blade | Clearly lower than mates first |
+| Half or more of the written lads alive at the end, best policy | 30–50% (losses do the hurting) |
+| Centurion by 69 | 25–40% of strong runs |
+| Equestrian by 69 | 5–15% of runs; reachable by rank and by wealth |
+| Changing history (Otho or the patron holds the throne) | Reachable by strong play, about 15–30% of its runs; under 5% for weak play; the patron's road the rarer of the two |
+| Every background | Best somewhere; none best on both survival and grade |
+
+## 15. To check against sources before writing
+
+- The Fourteenth in 43, and its base before the invasion; the troops' refusal to sail.
+- The Medway and Thames battles; who crossed where; the role of swimming auxiliaries.
+- The Fourteenth's movements 47–60; whether detached men served abroad (the missions are
+  fiction inside history, but the dates must hold).
+- Corbulo and Gannascus (47); the fall of Messalina (48); the Bosporan war and the Roman
+  cohorts (about 45–49); the Chatti raid and the freed survivors of Varus's legions (50);
+  Gorneae and Radamistus (51); Cumanus and Felix in Judaea; Corbulo's Armenian campaigns
+  (58–59); Corbulo's death (67).
+- The Fourteenth at Mona and the battle against Boudica (60 or 61); *Martia Victrix*.
+- The Fourteenth leaving Britain (about 66); its part in 69 (Otho, Bedriacum, sent back to
+  Britain, then the Rhine); the Danube legions' march for Vespasian.
+- Legionary pay and deductions under Claudius; discharge terms and length of service; the
+  equestrian census; the primus pilus's promotion to equestrian rank; soldiers' savings with
+  the standards; the marriage ban and soldiers' unofficial families; centurions selling
+  exemptions.
+- The Fourteenth's recruiting grounds (for the backgrounds).
+
+## 16. Open questions for the author
+
+All nine questions from the first draft are answered (Decisions, above). One remains:
+
+**Approve the spec as a whole**, which opens the kill gate.
+
+To be settled in later frames, not now: the original patron's name and career; the exact
+impact threshold for changing history (measured at the kill gate, set in the chapter 7
+frame); the final eight postings after the history check.
