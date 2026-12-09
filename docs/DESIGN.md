@@ -571,10 +571,53 @@ over the stills:
 
 Reduced motion is respected.
 
-**Palette (proposal, settled at calibration): "Martia".** Madder red (tunics, shields),
-bronze, iron grey, ochre, olive, limestone, a cold Channel grey-green for Britain, and the
-warmer dust and stone of the East for the mission chapters. It must not look like Vikingr's
-Runestone, Knight of Adalia's brown and burgundy, or In the Trenches' Field Service khaki.
+**The screens: "Caeruleum"** (decided 2026-12-09, built in `src/ui/styles.css`). This replaces
+the "Martia" proposal, which led with madder red. Nearly every sibling game also leads with red:
+Imperator #C8102E, Middle Sea's vermilion #B8432F, Vikingr's rune red #b3352a, Knight of
+Adalia's #7a2e1d, and this game's own first screens #8e2a1e. Caeruleum leads with Egyptian
+blue, the pigment the Romans made rather than dug.
+
+| Token | Hex | Use |
+|---|---|---|
+| marble | #ECEBE6 | the ground (Luna marble) |
+| slab | #F8F7F3 | cards and buttons |
+| vein | #D3D0C7 | rules and borders |
+| ink | #1C1F23 | text (carbon ink) |
+| ink-2 | #5B6169 | quiet text |
+| caeruleum | #1F5F86 | identity: the primary button, the active tab, the card rule, the icon field |
+| aes (bronze) | #84622E | ornament: numerals, heading rules, the tablet's ears |
+| minium (red lead) | #B23A22 | interpuncts and alarms only |
+| verdigris | #3B7D6E | good news |
+
+What is borrowed from Borrowed Crowns (Middle Sea) is its method, not its look. The method:
+- one material for the whole screen
+- colours named for period pigments, and used sparingly
+- small capitals over a serif
+- thin ruled ledgers with dotted rows
+- a little motion, with reduced motion respected
+
+The accents are period ones:
+- a tabula ansata, the dovetailed inscription tablet, on the title and the icon
+- interpuncts between words (LEG·XIIII·GEMINA)
+- inscriptional capitals: Marcellus and Marcellus SC
+- Roman numerals before the choices
+
+Prose is set in Spectral. The fonts are self-hosted, so they work offline.
+
+The motion:
+- each scene, page and tab rises 8px and fades in over 0.26 s
+- the active tab's bar slides in
+- hover is used only on devices that hover; a tapped phone button keeps `:hover` and showed the wrong tab colour
+
+**The pixel-art master palette (settled at calibration)** must sit inside Caeruleum. The rules:
+- Egyptian blue and bronze carry the period colour
+- marble and limestone are the light
+- iron grey, ochre, olive and a cold Channel grey-green for Britain
+- the warmer dust and stone of the East for the mission chapters
+- madder red is kept to tunics and shields, small in the frame
+
+It must not look like Vikingr's Runestone, Knight of Adalia's brown and burgundy, or In the
+Trenches' Field Service khaki.
 
 **Sources.** There are no photographs of the period:
 - photographs of the real places (the Medway, Mona, Artaxata's plain) and of museum objects,

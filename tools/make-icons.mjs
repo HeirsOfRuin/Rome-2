@@ -13,7 +13,7 @@ import { launch } from './browser.mjs';
 
 const SRC = process.argv[2] || 'public/icons/icon.svg';
 const OUT = process.argv[3] || 'public/icons';
-const BG = '#8e2a1e';
+const BG = '#1F5F86'; // Egyptian blue: the field of the icon (DESIGN 11, Caeruleum)
 const svg = await readFile(SRC, 'utf8');
 await mkdir(OUT, { recursive: true });
 
