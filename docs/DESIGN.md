@@ -4,11 +4,12 @@ Stage 3 of the game-building workflow: the Phase 0 proposal. It covers the stack
 architecture, state, the content schema, saves, instruments, screens, the look, scope and the
 build plan.
 
-Status: **draft, for the author's approval** (2026-12-08). It builds on `SPEC.md`, which says
-what the game is and records every decision in the author's words, and on `KILLGATE.md`, the
-numbers model the rules below come from. Where this page and the SPEC disagree, the SPEC wins
-and this page is wrong. The questions at the end (§14) need the author's answer before
-Phase 1.
+Status: **approved** (2026-12-09): "Yes I agree with your recommendations." The author set
+the prose budget at 400,000–450,000 words, with branching ways through the missions and
+story threads off the main line (§7). It builds on `SPEC.md`, which says what the game is
+and records every decision in the author's words, and on `KILLGATE.md`, the numbers model
+the rules below come from. Where this page and the SPEC disagree, the SPEC wins and this
+page is wrong.
 
 ## 0. Decisions already made
 
@@ -25,6 +26,8 @@ From the SPEC's dated table. Not reopened here.
 | 2026-12-08 | Pixel scenes from sources, as Vikingr and In the Trenches |
 | 2026-12-08 | **Story mode first**: a trained man wins about 75–80% of the fights he is made for. Hardcore mode later (success 50% or less, no saves) |
 | 2026-12-08 | The kill gate's answers: fights change kind halfway; always covering may tie selective covering; equestrian about 5%; the fame burden kept and shown on the posting screen; spear and horse are specialist roads and their postings say so |
+| 2026-12-09 | This design approved, with its five recommendations: the Gaul slice, the spine first, the reader bot, bands for 69, the save slots |
+| 2026-12-09 | Prose budget 400,000–450,000 words, with several ways through each mission and story threads off the main line, opened by contacts, the household, the section and the patrons |
 
 ## 1. Pillars
 
@@ -258,10 +261,15 @@ these for each:
 - **the fame burden**, in a line of its own: "Your name reached the governor. They will send
   you where the enemy is best: harder fights than a section without a name would see."
 
-The real objective is revealed inside the mission. It is scored from his styles, skills,
-languages and the section (`objectiveScore()`). A met objective brings fame, favour and the
-contact for 69; a failed one costs favour, and in Rome (48) and Gorneae (51) it can disgrace
-him.
+The real objective is revealed inside the mission. **It can be reached three ways** (§7.2):
+- by force
+- by craft (languages, fieldcraft, letters)
+- through people (a contact, the patron, a lad's own link)
+
+Each way is scored from the styles, skills, languages, contacts and lads it reads
+(`objectiveScore(s, id, way)`, an extension of the kill gate's single score). A met objective
+brings fame, favour and the contact for 69. A failed one costs favour, and in Rome (48) and
+Gorneae (51) it can disgrace him.
 
 ### 6.5 Winter
 
@@ -318,25 +326,85 @@ Each ending has its own text and the record screen.
 
 ### 7.1 What is authored
 
-| Content | Count | Words (estimate) |
+**Budget: 400,000–450,000 words** (the author, 2026-12-09). It is planned at about 420,000,
+which leaves the top of the range for what playtesting asks for. That is the same order as
+Knight of Adalia's target (400,000–500,000), and three and a half times In the Trenches.
+
+**The main line** (every run, or one of its roads):
+
+| Content | Count | Words |
 |---|---|---|
-| Prologue, per background | 4 | 12,000 |
-| Chapter 1, Britannia (shared) | The landings, the Medway, the Thames, Camulodunum, the push west, the detachment | 18,000 |
-| Postings | 8 × about 8,000 | 64,000 |
-| Chapter 6, the revolt | Rumours, the return, Mona, the march, the battle | 15,000 |
-| The 53–55 skip and the interlude | 2 | 6,000 |
-| Chapter 7 | A shared opening plus three roads | 28,000 |
-| Key fights, written by exchange | About 25 × 600 | 15,000 |
-| Fight fragments | 5 kinds × 5 styles × 4 moves × 3 outcomes, about 300 × 25 | 7,500 |
-| Season duties (a deck, by place and year) | About 100 | 15,000 |
-| Winter, the lads' arcs, the household, patrons, contacts | | 25,000 |
-| Endings | About 30 | 9,000 |
-| **Total** | | **about 215,000** |
+| Prologue, per background | 4 × 5,000 | 20,000 |
+| Chapter 1, Britannia (shared) | The landings, the Medway, the Thames, Camulodunum, the push west, the detachment | 28,000 |
+| Postings | 8 × 16,000: the frame 5,000, three ways 3,000 each, the climax and aftermath 2,000 | 128,000 |
+| Chapter 6, the revolt | Rumours, the return, Mona, the march, the battle | 24,000 |
+| The 53–55 skip and the interlude | 2 | 8,000 |
+| Chapter 7 | A shared opening 8,000, three roads × 14,000, changing sides 4,000 | 54,000 |
+| Key fights, written by exchange | About 30 × 600 | 18,000 |
+| Fight fragments | 5 kinds × 5 styles × 4 moves × 3 outcomes, with variants | 10,000 |
+| Season duties (a deck, by place and year) | About 120 | 15,000 |
+| Endings | About 36 | 12,500 |
+| **Main line** | | **about 318,000** |
 
-That is nearly twice In the Trenches and about 60% of Knight of Adalia's target. The prose,
-not the code, is the budget (§12).
+**The threads** (opened by what he builds; §7.2):
 
-### 7.2 Schema additions (on the engine's scene format)
+| Thread | Count | Words |
+|---|---|---|
+| Contacts | 8 contacts × 5 scenes, from first meeting to 69 | 24,000 |
+| The household | 3 women he may take up with, 5 scenes each; the children, from birth to grown | 26,000 |
+| The section | 3 written lads × 8 scenes; bond scenes for the generated lads (about 40) | 28,000 |
+| The patrons | The original patron, Corbulo, a rival patron: 6 scenes each | 14,000 |
+| Winter scenes not in a thread | | 10,000 |
+| **Threads** | | **about 102,000** |
+
+**Total: about 420,000.**
+
+**What one run reads.** A run sees one background, four postings each by one way, one road in
+69, and the threads it opened. That is about 150,000–180,000 words, a long novel, and less
+than half of what is written. The rest is the second, third and fourth lives.
+
+### 7.2 Branching: branch and bottleneck
+
+The author's words: "a few branching ways plays can achieve missions and off branch story
+options depending on contacts, woman/child choices, section relationship building, patron
+relationship building". Two kinds of branch, each with one rule that keeps the writing
+finite:
+
+**1. Ways through a mission.** Each posting's objective can be reached three ways (§6.4):
+- by force
+- by craft
+- through people
+
+The way is chosen inside the mission, from the ways he can take. A way he cannot take says
+why: "You have no one in Jerusalem who would open a door."
+- **The rule:** every way rejoins at the posting's climax. What differs afterwards lives in
+  state (fame, favour, a contact made or burned, a lad's bond, a flag), not in parallel text
+  for the rest of the game.
+- **The measurement:** each way must be best for some builds and some section, never best
+  for all (`npm run choices`). A way that is best for every build is cut or retuned.
+
+**2. Threads off the main line.** Short arcs of 4 to 8 scenes, opened by what he has built:
+
+| Thread | Opened by | Pays off in |
+|---|---|---|
+| Contacts | Meeting a man on a posting and keeping him (a met objective, a favour, a winter letter) | A way through a later mission; impact in 69; a rescue from disgrace |
+| The household | Taking up with a woman (three possible over the career, in Britain, on the Rhine and in the East); the children he has with her | Winters; Camulodunum in 60; a grown son or daughter in 69 |
+| The section | Bond with a lad at 2 or more; his own want or grudge | A lad's own way through a mission; who stands with him in 69; who lives |
+| The patrons | Favour with the original patron, Corbulo or a rival | The posting offers; protection from envy; the patron's road in 69 |
+
+- **The rule:** a thread's scenes queue in winters and quiet seasons (the engine's queued
+  events), never in the middle of a mission's climax. A thread never branches more than two
+  deep. Its ending is one of a few states the main line reads (alive, estranged, dead,
+  owed).
+- **The measurement:** a reach report. Over the bot's runs, every thread scene must be
+  reached by some policy, and no thread can be reached by all of them. A scene no policy
+  reaches is a dead branch, and the validator fails it.
+
+**These change the numbers, so they are built after the port.** Phase 1 reproduces the kill
+gate exactly first. The ways and the threads' effects then go into the career layer through
+a frame (`FRAME-ways-and-threads.md`), and the gate is re-run against the SPEC targets.
+
+### 7.3 Schema additions (on the engine's scene format)
 
 The engine's scenes, choices, checks and effects, plus the game's own effects and fields. A
 key fight:
@@ -380,7 +448,25 @@ Game paths:
 
 Every flag set is read by something later, or it is listed as flavour in its frame.
 
-### 7.3 Continuity
+A way through a mission, and a thread scene:
+
+```yaml
+- id: cumanus_way_people
+  chapter: c4_cumanus
+  way: people                       # objectiveScore(s, 'cumanus', 'people')
+  requires: "career.contact.judaea >= 1 or friend.lang.aramaic >= 2"
+  locked_text: You know no one in the Temple courts who would talk to a soldier.
+  text: ...
+  next: cumanus_climax              # every way rejoins here
+
+- id: thread_wife_britain_3
+  thread: { id: wife_britain, step: 3 }
+  queue: winter                     # never inside a mission's climax
+  requires: "career.household.wife_britain.alive and career.posted_abroad"
+  text: ...
+```
+
+### 7.4 Continuity
 
 `content/continuity.yaml` from day one. It holds that:
 - the dead are never named alive
@@ -389,6 +475,8 @@ Every flag set is read by something later, or it is listed as flavour in its fra
 - *Martia Victrix* is never named before 61
 - Corbulo is alive until 67
 - the children's ages come from their birth season
+- a woman he left, or who left him, is not spoken of as his
+- a contact burned on one posting does not greet him warmly on the next
 
 `continuity --strict` and `scan --strict` run in `npm run check`.
 
@@ -416,7 +504,8 @@ Every flag set is read by something later, or it is listed as flavour in its fra
 | `npm run bot` | Do the seven kill-gate policies play every background to an ending? | Progress every season; no softlock; every ending reachable |
 | `sim/adapter.js` + game-measure (`npm run gate`) | The KILLGATE tables from the real engine | **Identical** to the prototype on the same seeds before it is retired (In the Trenches did it) |
 | Reader bot | How far a careful player beats the measured floor | Story mode's 75–80% still holds for a player who reads well, or the gap is reported |
-| `npm run choices`, `styles`, `skills` | Every move, winter action and posting best somewhere; no style, skill or language inert | Same claims as the kill gate |
+| `npm run choices`, `styles`, `skills` | Every move, winter action, posting and way through a mission best somewhere; no style, skill or language inert | Same claims as the kill gate |
+| Reach report | Is every thread scene reached by some play, and no thread by all? | No dead branch; no thread every run takes |
 | Render scan, continuity, style lint, choice audit | Leaked tokens; the dead speaking; banned phrases; hollow choices | Clean (`--strict`) |
 | Smoke test at 390 px | Does every screen render on a phone? | No overflow; screenshots looked at |
 | Save fixtures | Does an old save still load and play? | Every shipped version |
@@ -485,16 +574,23 @@ Reenactors' photographs need their permission, so they are left out unless it is
 
 ## 12. Scope and risks
 
-1. **Prose is the budget: about 215,000 words**, the second-largest workshop game. It is
-   contained by:
+1. **Prose is the budget: 400,000–450,000 words**, planned at 420,000 (§7.1). It is the
+   joint-largest workshop game, with Knight of Adalia. It is contained by:
    - shared chapters 1, 6 and 7
-   - fight fragments instead of written fights, except about 25 key ones
+   - branch and bottleneck: ways rejoin at the climax, threads end in a few states (§7.2)
+   - fight fragments instead of written fights, except about 30 key ones
    - the season-duty deck
    - generated lads beside the three written ones
 
    **The pushback:** build the *spine* first (§13), one posting per mission chapter, so the
    game is playable end to end before the second postings are written. A half-built game is
-   then a shorter game, not a broken one.
+   then a shorter game, not a broken one. Threads are written chapter by chapter alongside
+   the spine, so a thread is never half-written across the whole game.
+
+   **The branch risk.** Every branch multiplies continuity checks. A woman, a child, eight
+   contacts, seven lads and three patrons are each alive or not, near or not, owed or not.
+   The validator, the continuity rules and the reach report run in every check from the
+   first thread, and a thread is not done until all three are clean.
 2. **The fight prose is the hardest writing.** Fragments are the risk: 300 short pieces that
    must not repeat to the ear over 26 years. Calibration (Phase 2) writes one key fight and
    one kind's fragments in full before any more are written.
@@ -525,6 +621,8 @@ Reenactors' photographs need their permission, so they are left out unless it is
   the seven policies as the bot; the reader bot.
 - `sim/adapter.js`; the gate, choices, styles and skills configs.
 - Saves: slots, `reseed`, the save code, the first fixture.
+- After the gate matches: `FRAME-ways-and-threads.md` for the author, then the three ways
+  and the threads' effects in the career layer, measured (§7.2).
 
 **Exit:**
 - `npm run gate` reproduces `KILLGATE.md`'s 5,600-run matrix identically on the same seeds
@@ -548,16 +646,20 @@ of choices in a fight.
 - **Why the Gaul:** he is the weakest background in the kill gate (59.2% alive, grade 53.4,
   pooled), so building him first forces his strength to be found. In the Trenches did the
   same with its mill town.
-- The three written lads; the household thread begun; all five kinds of fight met at least
-  once.
+- The three written lads; all five kinds of fight met at least once.
+- The first threads, at full depth: the first woman (Britain), each written lad's first two
+  scenes, the patron's first scenes, and one contact made in Britain.
+- About 45,000–50,000 words, the slice's share of the budget.
 
 **Exit:** the author plays it and wants chapter 2; the bot runs 2,000 slices with no
-softlocks; the backgrounds and the generalist re-measured.
+softlocks; the reach report is clean; the backgrounds and the generalist re-measured.
 
 ### Phase 4 onward: the breadth loop
-1. **The spine.** One posting per chapter in 2–5, then chapter 6, the interlude and
-   chapter 7's three roads. The game is playable from 42 to 69.
-2. **The second postings**, then the other three backgrounds' prologues.
+1. **The spine.** One posting per chapter in 2–5 (all three ways), then chapter 6, the
+   interlude and chapter 7's three roads, with each chapter's thread scenes. The game is
+   playable from 42 to 69.
+2. **The second postings**, then the other three backgrounds' prologues, then the threads
+   the spine left thin.
 
 Each goes through frame, approve, build, measure, playtest. `FRAME-sixtynine.md` fixes the
 patron, the thresholds and the side-switching before chapter 7 is written.
@@ -572,22 +674,17 @@ game-release: the itch kit and the Pages link.
 
 ## 14. Open questions for the author
 
-Each has a recommendation. Answer "yes to all" or change any.
+None. The five recommendations were approved on 2026-12-09:
+1. The slice is the townsman from southern Gaul, 42–47.
+2. The spine first.
+3. A reader bot measures how much a careful player beats the floor; if it is past 80%, the
+   reads are weakened, not the enemy.
+4. 69 shown as bands, not numbers.
+5. An autosave each season and before each key fight, three manual slots, new luck on load.
 
-1. **The slice is the townsman from southern Gaul, 42–47.** He is the weakest background
-   pooled. The alternatives are the camp-born son, the strongest, which is easiest to make
-   feel good, or the farmer, the most typical recruit. *Recommended: the Gaul.*
-2. **The spine first:** one posting per mission chapter, playable to 69, before the second
-   postings are written. *Recommended: yes.* The alternative writes each chapter's pair
-   together, which gives richer chapters sooner but no ending for months.
-3. **The read words and the reader bot.** A careful player uses "likely" and "one of two"
-   better than the kill gate's bot does, so story mode may play easier than 75–80%.
-   *Recommended:* measure it with a reader bot in Phase 1. If a careful player wins more than
-   80%, weaken the reads (more "one of two", fewer "sure"), not the enemy. The fights stay
-   readable, and their difficulty lives in what he can see.
-4. **69 shown as bands, not numbers.** The Contacts tab shows each part of the section's
-   impact in words, and a band for each candidate ("not yet enough to turn a battle"), never
-   the threshold. *Recommended: bands.* Exact numbers would turn the end of a life into a
-   checklist.
-5. **Saves:** an autosave every season and before every key fight, plus three manual slots;
-   loading gives new luck. *Recommended: yes.*
+To be settled in frames, not here:
+- the three ways for each posting
+- the three women and the children
+- the eight contacts
+- the rival patron
+- the original patron's name and career (`FRAME-sixtynine.md`)

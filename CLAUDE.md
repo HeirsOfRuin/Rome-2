@@ -2,7 +2,8 @@
 
 - Read `docs/SPEC.md` first in every new session (the design and every decision in the
   author's words), then `docs/KILLGATE.md` (what the numbers model showed), then
-  `docs/DESIGN.md` (the Phase 0 proposal; approved once its status line says so). Do not
+  `docs/DESIGN.md` (approved 2026-12-09: the architecture, the branching rules, the
+  build plan). Do not
   re-derive any of it from chat.
 - Built with the HeirsOfRuin game-building skills (`Game-Workshop/skills/`). Read
   `game-building/SKILL.md` before writing game logic. Follow its stages and gates; skipping

@@ -13,8 +13,8 @@ recorded below. Kill gate: **passed (2026-12-08)**: round 1 raised seven issues,
 answered them the same day, and round 2 built the answers in and closed five; two stay open
 for Phase 1 (`docs/KILLGATE.md`). The game is tuned as **story mode**; a hardcore mode comes
 later. This is Stage 1 of the game-building workflow
-(`Game-Workshop/skills/game-building/SKILL.md`). Next: Phase 0, the design document
-(`docs/DESIGN.md`), for the author's approval. History in this spec is from memory until it
+(`Game-Workshop/skills/game-building/SKILL.md`). Design approved 2026-12-09 (`docs/DESIGN.md`);
+next: Phase 1, the engine and instruments. History in this spec is from memory until it
 is checked. Every claim to check is listed in section 15.
 
 ---
@@ -46,6 +46,8 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-08 | Kill gate 5: accept equestrian by 69 at about 5% | "Sure" |
 | 2026-12-08 | Kill gate 6: keep the fame burden (fame brings harder postings and harder enemies) and show it on the posting screen | "Yes, because fame comes with glory! And hard work that doesn tlet you rest lol." |
 | 2026-12-08 | Kill gate 7: spear and horse stay specialist roads; the postings that need them say so | "Yes." |
+| 2026-12-09 | The design (`docs/DESIGN.md`) approved with its five recommendations: the slice is the townsman from southern Gaul, 42–47; the spine first; a reader bot; 69 shown as bands; autosaves and three slots | "Yes I agree with your recommendations." |
+| 2026-12-09 | Prose budget 400,000–450,000 words for the whole game. Several ways to achieve each mission, and story threads off the main line opened by contacts, the woman and children, the section and the patrons | "But I want the budget for the prose to be between 400k and 450k words for the entire game. With a few branching ways plays can achieve missions and off branch story options depending on contacts, woman/child choices, section relationship building, patron relationship building, etc." |
 
 ---
 
@@ -124,6 +126,11 @@ the final eight are fixed after the history is checked.
 | 3 | 49–50 | **The Bosporus, about 49.** A few Roman cohorts sent to put a client king on his throne against his brother. Inserted into a small force far from home to stiffen an allied army: the first "build them up" mission | **Upper Germany, 50.** A raid by the Chatti, answered from the Rhine. Among the freed captives were survivors of Varus's legions, held for forty years. A hunt through forest, and men who remember Rome as it was |
 | 4 | 51–52 | **Armenia, 51.** A small Roman garrison in a fortress (Gorneae) is besieged and then betrayed by its own commander's dealing with the usurper Radamistus. Inserted into the garrison with a secret objective | **Judaea, 51–52.** Unrest under the governor Cumanus; Galileans against Samaritans. A secret objective inside a riot-control posting; languages decide it |
 | 5 | 56–59 | **Judaea, under Felix.** The knife-men in the crowds, and the Egyptian prophet. Close work; a contact made here matters in 69 | **Armenia, 58–59.** Corbulo takes Artaxata and Tigranocerta. The section scouts and takes a fortress by a way no one else would try, and becomes known to a man the whole army respects |
+
+**Several ways through each mission** (decided 2026-12-09): each objective can be reached
+by force, by craft or through people (a contact, the patron, a lad), each a written branch
+that rejoins at the mission's climax. Off the main line, story threads open from contacts,
+the household, the section and the patrons (DESIGN §7.2).
 
 Corbulo is a recurring patron for those who serve him (47, 58). Nero forced him to kill
 himself in 67, and his death in the interlude is the emotional hinge before 69 whichever
