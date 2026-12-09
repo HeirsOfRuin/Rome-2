@@ -404,6 +404,33 @@ changes history.
   bribe and the turn each have one side never worse than the policies' own play. Each is a
   trade on fame, rank or 69 rather than grade (`npm run best` lists what each moves).
 
+## Round 4: experience by kind, and what a lost fight costs (2026-12-09)
+
+After the author's first playtest. The design and every number are in
+`FRAME-experience-and-loss.md`.
+- Experience now belongs to the kind of fight: the read and a little strength in it.
+- A lost fight he walks away from costs one thing: trust, fame, a season's wound or kit.
+- Halving the style's learning from fights was tried and taken back. It did not move drill
+  (best in 51% of the generalist's fights either way), and it cost the climber 7 points of
+  survival and the moneymaker 9.
+
+The experience numbers were set so that, with the costs off, survival is within 3 points of
+round 3 for every policy. The costs then take 1.5 to 4.0 points (800 careers a policy, same
+seeds). `out/gate4.txt`:
+
+| Policy | Alive 69, round 3 | Round 4 | Grade, round 3 | Round 4 |
+|---|---|---|---|---|
+| specialist | 72.1±1.6 | 69.8±1.6 | 71.4 | 69.5 |
+| generalist | 68.1±1.6 | 65.6±1.7 | 66.4 | 63.3 |
+| mates | 74.3±1.5 | 70.0±1.6 | 66.7 | 63.2 |
+| loneblade | 70.6±1.6 | 69.3±1.6 | 59.1 | 57.8 |
+| climber | 60.9±1.7 | 52.1±1.8 | 64.4 | 57.4 |
+| quiet | 71.8±1.6 | 66.5±1.7 | 67.3 | 63.2 |
+| moneymaker | 72.0±1.6 | 68.0±1.6 | 74.6 | 70.8 |
+
+The climber's fall (8.8) is larger than on the second seed set (3.8 from the costs, 0.5 from
+experience). Read it as about 4 to 9 and re-measure with the reader bot at calibration.
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

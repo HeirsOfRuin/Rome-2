@@ -4,11 +4,11 @@
 // move, the style to turn to), the player is asked; a bot answers as the model did.
 
 import {
-  STYLES, FIT, FIGHT, DOWN, ENEMY, TURNS, FAME_WIN, FAME, SECTION, TRAIN, BACKGROUNDS, READ,
-  type Kind, type Style,
+  STYLES, FIT, FIGHT, DOWN, ENEMY, TURNS, FAME_WIN, FAME, SECTION, TRAIN, BACKGROUNDS, READ, KINDX, LOSS,
+  type Kind, type Style, type LossCost,
 } from './data';
 import {
-  ask, lvl, off, say, tell, alive, age, sectionStrength, usable, end, addFame, grow, thread,
+  ask, lvl, off, say, tell, purse, alive, age, sectionStrength, usable, end, addFame, grow, thread,
   type Run, type Move, type ReadShown,
 } from './state';
 
@@ -21,9 +21,12 @@ export const TEMPERS: { name: string; w: Record<'press' | 'guard' | 'feint', num
 export const BEATS: Record<'press' | 'guard' | 'feint', 'press' | 'guard' | 'feint'> = { guard: 'press', press: 'feint', feint: 'guard' };
 type Basic = keyof typeof BEATS;
 
+/** His experience of a kind of fight, 0 to KINDX.cap: a point per KINDX.per fights of it. */
+export const kindExp = (s: Run, kind: Kind) => (off(s, 'kindx') ? 0 : Math.min(KINDX.cap, s.kx[kind] / KINDX.per));
+
 export function power(s: Run, st: Style, kind: Kind) {
   const l = lvl(s, st), eff = l <= FIGHT.depthFrom ? l : FIGHT.depthFrom + (l - FIGHT.depthFrom) * FIGHT.depthRate;
-  let p = (1 + eff) * FIT[kind][st];
+  let p = (1 + eff) * FIT[kind][st] + KINDX.power * kindExp(s, kind);
   p -= FIGHT.lastingPower * s.lasting + FIGHT.agePower * Math.max(0, age(s) - 35);
   if (kind === 'line') p += FIGHT.lineSupport * sectionStrength(s);
   return p;
@@ -41,8 +44,7 @@ export function moves(s: Run, st: Style) {
 }
 
 export function readChance(s: Run, st: Style, kind: Kind) {
-  const exp = Math.min(5, s.fights / FIGHT.expPerFights);
-  let p = FIGHT.readBase + FIGHT.readPerExp * exp + (Math.floor(lvl(s, st)) >= 3 ? FIGHT.readStyle3 : 0);
+  let p = FIGHT.readBase + KINDX.read * kindExp(s, kind) + (Math.floor(lvl(s, st)) >= 3 ? FIGHT.readStyle3 : 0);
   if (kind === 'skirmish') p += FIGHT.readFieldcraft * lvl(s, 'fieldcraft');
   p += FIGHT.readBreadth * STYLES.filter((o) => o !== st && lvl(s, o) >= 2).length;
   return Math.min(FIGHT.readCap, p);
@@ -98,9 +100,10 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
   const lads = alive(s);
   const mateAt = (kind === 'line' || kind === 'close') && lads.length && r.chance(FIGHT.mateDanger) ? r.int(N) : -1;
   const endurance = BACKGROUNDS[s.background]!.endurance || 0;
-  let blood = FIGHT.blood + (endurance && r.chance(endurance) ? 1 : 0), breath = FIGHT.breath, footing = 0, usedSpecial = false;
+  // a lost fight's wound stays the season (LOSS), never below the floor
+  let blood = Math.max(LOSS.bloodFloor, FIGHT.blood + (endurance && r.chance(endurance) ? 1 : 0) - s.hurt), breath = FIGHT.breath, footing = 0, usedSpecial = false;
   let result: Result | null = null;
-  s.fights++; s.stats.fought[kind]++;
+  s.fights++; s.stats.fought[kind]++; s.kx[kind]++;
   const trained = FIT[kind][st] === 1 && lvl(s, st) >= 3;
   if (trained) s.stats.trainedFought++;
 
@@ -186,7 +189,21 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
   }
   s.lastFight = { kind, result, style: st }; s.results.push(`${kind}:${result}`);
   if (result === 'down') down(s, kind, danger);
+  if (result === 'lost') lose(s, kind);
   return result;
+}
+
+/** A lost fight he walked away from costs one thing, drawn (FRAME-experience-and-loss): felt,
+ *  never crippling. Its own stream, so the fights' draws are untouched. */
+export function lose(s: Run, kind: Kind) {
+  if (off(s, 'loss')) return;
+  const cost = s.rng.loss.weighted((Object.keys(LOSS.weights) as LossCost[]).map((c) => ({ c, weight: LOSS.weights[c] }))).c;
+  s.stats.losses[cost]++;
+  if (off(s, `loss:${cost}`)) return; // measurement: one cost switched off (the inert check)
+  if (cost === 'trust') { for (const l of alive(s)) l.bond -= LOSS.trust; tell(s, { e: 'loss', cost, n: LOSS.trust }); }
+  else if (cost === 'fame') { const was = s.fame; addFame(s, -FAME_WIN[kind]); tell(s, { e: 'loss', cost, n: was - s.fame }); }
+  else if (cost === 'wound') { s.hurt = Math.min(LOSS.woundMax, s.hurt + 1); tell(s, { e: 'loss', cost, n: s.hurt }); }
+  else { const c = Math.min(s.money, s.rank >= 2 ? LOSS.kitHigh : LOSS.kit); tell(s, { e: 'loss', cost, n: c }); if (c > 0) purse(s, -c, 'kit'); }
 }
 
 /** Going down (DESIGN 6.1): death by kind, unless the lads drag him out; else a lasting wound,

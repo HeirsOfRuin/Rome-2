@@ -4,10 +4,10 @@
 import type { GameState } from './state';
 import { playedOf } from './module';
 import {
-  grade, alive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME,
+  grade, alive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME, KINDS, KINDX, kindExp,
   type Run, type Key, type Need,
 } from './career/index';
-import { KEY_NAMES, CAND_NAMES, CONTACT_NAMES, PLACE_NAMES, WAY_NAMES, warmthWord, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine, DEAD_MARK } from './words';
+import { KEY_NAMES, CAND_NAMES, CONTACT_NAMES, PLACE_NAMES, WAY_NAMES, warmthWord, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine, DEAD_MARK, KIND_NAMES } from './words';
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const REGION = { britain: 'Britain', rhine: 'the Rhine camps', east: 'the East' } as const;
@@ -65,6 +65,10 @@ function soldierOf(s: Run): Block[] {
       ['Decorations', s.decorations ? `${s.decorations}` : 'none yet'],
     ], note: `${burdenLine(s)} ${needLine(s, PROMOTION.needs[s.rank + 1])}` },
     { title: 'Ways of fighting', rows: keys(STYLES), note: 'A style at 2 or more lets you change to it when a fight changes kind.' },
+    { title: 'Fighting experience', rows: KINDS.map((k) => [cap(KIND_NAMES[k]), s.kx[k]
+      ? `${s.stats.fought[k]} fought, ${s.stats.won[k]} won; experience ${kindExp(s, k).toFixed(1)} of ${KINDX.cap}`
+      : 'never fought'] as Row),
+      note: `Experience in a kind of fight sharpens your read of it and your strength in it, whatever you fight with: a point for every ${KINDX.per} fights of the kind.${s.hurt ? ` This season you carry ${s.hurt === 1 ? 'a wound' : 'two wounds'} from a lost fight: ${s.hurt === 1 ? 'one blood' : 'two blood'} fewer in every fight until winter.` : ''}` },
     { title: 'Skills', rows: keys(SKILLS) },
     { title: 'Languages', rows: keys(LANGS) },
   ];
@@ -72,7 +76,7 @@ function soldierOf(s: Run): Block[] {
 
 const MONEY_SHORT: Record<string, string> = {
   pay: 'pay put by', plunder: 'plunder', mission: 'a posting met', missionFailed: "part-pay from a failed posting", upkeep: "the household's keep",
-  court: 'gift to the patron', courtRival: "gift to the patron's rival", tradeUp: 'a venture came back', tradeDown: 'a venture lost', bribe: 'a word bought',
+  court: 'gift to the patron', courtRival: "gift to the patron's rival", tradeUp: 'a venture came back', tradeDown: 'a venture lost', bribe: 'a word bought', kit: 'kit lost in a fight',
 };
 function homeOf(s: Run): Block[] {
   const h = s.household;

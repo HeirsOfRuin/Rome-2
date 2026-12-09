@@ -18,7 +18,8 @@ describe('save contract', () => {
     for (let v = 1; v <= SAVE_VERSION; v++) expect(fixtures).toContain(`v${v}-save.json`);
   });
   // a career begun under earlier rules is refused with its reason (src/game/save.ts); one
-  // under the current rules loads and plays on. v1-rules2: 98 answers in, past a way question.
+  // under the current rules loads and plays on. v1-rules2: 98 answers in, past a way question
+  // (refused since rules 3); v1-rules3: past a way question, at a winter, the lost-fight costs in it.
   for (const f of [...fixtures, ...readdirSync(dir).filter((x) => /^v\d+-rules\d+-save\.json$/.test(x)).sort()]) {
     const raw = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
     if ((raw.state?.career?.rules ?? 1) < RULES) {

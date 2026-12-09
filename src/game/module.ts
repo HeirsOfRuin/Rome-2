@@ -137,14 +137,16 @@ const VARS = [
 
 // Every answer's results are shown under the next scene, prose or none (the author's playtest,
 // 2026-12-09: they went only to the Journal, so lost fights, money and the dead went unseen).
-// Order: the exchanges and the fallen as they fell, the fight's end, the news, then the purse.
+// Order: the exchanges and the fallen as they fell, the fight's end and what losing it cost, the
+// news, then the purse.
 function changesOf(before: Played, after: Played, out: string[]) {
   const told = after.run.told.slice(before.run.told.length);
-  for (const t of told) if (t.e !== 'money') out.push(toldLine(t));
+  for (const t of told) if (t.e !== 'money' && t.e !== 'loss') out.push(toldLine(t));
   for (const r of after.run.results.slice(before.run.results.length)) {
     const [k, res] = r.split(':');
     out.push(fightEndLine(k as keyof typeof KIND_NAMES, res!));
   }
+  for (const t of told) if (t.e === 'loss') out.push(toldLine(t));
   for (const l of after.run.log.slice(before.run.log.length)) if (!l.includes('ENDING')) { const n = newsWord(l); if (n) out.push(n); }
   if (after.run.fameTier > before.run.fameTier) out.push(`The section's name: tier ${after.run.fameTier}.`);
   for (const t of told) if (t.e === 'money') out.push(toldLine(t));

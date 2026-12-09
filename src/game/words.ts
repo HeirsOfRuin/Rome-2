@@ -80,7 +80,7 @@ export const temperLine = (t: string) => `${/^[aeiou]/.test(t) ? 'An' : 'A'} ${t
 /** A number of breaths or wounds as a person counts them: 1½, not 1.5. */
 const half = (v: number) => `${v < 0 ? '−' : ''}${Math.floor(Math.abs(v)) || (Math.abs(v) % 1 ? '' : '0')}${Math.abs(v) % 1 ? '½' : ''}`;
 /** Breath below nothing is spent: the rules keep counting (a guard gives back half), so the number stays. */
-const breathWord = (b: number) => (b > 0 ? `breath ${half(b)}` : `breath spent (${half(b)})`);
+const breathWord = (b: number) => (b > 0 ? `breath ${half(b)}` : b === 0 ? 'breath spent' : `breath spent (${half(b)})`);
 const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
 
 /** Where the fight stands (DESIGN 6.1): footing first, because it decides the fight. */
@@ -112,6 +112,7 @@ const MONEY_WHY: Record<MoneyWhy, string> = {
   pay: "a year's pay, put by", plunder: 'your share of the plunder', mission: "the posting's reward and the patron's gift",
   missionFailed: 'a little from a posting that failed', upkeep: "the household's keep for the year", court: 'a gift for the patron',
   courtRival: "a gift for the patron's rival", trade: '', bribe: 'the price of a word in the right ear',
+  kit: 'kit lost in the fight, stopped from your pay',
 };
 export const money = (v: number) => `${Math.round(v).toLocaleString('en-GB')} sesterces`;
 /** Every sesterce in or out, with why and what is left (the author's playtest: "Money was hard to follow"). */
@@ -127,8 +128,18 @@ export function fallenTold(t: Extract<Told, { e: 'fallen' }>) {
     : 'lost on campaign to a fever, a stray arrow or a river crossing';
   return `${DEAD_MARK} ${t.name} is dead, ${how}.`;
 }
+/** What a lost fight cost him (data.ts LOSS): one thing, said plainly, with how long it lasts. */
+export function lossTold(t: Extract<Told, { e: 'loss' }>) {
+  switch (t.cost) {
+    case 'trust': return 'The lads saw you give ground: every man\'s trust in you falls a little.';
+    case 'fame': return t.n > 0 ? 'Word goes round that you gave ground: the section\'s name suffers.' : 'Word goes round that you gave ground, but the section has no name yet to lose.';
+    case 'wound': return `A cut that will not close before winter: ${t.n >= 2 ? 'two blood' : 'one blood'} fewer in every fight for the rest of the season.`;
+    case 'kit': return t.n > 0 ? 'Your shield was lost in the fight. A new one is stopped from your pay.' : 'Your shield was lost in the fight, and you have nothing to pay for a new one: the quartermaster lets it go this once.';
+  }
+}
 export function toldLine(t: Told) {
   switch (t.e) {
+    case 'loss': return lossTold(t);
     case 'ex': return exTold(t);
     case 'cover': return coverTold(t);
     case 'money': return moneyTold(t);

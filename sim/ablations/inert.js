@@ -3,7 +3,7 @@
 // some end states. Every policy and background pooled, so each is reachable by someone.
 //   npm run inert
 import { STYLES, SKILLS, LANGS } from '../../src/game/career/data';
-const keys = [...STYLES, ...SKILLS, ...LANGS, 'cover', 'rescue', 'fameBurden', 'envy', 'household', 'trade', 'turns'];
+const keys = [...STYLES, ...SKILLS, ...LANGS, 'cover', 'rescue', 'fameBurden', 'envy', 'household', 'trade', 'turns', 'kindx', 'loss'];
 export default {
   runs: 4, by: [], pool: ['policy', 'background', 'focus'], inert: true,
   base: {},

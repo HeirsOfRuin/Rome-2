@@ -9,13 +9,13 @@
 
 import { makeRng, hashString, type Rng } from './rng';
 import { NAMED, NAME_POOL, VOICES } from './names';
-import { LADS, CONTACT, RIVAL, type Lang, type Way } from './data';
+import { LADS, CONTACT, RIVAL, type Lang, type Way, type LossCost } from './data';
 import {
   STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS,
   type Key, type Kind, type Cand, type Style,
 } from './data';
 
-export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home'] as const;
+export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss'] as const;
 /** The model's seven streams; `read`: what the player is shown of a read that is not sure;
  *  `names`: each new man's name and voice. No rule draws from `read` or `names`. */
 export type StreamName = (typeof STREAMS)[number] | 'read' | 'names';
@@ -49,6 +49,8 @@ export interface Stats {
   fought: Record<Kind, number>; won: Record<Kind, number>;
   downs: number; covers: number; coveredBack: number; turned: number; trainedFought: number; trainedWon: number;
   ignored: number; matesLost: number; missions: number; missionsWon: number; deeds: number; extras: number;
+  /** lost fights' costs, by kind of cost (data.ts LOSS) */
+  losses: Record<LossCost, number>;
   tierYear: (number | null)[]; centurionYear: number | null; householdLost: boolean;
 }
 
@@ -81,7 +83,7 @@ export interface Career {
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
 /** Why money moved: every change to the purse goes through purse() with one of these. */
-export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe';
+export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit';
 /** What the player is told beside the rules' log (DESIGN 10): each exchange's result, every
  *  sesterce in or out, every man lost by name. The rules never read it, and the golden set leaves
  *  it out of its hash, so nothing written here can move a number (the author's playtest,
@@ -93,7 +95,9 @@ export type Told =
       saved: string | null; footing: number; blood: number; breath: number; i: number; n: number }
   | { e: 'cover'; name: string; wounded: number }
   | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
-  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign'; kind?: Kind };
+  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign'; kind?: Kind }
+  /** what a lost fight cost him (data.ts LOSS); `n` the amount: bond, fame, blood or sesterces */
+  | { e: 'loss'; cost: LossCost; n: number };
 export interface ReadShown { how: 'sure' | 'likely' | 'two'; moves: Move[] }
 export interface ExchangeState { blood: number; breath: number; footing: number; i: number; n: number }
 
@@ -139,6 +143,10 @@ export interface Run {
    *  reach report reads (DESIGN 7.2) */
   threads: Record<string, number>;
   lasting: number; outNow: boolean; fights: number; chosen: Record<number, string>;
+  /** fights fought in each kind: his experience of it (data.ts KINDX) */
+  kx: Record<Kind, number>;
+  /** blood off each fight for the rest of the season: a lost fight's wound (data.ts LOSS) */
+  hurt: number;
   lads: Lad[];
   household: Household | null; equestrian: 'rank' | 'wealth' | null;
   ending: 'alive' | 'killed' | 'broken' | 'disgraced' | null; endYear: number | null;
@@ -188,7 +196,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
     favour: { patron: B.favour || 0, corbulo: 0, rival: 0 }, money: 0, contacts: [], decorations: 0,
     warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {},
-    lasting: 0, outNow: false, fights: 0, chosen: {},
+    lasting: 0, outNow: false, fights: 0, chosen: {}, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0,
     lads: [],
     household: null, equestrian: null,
     ending: null, endYear: null,
@@ -196,6 +204,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     stats: {
       fought: zero(), won: zero(),
       downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
+      losses: { trust: 0, fame: 0, wound: 0, kit: 0 },
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], told: [], rng: seedStreams(seed),

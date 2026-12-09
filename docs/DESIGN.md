@@ -188,8 +188,10 @@ Each button says what the move does and costs, not what will happen ("Press: dri
 costs breath").
 
 **The read.** Before each exchange he reads the enemy's next move. How well depends on
-experience, his level in the style, fieldcraft in a skirmish and the other styles he knows,
-capped at 65% (story mode). The read is shown in three strengths:
+his experience of this kind of fight, his level in the style, fieldcraft in a skirmish and the
+other styles he knows, capped at 65% (story mode). Experience in a kind also adds a little to
+his strength in it, whatever his style (`FRAME-experience-and-loss.md`, 2026-12-09). The read is
+shown in three strengths:
 
 | Read | Shown as | Means |
 |---|---|---|
@@ -217,6 +219,10 @@ in five. That exchange's screen names him and offers *cover him*:
   A lad with bond 2 or more can take a blow for him.
 
 The choice is the player's every time. There is no setting for it.
+
+**A lost fight** he walks away from costs one thing, drawn: the lads' trust, the section's
+name, a wound that stays the season, or kit stopped from his pay. It is felt, never crippling:
+3 to 4 points of survival over a career (`FRAME-experience-and-loss.md`, 2026-12-09).
 
 **Going down** is not always death. The chance depends on the kind of fight and the danger,
 and it shrinks with each lad near enough to drag him out. A man who survives can still take a
@@ -1027,7 +1033,10 @@ needs no re-run. `tests/playtest.test.ts` holds the reported paths:
 - every coin has its reason and balance
 - across 168 careers, no news line carries a raw id, a broken capital or "undefined"
 
-**Open questions for the author** (not changed; each would move the numbers and needs a frame):
+**Open questions for the author** (both answered the same day and built:
+`FRAME-experience-and-loss.md`. The author: "Fighting experience should play into it", and
+losing should cost "trust lost, fame lost, a wound, or other such penalty like money lost. It
+shouldn't be crippling, but it should have an effect"):
 1. **Drill.** Every man drills to 2 for free, and each fight grows the style he fights in, so
    drill stays "your best here" for a player who does not invest elsewhere. The measured cost
    of drill everywhere is 9 points of survival, mostly in close work. Options:

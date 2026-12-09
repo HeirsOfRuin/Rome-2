@@ -7,7 +7,7 @@
 /** The rules a career was begun under. A save is its answers, replayed: under other rules they
  *  answer other questions, so a career is only continued under the rules it began with
  *  (src/game/save.ts). 1: the kill gate's (Phase 1); 2: the frame of 2026-12-09. */
-export const RULES = 2;
+export const RULES = 3;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -54,9 +54,8 @@ export const FIGHT = {
                        // trained man 0.7-4.6 points of win rate above the kill gate (KILLGATE round 3)
   specialLevel: 3,     // was 4 in the kill gate: it came too late to matter (FRAME-ways-and-threads 4)
   pilum: 0.15,         // the pilum volley before contact: first exchange of a line fight, per spear level (FRAME 4)
-  readBase: 0.30, readPerExp: 0.06, readStyle3: 0.10, readFieldcraft: 0.05, readCap: 0.65,
+  readBase: 0.30, readStyle3: 0.10, readFieldcraft: 0.05, readCap: 0.65, // experience: KINDX
   readBreadth: 0.05,   // per other style at level 2+: he knows how other men fight
-  expPerFights: 8,     // a point of experience per this many fights, up to 5
   mateDanger: 0.40,    // chance a mate is in danger in a line or close fight
   coverHit: 0.5,       // chance covering him costs a wound (two in close work and single combat)
   coverFooting: 1,     // and he gives ground: he turned from his own man
@@ -84,6 +83,24 @@ export const DOWN = {
 // of fight stays a fight (story mode: a trained man wins 75-80% of them; decided 2026-12-08).
 // turn: the chance a fight changes kind halfway (an ambush turns the line into close work);
 // TURNS says into what. He may change style then only to one he knows at level 2 or more.
+/** Experience by kind of fight (FRAME-experience-and-loss): "Fighting experience should play into
+ *  it" (the author, 2026-12-09). A point per `per` fights of the kind, up to `cap`; each point
+ *  adds `read` to his read of that kind and `power` to his strength in it, whatever his style. */
+// Set so that, with a lost fight's costs off, every policy's survival is within 3 points of the
+// rules before (mean 1.7; 800 careers a policy, +-1.7): experience changes who is strong where,
+// not how hard the game is. A point per 6 fights: full experience in a kind after about 30.
+export const KINDX = { per: 6, cap: 5, read: 0.06, power: 0.04 };
+/** What a lost fight costs when he stays on his feet: one, drawn (FRAME-experience-and-loss).
+ *  "It shouldn't be crippling, but it should have an effect" (the author, 2026-12-09).
+ *  trust: bond off every man; fame: a win of the kind undone; wound: blood off each fight for the
+ *  rest of the season (at most woundMax, never below bloodFloor); kit: sesterces from savings,
+ *  kitHigh from tesserarius up. Pay deductions for arms are attested; the sums are tuned. */
+export const LOSS = {
+  weights: { trust: 0.30, fame: 0.25, wound: 0.25, kit: 0.20 },
+  trust: 0.2, woundMax: 2, bloodFloor: 2, kit: 150, kitHigh: 225,
+};
+export type LossCost = keyof typeof LOSS.weights;
+
 export const ENEMY = { base: 1.2, perYear: 0.06, fameBurden: 190, spread: 0.3, match: 0.7, turn: 0.25, breadthLevel: 2 };
 export const TURNS: Record<Kind, Kind> = { line: 'close', single: 'close', close: 'single', skirmish: 'close', mounted: 'skirmish' };
 
@@ -139,6 +156,10 @@ export const HOUSEHOLD = { childPerYear: 0.2, maxChildren: 3, lostIfBroke: 0.25,
   grownBy: 50,          // a child born by then is grown in 69
 };
 
+// fightXp and winXp: what a fight teaches the style he fought in. Halving them with the
+// experience by kind (FRAME-experience-and-loss) was tried and taken back: drill stayed the best
+// style in 51% of the generalist's fights either way, and the climber and moneymaker, who grow
+// drill in the field, lost 7 and 9 points of survival (800 careers each).
 export const TRAIN = { legionDrill: 0.5, legionDrillTo: 2, actions: 2, actionsImmunis: 3, perAction: 0.45, bgMult: 1.3, languageLocal: 0.5, languagePassive: 0.2, fightXp: 0.04, winXp: 0.02,
   commandPerSeason: 0.05, fieldcraftSkirmish: 0.05 };
 

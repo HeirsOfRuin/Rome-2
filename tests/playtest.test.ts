@@ -49,6 +49,21 @@ describe("the author's playtest", () => {
     expect(deaths).toBeGreaterThan(0);
   });
 
+  it('a lost fight he walks away from costs one thing, said under its end (FRAME-experience-and-loss)', () => {
+    let lost = 0;
+    for (const [seed, bg] of [[2, 'gaul'], [8, 'farmer']] as const) {
+      play(seed, 'quiet', bg, (s) => {
+        const ch = view(content, s).outcome?.changes ?? [];
+        ch.forEach((c, i) => {
+          if (!/, lost:/.test(c)) return;
+          lost++;
+          expect(ch[i + 1], c).toMatch(/^(The lads saw you give ground|Word goes round that you gave ground|A cut that will not close|Your shield was lost)/);
+        });
+      });
+    }
+    expect(lost).toBeGreaterThan(5);
+  });
+
   it('the purse: every change has a reason and the balance after it', () => {
     let lines = 0;
     play(5, 'moneymaker', 'camp', (s) => {

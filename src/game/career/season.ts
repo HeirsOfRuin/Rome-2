@@ -64,7 +64,7 @@ export function campaign(s: Run, t: Step) {
   }
   const danger = seg.danger;
   s.lang = seg.lang;
-  s.outNow = false;
+  s.outNow = false; s.hurt = 0; // a new season: last season's wounds have closed
   const r = s.rng.fight;
 
   if (t.deed) {
