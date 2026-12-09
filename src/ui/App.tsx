@@ -4,7 +4,11 @@
 import { useState } from 'preact/hooks';
 import type { ContentBundle } from '../content/schema';
 import { newGame, view, choose, startsOf, type GameState, type SceneView } from '../game/index';
-import { toSave, fromSave, encodeSaveCode, decodeSaveCode, SAVE_KEY } from '../game/save';
+import { sheet, type Block } from '../game/sheet';
+import {
+  toSave, fromSave, encodeSaveCode, decodeSaveCode, SAVE_KEY, AUTO_KEY, SLOT_KEYS,
+  makeSlot, loadSlot, autosaveDue, type Slot,
+} from '../game/save';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 
 function load(content: ContentBundle): GameState | null {
@@ -12,15 +16,48 @@ function load(content: ContentBundle): GameState | null {
   if (!raw) return null;
   try { return fromSave(JSON.parse(raw), content).state; } catch { return null; }
 }
+function readSlot(key: string): Slot | null {
+  const raw = lsGet(key);
+  if (!raw) return null;
+  try { return JSON.parse(raw) as Slot; } catch { return null; }
+}
 const paras = (t: string) => t.trim().split(/\n\s*\n/).map((p) => <p>{p}</p>);
+const blocks = (bs: Block[]) => bs.map((b) => (
+  <section class="block"><h3>{b.title}</h3>
+    <dl>{b.rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+    {b.note && <p class="hint">{b.note}</p>}</section>
+));
+type Tab = 'story' | 'section' | 'soldier' | 'home' | 'journal' | 'menu';
+const TAB_NAMES: Record<Tab, string> = { story: 'Story', section: 'Section', soldier: 'Soldier', home: 'Home', journal: 'Journal', menu: 'Menu' };
 
 export function App({ content }: { content: ContentBundle }) {
   const [state, setState] = useState<GameState | null>(null);
-  const [tab, setTab] = useState<'story' | 'journal' | 'menu'>('story');
+  const [tab, setTab] = useState<Tab>('story');
   const [page, setPage] = useState(0);
   const [note, setNote] = useState<string | null>(null);
-  const commit = (s: GameState | null) => { setState(s); setPage(0); if (s) lsSet(SAVE_KEY, JSON.stringify(toSave(s, content))); };
-  const begin = (start: string) => { commit(newGame(content, { start, seed: (Math.random() * 2 ** 31) >>> 0, name: 'Hal' })); setTab('story'); };
+  const [, setSlotsSeen] = useState(0); // re-render after a slot is written
+  // The live game is written after every choice; the autosave at each season and before each fight.
+  const commit = (s: GameState | null, prev: GameState | null = state) => {
+    setState(s); setPage(0);
+    if (!s) return;
+    lsSet(SAVE_KEY, JSON.stringify(toSave(s, content)));
+    const label = autosaveDue(s, prev, readSlot(AUTO_KEY));
+    if (label) lsSet(AUTO_KEY, JSON.stringify(makeSlot(s, content, label)));
+  };
+  // A save to go back to gives new luck from where it was made (DESIGN 8).
+  const loadFrom = (key: string) => {
+    const slot = readSlot(key);
+    if (!slot) return;
+    try {
+      const out = loadSlot(slot, content);
+      lsSet(key, JSON.stringify(out.slot));
+      commit(out.state, out.state); setTab('story');
+      setNote(`Loaded: ${slot.label}. The luck from here is new.`);
+    } catch (e) { setNote(`That save did not load: ${(e as Error).message}`); }
+  };
+  const slotList = () => [['Autosave', AUTO_KEY] as const, ...SLOT_KEYS.map((k, i) => [`Slot ${i + 1}`, k] as const)]
+    .map(([name, key]) => ({ name, key, slot: readSlot(key) }));
+  const begin = (start: string) => { commit(newGame(content, { start, seed: (Math.random() * 2 ** 31) >>> 0, name: 'Marcus' }), null); setTab('story'); };
 
   if (!state) {
     const saved = load(content);
@@ -31,6 +68,9 @@ export function App({ content }: { content: ContentBundle }) {
         {!STORAGE_OK && <p class="warn">This browser is refusing to store anything for this page, so progress will not be kept. Menu &gt; Save code still works.</p>}
         <div class="stack">
           {saved && <button class="primary" data-act="continue" onClick={() => setState(saved)}>Continue</button>}
+          {slotList().filter((x) => x.slot).map((x) => (
+            <button data-act={`load-${x.key.split('.')[1]}`} onClick={() => loadFrom(x.key)}>Load {x.name.toLowerCase()}<br /><small>{x.slot!.label}</small></button>
+          ))}
           {startsOf(content).map((id, i) => (
             <button class={!saved && i === 0 ? 'primary' : ''} data-act={i === 0 ? 'new' : `new-${id}`} onClick={() => begin(id)}>
               <strong>{content.starts[id]!.label}</strong><br /><small>{content.starts[id]!.summary}</small>
@@ -42,6 +82,7 @@ export function App({ content }: { content: ContentBundle }) {
   }
 
   const v: SceneView = view(content, state);
+  const sh = sheet(state);
   const pages = v.text.split(/^\s*\[break\]\s*$/m).map((t) => t.trim()).filter(Boolean);
   const last = page >= pages.length - 1;
   const act = (id: string) => {
@@ -60,6 +101,7 @@ export function App({ content }: { content: ContentBundle }) {
           {paras(pages[Math.min(page, pages.length - 1)] ?? '')}
           {v.ended
             ? <>{(content.registry.endings[v.ended.ending]?.label ?? 'The end') !== v.title && <h2>{content.registry.endings[v.ended.ending]?.label ?? 'The end'}</h2>}{v.ended.cause && <p>{v.ended.cause}</p>}
+                {sh.record && blocks(sh.record)}
                 <button class="primary" data-act="new" onClick={() => setState(null)}>Play again</button></>
             : !last
               ? <div class="stack"><button data-action="continue" onClick={() => setPage(page + 1)}>Continue ({page + 1} / {pages.length})</button></div>
@@ -74,17 +116,27 @@ export function App({ content }: { content: ContentBundle }) {
                     </button>
                   ))}</div>}
         </>}
+        {tab === 'section' && blocks(sh.section)}
+        {tab === 'soldier' && blocks(sh.soldier)}
+        {tab === 'home' && blocks(sh.home)}
         {tab === 'journal' && <><h2>Journal</h2>{state.journal.length
           ? <ol class="journal">{[...state.journal].reverse().map((j) => <li><strong>{j.sceneTitle ?? j.scene}</strong>: {j.choice}{j.changes.length > 0 && <small> ({j.changes.join(' · ')})</small>}</li>)}</ol>
           : <p class="empty">Empty so far: every choice you make is written here.</p>}</>}
         {tab === 'menu' && <><h2>Menu</h2><div class="stack">
+          {slotList().map((x) => x.key === AUTO_KEY
+            ? <button data-act="load-auto" disabled={!x.slot} onClick={() => loadFrom(x.key)}>Load the autosave<br /><small>{x.slot ? x.slot.label : 'None yet: one is made at each season and before each fight.'}</small></button>
+            : <div class="row">
+                <button data-act={`save-${x.key.split('.')[1]}`} onClick={() => { lsSet(x.key, JSON.stringify(makeSlot(state, content, `${v.date}: ${v.title}`))); setSlotsSeen((n) => n + 1); setNote(`Saved to ${x.name.toLowerCase()}.`); }}>Save to {x.name.toLowerCase()}</button>
+                <button data-act={`load-${x.key.split('.')[1]}`} disabled={!x.slot} onClick={() => loadFrom(x.key)}>Load<br /><small>{x.slot ? x.slot.label : 'empty'}</small></button>
+              </div>)}
+          <button data-act="file" onClick={() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(toSave(state, content))], { type: 'application/json' })); a.download = 'martial-victorious-save.json'; a.click(); }}>Save to a file</button>
           <button data-act="code" onClick={async () => { const c = await encodeSaveCode(toSave(state, content)); try { await navigator.clipboard.writeText(c); setNote('Save code copied.'); } catch { setNote(c); } }}>Save code (copy)</button>
           <button data-act="load-code" onClick={async () => { const t = prompt('Paste a save code'); if (!t) return; try { commit(fromSave(await decodeSaveCode(t.trim()), content).state); setTab('story'); } catch (e) { setNote(`That code did not load: ${(e as Error).message}`); } }}>Load a save code</button>
           <button data-act="quit" onClick={() => setState(null)}>Back to the title</button></div>
-          <p class="hint">Saves live in this browser on this device. A save code moves a game to another.</p></>}
+          <p class="hint">Saves live in this browser on this device. Loading a save gives new luck from where it was made; Continue on the title picks up exactly where you left. A save code moves a game to another device.</p></>}
       </main>
       <nav class="tabs">
-        {(['story', 'journal', 'menu'] as const).map((t) => <button data-tab={t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t[0]!.toUpperCase() + t.slice(1)}</button>)}
+        {(Object.keys(TAB_NAMES) as Tab[]).map((t) => <button data-tab={t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{TAB_NAMES[t]}</button>)}
       </nav>
     </>
   );

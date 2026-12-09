@@ -9,12 +9,16 @@ import { enterScene } from '@engine/director';
 import { bornAtAge } from '@engine/character';
 import { EngineError } from '@engine/index';
 import type { Character, Sex } from '@engine/state';
+import { newCareer } from './career/index';
+import { playedOf, seasonIndex } from './module';
 
 export { EngineError, view, choose, visibleChoices, isAvailable } from '@engine/index';
 export type { ChoiceView, SceneView, ChooseResult } from '@engine/index';
 export { describeDate } from '@engine/calendar';
 export { heroOf } from '@engine/character';
 export type { GameState } from './state';
+export { playedOf, answerId } from './module';
+export * as career from './career/index';
 
 export interface NewGameOptions { start: string; seed: number; name: string; sex?: Sex }
 
@@ -25,7 +29,7 @@ export function newGame(content: ContentBundle, opts: NewGameOptions): GameState
   if (!scene) throw new EngineError(`start ${st.id}: unknown scene ${st.start_scene}`);
   const rng = new RngCursor(seedRng(opts.seed));
   const hero: Character = {
-    name: opts.name.trim() || 'Wat',
+    name: opts.name.trim() || 'Marcus',
     sex: opts.sex ?? 'male',
     born: bornAtAge(st.hero.age),
     alive: true,
@@ -45,11 +49,11 @@ export function newGame(content: ContentBundle, opts: NewGameOptions): GameState
     characters: { [HERO_ID]: hero },
     hero: HERO_ID,
     start: st.id,
-    ferry: { takings: 0, repair: 0 },
+    career: newCareer(opts.seed, { background: st.id }),
     chapter: scene.chapter,
     scene: scene.id,
     returnStack: [],
-    time: 0,
+    time: 3, // winter, AD 42: enlistment (DESIGN 4); the career's clock moves it on
     rep: Object.fromEntries(Object.keys(content.registry.factions).map((id) => [id, 0])),
     res: { coin: st.hero.coin },
     favors: {},
@@ -61,6 +65,7 @@ export function newGame(content: ContentBundle, opts: NewGameOptions): GameState
     seen: {},
     journal: [],
   };
+  state.time = seasonIndex(playedOf(state.career));
   enterScene(state, content, scene, [], rng);
   state.rng = rng.state;
   return state;

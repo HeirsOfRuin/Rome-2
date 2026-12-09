@@ -11,6 +11,8 @@ and records every decision in the author's words, and on `KILLGATE.md`, the numb
 the rules below come from. Where this page and the SPEC disagree, the SPEC wins and this
 page is wrong.
 
+Phase 1 (engine and instruments) was built on 2026-12-09: see **As built** at the end.
+
 ## 0. Decisions already made
 
 From the SPEC's dated table. Not reopened here.
@@ -688,3 +690,84 @@ To be settled in frames, not here:
 - the eight contacts
 - the rival patron
 - the original patron's name and career (`FRAME-sixtynine.md`)
+
+## As built
+
+### Phase 1: engine and instruments (2026-12-09)
+
+What exists, what was measured, and what is still open. The rules are unchanged from the
+kill gate; nothing here was tuned.
+
+**Built**
+- **The career layer** (`src/game/career/`): the kill-gate model ported to TypeScript as a
+  step machine. A career is saved as its seed, its options, every answer given and every
+  load (`Career`). `play()` replays the rules from the seed; a rule that needs a decision
+  calls `ask()`, which returns the recorded answer, else the source's (a bot's policy), else
+  stops the replay there (`Pause`). The run at the pause plus the question is what the screen
+  shows. Thirteen kinds of question: style, move, turn, cover, extras, posting, family,
+  household, winter, bribe, buy-in, candidate, switch. The player and the bots answer the
+  same `ask()` (game-building rule 7).
+- **The game module** (`src/game/module.ts`): the engine reads the career through `career.*`
+  paths and `{text}` variables, and drives it through one effect, `career: <answer>`. Every
+  question scene routes on `career.q` (`content/route.yaml`), so the engine always shows the
+  question the career is asking. The date is the run's season (summer campaign, winter
+  quarters, autumn of 69).
+- **Placeholder content**: four starts, a scene per question, five endings. 22 scenes,
+  0 errors, 0 warnings from `validate`; the render scan reads 8,343 views with no leaks.
+- **Screens**: the story column, plus Section, Soldier, Home, Journal and Menu tabs, and the
+  record at the end. Everything shown comes from `src/game/sheet.ts` and the text variables;
+  the screens compute nothing.
+- **Saves** (§8): the live game after every choice (Continue resumes it exactly); an
+  autosave at the start of every season and before every fight; three manual slots; a file
+  download; the `MVICT1.` save code. Loading a slot reseeds every stream from where it was
+  made, with a salt that counts that slot's loads: new luck, and the same slot loaded the
+  same number of times is the same game. The first fixture is `tests/fixtures/v1-save.json`.
+- **Instruments** (`sim/`): the kit's runner, ablation and stats, an adapter onto the career
+  layer, `npm run gate` and `gate:check` ported from the prototype, the inert check, and a
+  new last table: the reader bot.
+
+**Exit criteria**
+| Criterion | Result |
+|---|---|
+| `npm run gate` reproduces KILLGATE's matrix on the same seeds | Identical output, 200 seeds an arm (5,600-run matrix and every later table). `tests/equivalence.test.ts` holds it: 1,120 careers plus the focus, candidate, force and switch-off variants, log and grade compared line for line; a 1% change to the fight's rock-paper-scissors weight fails it |
+| The bot plays 50,000 careers with no stalls | 50,000 careers (seven policies × four backgrounds, reader moves): 0 stalled, 0 threw, 27 s. Mean 335 answers a career, most 493. Endings: alive 31,725 (63.5%), killed 7,798, broken 5,842, disgraced 4,635 |
+| Through the story engine | Every policy played scene by scene ends exactly where the career layer ends: 1,120 careers (seven policies × four backgrounds × 40 seeds, `npm run career-bot -- --runs 40`), 0 failed or differed. `tests/game.test.ts` holds 28 of them in every check. The random bot: 400 runs, 0 failed |
+| `npm run check` green | Green: build, 18 tests, validate, style, continuity, render scan, bot, bundle check, phone smoke on all six tabs |
+| Installs on a phone | The manifest, service worker and Pages workflow are in place and the smoke passes at 390 px. Not yet installed on a real phone: that needs the Pages deploy after this push |
+
+**The reader bot** (DESIGN question 3). The kill gate's bots fought blind or by the model's
+rule. The reader bot counters a sure or likely read, plays its special when there is no
+read, and against "one of two" plays the move that loses to neither. Over the gate's arms
+(200 seeds each): a trained man wins +0.4 to +1.7 points more of his own kind of fight,
+survival moves −0.9 to +4.9 points, the quiet arm's win rate 73.6% → 77.8%, the grade
++0.2 to +5.3. It stays inside story mode's 75–80%, so no read was weakened.
+
+**Found on the way**
+- `play()` first pushed answers onto the caller's career. A reloaded copy that shared the
+  array replayed the old luck. `play()` now copies and returns the career; the load test
+  holds it (18 of 18 reloaded careers changed after the load, none before it).
+- Reseeding first replaced the stream objects, which a fight holding its stream across a
+  question never saw. Streams are now reseeded in place. The reseed hash includes the point
+  of the load, so loads at two points with the same count do not start the same luck.
+- A load followed by the same question would rewrite the autosave with its load count at
+  zero, and every reload of it would then give the same luck. The autosave is not rewritten
+  at a point it already holds.
+- The engine's validator refuses a question whose every answer is conditional, so the turn
+  question answers `keep` (fight on in the style he is in) and the posting question `A`/`B`
+  (choice ids `first`/`second`). The equivalence test still holds.
+- The render scan caught a template prefix clash (`{lad_bond}` read as lad number "bond",
+  printing NaN; now `{cover_lad}`/`{cover_bond}`) and five variables starting sentences in
+  lower case.
+- A kit fault: game-narrative's `make-fixture.ts` failed when `tests/fixtures/` did not
+  exist. Fixed in Game-Workshop.
+
+**Open**
+- Every choice replays the career from its seed: about 1 ms a replay at the start and a few
+  ms by 69, about half a second for a whole career through the engine. Fine on a phone (one
+  replay a tap); slow for engine batches (1,120 careers take about ten minutes on one core). Snapshots
+  would fix it if Phase 2 needs engine batches at scale.
+- Names (Rufus, Varro, Celer), place names and all prose are placeholders. The content has
+  one chapter, `career`; the seven chapters come with the slice.
+- Contacts are names only. The threads and the ways through each mission are framed in `FRAME-ways-and-threads.md`, which waits for the author.
+- The kill-gate prototype stays in `prototypes/killgate/` until the first rule change, then
+  is retired: the career layer is now the model the gate measures.

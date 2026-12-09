@@ -1,2 +1,6 @@
-kept: { label: The ferry kept, description: You kept the crossing through the season and the village knows it., chapter: ch1 }
-lost: { label: The ferry lost, description: The reeve gave the ferry to someone else., chapter: ch1 }
+# How a career ends (src/game/career: Run.ending). The scene for each is in scenes/career/endings.yaml.
+alive: { label: Alive at the end of 69, description: You saw the year of four emperors out., chapter: career }
+killed: { label: Killed, description: You died in the legion., chapter: career }
+broken: { label: Discharged unfit, description: Your wounds ended your service., chapter: career }
+disgraced: { label: Disgraced, description: Your service ended in disgrace., chapter: career }
+lost: { label: The story lost its place, description: A route the career layer did not expect (a bug; the bot fails on it)., chapter: career }

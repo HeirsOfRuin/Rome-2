@@ -1,0 +1,388 @@
+# The questions the career asks (src/game/career/state.ts Query), one placeholder scene each.
+# Every choice answers with one `career:` effect and goes on to "@career": the route
+# (content/route.yaml) sends the story to whichever question the career asks next.
+# Phase 1 placeholder prose: the voice is set at calibration (Phase 2). Choice ids are the
+# answers with ':' as '_' (train:drill is train_drill), and a posting's A and B are first and second;
+# tools/career-bot.ts relies on it (module.ts answerId).
+
+- id: q_style
+  chapter: career
+  title: A fight
+  text: |
+    This season's posting: {place}. A fight: {kind_name}. Which way do you fight it?
+  choices:
+    - id: drill
+      text: "Fight with legion drill ({fit_drill})."
+      effects: [ { career: "drill" } ]
+      next: "@career"
+    - id: spear
+      text: "Fight with spear and pilum ({fit_spear})."
+      visible_if: career.can.spear
+      effects: [ { career: "spear" } ]
+      next: "@career"
+    - id: knife
+      text: "Fight with knife and fists ({fit_knife})."
+      visible_if: career.can.knife
+      effects: [ { career: "knife" } ]
+      next: "@career"
+    - id: sling
+      text: "Fight with sling and bow ({fit_sling})."
+      visible_if: career.can.sling
+      effects: [ { career: "sling" } ]
+      next: "@career"
+    - id: horse
+      text: "Fight with the spatha from horseback ({fit_horse})."
+      visible_if: career.can.horse
+      effects: [ { career: "horse" } ]
+      next: "@career"
+
+- id: q_move
+  chapter: career
+  title: The exchange
+  text: |
+    The fight: {kind_name}. {ex_line}
+
+    A {temper} man in front of you. {read_line}
+  choices:
+    - id: press
+      text: "Press him: drive him back. Costs a breath."
+      effects: [ { career: "press" } ]
+      next: "@career"
+    - id: guard
+      text: "Guard: take it on the shield. Gives back half a breath."
+      effects: [ { career: "guard" } ]
+      next: "@career"
+    - id: feint
+      text: "Feint: draw his guard and go round it. Costs half a breath."
+      visible_if: career.can.feint
+      effects: [ { career: "feint" } ]
+      next: "@career"
+    - id: special
+      text: "Your style's own move, once a fight. Costs a breath and a half."
+      visible_if: career.can.special
+      effects: [ { career: "special" } ]
+      next: "@career"
+
+- id: q_turn
+  chapter: career
+  title: The fight turns
+  text: |
+    The fight has changed under you: it is {kind_name} now. Fight on as you are, or change your style?
+  choices:
+    - id: keep
+      text: "Fight on as you are: {style_now}."
+      effects: [ { career: "keep" } ]
+      next: "@career"
+    - id: drill
+      text: "Fight it with legion drill ({fit_drill})."
+      visible_if: career.can.drill
+      effects: [ { career: "drill" } ]
+      next: "@career"
+    - id: spear
+      text: "Fight it with spear and pilum ({fit_spear})."
+      visible_if: career.can.spear
+      effects: [ { career: "spear" } ]
+      next: "@career"
+    - id: knife
+      text: "Fight it with knife and fists ({fit_knife})."
+      visible_if: career.can.knife
+      effects: [ { career: "knife" } ]
+      next: "@career"
+    - id: sling
+      text: "Fight it with sling and bow ({fit_sling})."
+      visible_if: career.can.sling
+      effects: [ { career: "sling" } ]
+      next: "@career"
+    - id: horse
+      text: "Fight it with the spatha from horseback ({fit_horse})."
+      visible_if: career.can.horse
+      effects: [ { career: "horse" } ]
+      next: "@career"
+
+- id: q_cover
+  chapter: career
+  title: A mate in trouble
+  text: |
+    Beside you, {cover_lad} is in trouble. He {cover_bond}. If you step across, you take what was meant for him, and you give ground.
+  choices:
+    - id: cover
+      text: "Step across and take it for him."
+      effects: [ { career: "cover" } ]
+      next: "@career"
+    - id: hold
+      text: "Hold your own ground."
+      effects: [ { career: "hold" } ]
+      next: "@career"
+
+- id: q_extras
+  chapter: career
+  title: Another job
+  text: |
+    This season's posting: {place}. The section's name has drawn another job this season, one for men who are known. {burden_line}
+  choices:
+    - id: go
+      text: "Take the job."
+      effects: [ { career: "go" } ]
+      next: "@career"
+    - id: stay
+      text: "Leave it to someone else."
+      effects: [ { career: "stay" } ]
+      next: "@career"
+
+- id: q_posting
+  chapter: career
+  title: The posting
+  text: |
+    The patrons have work abroad for the section, and two postings on offer.
+
+    {burden_line}
+
+    {posting_a}
+
+    {posting_b}
+  choices:
+    - id: first
+      text: "Go to {posting_a_name}."
+      effects: [ { career: "A" } ]
+      next: "@career"
+    - id: second
+      text: "Go to {posting_b_name}."
+      effects: [ { career: "B" } ]
+      next: "@career"
+
+- id: q_family
+  chapter: career
+  title: Camulodunum
+  text: |
+    The colony at Camulodunum is burning, and your household is there. The column will not wait for you.
+  choices:
+    - id: go
+      text: "Go for them."
+      effects: [ { career: "go" } ]
+      next: "@career"
+    - id: stay
+      text: "Stay with the column."
+      effects: [ { career: "stay" } ]
+      next: "@career"
+
+- id: q_household
+  chapter: career
+  title: Winter quarters
+  text: |
+    {household_line} There is a woman in the settlement outside the fort who would make a home with you. Soldiers cannot marry; the law will not know her, and she will not have its protection.
+  choices:
+    - id: take
+      text: "Make a home with her."
+      effects: [ { career: "take" } ]
+      next: "@career"
+    - id: not
+      text: "Not this winter."
+      effects: [ { career: "not" } ]
+      next: "@career"
+
+- id: q_winter
+  chapter: career
+  title: Winter quarters
+  text: |
+    {winter_line} This year's posting: {place}. You are a {rank_name}.
+  choices:
+    - id: tend_0
+      text: "Sit with {lad_0}, who {bond_0}."
+      visible_if: career.can.tend_0
+      effects: [ { career: "tend:0" } ]
+      next: "@career"
+    - id: tend_1
+      text: "Sit with {lad_1}, who {bond_1}."
+      visible_if: career.can.tend_1
+      effects: [ { career: "tend:1" } ]
+      next: "@career"
+    - id: tend_2
+      text: "Sit with {lad_2}, who {bond_2}."
+      visible_if: career.can.tend_2
+      effects: [ { career: "tend:2" } ]
+      next: "@career"
+    - id: tend_3
+      text: "Sit with {lad_3}, who {bond_3}."
+      visible_if: career.can.tend_3
+      effects: [ { career: "tend:3" } ]
+      next: "@career"
+    - id: tend_4
+      text: "Sit with {lad_4}, who {bond_4}."
+      visible_if: career.can.tend_4
+      effects: [ { career: "tend:4" } ]
+      next: "@career"
+    - id: tend_5
+      text: "Sit with {lad_5}, who {bond_5}."
+      visible_if: career.can.tend_5
+      effects: [ { career: "tend:5" } ]
+      next: "@career"
+    - id: tend_6
+      text: "Sit with {lad_6}, who {bond_6}."
+      visible_if: career.can.tend_6
+      effects: [ { career: "tend:6" } ]
+      next: "@career"
+    - id: lang
+      text: "Learn the language spoken here."
+      visible_if: career.can.lang
+      effects: [ { career: "lang" } ]
+      next: "@career"
+    - id: trade
+      text: "Put money into a trader's venture."
+      visible_if: career.can.trade
+      effects: [ { career: "trade" } ]
+      next: "@career"
+    - id: court
+      text: "Wait on the patron, with a gift."
+      visible_if: career.can.court
+      effects: [ { career: "court" } ]
+      next: "@career"
+    - id: train_drill
+      text: "Train legion drill (now {lv_drill})."
+      visible_if: career.can.train_drill
+      effects: [ { career: "train:drill" } ]
+      next: "@career"
+    - id: train_spear
+      text: "Train spear and pilum (now {lv_spear})."
+      visible_if: career.can.train_spear
+      effects: [ { career: "train:spear" } ]
+      next: "@career"
+    - id: train_knife
+      text: "Train knife and fists (now {lv_knife})."
+      visible_if: career.can.train_knife
+      effects: [ { career: "train:knife" } ]
+      next: "@career"
+    - id: train_sling
+      text: "Train sling and bow (now {lv_sling})."
+      visible_if: career.can.train_sling
+      effects: [ { career: "train:sling" } ]
+      next: "@career"
+    - id: train_horse
+      text: "Train the spatha from horseback (now {lv_horse})."
+      visible_if: career.can.train_horse
+      effects: [ { career: "train:horse" } ]
+      next: "@career"
+    - id: train_fieldcraft
+      text: "Train fieldcraft (now {lv_fieldcraft})."
+      visible_if: career.can.train_fieldcraft
+      effects: [ { career: "train:fieldcraft" } ]
+      next: "@career"
+    - id: train_swimming
+      text: "Train swimming (now {lv_swimming})."
+      visible_if: career.can.train_swimming
+      effects: [ { career: "train:swimming" } ]
+      next: "@career"
+    - id: train_engineering
+      text: "Train engineering (now {lv_engineering})."
+      visible_if: career.can.train_engineering
+      effects: [ { career: "train:engineering" } ]
+      next: "@career"
+    - id: train_medicine
+      text: "Train medicine (now {lv_medicine})."
+      visible_if: career.can.train_medicine
+      effects: [ { career: "train:medicine" } ]
+      next: "@career"
+    - id: train_letters
+      text: "Train letters (now {lv_letters})."
+      visible_if: career.can.train_letters
+      effects: [ { career: "train:letters" } ]
+      next: "@career"
+    - id: train_command
+      text: "Train command (now {lv_command})."
+      visible_if: career.can.train_command
+      effects: [ { career: "train:command" } ]
+      next: "@career"
+    - id: train_presence
+      text: "Train presence (now {lv_presence})."
+      visible_if: career.can.train_presence
+      effects: [ { career: "train:presence" } ]
+      next: "@career"
+    - id: train_greek
+      text: "Train Greek (now {lv_greek})."
+      visible_if: career.can.train_greek
+      effects: [ { career: "train:greek" } ]
+      next: "@career"
+    - id: train_celtic
+      text: "Train Celtic (now {lv_celtic})."
+      visible_if: career.can.train_celtic
+      effects: [ { career: "train:celtic" } ]
+      next: "@career"
+    - id: train_germanic
+      text: "Train Germanic (now {lv_germanic})."
+      visible_if: career.can.train_germanic
+      effects: [ { career: "train:germanic" } ]
+      next: "@career"
+    - id: train_aramaic
+      text: "Train Aramaic (now {lv_aramaic})."
+      visible_if: career.can.train_aramaic
+      effects: [ { career: "train:aramaic" } ]
+      next: "@career"
+    - id: rest
+      text: "Rest."
+      effects: [ { career: "rest" } ]
+      next: "@career"
+
+- id: q_bribe
+  chapter: career
+  title: A word in the right ear
+  text: |
+    A step up is within reach. A word in the right ear costs {bribe_cost}.
+  choices:
+    - id: pay
+      text: "Pay for the word."
+      effects: [ { career: "pay" } ]
+      next: "@career"
+    - id: not
+      text: "Let it come or not on its own."
+      effects: [ { career: "not" } ]
+      next: "@career"
+
+- id: q_buyin
+  chapter: career
+  title: The census
+  text: |
+    You have the census, and a patron who will vouch for you. The equestrian order is open to you, and the lads will see a man leaving them.
+  choices:
+    - id: buy
+      text: "Buy into the order."
+      effects: [ { career: "buy" } ]
+      next: "@career"
+    - id: not
+      text: "Stay what you are."
+      effects: [ { career: "not" } ]
+      next: "@career"
+
+- id: q_candidate
+  chapter: career
+  title: The year of four emperors
+  text: |
+    AD 69. The empire has broken, and the section is worth buying. The section's weight behind each man:
+
+    Otho: {band_otho}. Vespasian: {band_vespasian}. The patron: {band_patron}.
+  choices:
+    - id: otho
+      text: "Serve Otho."
+      effects: [ { career: "otho" } ]
+      next: "@career"
+    - id: vespasian
+      text: "Serve Vespasian."
+      effects: [ { career: "vespasian" } ]
+      next: "@career"
+    - id: patron
+      text: "Serve the patron."
+      effects: [ { career: "patron" } ]
+      next: "@career"
+
+- id: q_switch
+  chapter: career
+  title: While there is time
+  text: |
+    {switch_line} Vespasian's legions are coming. A man can still change sides, and be seen to.
+  choices:
+    - id: switch
+      text: "Go over to Vespasian."
+      effects: [ { career: "switch" } ]
+      next: "@career"
+    - id: stay
+      text: "Stay where you swore."
+      effects: [ { career: "stay" } ]
+      next: "@career"

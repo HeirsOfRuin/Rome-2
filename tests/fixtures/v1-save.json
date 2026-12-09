@@ -1,128 +1,86 @@
 {
  "format": "martial-victorious-save",
  "saveVersion": 1,
- "contentHash": "05b034176afe",
+ "contentHash": "de4e358b7ba7",
  "state": {
   "version": 1,
-  "contentHash": "05b034176afe",
+  "contentHash": "de4e358b7ba7",
   "seed": 12345,
   "rng": [
-   3497751176,
-   1374560474,
-   3782063374,
-   2397394850
+   194968149,
+   4048065787,
+   4205630669,
+   2397394848
   ],
   "characters": {
    "hero": {
     "name": "Fixture",
     "sex": "male",
-    "born": -64,
+    "born": -68,
     "alive": true,
-    "attributes": {
-     "strength": 3,
-     "wits": 2,
-     "presence": 2
-    },
-    "skills": {
-     "boatcraft": 2,
-     "talk": 0,
-     "lore": 1
-    },
+    "attributes": {},
+    "skills": {},
     "health": 8,
     "traits": [],
-    "injuries": [
-     {
-      "id": "cracked_ribs",
-      "since": 0
-     }
-    ],
+    "injuries": [],
     "items": [],
-    "station": "hand"
+    "station": "miles"
    }
   },
   "hero": "hero",
-  "start": "heir",
-  "ferry": {
-   "takings": 0,
-   "repair": 1
+  "start": "camp",
+  "career": {
+   "seed": 12345,
+   "opts": {
+    "background": "camp"
+   },
+   "answers": [
+    "take"
+   ],
+   "reseeds": []
   },
-  "chapter": "ch1",
-  "scene": "e_otter",
-  "returnStack": [
-   "c_reckoning"
-  ],
-  "time": 0,
-  "rep": {
-   "village": 0
-  },
+  "chapter": "career",
+  "scene": "q_winter",
+  "returnStack": [],
+  "time": 3,
+  "rep": {},
   "res": {
-   "coin": 120
+   "coin": 0
   },
   "favors": {},
-  "flags": {
-   "mended_boat": true,
-   "carried_friar": true
-  },
-  "counters": {
-   "trust": 1
-  },
-  "npcs": {
-   "aldith": {
-    "met": false,
-    "alive": true,
-    "affection": 0,
-    "respect": 1,
-    "loyalty": 0,
-    "grudges": []
-   },
-   "osric": {
-    "met": true,
-    "alive": true,
-    "affection": 0,
-    "respect": 0,
-    "loyalty": 0,
-    "grudges": []
-   }
-  },
+  "flags": {},
+  "counters": {},
+  "npcs": {},
   "aliases": {},
   "queue": [],
   "seen": {
-   "c_first_morning": 0,
-   "c_flood": 0,
-   "e_otter": 0
+   "s_camp": 3,
+   "q_household": 3,
+   "q_winter": 3
   },
   "journal": [
    {
-    "at": 0,
-    "scene": "c_first_morning",
-    "sceneTitle": "The first morning",
-    "choice": "Mend the boat before you take anyone across.",
-    "outcome": "The caulking takes the morning. The first passengers wait on the bank and watch you do it properly.",
-    "changes": [
-     "The boat: sounder"
-    ]
+    "at": 3,
+    "scene": "s_camp",
+    "sceneTitle": "The oath",
+    "choice": "Swear the oath.",
+    "changes": []
    },
    {
-    "at": 0,
-    "scene": "c_flood",
-    "sceneTitle": "High water",
-    "choice": "Cross for the friar now, flood or not.",
-    "outcome": "The current turns the boat broadside and slams you into the post. You get him over. Your ribs will tell you about it for weeks.",
+    "at": 3,
+    "scene": "q_household",
+    "sceneTitle": "Winter quarters",
+    "choice": "Make a home with her.",
     "changes": [
-     "Injury: Cracked ribs"
+     "Takes a woman (unofficial; soldiers cannot marry)."
     ]
    }
   ],
-  "checkpoint": "c_first_morning",
+  "checkpoint": "s_camp",
   "lastOutcome": {
-   "text": "The current turns the boat broadside and slams you into the post. You get him over. Your ribs will tell you about it for weeks.",
    "changes": [
-    "Injury: Cracked ribs"
-   ],
-   "check": {
-    "band": "Even",
-    "result": "partial"
-   }
+    "Takes a woman (unofficial; soldiers cannot marry)."
+   ]
   }
  }
 }

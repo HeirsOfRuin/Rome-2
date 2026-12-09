@@ -61,10 +61,12 @@ export interface ExchangeState { blood: number; breath: number; footing: number;
 export type Query =
   | { q: 'style'; kind: Kind; best: Style; options: Style[] }
   | { q: 'move'; kind: Kind; style: Style; temper: string; read: ReadShown; ex: ExchangeState; options: Move[] }
-  | { q: 'turn'; from: Kind; to: Kind; style: Style; options: Style[] }
+  /** 'keep' fights on in the style he is in */
+  | { q: 'turn'; from: Kind; to: Kind; style: Style; options: ('keep' | Style)[] }
   | { q: 'cover'; kind: Kind; lad: number; options: ['cover', 'hold'] }
   | { q: 'extras'; options: ['go', 'stay'] }
-  | { q: 'posting'; ch: number; options: [string, string] }
+  /** A the first posting of the chapter's pair, B the second (`ids`) */
+  | { q: 'posting'; ch: number; ids: [string, string]; options: ['A', 'B'] }
   | { q: 'family'; options: ['go', 'stay'] }
   | { q: 'household'; options: ['take', 'not'] }
   | { q: 'winter'; a: number; of: number; options: string[] }
@@ -97,6 +99,10 @@ export interface Run {
   where: { seg: string | null; mission: string | null };
   /** the last fight ended: for the screen; the rules never read it */
   lastFight: { kind: Kind; result: 'decisive' | 'won' | 'lost' | 'down'; style: Style } | null;
+  /** every fight ended, as "kind:result": for the screen's news; the rules never read it */
+  results: string[];
+  /** where in the year the run is: for the date line; the rules never read it */
+  phase: 'enlist' | 'campaign' | 'winter' | 'finale';
 }
 
 export class Pause { constructor(public q: Query) {} }
@@ -132,7 +138,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], rng: seedStreams(seed),
-    asked: 0, career, src, where: { seg: null, mission: null }, lastFight: null,
+    asked: 0, career, src, where: { seg: null, mission: null }, lastFight: null, results: [], phase: 'enlist',
   };
 }
 
@@ -140,7 +146,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
 export function ask(s: Run, q: Query): string {
   const i = s.asked;
   // in place: a rule may hold a stream across a question (the fight holds rng.fight)
-  for (const r of s.career.reseeds) if (r.at === i) for (const l of Object.keys(s.rng) as StreamName[]) s.rng[l].state = hashString(`${s.seed}|${l}|${r.salt}`);
+  for (const r of s.career.reseeds) if (r.at === i) for (const l of Object.keys(s.rng) as StreamName[]) s.rng[l].state = hashString(`${s.seed}|${l}|${r.at}|${r.salt}`);
   let a = s.career.answers[i];
   if (a === undefined) {
     a = s.src(q, s);

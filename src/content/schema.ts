@@ -15,8 +15,8 @@ export const GAME_ID = 'martial_victorious';
 
 // ---- Effects --------------------------------------------------------------
 export const GAME_EFFECTS = [
-  z.object({ toll: z.number().int() }).strict(), // pence taken at the landing (ferry.takings)
-  z.object({ mend: z.number().int().min(1) }).strict(), // work on the boat (ferry.repair, 0..3)
+  // the answer to the question the career is asking (src/game/module.ts; one of the question's options)
+  z.object({ career: z.string() }).strict(),
 ] as const;
 const BaseEffectSchema = z.union([...CORE_EFFECTS, ...GAME_EFFECTS]);
 export type BaseEffect = z.infer<typeof BaseEffectSchema>;

@@ -20,7 +20,8 @@ export const objectiveChance = (s: Run, id: string) => logistic(fitOf(s, id) * O
 export function chooseMission(s: Run, ch: number) {
   const ids = MISSION_PAIRS[ch]!;
   const f = s.force.mission;
-  const id = f === 'A' ? ids[0] : f === 'B' ? ids[1] : ask(s, { q: 'posting', ch, options: [ids[0], ids[1]] });
+  const pick = f || ask(s, { q: 'posting', ch, ids: [ids[0], ids[1]], options: ['A', 'B'] });
+  const id = pick === 'A' ? ids[0] : ids[1];
   s.chosen[ch] = id;
   say(s, `chapter ${ch}: posted to ${id}`);
   return id;

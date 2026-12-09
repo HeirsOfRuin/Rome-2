@@ -1,0 +1,7 @@
+# A start: one of the four backgrounds (SPEC section 12). The career layer reads the id
+# (src/game/career/data.ts BACKGROUNDS): starting levels and what grows faster.
+id: freedman
+label: The freedman's son
+summary: Rome. Your father was a slave, and you are a citizen. You have street Greek and you can fight with a knife.
+start_scene: s_freedman
+hero: { age: 17, station: miles, attributes: {}, skills: {}, coin: 0 }

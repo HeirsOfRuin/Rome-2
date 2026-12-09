@@ -1,0 +1,7 @@
+# A start: one of the four backgrounds (SPEC section 12). The career layer reads the id
+# (src/game/career/data.ts BACKGROUNDS): starting levels and what grows faster.
+id: farmer
+label: The farmer's son
+summary: Northern Italy. You know beasts, carts and a long day's work; your back is stronger than most.
+start_scene: s_farmer
+hero: { age: 17, station: miles, attributes: {}, skills: {}, coin: 0 }

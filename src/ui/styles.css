@@ -66,3 +66,13 @@ button small { display: block; color: var(--ink-dim); }
 textarea { width: 100%; font: 12px/1.3 ui-monospace, monospace; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The side screens (DESIGN 10): label and value rows, two to a line on a phone. */
+.block { margin: 0 0 1.2rem; }
+.block h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.block dl { display: grid; grid-template-columns: minmax(7rem, 40%) 1fr; gap: .25rem .75rem; margin: 0; }
+.block dt { color: var(--ink-dim); }
+.block dd { margin: 0; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.tabs button { font-size: .8rem; padding-left: .2rem; padding-right: .2rem; }
+.block .hint { margin: .5rem 0 0; }

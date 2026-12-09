@@ -1,0 +1,49 @@
+# How a career ends: one scene per ending, routed from career.ending (content/route.yaml).
+
+- id: e_alive
+  chapter: career
+  kind: ending
+  ending: alive
+  title: The end of 69
+  text: |
+    {ending_line}
+
+    {record_line} {grade_line}
+
+- id: e_killed
+  chapter: career
+  kind: ending
+  ending: killed
+  title: Killed
+  text: |
+    {ending_line}
+
+    {record_line} {grade_line}
+
+- id: e_broken
+  chapter: career
+  kind: ending
+  ending: broken
+  title: Discharged unfit
+  text: |
+    {ending_line}
+
+    {record_line} {grade_line}
+
+- id: e_disgraced
+  chapter: career
+  kind: ending
+  ending: disgraced
+  title: Disgraced
+  text: |
+    {ending_line}
+
+    {record_line} {grade_line}
+
+- id: e_lost
+  chapter: career
+  kind: ending
+  ending: lost
+  title: The story lost its place
+  text: |
+    The story lost its place here. This is a fault in the game, not your doing.

@@ -1,0 +1,21 @@
+# The career's route: where every `next: "@career"` goes (tools/content-loader.ts substitutes it).
+# First match wins. An ending first; then the question the career is asking (career.q).
+switch:
+  - { if: "career.ending == alive", go: e_alive }
+  - { if: "career.ending == killed", go: e_killed }
+  - { if: "career.ending == broken", go: e_broken }
+  - { if: "career.ending == disgraced", go: e_disgraced }
+  - { if: "career.q == style", go: q_style }
+  - { if: "career.q == move", go: q_move }
+  - { if: "career.q == turn", go: q_turn }
+  - { if: "career.q == cover", go: q_cover }
+  - { if: "career.q == extras", go: q_extras }
+  - { if: "career.q == posting", go: q_posting }
+  - { if: "career.q == family", go: q_family }
+  - { if: "career.q == household", go: q_household }
+  - { if: "career.q == winter", go: q_winter }
+  - { if: "career.q == bribe", go: q_bribe }
+  - { if: "career.q == buyin", go: q_buyin }
+  - { if: "career.q == candidate", go: q_candidate }
+  - { if: "career.q == switch", go: q_switch }
+default: e_lost

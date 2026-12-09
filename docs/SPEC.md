@@ -14,7 +14,7 @@ answered them the same day, and round 2 built the answers in and closed five; tw
 for Phase 1 (`docs/KILLGATE.md`). The game is tuned as **story mode**; a hardcore mode comes
 later. This is Stage 1 of the game-building workflow
 (`Game-Workshop/skills/game-building/SKILL.md`). Design approved 2026-12-09 (`docs/DESIGN.md`);
-next: Phase 1, the engine and instruments. History in this spec is from memory until it
+Phase 1 (engine and instruments) built 2026-12-09 (DESIGN, as built). History in this spec is from memory until it
 is checked. Every claim to check is listed in section 15.
 
 ---

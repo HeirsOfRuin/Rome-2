@@ -1,0 +1,105 @@
+// The side screens' words (DESIGN 10: the section, the soldier, the household, the record).
+// Everything the screens show is computed here from the career's run, so the screens compute
+// nothing. Placeholder wording for Phase 1; every empty or locked state says why (F35).
+import type { GameState } from './state';
+import { playedOf } from './module';
+import {
+  grade, alive, writtenAlive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME,
+  type Run, type Key, type Need,
+} from './career/index';
+import { KEY_NAMES, CAND_NAMES, ladName, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine } from './words';
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+export type Row = [string, string];
+export interface Block { title: string; rows: Row[]; note?: string }
+export interface Sheet { section: Block[]; soldier: Block[]; home: Block[]; record: Block[] | null }
+
+function needLine(s: Run, n: Need | null | undefined): string {
+  if (!n) return 'No higher rank: you hold the highest a ranker can reach.';
+  const part = (pairs: [Key, number][], join: string) =>
+    pairs.map(([k, v]) => `${KEY_NAMES[k]} ${v} (you: ${s.lv[k].toFixed(1)})`).join(join);
+  const bits: string[] = [];
+  if (n.anyOf) bits.push(`one of ${part(n.anyOf, ', ')}`);
+  if (n.all) bits.push(part(n.all, ' and '));
+  if (n.fame) bits.push(`fame ${n.fame}${n.orFavour ? ` or a patron's favour of ${n.orFavour}` : ''} (you: ${Math.round(s.fame)})`);
+  if (n.favour) bits.push(`a patron's favour of ${n.favour} (you: ${s.favour.patron})`);
+  if (n.years) bits.push(`${n.years} years in your rank (you: ${s.year - s.rankSince})`);
+  return `${cap(RANKS[s.rank + 1]!)} needs ${bits.join('; ')}.`;
+}
+
+function sectionOf(s: Run): Block[] {
+  const order = s.lads.map((_, i) => i).sort((a, b) => Number(s.lads[b]!.written) - Number(s.lads[a]!.written) || a - b);
+  return [{
+    title: `The section: ${alive(s).length} of ${s.lads.length} standing`,
+    rows: order.map((i) => {
+      const l = s.lads[i]!;
+      return [cap(ladName(s, i)), l.alive ? `${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}` : 'gone'] as Row;
+    }),
+    note: `Of the three you know best, ${writtenAlive(s)} still alive.`,
+  }];
+}
+
+function soldierOf(s: Run): Block[] {
+  const keys = (list: readonly Key[]) => list.map((k) => [KEY_NAMES[k], keyLevel(s, k)] as Row);
+  return [
+    { title: `${cap(rankName(s))}, ${s.year < 43 ? 'not yet sworn' : `AD ${s.year}`}`, rows: [
+      ['Where', placeLine(s)],
+      ['Fame', `tier ${s.fameTier} (${Math.round(s.fame)})`],
+      ['Wounds that stayed', s.lasting ? `${s.lasting}` : 'none'],
+      ['Decorations', s.decorations ? `${s.decorations}` : 'none yet'],
+    ], note: `${burdenLine(s)} ${needLine(s, PROMOTION.needs[s.rank + 1])}` },
+    { title: 'Ways of fighting', rows: keys(STYLES), note: 'A style at 2 or more lets you change to it when a fight changes kind.' },
+    { title: 'Skills', rows: keys(SKILLS) },
+    { title: 'Languages', rows: keys(LANGS) },
+  ];
+}
+
+function homeOf(s: Run): Block[] {
+  const h = s.household;
+  const out: Block[] = [{
+    title: 'Purse and household',
+    rows: [
+      ['Savings', `${Math.round(s.money).toLocaleString('en')} sesterces`],
+      ['The equestrian census', s.equestrian ? `reached (${s.equestrian === 'rank' ? 'by rank' : 'by wealth'})` : `${MONEY.census.toLocaleString('en')} sesterces and a patron to vouch`],
+      ['Household', h ? (h.alive ? `a woman${h.children ? ` and ${h.children} ${h.children === 1 ? 'child' : 'children'}` : ''}` : 'lost') : 'none'],
+    ],
+    note: h ? undefined : 'No household: a soldier may not marry, but most keep one near the camp. The choice comes in winter quarters.',
+  }, {
+    title: 'Patrons and contacts',
+    rows: [
+      ["A patron's favour", `${s.favour.patron}`],
+      ["Corbulo's favour", `${s.favour.corbulo}`],
+      ['Contacts', s.contacts.length ? s.contacts.join(', ') : 'none yet'],
+    ],
+  }];
+  if (s.year >= 68) out.push({ title: 'The year of four emperors', rows: (['otho', 'vespasian', 'patron'] as const).map((c) => [CAND_NAMES[c], bandWord(s, c)] as Row) });
+  return out;
+}
+
+function recordOf(s: Run): Block[] {
+  const g = grade(s);
+  return [{
+    title: 'The record',
+    rows: [
+      ['How it ended', s.ending === 'alive' ? 'alive at the end of 69' : `${s.ending} in AD ${s.endYear}`],
+      ['Grade', g.toFixed(1)],
+      ['Rank', cap(rankName(s))],
+      ['The three you knew best', `${writtenAlive(s)} lived`],
+      ['The section', `${alive(s).length} of ${s.lads.length}`],
+      ['Household', s.household ? (s.household.alive ? `kept, ${s.household.children} children` : 'lost') : 'none'],
+      ['In 69', s.finale.won ? (s.finale.changed ? 'your side won, and history changed' : 'your side won') : s.finale.part ? 'you played a part' : 'it passed you by'],
+    ],
+    note: `Fame tier ${s.fameTier} of ${FAME.tiers.length}.`,
+  }];
+}
+
+export function sheet(state: GameState): Sheet {
+  const { run, pending } = playedOf(state.career);
+  return {
+    section: sectionOf(run),
+    soldier: soldierOf(run),
+    home: homeOf(run),
+    record: run.ending && !pending ? recordOf(run) : null,
+  };
+}

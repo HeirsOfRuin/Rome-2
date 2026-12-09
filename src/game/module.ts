@@ -1,64 +1,189 @@
-// Martial and Victorious's game module: the rules the engine leaves to the game. Registered on import; every
-// entry point that loads content imports it (src/game/index.ts, tools/content-loader.ts).
-// The hooks are listed in packages/engine/src/game.ts; only id, namespaces, getValue, checkPath
-// and effects are required. This one owns two paths (ferry.*, start), two effects (toll, mend),
-// one text variable ({takings}) and the scene variant key (the start).
+// Martial and Victorious's game module: the rules the engine leaves to the game. Registered on
+// import; every entry point that loads content imports it (src/game/index.ts, tools/content-loader.ts).
+//
+// The career layer (src/game/career/) owns the legionary's life; this module lets content read it
+// (career.* paths and {text} variables), drive it (the `career` effect: the answer to the question
+// it is asking) and date it. Every question scene's choices run one `career:` effect and then
+// route on career.q (content/route.yaml), so the engine shows the next question the career asks.
 import { registerGame, STAKES_RANK, type GameModule } from '@engine/game';
+import { advanceSeasons } from '@engine/calendar';
 import type { CoreContent } from '@engine/schema';
 import type { CoreState } from '@engine/state';
-import { formatCoin } from '@engine/format';
 import { GAME_ID, type ContentBundle } from '../content/schema';
 import type { GameState } from './state';
+import {
+  play, answer, grade, writtenAlive, alive, STYLES, KINDS, RANKS,
+  type Played, type Career, type Style, type Cand, type Key,
+} from './career/index';
+import {
+  KIND_NAMES, KEY_NAMES, CAND_NAMES, ladName, bondWord, keyLevel, fitWord, readLine, exchangeLine, burdenLine,
+  postingLine, bandWord, rankName, placeLine, newsWord, ALL_KEYS, PLACE_NAMES,
+} from './words';
 
 const st = (s: CoreState) => s as GameState;
 const ct = (c: CoreContent) => c as ContentBundle;
-const FERRY = ['takings', 'repair'];
+
+// ---- the run, rebuilt from the career's answers (cached: conditions read it many times a view) ----
+
+const cache = new Map<string, Played>();
+const keyOf = (c: Career) => `${c.seed}|${JSON.stringify(c.opts)}|${JSON.stringify(c.reseeds)}|${c.answers.join(',')}`;
+export function playedOf(c: Career): Played {
+  const k = keyOf(c);
+  let p = cache.get(k);
+  if (!p) {
+    p = play(c);
+    cache.set(k, p);
+    if (cache.size > 32) cache.delete(cache.keys().next().value!);
+  } else { cache.delete(k); cache.set(k, p); }
+  return p;
+}
+const runOf = (s: CoreState) => playedOf(st(s).career);
+
+/** An answer as a choice id and a path name: `train:drill` is `train_drill`. */
+export const answerId = (a: string) => (a === 'A' ? 'first' : a === 'B' ? 'second' : a.replace(':', '_'));
+
+// ---- the date (DESIGN 4): the turn is a season; campaign in summer, quarters in winter ----------
+
+const SEASON_OF = { enlist: 3, campaign: 1, finale: 2, winter: 3 } as const;
+export const seasonIndex = (p: Played) => (p.run.year - 42) * 4 + SEASON_OF[p.run.phase];
+function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
+  const target = seasonIndex(runOf(s));
+  if (target > s.time) advanceSeasons(s, c, target - s.time, changes);
+}
+
+// ---- paths -----------------------------------------------------------------------------------------
+
+const FIELDS = ['q', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'money', 'kind', 'read', 'household', 'can'] as const;
+const QS = ['none', 'style', 'move', 'turn', 'cover', 'extras', 'posting', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
+
+function value(s: CoreState, path: string): string | number | boolean | undefined {
+  const { run, pending } = runOf(s);
+  const [, field, sub] = path.split('.');
+  switch (field) {
+    case 'q': return pending?.q ?? 'none';
+    case 'ending': return run.ending && !pending ? run.ending : 'none';
+    case 'phase': return run.phase;
+    case 'year': return run.year;
+    case 'ch': return run.ch;
+    case 'rank': return run.rank;
+    case 'fame_tier': return run.fameTier;
+    case 'lasting': return run.lasting;
+    case 'lads': return alive(run).length;
+    case 'written': return writtenAlive(run);
+    case 'money': return run.money;
+    case 'kind': return pending && 'kind' in pending ? pending.kind : 'none';
+    case 'read': return pending?.q === 'move' ? pending.read.how : 'none';
+    case 'household': return run.household?.alive ? 1 : 0;
+    case 'can': return !!pending && (pending.options as string[]).some((o) => answerId(o) === sub);
+  }
+  return undefined;
+}
+
+// ---- text variables ----------------------------------------------------------------------------------
+
+function textVar(name: string, s: CoreState): string | undefined {
+  const { run, pending: q } = runOf(s);
+  if (name === 'place') return placeLine(run);
+  if (name === 'rank_name') return rankName(run);
+  if (name === 'burden_line') return burdenLine(run);
+  if (name === 'kind_name') return q && 'kind' in q ? KIND_NAMES[q.kind] : q?.q === 'turn' ? KIND_NAMES[q.to] : '';
+  if (name === 'record_line') return `${rankName(run)}; ${alive(run).length} of the section alive, ${writtenAlive(run)} of the three you knew first; fame tier ${run.fameTier}; ${run.money.toLocaleString('en-GB')} sesterces.`;
+  if (name === 'grade_line') return `Grade ${grade(run).toFixed(1)}.`;
+  if (name === 'ending_line') return run.log.find((l) => l.includes('ENDING')) ? newsWord(run.log.find((l) => l.includes('ENDING'))!) : '';
+  if (name === 'household_line') return run.household?.alive ? `Your woman and ${run.household.children} ${run.household.children === 1 ? 'child' : 'children'} are in the settlement outside the fort.` : 'You have no one outside the fort.';
+  if (name.startsWith('lv_')) return keyLevel(run, name.slice(3) as Key);
+  if (name.startsWith('lad_')) return ladName(run, Number(name.slice(4)));
+  if (name.startsWith('bond_')) { const l = run.lads[Number(name.slice(5))]; return l ? bondWord(l.bond) : ''; }
+  if (name.startsWith('band_')) return bandWord(run, name.slice(5) as Cand);
+  if (q?.q === 'move') {
+    if (name === 'read_line') return readLine(q);
+    if (name === 'ex_line') return exchangeLine(q);
+    if (name === 'temper') return q.temper;
+  }
+  if (q?.q === 'style' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.kind);
+  if (q?.q === 'turn' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.to);
+  if (name === 'cover_lad') return q?.q === 'cover' ? ladName(run, q.lad) : '';
+  if (name === 'cover_bond') return q?.q === 'cover' ? bondWord(run.lads[q.lad]!.bond) : '';
+  if (name === 'winter_line') return q?.q === 'winter' ? `Winter quarters. Action ${q.a + 1} of ${q.of}${run.rank >= 1 ? ' (an immunis is excused fatigues: three actions)' : ' (a miles has two; an immunis is excused fatigues and has three)'}.` : '';
+  if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';
+  if (name === 'posting_a_name' || name === 'posting_b_name') return q?.q === 'posting' ? PLACE_NAMES[q.ids[name === 'posting_a_name' ? 0 : 1]]! : '';
+  if (name === 'style_now') return q?.q === 'turn' ? `${KEY_NAMES[q.style]}, ${fitWord(run, q.style, q.to)}` : '';
+  if (name === 'bribe_cost') return q?.q === 'bribe' ? `${q.cost.toLocaleString('en-GB')} sesterces` : '';
+  if (name === 'switch_line') return q?.q === 'switch' ? `For ${CAND_NAMES[q.cand]}, the section's weight is ${bandWord(run, q.cand)}.` : '';
+  if (name === 'fight_last') return run.lastFight ? `${KIND_NAMES[run.lastFight.kind]}: ${run.lastFight.result}` : '';
+  return undefined;
+}
+const VARS = [
+  'place', 'rank_name', 'burden_line', 'kind_name', 'record_line', 'grade_line', 'ending_line', 'household_line',
+  'read_line', 'ex_line', 'temper', 'cover_lad', 'cover_bond', 'winter_line', 'bribe_cost', 'switch_line', 'fight_last',
+  ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
+  ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
+  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now',
+];
+
+// ---- what an answer changed, as lines under the choice ---------------------------------------------
+
+function changesOf(before: Played, after: Played, out: string[]) {
+  for (const r of after.run.results.slice(before.run.results.length)) {
+    const [k, res] = r.split(':');
+    out.push(`A fight, ${KIND_NAMES[k as keyof typeof KIND_NAMES]}: ${res === 'decisive' ? 'he broke' : res === 'won' ? 'you held' : res === 'lost' ? 'you gave ground' : 'you went down'}`);
+  }
+  for (const l of after.run.log.slice(before.run.log.length)) if (!l.includes('ENDING')) out.push(newsWord(l));
+  if (after.run.fameTier > before.run.fameTier) out.push(`The section's name: tier ${after.run.fameTier}`);
+}
 
 export const module: GameModule = {
   id: GAME_ID,
-  namespaces: ['ferry', 'start'],
+  namespaces: ['career', 'start'],
   getValue(s, _c, path) {
-    const [ns, field] = path.split('.');
-    if (ns === 'start') return st(s).start;
-    return st(s).ferry[field as 'takings' | 'repair'];
+    if (path.startsWith('start')) return st(s).start;
+    return value(s, path);
   },
-  checkPath(c, path) {
-    const [ns, field] = path.split('.');
+  checkPath(_c, path) {
+    const [ns, field, sub] = path.split('.');
     if (ns === 'start') return field === undefined ? null : `"start" has no fields (start == <id>)`;
-    return FERRY.includes(field ?? '') ? null : `unknown ferry field in "${path}" (${FERRY.join(', ')})`;
+    if (!(FIELDS as readonly string[]).includes(field ?? '')) return `unknown career field in "${path}" (${FIELDS.join(', ')})`;
+    if (field === 'can' && !sub) return `career.can needs an answer id (career.can.train_drill)`;
+    return null;
   },
-  labelFor: (_c, path) => ({ 'ferry.repair': 'The boat', 'ferry.takings': 'Takings' })[path],
-  // start == heir compares with the starts' ids
-  namedValues: (c, path) => (path === 'start' ? Object.keys(ct(c).starts) : undefined),
-  addNumber(s, _c, path, delta, changes) {
-    const f = st(s).ferry;
-    if (path === 'ferry.repair') { f.repair = Math.max(0, Math.min(3, f.repair + delta)); changes.push(`The boat: ${delta > 0 ? 'sounder' : 'worse'}`); }
-    if (path === 'ferry.takings') { f.takings += delta; changes.push(`Takings: ${formatCoin(f.takings)}`); }
-  },
+  labelFor: (_c, path) => ({ 'career.rank': 'Rank', 'career.lads': 'The section', 'career.money': 'Money' })[path],
+  namedValues: (c, path) => (path === 'start' ? Object.keys(ct(c).starts) : path === 'career.q' ? QS : path === 'career.ending' ? ENDINGS
+    : path === 'career.kind' ? ['none', ...KINDS] : path === 'career.read' ? ['none', 'sure', 'likely', 'two'] : path === 'career.phase' ? ['enlist', 'campaign', 'winter', 'finale'] : undefined),
+  ordinalFor: (_c, path) => (path === 'career.rank' ? RANKS : undefined),
   effects: {
-    toll(s, _c, e, ctx) {
-      const n = (e as { toll: number }).toll;
-      st(s).ferry.takings += n;
-      s.res.coin = (s.res.coin ?? 0) + n;
-      ctx.changes.push(`+${formatCoin(n)} at the landing`);
+    /** the player's answer to the question the career is asking */
+    career(s, c, e, ctx) {
+      const a = (e as { career: string }).career;
+      const g = st(s);
+      const before = playedOf(g.career);
+      if (!before.pending) throw new Error(`career: "${a}" with no question pending`);
+      g.career = answer(g.career, a);
+      changesOf(before, playedOf(g.career), ctx.changes);
+      syncClock(s, c, ctx.changes);
     },
-    mend(s, _c, e, ctx) {
-      const f = st(s).ferry;
-      f.repair = Math.min(3, f.repair + (e as { mend: number }).mend);
-      ctx.changes.push('The boat: sounder');
-    },
   },
-  stakesOf(_c, _s, e, put) {
-    if ('toll' in e) put('coin', 'Coin', STAKES_RANK.coin, 1);
-    if ('mend' in e) put('boat', 'The boat', STAKES_RANK.other, 1);
+  stakesOf(_c, s, e, put) {
+    if (!('career' in e)) return;
+    const a = (e as { career: string }).career, q = runOf(s).pending;
+    if (q?.q === 'cover' && a === 'cover') put('lad', `Covers ${ladName(runOf(s).run, q.lad)}`, STAKES_RANK.rel, 1);
+    if (q?.q === 'cover' && a === 'hold') put('lad', `Leaves ${ladName(runOf(s).run, q.lad)} to it`, STAKES_RANK.rel, -1);
+    if (q?.q === 'extras' && a === 'go') put('life', 'Another fight', STAKES_RANK.life, -1);
+    if (q?.q === 'buyin' && a === 'buy') put('lads', 'The lads see a man leaving them', STAKES_RANK.rel, -1);
   },
-  textVar(name, s) {
-    if (name === 'takings') return formatCoin(st(s).ferry.takings);
-    return undefined;
-  },
-  checkTextVar: (name) => (name === 'takings' ? [] : undefined),
+  textVar: (name, s) => textVar(name, s),
+  checkTextVar: (name) => (VARS.includes(name) ? [] : undefined),
   variantKey: (s) => st(s).start,
   startScene: (s, c) => ct(c).starts[st(s).start]?.start_scene,
+  date: (s) => {
+    const r = runOf(s).run;
+    return `${({ enlist: 'Winter', campaign: 'Summer', finale: 'Autumn', winter: 'Winter' } as const)[r.phase]}, AD ${r.year}`;
+  },
+  cardRows: (_c, s) => {
+    const r = runOf(s).run;
+    return [['Rank', rankName(r)], ['The section', `${alive(r).length} of 7`], ['Fame', `tier ${r.fameTier}`]];
+  },
 };
 
+export { KEY_NAMES };
 registerGame(module);

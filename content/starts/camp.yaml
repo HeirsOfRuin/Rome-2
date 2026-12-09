@@ -1,0 +1,7 @@
+# A start: one of the four backgrounds (SPEC section 12). The career layer reads the id
+# (src/game/career/data.ts BACKGROUNDS): starting levels and what grows faster.
+id: camp
+label: The camp-born son
+summary: Born outside a fort on the Rhine to a veteran of the Fourteenth. You have Germanic, you can swim, and you have held a shield since you could walk.
+start_scene: s_camp
+hero: { age: 17, station: miles, attributes: {}, skills: {}, coin: 0 }

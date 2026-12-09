@@ -1,17 +1,13 @@
-// Martial and Victorious's state: the engine's CoreState plus this game's own. Plain JSON; the engine clones it.
+// Martial and Victorious's state: the engine's CoreState plus the career. Plain JSON; the engine
+// clones it. The career is its start and the answers given (src/game/career/state.ts): the run
+// itself is rebuilt from them by replay, so a save holds no rule state of its own.
 import type { CoreState } from '@engine/state';
-
-export interface Ferry {
-  /** pence taken at the landing this season */
-  takings: number;
-  /** 0 (leaking) to 3 (sound) */
-  repair: number;
-}
+import type { Career } from './career/index';
 
 export interface GameState extends CoreState {
-  /** the start this game began from (content/starts/) */
+  /** the start this game began from: the background (content/starts/) */
   start: string;
-  ferry: Ferry;
+  career: Career;
 }
 
 export const HERO_ID = 'hero';

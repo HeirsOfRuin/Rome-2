@@ -59,8 +59,8 @@ function enemy(s: Run, danger: number, r: Run['rng']['fight'], pw: number) {
 
 /** The styles he may turn to when the fight changes kind: the one he is in, and any he knows at
  *  ENEMY.breadthLevel (a man with one style fights the new fight in it). */
-export function turnOptions(s: Run, st: Style): Style[] {
-  return [st, ...STYLES.filter((o) => o !== st && usable(s, o) && lvl(s, o) >= ENEMY.breadthLevel)];
+export function turnOptions(s: Run, st: Style): ('keep' | Style)[] {
+  return ['keep', ...STYLES.filter((o) => o !== st && usable(s, o) && lvl(s, o) >= ENEMY.breadthLevel)];
 }
 /** The model's turn: the strongest of those for the new kind. */
 export function turnStyle(s: Run, st: Style, kind: Kind): Style {
@@ -107,7 +107,8 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
   for (let i = 0; i < N && !result; i++) {
     if (i === turnAt) {
       k = TURNS[kind];
-      st = ask(s, { q: 'turn', from: kind, to: k, style: st, options: turnOptions(s, st) }) as Style;
+      const turn = ask(s, { q: 'turn', from: kind, to: k, style: st, options: turnOptions(s, st) }) as 'keep' | Style;
+      if (turn !== 'keep') st = turn;
       pw = power(s, st, k); mv = moves(s, st); read = readChance(s, st, k);
       s.stats.turned++;
     }
@@ -175,7 +176,7 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
     addFame(s, FAME_WIN[kind] * (result === 'decisive' ? FAME.decisive : 1));
     if (kind === 'single' && result === 'decisive' && r.chance(0.25)) { s.decorations++; say(s, 'decorated for a single combat'); }
   }
-  s.lastFight = { kind, result, style: st };
+  s.lastFight = { kind, result, style: st }; s.results.push(`${kind}:${result}`);
   if (result === 'down') down(s, kind, danger);
   return result;
 }

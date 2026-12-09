@@ -1,0 +1,7 @@
+# A start: one of the four backgrounds (SPEC section 12). The career layer reads the id
+# (src/game/career/data.ts BACKGROUNDS): starting levels and what grows faster.
+id: gaul
+label: The townsman
+summary: Southern Gaul. You read and write, and you have Gaulish from the market.
+start_scene: s_gaul
+hero: { age: 17, station: miles, attributes: {}, skills: {}, coin: 0 }

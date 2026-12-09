@@ -30,13 +30,14 @@ export function play(input: Career, src: Source = never): Played {
   try {
     for (const t of TIMELINE) {
       s.year = t.y; s.ch = t.ch;
-      if (t.seg || t.mission) campaign(s, t);
+      if (t.seg || t.mission) { s.phase = 'campaign'; campaign(s, t); }
       if (s.ending) break;
       if (t.corbuloFalls && s.favour.corbulo >= CORBULO_FALL.favourFrom) {
         const p = CORBULO_FALL.risk - (s.favour.patron >= 4 ? CORBULO_FALL.patronShield : 0) - CORBULO_FALL.presence * lvl(s, 'presence');
         if (s.rng.career.chance(Math.max(0, p))) { end(s, "disgraced", "Corbulo's man, when Nero struck at Corbulo"); break; }
       }
-      if (t.finale) { finale(s); break; }
+      if (t.finale) { s.phase = 'finale'; finale(s); break; }
+      s.phase = 'winter';
       winter(s);
       if (s.ending) break;
     }

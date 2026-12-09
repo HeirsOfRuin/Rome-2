@@ -113,10 +113,10 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
   switch (q.q) {
     case 'style': return p.style(s, q.kind, q.best);
     case 'move': return reader ? readerMove(q) : 'auto';
-    case 'turn': return turnStyle(s, q.style, q.to);
+    case 'turn': { const t = turnStyle(s, q.style, q.to); return t === q.style ? 'keep' : t; }
     case 'cover': return p.cover(s, s.lads[q.lad]!, q.kind) ? 'cover' : 'hold';
     case 'extras': return p.extras(s) ? 'go' : 'stay';
-    case 'posting': return p.mission(s, q.options, (id) => fitOf(s, id));
+    case 'posting': return p.mission(s, q.ids, (id) => fitOf(s, id)) === q.ids[0] ? 'A' : 'B';
     case 'family': return p.goToFamily ? 'go' : 'stay';
     case 'household': return p.household !== null && s.year >= p.household ? 'take' : 'not';
     case 'winter': return winterAnswer(p, s, q.a, q.options);

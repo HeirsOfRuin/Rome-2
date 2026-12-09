@@ -1,0 +1,53 @@
+# The prologue: one scene per background (SPEC section 12), placeholder prose.
+
+- id: s_farmer
+  chapter: prologue
+  checkpoint: true
+  title: The oath
+  text: |
+    Winter, AD 42. You walked north from the farm with your father's blessing and his second-best cloak. At the depot on the Rhine they look at your hands and your back and nod.
+
+    The Fourteenth Legion is short of men, and there is talk of a crossing in the spring.
+  choices:
+    - id: oath
+      text: "Swear the oath."
+      next: "@career"
+
+- id: s_gaul
+  chapter: prologue
+  checkpoint: true
+  title: The oath
+  text: |
+    Winter, AD 42. You came up the river from the south with a letter of introduction and a writing case. At the depot on the Rhine the clerk reads your letter twice.
+
+    The Fourteenth Legion is short of men, and there is talk of a crossing in the spring.
+  choices:
+    - id: oath
+      text: "Swear the oath."
+      next: "@career"
+
+- id: s_camp
+  chapter: prologue
+  checkpoint: true
+  title: The oath
+  text: |
+    Winter, AD 42. You were born a mile from this depot, and half the veterans in the settlement knew your father. The centurion knows the name before you give it.
+
+    The Fourteenth Legion is short of men, and there is talk of a crossing in the spring.
+  choices:
+    - id: oath
+      text: "Swear the oath."
+      next: "@career"
+
+- id: s_freedman
+  chapter: prologue
+  checkpoint: true
+  title: The oath
+  text: |
+    Winter, AD 42. You came from Rome with nothing but your father's freedom papers and a knife you do not mention. At the depot on the Rhine nobody asks where you learned to stand like that.
+
+    The Fourteenth Legion is short of men, and there is talk of a crossing in the spring.
+  choices:
+    - id: oath
+      text: "Swear the oath."
+      next: "@career"
