@@ -4,10 +4,10 @@
 import type { GameState } from './state';
 import { playedOf } from './module';
 import {
-  grade, alive, writtenAlive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME,
+  grade, alive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME,
   type Run, type Key, type Need,
 } from './career/index';
-import { KEY_NAMES, CAND_NAMES, ladName, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine } from './words';
+import { KEY_NAMES, CAND_NAMES, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine } from './words';
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -29,15 +29,26 @@ function needLine(s: Run, n: Need | null | undefined): string {
 }
 
 function sectionOf(s: Run): Block[] {
-  const order = s.lads.map((_, i) => i).sort((a, b) => Number(s.lads[b]!.written) - Number(s.lads[a]!.written) || a - b);
-  return [{
+  // the named men first, in the order they joined; then the others
+  const order = s.lads.map((_, i) => i).sort((a, b) => {
+    const A = s.lads[a]!, B = s.lads[b]!;
+    return Number(B.named !== null) - Number(A.named !== null) || (A.named ?? 0) - (B.named ?? 0) || a - b;
+  });
+  const out: Block[] = [{
     title: `The section: ${alive(s).length} of ${s.lads.length} standing`,
     rows: order.map((i) => {
       const l = s.lads[i]!;
-      return [cap(ladName(s, i)), l.alive ? `${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}` : 'gone'] as Row;
+      const who = l.named !== null ? '' : `${l.voice}; `;
+      const since = l.joined > 42 && s.year > l.joined ? `; with you since ${l.joined}` : l.joined > 42 ? '; new this year' : '';
+      return [l.name, l.alive ? `${who}${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}${since}` : 'gone'] as Row;
     }),
-    note: `Of the three you know best, ${writtenAlive(s)} still alive.`,
+    note: `${namedAlive(s)} of the men whose stories you follow are with you.`,
   }];
+  if (s.fallen.length) out.push({
+    title: 'The fallen',
+    rows: s.fallen.map((f) => [f.name, `AD ${f.year}`] as Row),
+  });
+  return out;
 }
 
 function soldierOf(s: Run): Block[] {
@@ -85,7 +96,7 @@ function recordOf(s: Run): Block[] {
       ['How it ended', s.ending === 'alive' ? 'alive at the end of 69' : `${s.ending} in AD ${s.endYear}`],
       ['Grade', g.toFixed(1)],
       ['Rank', cap(rankName(s))],
-      ['The three you knew best', `${writtenAlive(s)} lived`],
+      ['The named men', `${namedAlive(s)} lived; ${s.fallen.filter((f) => f.named !== null).length + s.lads.filter((l) => !l.alive && l.named !== null).length} fell`],
       ['The section', `${alive(s).length} of ${s.lads.length}`],
       ['Household', s.household ? (s.household.alive ? `kept, ${s.household.children} children` : 'lost') : 'none'],
       ['In 69', s.finale.won ? (s.finale.changed ? 'your side won, and history changed' : 'your side won') : s.finale.part ? 'you played a part' : 'it passed you by'],

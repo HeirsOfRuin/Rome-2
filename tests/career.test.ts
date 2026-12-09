@@ -1,7 +1,7 @@
 // The replay (src/game/career/machine.ts): answering one question at a time is the same career as
 // a policy playing straight through; a load gives new luck from the load on, and none before it.
 import { describe, it, expect } from 'vitest';
-import { play, answer, reseed, newCareer, playPolicy, policySource, answerFor, POLICIES, AnswerError, type Career } from '../src/game/career/index';
+import { play, answer, reseed, newCareer, playPolicy, policySource, answerFor, POLICIES, AnswerError, NAMED_START, type Career } from '../src/game/career/index';
 
 const step = (c: Career, policy: string) => {
   const p = POLICIES[policy]!;
@@ -53,5 +53,38 @@ describe('the replay', () => {
       expect(play(loaded, src).run.log).toEqual(endB.log);   // the same load twice is the same game
     }
     expect(changed).toBeGreaterThanOrEqual(18);
+  });
+});
+
+// Every man has a name; three named men start, three more may join after they fall (the author,
+// 2026-12-09). Story only: tests/equivalence.test.ts holds that the rules did not move.
+describe('the named men', () => {
+  it('every man has a name, never shared with a living man, and a voice unless he is a named man', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const r = playPolicy(seed, { policy: 'loneblade', background: 'gaul' }, policySource('loneblade'));
+      const living = r.lads.filter((l) => l.alive);
+      expect(new Set(living.map((l) => l.name)).size).toBe(living.length);
+      for (const l of r.lads) {
+        expect(l.name).toBeTruthy();
+        expect(l.voice === null).toBe(l.named !== null);
+      }
+    }
+  });
+
+  it('a later named man joins only after one of the first three falls, a year on at least, one a winter, in order', () => {
+    let joined = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const r = playPolicy(seed, { policy: 'loneblade', background: 'farmer' }, policySource('loneblade'));
+      const later = [...r.lads.filter((l) => l.named !== null && l.named >= NAMED_START).map((l) => ({ named: l.named!, year: l.joined })),
+        ...r.fallen.filter((f) => f.named !== null && f.named >= NAMED_START).map((f) => ({ named: f.named!, year: -1 }))];
+      expect(later.length).toBe(r.namedJoined);
+      expect(r.namedJoined).toBeLessThanOrEqual(Math.min(3, r.namedDue.length));
+      expect(new Set(later.map((x) => x.named)).size).toBe(later.length);
+      const years = r.lads.filter((l) => l.named !== null && l.named >= NAMED_START).map((l) => [l.named!, l.joined] as const);
+      for (const [n, y] of years) expect(y).toBeGreaterThanOrEqual(r.namedDue[n - NAMED_START]! + 1);
+      expect(new Set(years.map(([, y]) => y)).size).toBe(years.length);
+      joined += r.namedJoined;
+    }
+    expect(joined).toBeGreaterThan(0);
   });
 });

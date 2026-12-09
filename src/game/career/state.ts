@@ -8,16 +8,31 @@
 // Pure: no DOM, no clock, no Math.random. The run is rebuilt per call; nothing here is global.
 
 import { makeRng, hashString, type Rng } from './rng';
+import { NAMED, NAME_POOL, VOICES } from './names';
 import {
   STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS,
   type Key, type Kind, type Cand, type Style,
 } from './data';
 
 export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home'] as const;
-/** The model's seven streams, and `read`: what the player is shown of a read that is not sure. */
-export type StreamName = (typeof STREAMS)[number] | 'read';
+/** The model's seven streams; `read`: what the player is shown of a read that is not sure;
+ *  `names`: each new man's name and voice. No rule draws from `read` or `names`. */
+export type StreamName = (typeof STREAMS)[number] | 'read' | 'names';
 
-export interface Lad { alive: boolean; skill: number; bond: number; written: boolean }
+/** A man of the section. The rules read alive, skill, bond and written (one of the three he
+ *  started with). The rest is story: who he is, and the rules never read it. */
+export interface Lad {
+  alive: boolean; skill: number; bond: number; written: boolean;
+  name: string;
+  /** index into NAMED for a named man (a story of his own); null for the others */
+  named: number | null;
+  /** how a man who is not a named man speaks in the shared scenes */
+  voice: string | null;
+  /** the year he joined the section */
+  joined: number;
+}
+/** A man of the section who fell: for the record and the continuity rules. */
+export interface Fallen { name: string; named: number | null; year: number }
 export interface Household { alive: boolean; children: number }
 export interface FinaleState { cand: Cand | null; impact: number; won: boolean; changed: boolean; part: boolean; switched: boolean; final?: Cand }
 export interface Stats {
@@ -103,6 +118,11 @@ export interface Run {
   results: string[];
   /** where in the year the run is: for the date line; the rules never read it */
   phase: 'enlist' | 'campaign' | 'winter' | 'finale';
+  /** the men who fell, and the newcomers among the named men: story, never read by the rules */
+  fallen: Fallen[];
+  /** the year each of the first named men fell: each makes room for one newcomer */
+  namedDue: number[];
+  namedJoined: number;
 }
 
 export class Pause { constructor(public q: Query) {} }
@@ -110,7 +130,7 @@ export class AnswerError extends Error {}
 
 function seedStreams(seed: number): Record<StreamName, Rng> {
   const rng = {} as Record<StreamName, Rng>;
-  for (const l of [...STREAMS, 'read'] as StreamName[]) rng[l] = makeRng(hashString(`${seed}|${l}`));
+  for (const l of [...STREAMS, 'read', 'names'] as StreamName[]) rng[l] = makeRng(hashString(`${seed}|${l}`));
   return rng;
 }
 
@@ -121,14 +141,14 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
   const lv = Object.fromEntries([...STYLES, ...SKILLS, ...LANGS].map((k) => [k, 0])) as Record<Key, number>;
   Object.assign(lv, B.start);
   const zero = () => ({ line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 });
-  return {
+  const s: Run = {
     seed, background: opts.background, policy: opts.policy ?? null, focus: opts.focus || 'drill', cand,
     off: opts.off || [], force: opts.force || {},
     lv, year: 42, ch: 0, lang: 'germanic', abroad: false, ala: false,
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
     favour: { patron: B.favour || 0, corbulo: 0 }, money: 0, contacts: [], decorations: 0,
     lasting: 0, outNow: false, fights: 0, chosen: {},
-    lads: Array.from({ length: SECTION.size }, (_, i) => ({ alive: true, skill: SECTION.startSkill, bond: SECTION.startBond, written: i < SECTION.written })),
+    lads: [],
     household: null, equestrian: null,
     ending: null, endYear: null,
     finale: { cand: null, impact: 0, won: false, changed: false, part: false, switched: false },
@@ -139,7 +159,27 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     },
     log: [], rng: seedStreams(seed),
     asked: 0, career, src, where: { seg: null, mission: null }, lastFight: null, results: [], phase: 'enlist',
+    fallen: [], namedDue: [], namedJoined: 0,
   };
+  for (let i = 0; i < SECTION.size; i++) {
+    const written = i < SECTION.written;
+    s.lads.push({ alive: true, skill: SECTION.startSkill, bond: SECTION.startBond, written, ...newMan(s, written ? i : null) });
+  }
+  return s;
+}
+
+/** Who a new man is: a named man's name, or a name and a voice drawn from the `names` stream,
+ *  not shared with a living man or one who fell (until the pool runs out). Never read by a rule. */
+export function newMan(s: Run, named: number | null): Pick<Lad, 'name' | 'named' | 'voice' | 'joined'> {
+  if (named !== null) return { name: NAMED[named]!, named, voice: null, joined: s.year };
+  const r = s.rng.names;
+  const living = s.lads.filter((l) => l.alive);
+  const used = new Set<string>([...NAMED, ...living.map((l) => l.name), ...s.fallen.map((f) => f.name)]);
+  const free = NAME_POOL.filter((n) => !used.has(n));
+  const pool = free.length ? free : NAME_POOL.filter((n) => !living.some((l) => l.name === n));
+  const heard = new Set(living.map((l) => l.voice));
+  const voices = VOICES.filter((v) => !heard.has(v));
+  return { name: pool[r.int(pool.length)]!, named: null, voice: (voices.length ? voices : VOICES)[r.int((voices.length ? voices : VOICES).length)]!, joined: s.year };
 }
 
 /** The rules ask; the recorded answer, else the source's, else the replay stops here. */

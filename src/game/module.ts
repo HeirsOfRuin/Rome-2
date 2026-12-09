@@ -16,7 +16,7 @@ import {
   type Played, type Career, type Style, type Cand, type Key,
 } from './career/index';
 import {
-  KIND_NAMES, KEY_NAMES, CAND_NAMES, ladName, bondWord, keyLevel, fitWord, readLine, exchangeLine, burdenLine,
+  KIND_NAMES, KEY_NAMES, CAND_NAMES, ladName, namedAlive, bondWord, keyLevel, fitWord, readLine, exchangeLine, burdenLine,
   postingLine, bandWord, rankName, placeLine, newsWord, ALL_KEYS, PLACE_NAMES,
 } from './words';
 
@@ -53,7 +53,7 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 
 // ---- paths -----------------------------------------------------------------------------------------
 
-const FIELDS = ['q', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'money', 'kind', 'read', 'household', 'can'] as const;
+const FIELDS = ['q', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
 const QS = ['none', 'style', 'move', 'turn', 'cover', 'extras', 'posting', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
@@ -71,6 +71,7 @@ function value(s: CoreState, path: string): string | number | boolean | undefine
     case 'lasting': return run.lasting;
     case 'lads': return alive(run).length;
     case 'written': return writtenAlive(run);
+    case 'named': return namedAlive(run);
     case 'money': return run.money;
     case 'kind': return pending && 'kind' in pending ? pending.kind : 'none';
     case 'read': return pending?.q === 'move' ? pending.read.how : 'none';
@@ -88,7 +89,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'rank_name') return rankName(run);
   if (name === 'burden_line') return burdenLine(run);
   if (name === 'kind_name') return q && 'kind' in q ? KIND_NAMES[q.kind] : q?.q === 'turn' ? KIND_NAMES[q.to] : '';
-  if (name === 'record_line') return `${rankName(run)}; ${alive(run).length} of the section alive, ${writtenAlive(run)} of the three you knew first; fame tier ${run.fameTier}; ${run.money.toLocaleString('en-GB')} sesterces.`;
+  if (name === 'record_line') return `${rankName(run)}; ${alive(run).length} of the section alive, ${namedAlive(run)} of the named men; fame tier ${run.fameTier}; ${run.money.toLocaleString('en-GB')} sesterces.`;
   if (name === 'grade_line') return `Grade ${grade(run).toFixed(1)}.`;
   if (name === 'ending_line') return run.log.find((l) => l.includes('ENDING')) ? newsWord(run.log.find((l) => l.includes('ENDING'))!) : '';
   if (name === 'household_line') return run.household?.alive ? `Your woman and ${run.household.children} ${run.household.children === 1 ? 'child' : 'children'} are in the settlement outside the fort.` : 'You have no one outside the fort.';

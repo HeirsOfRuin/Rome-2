@@ -20,9 +20,11 @@ export const PLACE_NAMES: Record<string, string> = {
 };
 export const CAND_NAMES: Record<Cand, string> = { otho: 'Otho', vespasian: 'Vespasian', patron: 'the patron' };
 /** Placeholder names for the three written lads until the slice's frame names them. */
-export const WRITTEN = ['Rufus', 'Varro', 'Celer'];
 
-export const ladName = (s: Run, i: number) => (s.lads[i]?.written ? WRITTEN[i] ?? 'a lad' : `a newer man (${i + 1})`);
+/** Every man has a name (the author, 2026-12-09); the named men are the ones with stories. */
+export const ladName = (s: Run, i: number) => s.lads[i]?.name ?? 'a man of the section';
+/** The named men alive: the first three, and any of the later three who have joined. */
+export const namedAlive = (s: Run) => s.lads.filter((l) => l.alive && l.named !== null).length;
 export function bondWord(b: number) {
   if (b >= 2) return 'would take a blow for you';
   if (b >= 1.5) return 'would drag you out';

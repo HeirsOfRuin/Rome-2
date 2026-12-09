@@ -29,6 +29,7 @@ From the SPEC's dated table. Not reopened here.
 | 2026-12-08 | **Story mode first**: a trained man wins about 75–80% of the fights he is made for. Hardcore mode later (success 50% or less, no saves) |
 | 2026-12-08 | The kill gate's answers: fights change kind halfway; always covering may tie selective covering; equestrian about 5%; the fame burden kept and shown on the posting screen; spear and horse are specialist roads and their postings say so |
 | 2026-12-09 | This design approved, with its five recommendations: the Gaul slice, the spine first, the reader bot, bands for 69, the save slots |
+| 2026-12-09 | Six named men: three from the start, three more who may join after the first fall. Every man has a name; the others share scenes and have a voice (§6.2) |
 | 2026-12-09 | Prose budget 400,000–450,000 words, with several ways through each mission and story threads off the main line, opened by contacts, the household, the section and the patrons |
 
 ## 1. Pillars
@@ -164,7 +165,7 @@ reseed(state, salt): GameState   // a load from a save gives new luck (§8)
 | Body | Lasting wounds (a bad knee, a weak shield arm), age; both lower his power | Soldier tab, in words |
 | Rank | Miles, immunis, tesserarius, optio, centurion, primus pilus; what the next step needs | Header; Soldier tab |
 | Fame | The section's name, in five tiers; the fame burden | Header (tier in words); the posting screen |
-| The section | Seven lads: name, bond, skill, alive; who owes him; three written in full | Section tab |
+| The section | Seven men: name, bond, skill, alive, the year he joined; a voice for each man who is not a named man; who owes him; the fallen | Section tab |
 | Patrons and contacts | Favour with each patron; contacts by place, and the candidate each matters to | Contacts tab |
 | Money | Purse, savings with the standards, land, progress toward the census | Household tab |
 | The household | The woman (or women), the children, where they are, whether money keeps them | Household tab |
@@ -227,10 +228,28 @@ other fight is told from fragments by kind, style, move and outcome (§7).
 
 ### 6.2 The section
 
-Seven lads. Three are written with arcs (a mentor, a rival, a friend), and four are generated
-from the background's name pools. A replacement is a stranger and a green one. Their skill
-grows with the fights they survive; their bond with him grows when he covers them or tends
-them in winter, and falls when he leaves them uncovered. Bond is capped at 3. When his service
+Seven men, and every one has a name (the author, 2026-12-09). **The named men** have stories
+of their own:
+- **Three from the start**, written with arcs (a mentor, a rival, a friend).
+- **Three who may join later.** Each of the first three to fall makes room for one. He joins
+  at a replacement at least a year after that death, one a winter, in a fixed order. Measured
+  over 5,600 careers (seven policies, four backgrounds, 200 seeds each): the first newcomer
+  joins in 84.5% of runs (median year 52), the second in 51.9% (57), the third in 14.7% (60).
+  All three of the first named men fall in 22.3% of runs, so newcomers who waited for all
+  three would be seen in at most a fifth of runs.
+
+**The other men** are generated: a name and a **voice** (the joker, the grumbler, the old
+hand and nine more) that the shared scenes speak through. No two living men share a name, and
+a dead man's name is not reused while the pool lasts. Names and voices are drawn from their
+own stream (`names`), which no rule reads; they are placeholders, and the pools by
+background come with the prose. A replacement is a stranger and a green one.
+
+Who a man is does not touch the rules yet: the grade's "written lad" and the bots' cover and
+tend choices read only the first three. Whether the later named men count with them is
+question 7 in `FRAME-ways-and-threads.md`, to be settled with the next gate run.
+
+Every man's skill grows with the fights he survives; his bond grows when he is covered or tended
+in winter, and falls when he is left uncovered. Bond is capped at 3. When his service
 ends by any road, the section's end is told.
 
 ### 6.3 Growth: styles, skills, rank, fame
@@ -354,12 +373,15 @@ Knight of Adalia's target (400,000–500,000), and three and a half times In the
 |---|---|---|
 | Contacts | 8 contacts × 5 scenes, from first meeting to 69 | 24,000 |
 | The household | 3 women he may take up with, 5 scenes each; the children, from birth to grown | 26,000 |
-| The section | 3 written lads × 8 scenes; bond scenes for the generated lads (about 40) | 28,000 |
+| The section | The first 3 named men × 8 scenes; bond scenes for the other men (about 40) | 28,000 |
+| The later named men | 3 men who join after the first fall: 6, 5 and 4 scenes, by how often each is met (84%, 52%, 15% of runs) | 9,000 |
+| Voices | Lines for each voice in the shared scenes (12 voices) | 4,000 |
 | The patrons | The original patron, Corbulo, a rival patron: 6 scenes each | 14,000 |
 | Winter scenes not in a thread | | 10,000 |
-| **Threads** | | **about 102,000** |
+| **Threads** | | **about 115,000** |
 
-**Total: about 420,000.**
+**Total: about 433,000**, inside the 400,000–450,000 budget with 17,000 to spare (the six
+named men, 2026-12-09, added 13,000 to the 420,000 first planned).
 
 **What one run reads.** A run sees one background, four postings each by one way, one road in
 69, and the threads it opened. That is about 150,000–180,000 words, a long novel, and less
@@ -391,7 +413,7 @@ why: "You have no one in Jerusalem who would open a door."
 |---|---|---|
 | Contacts | Meeting a man on a posting and keeping him (a met objective, a favour, a winter letter) | A way through a later mission; impact in 69; a rescue from disgrace |
 | The household | Taking up with a woman (three possible over the career, in Britain, on the Rhine and in the East); the children he has with her | Winters; Camulodunum in 60; a grown son or daughter in 69 |
-| The section | Bond with a lad at 2 or more; his own want or grudge | A lad's own way through a mission; who stands with him in 69; who lives |
+| The section | Bond with a named man at 2 or more; his own want or grudge. A later named man's thread opens when he joins | A lad's own way through a mission; who stands with him in 69; who lives |
 | The patrons | Favour with the original patron, Corbulo or a rival | The posting offers; protection from envy; the patron's road in 69 |
 
 - **The rule:** a thread's scenes queue in winters and quiet seasons (the engine's queued
@@ -446,7 +468,9 @@ Game paths:
 - `career.lasting`, `career.age`, `career.money`, `career.household.*`, `career.patron.favour`,
   `career.contact.<id>`
 - `section.alive`, `section.<id>.alive`, `section.<id>.bond`, plus `mentor.*`, `rival.*`,
-  `friend.*` for the written lads
+  `friend.*` for the first named men and `named4.*` to `named6.*` (placeholder ids) for the
+  later three; `career.named` (the named men alive); `{voice:<voice>}` picks the living man
+  with that voice for a shared scene's line, or skips the line
 
 Every flag set is read by something later, or it is listed as flavour in its frame.
 
@@ -472,6 +496,7 @@ A way through a mission, and a thread scene:
 
 `content/continuity.yaml` from day one. It holds that:
 - the dead are never named alive
+- a later named man is not named before he joins, and the fallen are not spoken of as present
 - ranks and titles in text come from state
 - a lad left behind on a posting is not in its scenes
 - *Martia Victrix* is never named before 61
@@ -523,7 +548,7 @@ Phone first; every screen tested at 390 px. Every number shown comes from the ca
 | **Fight exchange** | The pixel scene; the kind of fight in words; blood, breath and footing as marks; the read; his moves as buttons with what each does and costs; *cover him* when a mate is in danger, naming him; the style choice when the fight changes kind |
 | **Winter** | The actions left this winter, each saying what it gives; "As last winter" |
 | **Posting offer** | Two postings side by side: the patron, the official objective, what it needs (has / near / lacks), the danger in words, the fame burden line |
-| **The section** | Seven names: alive, wounded, gone; bond in words ("would drag you out"); the three written lads first |
+| **The section** | Seven names: the named men first, then each other man with his voice; alive, wounded, gone; bond in words ("would drag you out"); the year he joined; the fallen |
 | **The soldier** | Styles with their moves and the next one; skills and languages with what each opens; rank and what the next needs; lasting wounds; fame tier and its burden |
 | **Household** | Purse, savings with the standards, the household and where it is, land, the census |
 | **Contacts** | Patrons and favour; contacts by place; in 69, each candidate's band |
@@ -766,7 +791,9 @@ survival moves −0.9 to +4.9 points, the quiet arm's win rate 73.6% → 77.8%, 
   ms by 69, about half a second for a whole career through the engine. Fine on a phone (one
   replay a tap); slow for engine batches (1,120 careers take about ten minutes on one core). Snapshots
   would fix it if Phase 2 needs engine batches at scale.
-- Names (Rufus, Varro, Celer), place names and all prose are placeholders. The content has
+- Names and voices are placeholders (the named men Rufus, Varro, Celer, Pudens, Fronto,
+  Silvanus; 51 cognomina for the others, with the names of real men of the period left out).
+  Place names and all prose are placeholders too. The content has
   one chapter, `career`; the seven chapters come with the slice.
 - Contacts are names only. The threads and the ways through each mission are framed in `FRAME-ways-and-threads.md`, which waits for the author.
 - The kill-gate prototype stays in `prototypes/killgate/` until the first rule change, then

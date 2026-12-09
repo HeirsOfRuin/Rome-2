@@ -48,6 +48,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-08 | Kill gate 7: spear and horse stay specialist roads; the postings that need them say so | "Yes." |
 | 2026-12-09 | The design (`docs/DESIGN.md`) approved with its five recommendations: the slice is the townsman from southern Gaul, 42–47; the spine first; a reader bot; 69 shown as bands; autosaves and three slots | "Yes I agree with your recommendations." |
 | 2026-12-09 | Prose budget 400,000–450,000 words for the whole game. Several ways to achieve each mission, and story threads off the main line opened by contacts, the woman and children, the section and the patrons | "But I want the budget for the prose to be between 400k and 450k words for the entire game. With a few branching ways plays can achieve missions and off branch story options depending on contacts, woman/child choices, section relationship building, patron relationship building, etc." |
+| 2026-12-09 | Six named men: three in the section from the start, and three more who may join after the first ones fall. Every man in the section has a name; the named men are the ones with stories of their own, the others share the section's scenes and speak in them with a voice of their own | "I want a further 3 named men who could join your section some time after your other named men die off. But every man in the section has a name. The "named men" are men with more story rather than shared scenes and a voice" |
 
 ---
 
@@ -90,7 +91,9 @@ personal nemesis (also the novels' device).
 3. **You become what you practise.** Styles, languages and contacts come only from doing,
    being posted somewhere or being taught by someone, never from points to spend. Each one
    opens choices; none of them only adds to a number.
-4. **The section is the heart.** The lads have names, wants, grudges and endings. Fame is
+4. **The section is the heart.** Every man in it has a name. The named men (three from the
+   start, three more who may join after those fall) have wants, grudges and endings of their
+   own; the others share the section's scenes and speak in them in their own voice. Fame is
    earned together and paid for together.
 5. **Fame is a burden as well as a prize.** A greater name brings harder missions, jealous
    officers and the attention of men who use soldiers up.
@@ -361,7 +364,7 @@ its own targets: success 50% or less, no saves.
 | Fame curve | Tier 3 not before about 47; tier 4 for strong play by about 58; tier 5 only in chapter 7 |
 | Alive at the end of 69, best policy | 60–80% |
 | Alive at the end of 69, lone blade | Clearly lower than mates first |
-| Half or more of the written lads alive at the end, best policy | 30–50% (losses do the hurting) |
+| Half or more of the written lads alive at the end, best policy | 30–50% (losses do the hurting). Counts the three he starts with; the later named men are measured on their own (DESIGN §6.2) |
 | Centurion by 69 | 25–40% of strong runs |
 | Equestrian by 69 | 5–15% of runs (about 5% accepted, 2026-12-08); reachable by rank and by wealth |
 | Changing history (Otho or the patron holds the throne) | Reachable by strong play, about 15–30% of its runs; under 5% for weak play; the patron's road the rarer of the two |

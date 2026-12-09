@@ -9,3 +9,4 @@ export { impactOf, needOf } from './sixtynine';
 export { winterOptions } from './winter';
 export { meets } from './growth';
 export { grade } from './grade';
+export * from './names';

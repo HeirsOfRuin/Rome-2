@@ -12,7 +12,7 @@ const project = (s: Run | Record<string, unknown>) => {
   return JSON.stringify({
     ending: r.ending, endYear: r.endYear, year: r.year, ch: r.ch, lv: r.lv, rank: r.rank, fame: r.fame, fameTier: r.fameTier,
     favour: r.favour, money: r.money, contacts: r.contacts, decorations: r.decorations, lasting: r.lasting, fights: r.fights,
-    chosen: r.chosen, lads: r.lads, household: r.household, equestrian: r.equestrian, finale: r.finale, stats: r.stats, log: r.log,
+    chosen: r.chosen, lads: r.lads.map((l) => ({ alive: l.alive, skill: l.skill, bond: l.bond, written: l.written })), household: r.household, equestrian: r.equestrian, finale: r.finale, stats: r.stats, log: r.log,
     abroad: r.abroad, ala: r.ala,
   });
 };

@@ -2,7 +2,7 @@
 
 Status: **draft for the author** (2026-12-09). Nothing here is built. DESIGN §7.2 set the two
 kinds of branch and the rule that keeps each finite; this frame proposes what each does to the
-rules, what will be measured, and six questions. Recommendations are marked. Once answered,
+rules, what will be measured, and seven questions. Recommendations are marked. Once answered,
 the answers go in the SPEC's decisions table and this frame is built into the career layer
 and measured with the gate before any prose is written for it.
 
@@ -87,6 +87,17 @@ once).
    them, and the reach report fails.
 6. **The rival patron.** Recommendation: leave who he is to `FRAME-sixtynine.md`, and build
    only the favour see-saw now, so the posting offers and envy can be measured.
+
+7. **Do the later named men count like the first three?** (Added 2026-12-09, with the six
+   named men.) Today the grade gives 3 points for each of the first three alive at the end
+   and 1 for any other veteran, and the bots favour the first three when they cover and tend.
+   A later named man counts as any other man. Recommendation: count all six named men alike
+   in the grade and the bots, and re-measure the grade with this frame's gate run. Measured
+   over 5,600 careers (seven policies, four backgrounds, 200 seeds each): the named men alive
+   at the end rise from 1.23 of the first three to 2.19 of all six, and the mean grade from
+   57.6 by 2.06 ± 0.03 points (about 4%), so the grade bands move a little. The
+   alternative is to keep the grade on the three he started with, as the SPEC's target on
+   the written lads is now written.
 
 ## 4. The build, once answered
 

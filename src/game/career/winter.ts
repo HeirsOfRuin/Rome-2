@@ -4,7 +4,8 @@
 // player is asked; a bot answers as the policy did (policies.ts).
 
 import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, PROMOTION, ENVY, type Key } from './data';
-import { ask, lvl, off, say, end, grow, kindOf, type Run } from './state';
+import { ask, lvl, off, say, end, grow, kindOf, newMan, type Run } from './state';
+import { NAMED_START, NAMED_DELAY } from './names';
 import { meets, promote } from './growth';
 
 /** Every winter action open now (DESIGN 6.5). `traded`: trade is once a winter. */
@@ -81,5 +82,18 @@ export function winter(s: Run) {
   }
 
   // replacements: green men in dead men's places
-  for (const l of s.lads) if (!l.alive) Object.assign(l, { alive: true, skill: 0, bond: 0, written: false });
+  // Story only (the rules never read who he is): each of the first named men to fall makes room
+  // for one of the three later named men, who joins at a replacement at least NAMED_DELAY years
+  // after that death, one a winter (the author, 2026-12-09).
+  for (const l of s.lads) if (!l.alive) {
+    s.fallen.push({ name: l.name, named: l.named, year: s.year });
+    if (l.named !== null && l.named < NAMED_START) s.namedDue.push(s.year);
+  }
+  let newcomer = false;
+  for (const l of s.lads) if (!l.alive) {
+    const due = !newcomer && s.namedJoined < s.namedDue.length && s.year >= s.namedDue[s.namedJoined]! + NAMED_DELAY;
+    if (due) newcomer = true;
+    Object.assign(l, { alive: true, skill: 0, bond: 0, written: false });
+    Object.assign(l, newMan(s, due ? NAMED_START + s.namedJoined++ : null));
+  }
 }
