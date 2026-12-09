@@ -1,0 +1,102 @@
+// A campaign season (SPEC section 5): the fights, the deeds, the rumours of 60, the household in
+// the revolt, the posting's objective, plunder, and the lads. A port of the kill-gate model's
+// campaign() and ladsSeason().
+
+import {
+  SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
+  type Kind, type Key, type Segment, type Step,
+} from './data';
+import { ask, lvl, off, say, logistic, addFame, grow, type Run } from './state';
+import { fight, down } from './fight';
+import { chooseMission, resolveMission } from './postings';
+import { meets, promote } from './growth';
+
+function ladsSeason(s: Run, danger: number) {
+  const r = s.rng.section;
+  for (const l of s.lads) {
+    if (!l.alive) continue;
+    if (r.chance(SECTION.attrition * danger * (1 - SECTION.attritionCommand * lvl(s, 'command')))) {
+      l.alive = false; s.stats.matesLost++; say(s, 'a mate lost on campaign');
+      continue;
+    }
+    l.skill = Math.min(SECTION.skillCap, l.skill + SECTION.skillPerSeason);
+    l.bond = Math.min(SECTION.bondMax, l.bond + SECTION.bondPerSeason);
+  }
+}
+
+function weightedKind(r: Run['rng']['fight'], kinds: Segment['kinds']): Kind {
+  return r.weighted(Object.entries(kinds).map(([k, weight]) => ({ k: k as Kind, weight: weight! }))).k;
+}
+
+function fieldPromotion(s: Run) {
+  const need = PROMOTION.needs[s.rank + 1];
+  if (meets(s, need) && s.rng.career.chance(PROMOTION.fieldAfterBattle)) promote(s, 'in the field');
+}
+
+export function campaign(s: Run, t: Step) {
+  let seg: Segment, missionId: string | null = null, last = false;
+  if (t.mission) {
+    if (t.mission === 1) { chooseMission(s, t.ch); if (t.ch === 2) s.favour.patron += 1; } // the patron asked for them
+    missionId = s.chosen[t.ch]!;
+    seg = MISSIONS[missionId]!;
+    last = t.mission === (t.ch === 5 ? 3 : 2);
+    s.abroad = true;
+    if (MISSIONS[missionId]!.ala) s.ala = true;
+    s.where = { seg: null, mission: missionId };
+  } else {
+    seg = SEGMENTS[t.seg!]!;
+    s.abroad = false;
+    s.where = { seg: t.seg!, mission: null };
+  }
+  const danger = seg.danger;
+  s.lang = seg.lang;
+  s.outNow = false;
+  const r = s.rng.fight;
+
+  if (t.deed) {
+    const k = DEEDS[t.deed]!;
+    if (lvl(s, k) >= 1) {
+      if (r.chance(DEED.risk)) down(s, 'skirmish', danger);
+      else if (r.chance(DEED.chanceAt1 + DEED.perLevel * (lvl(s, k) - 1))) {
+        s.stats.deeds++; addFame(s, FAME.deed); if (r.chance(0.3)) s.decorations++;
+        say(s, `the ${t.deed}: across the water first`);
+      }
+    }
+  }
+
+  let warned = false;
+  if (t.revolt) {
+    let score = 0;
+    for (const [k, w] of Object.entries(RUMOURS.obj)) score += w! * lvl(s, k as Key);
+    if (s.rng.mission.chance(logistic((score - RUMOURS.diff) * RUMOURS.slope))) {
+      warned = true; addFame(s, RUMOURS.fame); s.favour.patron += RUMOURS.favour;
+      say(s, 'heard the rumours in the Britons\' own words, and in time');
+    }
+  }
+  if (t.revolt && s.household && s.household.alive && !off(s, 'household')) {
+    const go = ask(s, { q: 'family', options: ['go', 'stay'] }) === 'go';
+    let lost = HOUSEHOLD.revoltLost;
+    if (go) { const res = fight(s, 'close', 1.4); lost = res === 'down' || res === 'lost' ? HOUSEHOLD.revoltLost : HOUSEHOLD.revoltGoLost; }
+    if (warned) lost *= RUMOURS.warned;
+    if (!s.ending && s.rng.home.chance(lost)) { s.household.alive = false; s.stats.householdLost = true; say(s, 'his household lost at Camulodunum'); }
+  }
+
+  let n = Math.floor(seg.fights) + (r.chance(seg.fights % 1) ? 1 : 0);
+  if (r.chance(0.3 + 0.1 * s.fameTier)) {
+    const f = s.force.extras;
+    if (f === 'always' || (f !== 'never' && ask(s, { q: 'extras', options: ['go', 'stay'] }) === 'go')) { n++; s.stats.extras++; }
+  }
+  for (let i = 0; i < n && !s.ending && !s.outNow; i++) fight(s, weightedKind(r, seg.kinds), danger);
+
+  if (t.battle && !s.ending && !s.outNow) {
+    const res = fight(s, 'line', 1.5);
+    if (res !== 'down') { addFame(s, 4); fieldPromotion(s); }
+  }
+  if (s.ending) return;
+  if (missionId && last) resolveMission(s, missionId);
+  if (s.ending) return;
+  if (seg.plunder) s.money += Math.round(s.rng.money.int(MONEY.plunder) * danger);
+  if (s.lang && s.lv[s.lang as Key] < CAP.lang) grow(s, s.lang as Key, TRAIN.languagePassive);
+  if (s.rank >= 2) grow(s, 'command', TRAIN.commandPerSeason);
+  ladsSeason(s, danger);
+}

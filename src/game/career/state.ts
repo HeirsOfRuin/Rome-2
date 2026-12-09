@@ -1,0 +1,190 @@
+// The career's state, and the one way a rule asks the player (or a bot) to decide: ask().
+//
+// A career is saved as its start and the answers given (Career). Replaying them through the
+// rules rebuilds the run exactly, so a save holds no rule state and cannot drift from the rules.
+// A rule that needs a decision calls ask(); with no answer recorded and none from the source,
+// the replay stops there (Pause) and the run as it stands is what the screen shows.
+//
+// Pure: no DOM, no clock, no Math.random. The run is rebuilt per call; nothing here is global.
+
+import { makeRng, hashString, type Rng } from './rng';
+import {
+  STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS,
+  type Key, type Kind, type Cand, type Style,
+} from './data';
+
+export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home'] as const;
+/** The model's seven streams, and `read`: what the player is shown of a read that is not sure. */
+export type StreamName = (typeof STREAMS)[number] | 'read';
+
+export interface Lad { alive: boolean; skill: number; bond: number; written: boolean }
+export interface Household { alive: boolean; children: number }
+export interface FinaleState { cand: Cand | null; impact: number; won: boolean; changed: boolean; part: boolean; switched: boolean; final?: Cand }
+export interface Stats {
+  fought: Record<Kind, number>; won: Record<Kind, number>;
+  downs: number; covers: number; coveredBack: number; turned: number; trainedFought: number; trainedWon: number;
+  ignored: number; matesLost: number; missions: number; missionsWon: number; deeds: number; extras: number;
+  tierYear: (number | null)[]; centurionYear: number | null; householdLost: boolean;
+}
+
+/** Measurement only: a choice forced for every run (the kill gate's choice ablations). */
+export interface Force { cover?: 'always' | 'never'; extras?: 'always' | 'never'; mission?: 'A' | 'B'; cand?: Cand }
+
+export interface CareerOptions {
+  background: string;
+  /** a bot's policy (src/game/career/policies.ts); none for the player */
+  policy?: string;
+  /** the specialist policy's style */
+  focus?: Style;
+  /** a bot's candidate in 69 (default: its policy's) */
+  cand?: Cand;
+  /** measurement only: mechanisms and keys switched off (the inert check) */
+  off?: string[];
+  force?: Force;
+}
+
+/** What is saved: the start, every answer given, and the loads that gave new luck. */
+export interface Career {
+  seed: number;
+  opts: CareerOptions;
+  answers: string[];
+  /** a load from a save at answer `at` reseeds every stream with `salt` from there (DESIGN 8) */
+  reseeds: { at: number; salt: number }[];
+}
+
+export type Move = 'press' | 'guard' | 'feint' | 'special';
+export interface ReadShown { how: 'sure' | 'likely' | 'two'; moves: Move[] }
+export interface ExchangeState { blood: number; breath: number; footing: number; i: number; n: number }
+
+/** A question the rules ask. `options` is every answer allowed; a move also takes 'auto' (the
+ *  model's own rule: counter a sure read, else the special move, else blind). */
+export type Query =
+  | { q: 'style'; kind: Kind; best: Style; options: Style[] }
+  | { q: 'move'; kind: Kind; style: Style; temper: string; read: ReadShown; ex: ExchangeState; options: Move[] }
+  | { q: 'turn'; from: Kind; to: Kind; style: Style; options: Style[] }
+  | { q: 'cover'; kind: Kind; lad: number; options: ['cover', 'hold'] }
+  | { q: 'extras'; options: ['go', 'stay'] }
+  | { q: 'posting'; ch: number; options: [string, string] }
+  | { q: 'family'; options: ['go', 'stay'] }
+  | { q: 'household'; options: ['take', 'not'] }
+  | { q: 'winter'; a: number; of: number; options: string[] }
+  | { q: 'bribe'; cost: number; options: ['pay', 'not'] }
+  | { q: 'buyin'; options: ['buy', 'not'] }
+  | { q: 'candidate'; options: Cand[] }
+  | { q: 'switch'; cand: Cand; est: number; need: number; options: ['switch', 'stay'] };
+
+export type QueryKind = Query['q'];
+/** Where answers come from when none is recorded: a bot's policy, or nothing (the player). */
+export type Source = (q: Query, s: Run) => string | undefined;
+
+export interface Run {
+  seed: number; background: string; policy: string | null; focus: Style; cand: Cand;
+  off: string[]; force: Force;
+  lv: Record<Key, number>; year: number; ch: number; lang: string | null; abroad: boolean; ala: boolean;
+  rank: number; rankSince: number; fame: number; fameTier: number;
+  favour: { patron: number; corbulo: number }; money: number; contacts: string[]; decorations: number;
+  lasting: number; outNow: boolean; fights: number; chosen: Record<number, string>;
+  lads: Lad[];
+  household: Household | null; equestrian: 'rank' | 'wealth' | null;
+  ending: 'alive' | 'killed' | 'broken' | 'disgraced' | null; endYear: number | null;
+  finale: FinaleState;
+  stats: Stats;
+  log: string[];
+  rng: Record<StreamName, Rng>;
+  /** the replay: questions asked so far, the saved career, where unrecorded answers come from */
+  asked: number; career: Career; src: Source;
+  /** what the run is doing now, for the screen: the season's place and the fight under way */
+  where: { seg: string | null; mission: string | null };
+  /** the last fight ended: for the screen; the rules never read it */
+  lastFight: { kind: Kind; result: 'decisive' | 'won' | 'lost' | 'down'; style: Style } | null;
+}
+
+export class Pause { constructor(public q: Query) {} }
+export class AnswerError extends Error {}
+
+function seedStreams(seed: number): Record<StreamName, Rng> {
+  const rng = {} as Record<StreamName, Rng>;
+  for (const l of [...STREAMS, 'read'] as StreamName[]) rng[l] = makeRng(hashString(`${seed}|${l}`));
+  return rng;
+}
+
+export function newRun(career: Career, src: Source, cand: Cand): Run {
+  const { seed, opts } = career;
+  const B = BACKGROUNDS[opts.background];
+  if (!B) throw new Error(`unknown background ${opts.background}`);
+  const lv = Object.fromEntries([...STYLES, ...SKILLS, ...LANGS].map((k) => [k, 0])) as Record<Key, number>;
+  Object.assign(lv, B.start);
+  const zero = () => ({ line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 });
+  return {
+    seed, background: opts.background, policy: opts.policy ?? null, focus: opts.focus || 'drill', cand,
+    off: opts.off || [], force: opts.force || {},
+    lv, year: 42, ch: 0, lang: 'germanic', abroad: false, ala: false,
+    rank: 0, rankSince: 42, fame: 0, fameTier: 1,
+    favour: { patron: B.favour || 0, corbulo: 0 }, money: 0, contacts: [], decorations: 0,
+    lasting: 0, outNow: false, fights: 0, chosen: {},
+    lads: Array.from({ length: SECTION.size }, (_, i) => ({ alive: true, skill: SECTION.startSkill, bond: SECTION.startBond, written: i < SECTION.written })),
+    household: null, equestrian: null,
+    ending: null, endYear: null,
+    finale: { cand: null, impact: 0, won: false, changed: false, part: false, switched: false },
+    stats: {
+      fought: zero(), won: zero(),
+      downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
+      tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
+    },
+    log: [], rng: seedStreams(seed),
+    asked: 0, career, src, where: { seg: null, mission: null }, lastFight: null,
+  };
+}
+
+/** The rules ask; the recorded answer, else the source's, else the replay stops here. */
+export function ask(s: Run, q: Query): string {
+  const i = s.asked;
+  // in place: a rule may hold a stream across a question (the fight holds rng.fight)
+  for (const r of s.career.reseeds) if (r.at === i) for (const l of Object.keys(s.rng) as StreamName[]) s.rng[l].state = hashString(`${s.seed}|${l}|${r.salt}`);
+  let a = s.career.answers[i];
+  if (a === undefined) {
+    a = s.src(q, s);
+    if (a === undefined) throw new Pause(q);
+    s.career.answers.push(a);
+  }
+  if (!(q.options as string[]).includes(a) && !(q.q === 'move' && a === 'auto')) {
+    throw new AnswerError(`answer ${i} "${a}" is not one of ${q.q}: ${q.options.join(', ')}`);
+  }
+  s.asked++;
+  return a;
+}
+
+// ---- reading the run (the model's own helpers) ---------------------------------------------
+
+export const off = (s: Run, k: string) => s.off.includes(k);
+export const lvl = (s: Run, k: Key) => (off(s, k) ? 0 : s.lv[k]);
+export const say = (s: Run, msg: string) => { s.log.push(`${s.year} | ${msg}`); };
+export const alive = (s: Run) => s.lads.filter((l) => l.alive);
+export const writtenAlive = (s: Run) => s.lads.filter((l) => l.alive && l.written).length;
+export const veterans = (s: Run) => s.lads.filter((l) => l.alive && l.skill >= SECTION.veteranSkill).length;
+export const bondFactor = (l: Lad) => 0.5 + 0.25 * Math.min(l.bond, 2);
+export const sectionStrength = (s: Run) => alive(s).reduce((a, l) => a + l.skill * bondFactor(l), 0) / SECTION.size;
+export const age = (s: Run) => s.year - 25;
+export const kindOf = (k: Key): 'style' | 'skill' | 'lang' => ((STYLES as string[]).includes(k) ? 'style' : (SKILLS as string[]).includes(k) ? 'skill' : 'lang');
+export const usable = (s: Run, st: Style) => st !== 'horse' || s.ala;
+export const logistic = (x: number) => 1 / (1 + Math.exp(-x));
+
+export function end(s: Run, kind: NonNullable<Run['ending']>, why: string) {
+  if (s.ending) return;
+  s.ending = kind; s.endYear = s.year;
+  say(s, `ENDING ${kind}: ${why}`);
+}
+
+export function addFame(s: Run, n: number) {
+  s.fame = Math.max(0, s.fame + n);
+  if (s.year < 68) s.fame = Math.min(s.fame, FAME.capBefore68);
+  let t = 1;
+  for (let i = 1; i < FAME.tiers.length; i++) if (s.fame >= FAME.tiers[i]!) t = i + 1;
+  for (let i = s.fameTier; i < t; i++) if (s.stats.tierYear[i] === null) s.stats.tierYear[i] = s.year;
+  s.fameTier = t;
+}
+
+export function grow(s: Run, k: Key, n: number) {
+  const fast = BACKGROUNDS[s.background]!.fast.includes(k) ? TRAIN.bgMult : 1;
+  s.lv[k] = Math.min(CAP[kindOf(k)], s.lv[k] + n * fast);
+}
