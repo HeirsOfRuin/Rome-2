@@ -24,6 +24,9 @@
   renamed; a fixture for every shipped version (`npm run fixture`, before the version rises).
   A load gives new luck through `reseed`; Continue does not.
 - Every commit runs `npm run check` first, and looks at `out/shots/` after a screen change.
+- Measurement: `npm run gate`, `gate:check`, `inert`, `choices` (then `best`), `styles`,
+  `skills`, `career-bot`. A choice is forced on the bots' side (`sim/adapter.ts` `pick`, `ban`),
+  never by a switch in the rules the player cannot reach.
 - The kit files (`prototypes/killgate/` and `sim/`: `rng.js`, `run.js`, `ablate.js`,
   `stats.js`, `measure-lib.js`; `src/game/career/rng.js`) are copied from Game-Workshop and
   not edited here. A fault in one is fixed in Game-Workshop.

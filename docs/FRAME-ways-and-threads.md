@@ -2,7 +2,8 @@
 
 Status: **draft for the author** (2026-12-09). Nothing here is built. DESIGN §7.2 set the two
 kinds of branch and the rule that keeps each finite; this frame proposes what each does to the
-rules, what will be measured, and seven questions. Recommendations are marked. Once answered,
+rules, what will be measured, seven questions, and four calibration faults the instruments
+found after the port (section 4). Recommendations are marked. Once answered,
 the answers go in the SPEC's decisions table and this frame is built into the career layer
 and measured with the gate before any prose is written for it.
 
@@ -99,7 +100,20 @@ once).
    alternative is to keep the grade on the three he started with, as the SPEC's target on
    the written lads is now written.
 
-## 4. The build, once answered
+## 4. Calibration the instruments found, to fold into this build
+
+`npm run choices`, `styles` and `skills` ran on the ported rules (2026-12-09; the tables are
+in `KILLGATE.md`, "After the port"). Four faults, each a change to the rules, so each goes
+into this frame's single gate run rather than a run of its own:
+
+| Fault | Measured | Proposal |
+|---|---|---|
+| The special move is close to decoration | Taking it away costs −1.4 ± 0.6 grade (5,600 careers); within the noise for every policy | Open it at style level 3, not 4, and keep it once a fight. Target: taking it away costs grade beyond the noise for at least three policies |
+| Judaea under Felix dominates Armenia | Always Felix: +3.3 ± 0.6, never worse than any policy's own choice | Re-centred with the three ways (question 2). Target: each posting of the pair best for some policies |
+| Extra jobs never pay in the grade | Always going: −0.9 ± 0.6; it buys only fame (tier 4 by 58 up to 37 points) | Raise what a met extra job pays in favour and contacts, not fame, so it feeds the people way and 69. Target: going best for at least two policies |
+| The spear is best nowhere by the career measure | Last on grade on every background (50.4 against 56.7 for drill); best in no kind of fight | Give the spear the line's second place it should have (the pilum volley before contact), or a posting that needs it besides the mounted ones. Settle together with open issue 1 (the generalist) |
+
+## 5. The build, once answered
 
 1. The `way` question and the three scores in the career layer; the people way's links.
 2. Contact warmth, the winter letter, the household's three women, the lads' wants, the

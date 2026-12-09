@@ -3,19 +3,56 @@
 // career's questions through ask(), as the player does.
 //   npx tsx sim/run.js --adapter=sim/adapter.ts --runs=200 --by=policy --pool=background
 //   reader: true plays every move as a careful player reading the shown read (DESIGN 14, question 3)
+//   pick: { <question>: <answer> } forces one answer to a kind of question whenever it is allowed
+//   ban: { move: <move> } plays another move instead; { winter: <action> } rests instead
+// pick and ban act on the bot's answers, never on the rules: the player could make the same
+// choices. The kill gate's own forced choices (cover, extras, posting, candidate) stay in `force`.
 
-import { playPolicy, policySource, grade, writtenAlive, veterans, POLICIES, BACKGROUNDS, STYLES, KINDS, type Run, type CareerOptions } from '../src/game/career/index';
+import { playPolicy, policySource, grade, writtenAlive, veterans, POLICIES, BACKGROUNDS, STYLES, KINDS, type Run, type CareerOptions, type Query, type Source } from '../src/game/career/index';
 
 export const axes = {
   policy: Object.keys(POLICIES), background: Object.keys(BACKGROUNDS),
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'extras', 'posting', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 
-export const play = (seed: number, opts: CareerOptions & { reader?: boolean }) => {
+/** a question kind, or `posting2`..`posting5` for one chapter's posting */
+type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}`, string>>;
+type Ban = { move?: string; winter?: string };
+
+/** The policy's source with some answers forced (pick) or some options taken away (ban). */
+function chooser(src: Source, pick: Pick, ban: Ban): Source {
+  return (q, s) => {
+    const opts = q.options as string[];
+    const forced = (q.q === 'posting' ? pick[`posting${q.ch}` as 'posting2'] : undefined) ?? pick[q.q];
+    if (forced !== undefined) {
+      if (q.q === 'turn' && forced === 'change') { const o = opts.find((x) => x !== 'keep'); if (o) return o; }
+      else if (q.q === 'style' && forced === 'best') return q.best;
+      else if (q.q === 'winter') { const own = src(q, s)!; if (own.split(':')[0] === forced) return own; const o = opts.find((x) => x.split(':')[0] === forced); if (o) return o; }
+      else if (opts.includes(forced)) return forced;
+    }
+    const a = src(q, s)!;
+    if (q.q === 'move' && ban.move && a === ban.move) return opts.find((x) => x !== ban.move) ?? a;
+    if (q.q === 'winter' && ban.winter && a.split(':')[0] === ban.winter) return 'rest'; // the action, against doing nothing
+    return a;
+  };
+}
+
+/** How often each kind of question was asked in a career: "no difference" from a choice
+ *  asked twice a career is not "no difference" from one asked every season. */
+const asked = new WeakMap<Run, Record<string, number>>();
+const counting = (src: Source): Source => (q, s) => {
+  const c = asked.get(s) ?? {}; asked.set(s, c);
+  c[q.q] = (c[q.q] ?? 0) + 1;
+  return src(q, s);
+};
+
+export const play = (seed: number, opts: CareerOptions & { reader?: boolean; pick?: Pick; ban?: Ban }) => {
   const policy = opts.policy || 'generalist';
-  const { reader, ...rest } = opts;
-  return playPolicy(seed, { ...rest, background: opts.background || 'farmer', policy }, policySource(policy, !!reader));
+  const { reader, pick, ban, ...rest } = opts;
+  const src = policySource(policy, !!reader);
+  return playPolicy(seed, { ...rest, background: opts.background || 'farmer', policy }, counting(pick || ban ? chooser(src, pick ?? {}, ban ?? {}) : src));
 };
 
 export function progress(s: Run) {
@@ -45,7 +82,13 @@ export function metrics(s: Run) {
     trainedFought: s.stats.trainedFought, trainedWon: s.stats.trainedWon, turned: s.stats.turned,
     downs: s.stats.downs, covers: s.stats.covers, matesLost: s.stats.matesLost, lasting: s.lasting,
   };
-  for (const k of KINDS) { m[`f_${k}`] = s.stats.fought[k]; m[`w_${k}`] = s.stats.won[k]; }
+  for (const k of KINDS) {
+    m[`f_${k}`] = s.stats.fought[k]; m[`w_${k}`] = s.stats.won[k];
+    // the share of that kind's fights he won, as a rate over the careers that fought one
+    if (s.stats.fought[k]) m[`r_${k}`] = s.stats.won[k] / s.stats.fought[k];
+  }
+  const a = asked.get(s) ?? {};
+  for (const k of QUERY_KINDS) m[`q_${k}`] = a[k] ?? 0;
   return m;
 }
 

@@ -1,0 +1,27 @@
+// Is every choice best somewhere (DESIGN 9)? Each decision forced one way, then the other, for
+// every policy (pooled over the backgrounds), against the policy's own play. A choice that is
+// best everywhere is no choice; one that is best nowhere is decoration.
+//   npm run choices      (then npm run best -- out/choices.json for the verdict)
+// Forced in the rules: cover and extras (the kill gate's `force`). Forced in the answers
+// (sim/adapter.ts `pick`): every other question, and each chapter's posting on its own
+// (`posting2`..`posting5`), since the four pairs are four decisions. `ban` takes a move or a winter action away.
+const MOVES = ['press', 'guard', 'feint', 'special'];
+const WINTER = ['tend', 'lang', 'trade', 'court', 'train'];
+export default {
+  runs: 200, by: ['policy'], pool: ['background'], fixed: { reader: true },
+  base: {},
+  variants: {
+    cover_always: { force: { cover: 'always' } }, cover_never: { force: { cover: 'never' } },
+    extras_always: { force: { extras: 'always' } }, extras_never: { force: { extras: 'never' } },
+    ...Object.fromEntries([2, 3, 4, 5].flatMap((ch) => [[`posting${ch}_first`, { pick: { [`posting${ch}`]: 'A' } }], [`posting${ch}_second`, { pick: { [`posting${ch}`]: 'B' } }]])),
+    style_drill: { pick: { style: 'drill' } },
+    turn_keep: { pick: { turn: 'keep' } }, turn_change: { pick: { turn: 'change' } },
+    family_go: { pick: { family: 'go' } }, family_stay: { pick: { family: 'stay' } },
+    household_take: { pick: { household: 'take' } }, household_not: { pick: { household: 'not' } },
+    bribe_pay: { pick: { bribe: 'pay' } }, bribe_not: { pick: { bribe: 'not' } },
+    buyin_buy: { pick: { buyin: 'buy' } }, buyin_not: { pick: { buyin: 'not' } },
+    ...Object.fromEntries(MOVES.map((m) => [`move_no${m}`, { ban: { move: m } }])),
+    ...Object.fromEntries(WINTER.map((w) => [`winter_no${w}`, { ban: { winter: w } }])),
+  },
+  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_turn', 'q_family', 'q_bribe', 'q_buyin'],
+};

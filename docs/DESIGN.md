@@ -749,7 +749,11 @@ kill gate; nothing here was tuned.
   same number of times is the same game. The first fixture is `tests/fixtures/v1-save.json`.
 - **Instruments** (`sim/`): the kit's runner, ablation and stats, an adapter onto the career
   layer, `npm run gate` and `gate:check` ported from the prototype, the inert check, and a
-  new last table: the reader bot.
+  new last table: the reader bot. Then `npm run choices` (every decision forced each way, or
+  a move or winter action taken away, 184,800 careers in about 90 s) with `npm run best` for
+  the verdict, `npm run styles` and `npm run skills`. The adapter forces answers on the bots'
+  side (`pick`, `ban`), never in the rules. Findings: `KILLGATE.md`, "After the port"; the
+  four faults go to `FRAME-ways-and-threads.md` section 4.
 
 **Exit criteria**
 | Criterion | Result |
@@ -758,7 +762,7 @@ kill gate; nothing here was tuned.
 | The bot plays 50,000 careers with no stalls | 50,000 careers (seven policies × four backgrounds, reader moves): 0 stalled, 0 threw, 27 s. Mean 335 answers a career, most 493. Endings: alive 31,725 (63.5%), killed 7,798, broken 5,842, disgraced 4,635 |
 | Through the story engine | Every policy played scene by scene ends exactly where the career layer ends: 1,120 careers (seven policies × four backgrounds × 40 seeds, `npm run career-bot -- --runs 40`), 0 failed or differed. `tests/game.test.ts` holds 28 of them in every check. The random bot: 400 runs, 0 failed |
 | `npm run check` green | Green: build, 18 tests, validate, style, continuity, render scan, bot, bundle check, phone smoke on all six tabs |
-| Installs on a phone | The manifest, service worker and Pages workflow are in place and the smoke passes at 390 px. Not yet installed on a real phone: that needs the Pages deploy after this push |
+| Installs on a phone | The manifest, service worker and Pages workflow are in place and the smoke passes at 390 px. The workflow's build and tests pass on GitHub; the deploy stops at `configure-pages` because Pages is not switched on for the repository (Settings > Pages > Source: GitHub Actions, the author's step). Not yet installed on a real phone |
 
 **The reader bot** (DESIGN question 3). The kill gate's bots fought blind or by the model's
 rule. The reader bot counters a sure or likely read, plays its special when there is no

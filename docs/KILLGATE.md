@@ -278,6 +278,48 @@ man who trains it, by design (issue 7). The biggest levers on survival:
 | 10 | (round 2) A trained man's fights were nearly solved | 93–99% won in his own kind | Matched enemies (70% of the gap), a read ceiling (65%) |
 | 11 | (round 2) More fame made enemies too strong | Raising fame per win cost mates first 7 points of survival | The fame burden eased from 1/150 to 1/190 |
 
+## After the port: is every choice best somewhere? (2026-12-09)
+
+The kill gate measured play styles. DESIGN §9 also asks that every decision, move, winter
+action, posting and style be best somewhere and none best everywhere, and that no skill or
+language be decoration. Three instruments now ask it of the game's own rules (unchanged from
+this model): `npm run choices` (then `npm run best -- out/choices.json` for the verdict),
+`npm run styles`, `npm run skills`. Bots play every move as a careful reader.
+
+**`choices`**: 32 forcings × 5,600 careers each (7 policies × 4 backgrounds × 200 seeds),
+184,800 careers in about 90 seconds. Each decision is forced one way, then the other, against
+each policy's own play; a move or winter action is taken away instead. Grade gaps below are
+pooled over all 5,600 (± one standard error of the difference; the same seeds, so cautious).
+
+| Decision | What the instruments found | Reading |
+|---|---|---|
+| Cover him | Always covering: +2.4 ± 0.6, never worse than any policy's own selective covering and better beyond the noise for three (specialist, lone blade, climber). Never covering: −7.5 ± 0.6, and 15 points fewer runs with half the written lads alive | As decided (kill gate answer 2): never covering clearly loses, always may tie |
+| Moves | Taking away press, guard or feint costs grade for every policy (worst −11.5 to −16.4) | Every basic move is worth having |
+| **The special move** | Taking it away costs −1.4 ± 0.6, within the noise for every policy. It opens at style level 4, once a fight, with 2 breath, so it comes late and seldom | **Fault: close to decoration.** Calibration: a bigger effect, or open it at level 3 |
+| Winter actions | Taking away training costs grade for all seven policies (up to −25.4); languages for five; tending, trading and courting each for the one policy that lives by it | Every action best somewhere; none everywhere |
+| **Extra jobs (extras)** | Always going costs −0.9 ± 0.6; never going +0.7 ± 0.6. Going is never best on the grade, but it is the fame: tier 4 by 58 moves by up to 37 points | **A trade, tilted.** Fame is worth less in the grade than what the extra fights cost. The author's answer 6 ("fame comes with glory") says it should be worth taking sometimes |
+| Posting, chapter 2 (Gannascus / Rome) | Always Rome: +0.9 ± 0.6, never worse than any policy's own choice; Gannascus best for one policy | Close to a free choice; Rome slightly favoured |
+| Posting, chapter 3 (Bosporus / Chatti) | Within the noise for every policy; moves fame and who plays a part in 69 | A trade, not a grade question |
+| Posting, chapter 4 (Gorneae / Cumanus) | Each best for some policies (Cumanus +7.4 for the lone blade, Gorneae for the climber) | As it should be |
+| **Posting, chapter 5 (Felix / Artaxata)** | Always Judaea under Felix: +3.3 ± 0.6, best for five policies and never worse than any policy's own choice; Judaea's objective is met 77.9% against Armenia's 65.8% | **Fault: one posting dominates.** Re-centre with the ways through each mission (FRAME question 2) |
+| The fight changes kind (turn) | Always keeping his style: −1.4 ± 0.6; always changing: −0.2. Asked 9 times a career | Changing is almost always right: a thin decision |
+| His woman (household) | Never taking one: −2.0 ± 0.6; always: +0.5. Moves the share of runs whose household is lost by up to 61 points | A trade with real stakes, as the SPEC asks; taking one leans favoured |
+| The bribe, buying in, going to the family | No grade difference anywhere. The bribe trades money for rank (centurion +26 points for the moneymaker); buying in decides the equestrian route by wealth (21 points) but comes up for few; the family question comes up 0.4 times a career | Trades and rare moments, not decoration |
+
+**`styles`**: the specialist policy with each focus, 200 seeds × 4 backgrounds. Share of each
+kind's fights won (mean over careers): the line, drill 86% (others 81–82%); single combat,
+drill 89%, spear and knife 88%; close work, knife 92%; skirmish, knife 92%, sling 89%; mounted,
+sling 91%, spear 89%, horse 86%. Grade: horse 67.5, knife 61.9, drill 56.7, sling 53.1, spear
+50.4. **The spear is best nowhere**: second on mounted fights and last on grade on every
+background. This is open issue 1 seen from the other side; the kill gate's own measure (a
+trained man in his own kind, above) still has each style best in its kind. Read both before
+any change.
+
+**`skills`**: each skill and language switched off for every policy and background, 700 cases
+each. Every one changes some end states: from 98 of 700 (medicine) and 135 (Aramaic) to 641
+(letters). Letters and command carry rank (median rank 3 falls to 1 without them). **No skill or
+language is decoration.**
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,
@@ -289,7 +331,10 @@ man who trains it, by design (issue 7). The biggest levers on survival:
 3. **Story mode moves deaths into "broken"** (10–19% of runs). A wounded man discharged unfit is
    a fair ending, but the Phase 1 measurement should check it reads as a story, not a
    punishment.
-4. **Hardcore mode** (decided 2026-12-08: success at 50% or less, no saves) is a later setting.
+4. **Found after the port (2026-12-09, above):** the special move is close to decoration; Judaea
+   under Felix dominates Armenia; extra jobs never pay in the grade; the spear is best nowhere
+   by the career measure. Proposed fixes are in `FRAME-ways-and-threads.md`, section 4.
+5. **Hardcore mode** (decided 2026-12-08: success at 50% or less, no saves) is a later setting.
    It will need its own targets and its own gate run; the model's switches (`ENEMY.match`,
    `FIGHT.readCap`, `DOWN.death`) are where it starts.
 
