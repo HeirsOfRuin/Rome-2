@@ -7,7 +7,7 @@ import {
   WAY, EXTRAS, LADS,
   type Kind, type Key, type Segment, type Step, type Way,
 } from './data';
-import { ask, lvl, off, say, logistic, addFame, grow, patronFavour, warm, thread, type Run } from './state';
+import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, type Run } from './state';
 import { fight, down } from './fight';
 import { chooseMission, chooseWay, resolveMission } from './postings';
 
@@ -29,6 +29,7 @@ function ladsSeason(s: Run, danger: number) {
     if (!l.alive) continue;
     if (r.chance(SECTION.attrition * danger * (1 - SECTION.attritionCommand * lvl(s, 'command')))) {
       l.alive = false; s.stats.matesLost++; say(s, 'a mate lost on campaign');
+      tell(s, { e: 'fallen', name: l.name, named: l.named !== null, how: 'campaign' });
       continue;
     }
     l.skill = Math.min(SECTION.skillCap, l.skill + SECTION.skillPerSeason);
@@ -121,7 +122,7 @@ export function campaign(s: Run, t: Step) {
   if (s.ending) return;
   if (missionId && last) resolveMission(s, missionId, way!);
   if (s.ending) return;
-  if (seg.plunder) s.money += Math.round(s.rng.money.int(MONEY.plunder) * danger);
+  if (seg.plunder) purse(s, Math.round(s.rng.money.int(MONEY.plunder) * danger), 'plunder');
   if (s.lang && s.lv[s.lang as Key] < CAP.lang) grow(s, s.lang as Key, TRAIN.languagePassive);
   if (s.rank >= 2) grow(s, 'command', TRAIN.commandPerSeason);
   ladsSeason(s, danger);

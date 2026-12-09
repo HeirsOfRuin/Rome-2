@@ -26,6 +26,9 @@ function readSlot(key: string): Slot | null {
 /** A choice's numeral, as a list cut on a monument: I, II, III ... */
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX',
   'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX'];
+/** How a result line is set (the words are the career's, words.ts): the dead, a loss, money. */
+const tone = (line: string) => (line.startsWith('θ') ? 'dead' : /, lost:|: you went down|^Promoted|^The section's name|, won:/.test(line)
+  ? (/, won:|^Promoted|^The section's name/.test(line) ? 'won' : 'lost') : /^[+−]\d/.test(line) ? 'coin' : '');
 const paras = (t: string) => t.trim().split(/\n\s*\n/).map((p) => <p>{p}</p>);
 const blocks = (bs: Block[]) => bs.map((b) => (
   <section class="block"><h3>{b.title}</h3>
@@ -106,7 +109,10 @@ export function App({ content }: { content: ContentBundle }) {
       <main class="panel">
         {tab === 'story' && <div class="leaf" key={`${state.scene}:${state.journal.length}:${page}`}>
           {v.card && page === 0 && <section class="card"><h2>{v.card.title}</h2>{v.card.subtitle && <p>{v.card.subtitle}</p>}{v.card.epigraph && <p class="hint">{v.card.epigraph}</p>}</section>}
-          {v.outcome?.text && page === 0 && <section class="outcome">{paras(v.outcome.text)}{v.outcome.changes.length > 0 && <p class="hint">{v.outcome.changes.join(' · ')}</p>}</section>}
+          {v.outcome && (v.outcome.text || v.outcome.changes.length > 0) && page === 0 && <section class="outcome">
+            {v.outcome.text && paras(v.outcome.text)}
+            {v.outcome.changes.length > 0 && <ul class="told">{v.outcome.changes.map((c) => <li class={tone(c)}>{c}</li>)}</ul>}
+          </section>}
           {v.cause && <p class="hint">Because: {v.cause.text}</p>}
           <h2>{v.title}</h2>
           {paras(pages[Math.min(page, pages.length - 1)] ?? '')}

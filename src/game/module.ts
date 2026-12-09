@@ -18,6 +18,7 @@ import {
 import {
   KIND_NAMES, KEY_NAMES, CAND_NAMES, ladName, namedAlive, bondWord, keyLevel, fitWord, readLine, exchangeLine, burdenLine,
   postingLine, bandWord, rankName, placeLine, newsWord, ALL_KEYS, PLACE_NAMES, wayLine, CONTACT_NAMES, warmthWord,
+  toldLine, fightEndLine, temperLine, tradeLine, courtCost, money,
 } from './words';
 
 const st = (s: CoreState) => s as GameState;
@@ -91,7 +92,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'kind_name') return q && 'kind' in q ? KIND_NAMES[q.kind] : q?.q === 'turn' ? KIND_NAMES[q.to] : '';
   if (name === 'record_line') return `${rankName(run)}; ${alive(run).length} of the section alive, ${namedAlive(run)} of the named men; fame tier ${run.fameTier}; ${run.money.toLocaleString('en-GB')} sesterces.`;
   if (name === 'grade_line') return `Grade ${grade(run).toFixed(1)}.`;
-  if (name === 'ending_line') return run.log.find((l) => l.includes('ENDING')) ? newsWord(run.log.find((l) => l.includes('ENDING'))!) : '';
+  if (name === 'ending_line') { const l = run.log.find((x) => x.includes('ENDING')); return l ? newsWord(l) ?? '' : ''; }
   if (name === 'household_line') return run.household?.alive ? `Your woman and ${run.household.children} ${run.household.children === 1 ? 'child' : 'children'} are in the settlement outside the fort.` : 'You have no one outside the fort.';
   if (name.startsWith('lv_')) return keyLevel(run, name.slice(3) as Key);
   if (name.startsWith('lad_')) return ladName(run, Number(name.slice(4)));
@@ -101,6 +102,7 @@ function textVar(name: string, s: CoreState): string | undefined {
     if (name === 'read_line') return readLine(q);
     if (name === 'ex_line') return exchangeLine(q);
     if (name === 'temper') return q.temper;
+    if (name === 'temper_line') return temperLine(q.temper);
   }
   if (q?.q === 'style' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.kind);
   if (q?.q === 'turn' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.to);
@@ -117,11 +119,14 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'bribe_cost') return q?.q === 'bribe' ? `${q.cost.toLocaleString('en-GB')} sesterces` : '';
   if (name === 'switch_line') return q?.q === 'switch' ? `For ${CAND_NAMES[q.cand]}, the section's weight is ${bandWord(run, q.cand)}.` : '';
   if (name === 'fight_last') return run.lastFight ? `${KIND_NAMES[run.lastFight.kind]}: ${run.lastFight.result}` : '';
+  if (name === 'trade_line') return tradeLine(run);
+  if (name === 'court_cost') return courtCost(run);
+  if (name === 'savings') return money(run.money);
   return undefined;
 }
 const VARS = [
   'place', 'rank_name', 'burden_line', 'kind_name', 'record_line', 'grade_line', 'ending_line', 'household_line',
-  'read_line', 'ex_line', 'temper', 'cover_lad', 'cover_bond', 'winter_line', 'bribe_cost', 'switch_line', 'fight_last',
+  'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'bribe_cost', 'switch_line', 'fight_last',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
   'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now',
@@ -130,13 +135,19 @@ const VARS = [
 
 // ---- what an answer changed, as lines under the choice ---------------------------------------------
 
+// Every answer's results are shown under the next scene, prose or none (the author's playtest,
+// 2026-12-09: they went only to the Journal, so lost fights, money and the dead went unseen).
+// Order: the exchanges and the fallen as they fell, the fight's end, the news, then the purse.
 function changesOf(before: Played, after: Played, out: string[]) {
+  const told = after.run.told.slice(before.run.told.length);
+  for (const t of told) if (t.e !== 'money') out.push(toldLine(t));
   for (const r of after.run.results.slice(before.run.results.length)) {
     const [k, res] = r.split(':');
-    out.push(`A fight, ${KIND_NAMES[k as keyof typeof KIND_NAMES]}: ${res === 'decisive' ? 'he broke' : res === 'won' ? 'you held' : res === 'lost' ? 'you gave ground' : 'you went down'}`);
+    out.push(fightEndLine(k as keyof typeof KIND_NAMES, res!));
   }
-  for (const l of after.run.log.slice(before.run.log.length)) if (!l.includes('ENDING')) out.push(newsWord(l));
-  if (after.run.fameTier > before.run.fameTier) out.push(`The section's name: tier ${after.run.fameTier}`);
+  for (const l of after.run.log.slice(before.run.log.length)) if (!l.includes('ENDING')) { const n = newsWord(l); if (n) out.push(n); }
+  if (after.run.fameTier > before.run.fameTier) out.push(`The section's name: tier ${after.run.fameTier}.`);
+  for (const t of told) if (t.e === 'money') out.push(toldLine(t));
 }
 
 export const module: GameModule = {

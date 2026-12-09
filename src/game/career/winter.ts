@@ -4,7 +4,7 @@
 // player is asked; a bot answers as the policy did (policies.ts).
 
 import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, type Key } from './data';
-import { ask, lvl, off, say, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, type Run, type Household } from './state';
+import { ask, lvl, off, say, purse, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, type Run, type Household } from './state';
 import { ladThreads } from './season';
 
 /** Where he is this year, as the household reads it: Britain, the Rhine or the East. */
@@ -36,7 +36,7 @@ export function winterOptions(s: Run, traded: boolean): string[] {
 
 export function winter(s: Run) {
   const r = s.rng.career;
-  s.money += MONEY.savedPerYear[s.rank]!;
+  purse(s, MONEY.savedPerYear[s.rank]!, 'pay');
   if (s.lv.drill < TRAIN.legionDrillTo) grow(s, 'drill', TRAIN.legionDrill); // the legion drills every man
 
   // the household
@@ -51,8 +51,9 @@ export function winter(s: Run) {
     const h = s.household;
     if (h && h.alive) {
       if (h.children < HOUSEHOLD.maxChildren && s.rng.home.chance(HOUSEHOLD.childPerYear)) { h.born.push(s.year); h.children++; thread(s, 'household:child'); }
-      s.money -= MONEY.upkeep + MONEY.perChild * h.children;
-      if (s.money < 0) { s.money = 0; if (s.rng.home.chance(HOUSEHOLD.lostIfBroke)) { h.alive = false; s.stats.householdLost = true; say(s, 'his household gone: no money'); } }
+      const owed = MONEY.upkeep + MONEY.perChild * h.children, short = s.money < owed;
+      purse(s, -Math.min(owed, s.money), 'upkeep');
+      if (short) { if (s.rng.home.chance(HOUSEHOLD.lostIfBroke)) { h.alive = false; s.stats.householdLost = true; say(s, 'his household gone: no money'); } }
       // left behind by a posting: she may give him up (estranged; the children are still his)
       if (h.alive && region(s) !== h.where && s.rng.home.chance(HOUSEHOLD.estrangedAbroad)) {
         h.alive = false; h.estranged = true; s.stats.householdLost = true; thread(s, 'household:estranged');
@@ -73,16 +74,16 @@ export function winter(s: Run) {
       continue;
     }
     if (act.startsWith('write:')) { warm(s, act.slice(6), CONTACT.letter); thread(s, 'contact:letter'); continue; }
-    if (act === 'court:rival') { s.money -= MONEY.courtCost * (1 + s.rank); s.favour.rival += 1; s.favour.patron = Math.max(0, s.favour.patron - RIVAL.seesaw); thread(s, 'rival:courted'); continue; }
+    if (act === 'court:rival') { purse(s, -MONEY.courtCost * (1 + s.rank), 'courtRival'); s.favour.rival += 1; s.favour.patron = Math.max(0, s.favour.patron - RIVAL.seesaw); thread(s, 'rival:courted'); continue; }
     if (act === 'lang') { grow(s, s.lang as Key, TRAIN.languageLocal); continue; }
     if (act === 'trade') {
       traded = true;
       const stake = Math.min(MONEY.trade.maxStake, s.money * MONEY.trade.share);
       const ret = s.rng.money.normal(MONEY.trade.mean + MONEY.trade.perContact * s.contacts.length, MONEY.trade.sd);
-      s.money = Math.round(s.money + stake * ret);
+      purse(s, Math.round(s.money + stake * ret) - s.money, 'trade');
       continue;
     }
-    if (act === 'court') { s.money -= MONEY.courtCost * (1 + s.rank); patronFavour(s, 1); continue; }
+    if (act === 'court') { purse(s, -MONEY.courtCost * (1 + s.rank), 'court'); patronFavour(s, 1); continue; }
     if (act.startsWith('train:')) grow(s, act.slice(6) as Key, TRAIN.perAction);
   }
 
@@ -91,7 +92,7 @@ export function winter(s: Run) {
   if (meets(s, need)) {
     let p = need!.chance ?? (PROMOTION.base + PROMOTION.perCommand * lvl(s, 'command') + PROMOTION.perFavour * s.favour.patron);
     const cost = PROMOTION.bribeCost * next;
-    if (s.money >= cost && ask(s, { q: 'bribe', cost, options: ['pay', 'not'] }) === 'pay') { s.money -= cost; p += PROMOTION.bribe; }
+    if (s.money >= cost && ask(s, { q: 'bribe', cost, options: ['pay', 'not'] }) === 'pay') { purse(s, -cost, 'bribe'); p += PROMOTION.bribe; }
     if (r.chance(p)) promote(s, 'winter');
   }
 

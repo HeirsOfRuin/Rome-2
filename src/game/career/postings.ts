@@ -6,7 +6,7 @@ import {
   MISSIONS, MISSION_PAIRS, OBJECTIVE, MONEY, FAME, BACKGROUNDS, STYLES, FIT, WAY, WAY_SHIFT, WAYS,
   type Key, type Kind, type Style, type Way,
 } from './data';
-import { ask, lvl, say, sectionStrength, addFame, logistic, disgrace, patronFavour, warm, thread, type Run, type Lad } from './state';
+import { ask, lvl, say, purse, sectionStrength, addFame, logistic, disgrace, patronFavour, warm, thread, type Run, type Lad } from './state';
 
 const isStyle = (k: string): k is Style => (STYLES as string[]).includes(k);
 
@@ -104,13 +104,13 @@ export function resolveMission(s: Run, id: string, way: Way) {
     if (m.patron === 'corbulo') s.favour.corbulo += 1.5;
     if ((s.warmth[m.contact] ?? 0) < 1) warm(s, m.contact, 1 - (s.warmth[m.contact] ?? 0));
     thread(s, `contact:${m.contact}`);
-    s.money += m.money + MONEY.patronGift * s.fameTier;
+    purse(s, m.money + MONEY.patronGift * s.fameTier, 'mission');
     if (r.chance(m.wall ? 0.3 : 0.15)) s.decorations++;
     say(s, `${id}: the real objective met by ${way} (p ${p.toFixed(2)})`);
   } else {
     addFame(s, FAME.missionLose);
     s.favour.patron = Math.max(0, s.favour.patron - 1);
-    s.money += Math.round(m.money * 0.3);
+    purse(s, Math.round(m.money * 0.3), 'missionFailed');
     say(s, `${id}: failed by ${way} (p ${p.toFixed(2)})`);
     if (m.intrigue) {
       const pd = Math.max(0, m.intrigue - 0.03 * s.favour.patron - 0.03 * lvl(s, 'presence'));

@@ -15,7 +15,8 @@ const CASES: [string, string, number][] = [
 ];
 const hashOf = ([policy, background, seed]: [string, string, number], reader: boolean) => {
   const s = playPolicy(seed, { policy, background } as never, policySource(policy, reader));
-  const { rng: _rng, ...rest } = s as unknown as Record<string, unknown>;
+  // told is what the player is told (state.ts Told): the rules never read it, so its words never move a number
+  const { rng: _rng, told: _told, ...rest } = s as unknown as Record<string, unknown>;
   return createHash('sha256').update(JSON.stringify({ ...rest, grade: grade(s) })).digest('hex').slice(0, 16);
 };
 

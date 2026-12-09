@@ -1,0 +1,80 @@
+// The author's first playtest (2026-12-09), held: "It is rather difficult to follow fights",
+// "Money was hard to follow", "Didn't know when section mates died". Every answer's results
+// went only to the Journal, the rules' log reached the screen as "Tyou civic crown" and raw ids
+// ("posted to gannascus"), and a mate's death had no name.
+import { describe, it, expect } from 'vitest';
+import { loadContent } from '../tools/content-loader';
+import { newGame, view, choose, playedOf, answerId, career as C, type GameState } from '../src/game/index';
+import { newsWord, toldLine } from '../src/game/words';
+
+const content = loadContent();
+
+/** Play a policy scene by scene; `look` sees every view after an answer. */
+function play(seed: number, policy: string, bg: string, look: (s: GameState, answered: string) => void) {
+  const p = C.POLICIES[policy]!;
+  let s = newGame(content, { start: bg, seed, name: 'Test' });
+  for (let i = 0; i < 6000 && !s.ended; i++) {
+    const { run, pending } = playedOf(s.career);
+    const asked = s.scene.startsWith('q_') && pending ? pending.q : '';
+    const id = asked ? answerId(C.answerFor(p, pending!, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
+    s = choose(content, s, id).state;
+    look(s, asked);
+  }
+  return s;
+}
+
+describe("the author's playtest", () => {
+  it('every exchange answered shows what happened in it, under the next scene', () => {
+    let moves = 0;
+    play(7, 'generalist', 'gaul', (s, asked) => {
+      if (asked !== 'move') return;
+      moves++;
+      const changes = view(content, s).outcome?.changes ?? [];
+      expect(changes.some((c) => /^Exchange \d+: /.test(c))).toBe(true);
+    });
+    expect(moves).toBeGreaterThan(50);
+  });
+
+  it('every fight ends with won or lost said plainly, and every death names the man', () => {
+    let ends = 0, deaths = 0;
+    for (const [seed, bg] of [[3, 'farmer'], [11, 'camp'], [19, 'freedman']] as const) {
+      play(seed, 'mates', bg, (s) => {
+        for (const c of view(content, s).outcome?.changes ?? []) {
+          if (/, (won|lost):|: you went down\./.test(c)) ends++;
+          if (c.startsWith('θ')) { deaths++; expect(c).toMatch(/^θ [A-Z][a-z]+ is dead, /); }
+        }
+      });
+    }
+    expect(ends).toBeGreaterThan(60);
+    expect(deaths).toBeGreaterThan(0);
+  });
+
+  it('the purse: every change has a reason and the balance after it', () => {
+    let lines = 0;
+    play(5, 'moneymaker', 'camp', (s) => {
+      for (const c of view(content, s).outcome?.changes ?? []) if (/^[+−]\d/.test(c)) {
+        lines++;
+        expect(c).toMatch(/^[+−][\d,]+ sesterces: [a-z'].+\. Savings [\d,]+ sesterces\.$/);
+      }
+    });
+    expect(lines).toBeGreaterThan(30);
+  });
+
+  it('news from the rules reads as words: no raw ids, no broken capitals, nothing undefined', () => {
+    const ids = /\b(gannascus|messalina|bosporus|chatti|gorneae|cumanus|felix|artaxata|britain|rhine|germany|armenia|judaea|otho)\b/;
+    let n = 0;
+    for (const policy of Object.keys(C.POLICIES)) for (const bg of Object.keys(C.BACKGROUNDS)) for (let seed = 1; seed <= 6; seed++) {
+      const run = C.playPolicy(seed, { policy, background: bg }, C.policySource(policy, true));
+      for (const l of run.log) {
+        const w = newsWord(l);
+        if (w === null) continue;
+        n++;
+        expect(w, l).not.toMatch(ids);
+        expect(w, l).toMatch(/^[A-Z]/);
+        expect(w, l).not.toMatch(/Tyou|undefined|NaN/);
+      }
+      for (const t of run.told) expect(toldLine(t)).not.toMatch(/undefined|NaN|: [^.]*: [^.]*: /);
+    }
+    expect(n).toBeGreaterThan(500);
+  });
+});

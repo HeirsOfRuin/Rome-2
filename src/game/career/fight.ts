@@ -8,7 +8,7 @@ import {
   type Kind, type Style,
 } from './data';
 import {
-  ask, lvl, off, say, alive, age, sectionStrength, usable, end, addFame, grow, thread,
+  ask, lvl, off, say, tell, alive, age, sectionStrength, usable, end, addFame, grow, thread,
   type Run, type Move, type ReadShown,
 } from './state';
 
@@ -119,7 +119,9 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
         : ask(s, { q: 'cover', kind, lad: s.lads.indexOf(mate), options: ['cover', 'hold'] }) === 'cover');
       if (cover) {
         s.stats.covers++;
+        const was = blood;
         if (r.chance(FIGHT.coverHit)) blood -= k === 'close' ? 2 : 1;
+        tell(s, { e: 'cover', name: mate.name, wounded: was - blood });
         footing -= FIGHT.coverFooting;
         mate.bond = Math.min(SECTION.bondMax, mate.bond + SECTION.bondCover); addFame(s, FAME.cover);
         if (r.chance(0.06)) { s.decorations++; say(s, 'the civic crown: he saved a citizen'); }
@@ -129,7 +131,7 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
         mate.bond += SECTION.bondIgnored;
         const pd = FIGHT.mateDeath * danger * (1 - FIGHT.mateMedicine * lvl(s, 'medicine'));
         const sr = s.rng.section;
-        if (sr.chance(pd)) { mate.alive = false; s.stats.matesLost++; say(s, `a mate killed beside him (${kind}), uncovered`); }
+        if (sr.chance(pd)) { mate.alive = false; s.stats.matesLost++; say(s, `a mate killed beside him (${kind}), uncovered`); tell(s, { e: 'fallen', name: mate.name, named: mate.named !== null, how: 'uncovered', kind }); }
         else if (sr.chance(FIGHT.mateWound)) mate.skill = Math.max(0, mate.skill - 0.3);
       }
     }
@@ -156,17 +158,19 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
     // the pilum volley before contact: the first exchange of a line fight, whatever his style (FRAME 4)
     const volley = kind === 'line' && i === 0 ? FIGHT.pilum * lvl(s, 'spear') : 0;
     const edge = mine - theirs + rps * FIGHT.rps + bonus + volley;
+    let saved: string | null = null;
     if (edge > 0) footing += edge > FIGHT.bigEdge ? 2 : 1;
     else {
       footing -= 1;
       const owed = (k === 'line' || k === 'close') && !off(s, 'cover')
         ? Math.min(FIGHT.coveredBackCap, FIGHT.coveredBack * alive(s).filter((l) => l.bond >= FIGHT.coveredBackBond).length) : 0;
       const debtor = (k === 'line' || k === 'close') ? alive(s).find((l) => l.owed) : undefined;
-      if (owed && s.rng.section.chance(owed)) s.stats.coveredBack++;
-      else if (debtor) { debtor.owed = false; s.stats.coveredBack++; thread(s, 'lad:paid'); say(s, `${debtor.name} takes a blow meant for him: the debt paid`); }
+      if (owed && s.rng.section.chance(owed)) { s.stats.coveredBack++; saved = 'a mate'; }
+      else if (debtor) { debtor.owed = false; saved = debtor.name; s.stats.coveredBack++; thread(s, 'lad:paid'); say(s, `${debtor.name} takes a blow meant for him: the debt paid`); }
       else blood -= edge < -FIGHT.bigEdge ? 2 : 1;
     }
     breath = Math.min(FIGHT.breath, breath + ({ press: -1, feint: -0.5, guard: 0.5, special: -1.5 })[m]);
+    tell(s, { e: 'ex', mine: m, theirs: em, won: edge > 0, big: Math.abs(edge) > FIGHT.bigEdge, saved, footing, blood, breath, i, n: N });
     if (footing >= FIGHT.footingToWin) result = 'decisive';
     else if (blood <= 0) result = 'down';
   }

@@ -42,23 +42,25 @@
   text: |
     The fight: {kind_name}. {ex_line}
 
-    A {temper} man in front of you. {read_line}
+    {temper_line} {read_line}
+
+    Guard beats press, press beats feint, feint beats guard. The stronger man can still win an exchange he should lose.
   choices:
     - id: press
-      text: "Press him: drive him back. Costs a breath."
+      text: "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath."
       effects: [ { career: "press" } ]
       next: "@career"
     - id: guard
-      text: "Guard: take it on the shield. Gives back half a breath."
+      text: "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath."
       effects: [ { career: "guard" } ]
       next: "@career"
     - id: feint
-      text: "Feint: draw his guard and go round it. Costs half a breath."
+      text: "Feint: draw his guard and go round it. Beats a guard, loses to a press. Costs half a breath."
       visible_if: career.can.feint
       effects: [ { career: "feint" } ]
       next: "@career"
     - id: special
-      text: "Your style's own move, once a fight. Costs a breath and a half."
+      text: "Your style's own move, once a fight: a press with more behind it. Loses to a guard. Costs a breath and a half."
       visible_if: career.can.special
       effects: [ { career: "special" } ]
       next: "@career"
@@ -211,7 +213,7 @@
   chapter: career
   title: Winter quarters
   text: |
-    {winter_line} This year's posting: {place}. You are a {rank_name}.
+    {winter_line} This year's posting: {place}. You are a {rank_name}. Savings: {savings}.
   choices:
     - id: tend_0
       text: "Sit with {lad_0}, who {bond_0}."
@@ -254,17 +256,17 @@
       effects: [ { career: "lang" } ]
       next: "@career"
     - id: trade
-      text: "Put money into a trader's venture."
+      text: "{trade_line}"
       visible_if: career.can.trade
       effects: [ { career: "trade" } ]
       next: "@career"
     - id: court
-      text: "Wait on the patron, with a gift."
+      text: "Wait on the patron, with a gift of {court_cost}. His favour rises by one."
       visible_if: career.can.court
       effects: [ { career: "court" } ]
       next: "@career"
     - id: court_rival
-      text: "Wait on the patron's rival instead. {rival_line}"
+      text: "Wait on the patron's rival instead, with a gift of {court_cost}. {rival_line}"
       visible_if: career.can.court_rival
       effects: [ { career: "court:rival" } ]
       next: "@career"

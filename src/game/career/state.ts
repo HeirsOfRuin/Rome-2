@@ -80,6 +80,20 @@ export interface Career {
 }
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
+/** Why money moved: every change to the purse goes through purse() with one of these. */
+export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe';
+/** What the player is told beside the rules' log (DESIGN 10): each exchange's result, every
+ *  sesterce in or out, every man lost by name. The rules never read it, and the golden set leaves
+ *  it out of its hash, so nothing written here can move a number (the author's playtest,
+ *  2026-12-09: the fights could not be followed, the money could not be followed, and the
+ *  section's dead went unnoticed). */
+export type Told =
+  | { e: 'ex'; mine: Move; theirs: 'press' | 'guard' | 'feint'; won: boolean; big: boolean;
+      /** a lad took the blow for him: his name, or 'a mate' */
+      saved: string | null; footing: number; blood: number; breath: number; i: number; n: number }
+  | { e: 'cover'; name: string; wounded: number }
+  | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
+  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign'; kind?: Kind };
 export interface ReadShown { how: 'sure' | 'likely' | 'two'; moves: Move[] }
 export interface ExchangeState { blood: number; breath: number; footing: number; i: number; n: number }
 
@@ -131,6 +145,8 @@ export interface Run {
   finale: FinaleState;
   stats: Stats;
   log: string[];
+  /** what the player is told; the rules never read it (Told) */
+  told: Told[];
   rng: Record<StreamName, Rng>;
   /** the replay: questions asked so far, the saved career, where unrecorded answers come from */
   asked: number; career: Career; src: Source;
@@ -182,7 +198,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
       downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
-    log: [], rng: seedStreams(seed),
+    log: [], told: [], rng: seedStreams(seed),
     asked: 0, career, src, where: { seg: null, mission: null }, lastFight: null, results: [], phase: 'enlist',
     fallen: [], namedDue: [], namedJoined: 0,
   };
@@ -239,6 +255,10 @@ export function ask(s: Run, q: Query): string {
 export const off = (s: Run, k: string) => s.off.includes(k);
 export const lvl = (s: Run, k: Key) => (off(s, k) ? 0 : s.lv[k]);
 export const say = (s: Run, msg: string) => { s.log.push(`${s.year} | ${msg}`); };
+/** Tell the player something the rules did (Told); never read back by the rules. */
+export const tell = (s: Run, t: Told) => { s.told.push(t); };
+/** The one place money changes: the purse, and the line the player is told. */
+export const purse = (s: Run, delta: number, why: MoneyWhy) => { s.money += delta; tell(s, { e: 'money', delta, why, balance: s.money, year: s.year }); };
 export const alive = (s: Run) => s.lads.filter((l) => l.alive);
 export const writtenAlive = (s: Run) => s.lads.filter((l) => l.alive && l.written).length;
 /** The named men alive: the first three and any of the later three who joined (FRAME question 7). */

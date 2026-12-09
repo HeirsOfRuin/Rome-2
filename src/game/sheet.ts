@@ -7,7 +7,7 @@ import {
   grade, alive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME,
   type Run, type Key, type Need,
 } from './career/index';
-import { KEY_NAMES, CAND_NAMES, CONTACT_NAMES, PLACE_NAMES, WAY_NAMES, warmthWord, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine } from './words';
+import { KEY_NAMES, CAND_NAMES, CONTACT_NAMES, PLACE_NAMES, WAY_NAMES, warmthWord, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine, DEAD_MARK } from './words';
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const REGION = { britain: 'Britain', rhine: 'the Rhine camps', east: 'the East' } as const;
@@ -43,13 +43,14 @@ function sectionOf(s: Run): Block[] {
       const since = l.joined > 42 && s.year > l.joined ? `; with you since ${l.joined}` : l.joined > 42 ? '; new this year' : '';
       const thread = l.owed ? '; owes you, and knows it' : l.want === 'open' ? '; wants something of you (sit with him in winter)' : l.grudge ? '; holds a grudge' : '';
       const link = l.link ? `; speaks ${KEY_NAMES[l.link]}` : '';
-      return [l.name, l.alive ? `${who}${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}${link}${thread}${since}` : 'gone'] as Row;
+      return [l.name, l.alive ? `${who}${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}${link}${thread}${since}` : `${DEAD_MARK} dead this year; a new man takes his place in winter`] as Row;
     }),
     note: `${namedAlive(s)} of the men whose stories you follow are with you.`,
   }];
   if (s.fallen.length) out.push({
     title: 'The fallen',
-    rows: s.fallen.map((f) => [f.name, `AD ${f.year}`] as Row),
+    rows: s.fallen.map((f) => [f.name, `${DEAD_MARK} AD ${f.year}`] as Row),
+    note: `${DEAD_MARK}: theta nigrum, the mark set against a dead man's name on a legion's roster.`,
   });
   return out;
 }
@@ -69,6 +70,10 @@ function soldierOf(s: Run): Block[] {
   ];
 }
 
+const MONEY_SHORT: Record<string, string> = {
+  pay: 'pay put by', plunder: 'plunder', mission: 'a posting met', missionFailed: "part-pay from a failed posting", upkeep: "the household's keep",
+  court: 'gift to the patron', courtRival: "gift to the patron's rival", tradeUp: 'a venture came back', tradeDown: 'a venture lost', bribe: 'a word bought',
+};
 function homeOf(s: Run): Block[] {
   const h = s.household;
   const out: Block[] = [{
@@ -91,6 +96,18 @@ function homeOf(s: Run): Block[] {
     ],
     note: s.contacts.length ? undefined : 'No contacts yet: a posting whose objective you meet leaves you a man there who remembers you.',
   }];
+  // money in and out, by year, newest first (the author's playtest: "Money was hard to follow")
+  const byYear = new Map<number, string[]>();
+  for (const t of s.told) if (t.e === 'money' && t.delta !== 0) {
+    const l = byYear.get(t.year) ?? []; byYear.set(t.year, l);
+    l.push(`${t.delta > 0 ? '+' : '−'}${Math.abs(Math.round(t.delta)).toLocaleString('en')} ${MONEY_SHORT[t.why === 'trade' ? (t.delta > 0 ? 'tradeUp' : 'tradeDown') : t.why]}`);
+  }
+  const years = [...byYear.keys()].sort((a, b) => b - a).slice(0, 4);
+  out.splice(1, 0, {
+    title: 'Money in and out',
+    rows: years.map((y) => [`AD ${y}`, byYear.get(y)!.join('; ')] as Row),
+    note: `Pay is put by each winter (${MONEY.savedPerYear[s.rank]!.toLocaleString('en')} a year at your rank). A household costs ${MONEY.upkeep} a year and ${MONEY.perChild} a child; plunder comes with campaigns; a posting met pays its reward and the patron's gift. The last four years shown.`,
+  });
   if (s.year >= 68) out.push({ title: 'The year of four emperors', rows: (['otho', 'vespasian', 'patron'] as const).map((c) => [CAND_NAMES[c], bandWord(s, c)] as Row) });
   return out;
 }

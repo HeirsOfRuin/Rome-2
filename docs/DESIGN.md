@@ -941,3 +941,100 @@ and measured. The numbers and what was tuned are KILLGATE round 3.
 
 **Open**: KILLGATE round 3, "Still to read": the trained man's win rate above round 2, the
 household now never worse than none, letters worth a great deal, the spear best nowhere.
+
+### The author's first playtest (2026-12-09)
+
+The author played a townsman from southern Gaul to the summer of 50, on a phone, at night, and
+sent the save. Their words:
+> "It is rather difficult to follow fights. I found legion drill almost always was the best, and
+> I could get through near every fight just by pressing. Money was hard to follow. Didn't know
+> when section mates died. Definitely needs prose to understand story and such."
+
+**What the save showed.** The save was replayed answer by answer, and the replay matched its
+journal.
+- 27 fights, 13 won and 14 lost; he went down in 4 of the lost ones.
+- Pressing did not carry the fights; nothing said they were lost.
+- In story mode a lost fight costs no blood beyond the exchanges themselves, so the career went
+  on and losing felt like getting through.
+
+**Measured** (`tools/_press.mjs`, not kept: the generalist policy, four backgrounds × 200 seeds,
+800 careers an arm; the per-fight rates are over about 25,000 fights an arm, ±0.3; the career
+rates are ±1.7):
+
+| Moves | Fights won | Alive in 69 | Grade |
+|---|---|---|---|
+| The careful reader | 83.8% | 73.5% | 70.8 |
+| The model's rule | 79.8% | 72.0% | 68.4 |
+| Guard every exchange | 60.7% | 60.1% | 55.7 |
+| Random | 58.2% | 55.3% | 51.2 |
+| Press while breath lasts, then guard | 47.2% | 51.0% | 45.9 |
+| Press every exchange | 41.9% | 41.6% | 39.4 |
+
+With the policy's own styles the reader wins 83.8% of fights; with drill in every fight he
+wins 78.3%, and alive in 69 falls from 73.5% to 64.5%. Drill loses most in close work (63%
+against 80%).
+
+**Classified, by the game-building playtest protocol:**
+
+| Point | Class | What was done |
+|---|---|---|
+| Fights hard to follow | Missing explanation | See below |
+| Pressing gets through | Missing explanation; the numbers say it loses | See below |
+| Drill almost always best | Design: drill is "your best here" by the numbers, because every man drills to 2 for free and fights grow the style he fights in | Open question 1 |
+| Money hard to follow | Missing explanation | See below |
+| Mates' deaths unseen | Bug: results never reached the story screen | See below |
+| Needs prose | Known: Phase 2 | Phase 2 |
+
+**What was fixed:**
+- **The bug.** An answer's results were shown only under a choice that had outcome prose. No
+  question scene has any yet, so every lost fight, death and coin went only to the Journal. The
+  outcome card now shows whenever there are results.
+- **Each exchange is told** under the next screen:
+  - what met what ("his guard beat your press")
+  - whether strength overturned it ("but you were the stronger")
+  - the step and the wound
+  - where footing, blood and breath now stand
+- **Each fight's end is said plainly**, with what it is worth: "A skirmish, lost: you ended it
+  giving ground. No credit to the section's name, and less learned from it."
+- **The fight screen:**
+  - says that a fight not ahead after the last exchange is lost
+  - says what the man's temper means ("he presses more than most")
+  - keeps the triangle in view: guard beats press, press beats feint, feint beats guard
+  - each move's button says what it beats and what it loses to
+  - spent breath reads "spent (−1)", not "breath −1"
+- **Money.** Every sesterce goes through one function (`purse()` in `state.ts`, the kit's
+  money chokepoint: nine places had changed `money` directly). Each change is told with its
+  reason and the savings after it.
+  - The winter prices the gift and the venture, with the venture's odds from the rules' own
+    numbers ("about 2 in 10 lose money").
+  - Home has "Money in and out": the last four years, and what pay and keep are.
+- **The dead.** A man who dies is named, with how he died, marked θ in red lead. θ is the
+  theta nigrum, the mark set against a dead man's name on a legion's roster. The section
+  tab marks the dead of this year until winter fills their places.
+- **The news from the rules' log.**
+  - "Tyou civic crown" is fixed: the first letter was raised before "he" became "you".
+  - Ids are now names: "posted to gannascus" reads "posted to Lower Germany, against
+    Gannascus", and "a woman in britain" reads "a woman in Britain".
+  - A/An follows the temper's first letter.
+
+**What the player is told is not the rules.** The exchanges, the purse and the fallen are kept in
+`Run.told` (`state.ts` `Told`), which the rules never read. The golden set hashes the run without
+it, and all 24 careers were byte-identical after the change: no number moved, and the gate
+needs no re-run. `tests/playtest.test.ts` holds the reported paths:
+- every exchange answered shows its result
+- every fight's end is said
+- every death names the man
+- every coin has its reason and balance
+- across 168 careers, no news line carries a raw id, a broken capital or "undefined"
+
+**Open questions for the author** (not changed; each would move the numbers and needs a frame):
+1. **Drill.** Every man drills to 2 for free, and each fight grows the style he fights in, so
+   drill stays "your best here" for a player who does not invest elsewhere. The measured cost
+   of drill everywhere is 9 points of survival, mostly in close work. Options:
+   - leave it, now that losing shows
+   - lower drill's fit off the line (close 0.60 and mounted 0.55), so a second style overtakes
+     sooner
+   - let fight experience go partly to the kind of fight, not only the style
+2. **What a lost fight costs.** In story mode losing costs only fame and learning, which a
+   player does not feel exchange to exchange. The screens now say it. Whether it should also
+   cost something felt (a wound that stays the season, the lads' trust) is a design question.

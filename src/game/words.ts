@@ -1,9 +1,9 @@
 // The career in words: every number the screens show comes from the career layer, and these
 // functions only name it. Placeholder wording for Phase 1; calibration (Phase 2) sets the voice.
 import {
-  MISSIONS, SEGMENTS, RANKS, FINALE, ENEMY, SECTION, CAP, STYLES, SKILLS, LANGS, WAY,
-  power, bestStyle, impactOf, needOf, objectiveChance, wayOpen, lvl,
-  type Run, type Way, type Kind, type Key, type Style, type Cand, type Query,
+  MISSIONS, SEGMENTS, RANKS, FINALE, ENEMY, SECTION, CAP, STYLES, SKILLS, LANGS, WAY, MONEY, FIGHT,
+  power, bestStyle, impactOf, needOf, objectiveChance, wayOpen, lvl, rpsOf,
+  type Run, type Way, type Kind, type Key, type Style, type Cand, type Query, type Told, type MoneyWhy,
 } from './career/index';
 
 export const KIND_NAMES: Record<Kind, string> = { line: 'the line', single: 'single combat', close: 'close work', skirmish: 'a skirmish', mounted: 'a mounted fight' };
@@ -73,10 +73,91 @@ export function readLine(q: Extract<Query, { q: 'move' }>) {
   if (q.read.how === 'likely') return `He will likely ${m[0]}.`;
   return `He will ${m[0]} or ${m[1]}: you cannot tell which.`;
 }
+/** The man in front of him, with what his temper means (fight.ts TEMPERS): the read's context. */
+const TEMPER_WHAT: Record<string, string> = { aggressive: 'he presses more than most', steady: 'he guards more than most', cunning: 'he feints more than most' };
+export const temperLine = (t: string) => `${/^[aeiou]/.test(t) ? 'An' : 'A'} ${t} man in front of you: ${TEMPER_WHAT[t] ?? 'you cannot tell how he fights'}.`;
+
+/** A number of breaths or wounds as a person counts them: 1½, not 1.5. */
+const half = (v: number) => `${v < 0 ? '−' : ''}${Math.floor(Math.abs(v)) || (Math.abs(v) % 1 ? '' : '0')}${Math.abs(v) % 1 ? '½' : ''}`;
+/** Breath below nothing is spent: the rules keep counting (a guard gives back half), so the number stays. */
+const breathWord = (b: number) => (b > 0 ? `breath ${half(b)}` : `breath spent (${half(b)})`);
+const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
+
+/** Where the fight stands (DESIGN 6.1): footing first, because it decides the fight. */
 export function exchangeLine(q: Extract<Query, { q: 'move' }>) {
   const e = q.ex;
-  return `Exchange ${e.i + 1} of ${e.n}. Blood ${e.blood}, breath ${e.breath}, footing ${e.footing > 0 ? '+' : ''}${e.footing} (three takes him).`;
+  const winded = e.breath <= 0 ? ' Out of breath: you fight weaker until a guard gives some back.' : '';
+  return `Exchange ${e.i + 1} of ${e.n}. Footing ${signed(e.footing)}: at +${FIGHT.footingToWin} he breaks; not ahead after the last exchange, the fight is lost. Blood ${e.blood}, ${e.breath > 0 ? `breath ${half(e.breath)} of ${FIGHT.breath}` : breathWord(e.breath)}.${winded}`;
 }
+
+// ---- what the player is told (state.ts Told): each exchange, the purse, the fallen --------------
+
+const MOVE_WORD = { press: 'press', guard: 'guard', feint: 'feint', special: "style's own move" } as const;
+/** One exchange, as it fell: what met what, who was stronger, and where it leaves him. */
+export function exTold(t: Extract<Told, { e: 'ex' }>) {
+  const mine = t.mine === 'special' ? 'press' : t.mine;
+  const r = rpsOf(mine, t.theirs);
+  const met = r > 0 ? `your ${MOVE_WORD[t.mine]} beat his ${t.theirs}`
+    : r < 0 ? `his ${t.theirs} beat your ${MOVE_WORD[t.mine]}`
+    : `your ${MOVE_WORD[t.mine]} met his ${t.theirs}`;
+  const how = t.won
+    ? `${r < 0 ? ', but you were the stronger' : r === 0 ? ', and you were the stronger' : ''}: ${t.big ? 'you drove him back two steps' : 'you gained a step'}`
+    : `${r > 0 ? ', but he was the stronger' : r === 0 ? ', and he was the stronger' : ''}: you lost a step${t.saved ? ` and ${t.saved} took the blow meant for you` : t.big ? ' and took two wounds' : ' and took a wound'}`;
+  return `Exchange ${t.i + 1}: ${met}${how}. Footing ${signed(t.footing)}, blood ${t.blood}, ${breathWord(t.breath)}.`;
+}
+export const coverTold = (t: Extract<Told, { e: 'cover' }>) =>
+  `You stepped across for ${t.name}: ${t.wounded ? `${t.wounded === 2 ? 'two wounds' : 'a wound'} taken for him and` : 'no wound, but'} a step of ground given. He will remember it.`;
+
+const MONEY_WHY: Record<MoneyWhy, string> = {
+  pay: "a year's pay, put by", plunder: 'your share of the plunder', mission: "the posting's reward and the patron's gift",
+  missionFailed: 'a little from a posting that failed', upkeep: "the household's keep for the year", court: 'a gift for the patron',
+  courtRival: "a gift for the patron's rival", trade: '', bribe: 'the price of a word in the right ear',
+};
+export const money = (v: number) => `${Math.round(v).toLocaleString('en-GB')} sesterces`;
+/** Every sesterce in or out, with why and what is left (the author's playtest: "Money was hard to follow"). */
+export function moneyTold(t: Extract<Told, { e: 'money' }>) {
+  const why = t.why === 'trade' ? (t.delta >= 0 ? "the trader's venture came back with profit" : "the trader's venture lost money") : MONEY_WHY[t.why];
+  return `${t.delta >= 0 ? '+' : '−'}${money(Math.abs(t.delta))}: ${why}. Savings ${money(t.balance)}.`;
+}
+/** θ, theta nigrum: the mark set against a dead man's name on a Roman roster. */
+export const DEAD_MARK = 'θ';
+export function fallenTold(t: Extract<Told, { e: 'fallen' }>) {
+  const how = t.how === 'uncovered'
+    ? `killed beside you in ${KIND_NAMES[t.kind ?? 'line']}, when you held your own ground and did not cover him`
+    : 'lost on campaign to a fever, a stray arrow or a river crossing';
+  return `${DEAD_MARK} ${t.name} is dead, ${how}.`;
+}
+export function toldLine(t: Told) {
+  switch (t.e) {
+    case 'ex': return exTold(t);
+    case 'cover': return coverTold(t);
+    case 'money': return moneyTold(t);
+    case 'fallen': return fallenTold(t);
+  }
+}
+/** A fight's end, and what winning or losing it is worth (fight.ts: fame and learning). */
+export function fightEndLine(kind: Kind, res: string) {
+  const k = cap(KIND_NAMES[kind]);
+  if (res === 'decisive') return `${k}, won: he broke. The section's name grows, half again for a rout.`;
+  if (res === 'won') return `${k}, won: you ended it ahead on footing. The section's name grows.`;
+  if (res === 'lost') return `${k}, lost: you ended it giving ground. No credit to the section's name, and less learned from it.`;
+  return `${k}: you went down.`;
+}
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** The odds of a trader's venture, from the rules' own numbers (data.ts MONEY.trade). */
+export function tradeLine(s: Run) {
+  const stake = Math.min(MONEY.trade.maxStake, s.money * MONEY.trade.share);
+  const mean = MONEY.trade.mean + MONEY.trade.perContact * s.contacts.length;
+  const lose = normalCdf(-mean / MONEY.trade.sd);
+  return `Put ${money(stake)} of your ${money(s.money)} into a trader's venture. On average it comes back ${Math.round(mean * 100)}% larger; about ${Math.round(lose * 10)} in 10 lose money.`;
+}
+function normalCdf(z: number) { // Abramowitz and Stegun 7.1.26
+  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+  const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2);
+  return z >= 0 ? (1 + e) / 2 : (1 - e) / 2;
+}
+export const courtCost = (s: Run) => money(MONEY.courtCost * (1 + s.rank));
 
 export const dangerWord = (d: number) => (d >= 1.3 ? 'very dangerous' : d >= 1.1 ? 'dangerous' : d >= 0.9 ? 'hard' : 'quieter than most');
 export const chanceWord = (p: number) => (p >= 0.8 ? 'likely' : p >= 0.6 ? 'more likely than not' : p >= 0.4 ? 'an even chance' : p >= 0.2 ? 'unlikely' : 'very unlikely');
@@ -116,10 +197,26 @@ export function placeLine(s: Run) {
   return id ? PLACE_NAMES[id] ?? id : 'the depot on the Rhine';
 }
 
-/** A log line from the rules, as news for the player. */
-export function newsWord(line: string) {
-  const t = line.replace(/^\d+ \| /, '').replace(/^ENDING \w+: /, '').replace(/ \(p [\d.]+\)$/, '').replace(/ \(impact [\d.]+\)$/, '');
-  return t.charAt(0).toUpperCase() + t.slice(1).replace(/\bhe\b/g, 'you').replace(/\bhis\b/g, 'your').replace(/\bhim\b/g, 'you') + '.';
+/** Log lines the player hears another way: the fallen and a debt paid come as Told lines. */
+const TOLD_ELSEWHERE = [/^a mate lost on campaign/, /^a mate killed beside him/, / takes a blow meant for him: the debt paid$/];
+/** Ids in the rules' log, as the player names them. */
+const LOG_NAMES: Record<string, string> = {
+  britain: 'Britain', rhine: 'the Rhine camps', east: 'the East', germany: 'Germany', armenia: 'Armenia', judaea: 'Judaea',
+  rome: 'Rome', otho: 'Otho', vespasian: 'Vespasian', patron: 'the patron', people: 'through people', force: 'by force', craft: 'by craft',
+};
+/** A log line from the rules, as news for the player; null when it is told another way. Ids
+ *  become names, then he becomes you, then the first letter is raised: raised first, "the civic
+ *  crown: he saved" became "Tyou civic crown" (the author's playtest, 2026-12-09). */
+export function newsWord(line: string): string | null {
+  let t = line.replace(/^\d+ \| /, '').replace(/^ENDING \w+: /, '').replace(/ \(p [\d.]+\)$/, '').replace(/ \(impact [\d.]+\)$/, '');
+  if (TOLD_ELSEWHERE.some((r) => r.test(t))) return null;
+  t = t.replace(/\bby (people|force|craft)\b/g, (_m, w: string) => LOG_NAMES[w]!)
+    .replace(/^(\w+):/, (m, id: string) => (PLACE_NAMES[id] ? `${PLACE_NAMES[id]}:` : m))
+    .replace(/posted to (\w+)/, (m, id: string) => (PLACE_NAMES[id] ? `posted to ${PLACE_NAMES[id]}` : m))
+    .replace(/\b(britain|rhine|east|germany|armenia|judaea|rome|otho|vespasian)\b/g, (w) => LOG_NAMES[w]!)
+    .replace(/\b(from|by) patron\b/g, '$1 the patron').replace(/^patron falls/, 'the patron falls')
+    .replace(/\bhe\b/g, 'you').replace(/\bhis\b/g, 'your').replace(/\bhim\b/g, 'you');
+  return cap(t) + '.';
 }
 
 export const ALL_KEYS = [...STYLES, ...SKILLS, ...LANGS] as Key[];
