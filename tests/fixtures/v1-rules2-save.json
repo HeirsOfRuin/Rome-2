@@ -1,0 +1,915 @@
+{
+ "format": "martial-victorious-save",
+ "saveVersion": 1,
+ "contentHash": "8add6a33bf98",
+ "state": {
+  "version": 1,
+  "contentHash": "8add6a33bf98",
+  "seed": 4242,
+  "rng": [
+   1268440877,
+   3122811842,
+   1212868932,
+   235452330
+  ],
+  "characters": {
+   "hero": {
+    "name": "Fixture",
+    "sex": "male",
+    "born": -68,
+    "alive": true,
+    "attributes": {},
+    "skills": {},
+    "health": 8,
+    "traits": [],
+    "injuries": [],
+    "items": [],
+    "station": "miles"
+   }
+  },
+  "hero": "hero",
+  "start": "camp",
+  "career": {
+   "seed": 4242,
+   "opts": {
+    "background": "camp"
+   },
+   "answers": [
+    "take",
+    "tend:0",
+    "tend:0",
+    "go",
+    "drill",
+    "press",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "press",
+    "press",
+    "press",
+    "press",
+    "tend:0",
+    "tend:0",
+    "drill",
+    "press",
+    "press",
+    "cover",
+    "press",
+    "drill",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "press",
+    "tend:1",
+    "tend:1",
+    "go",
+    "drill",
+    "press",
+    "keep",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "keep",
+    "press",
+    "press",
+    "tend:1",
+    "tend:1",
+    "drill",
+    "press",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "press",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "cover",
+    "press",
+    "press",
+    "press",
+    "tend:2",
+    "tend:2",
+    "A",
+    "go",
+    "drill",
+    "press",
+    "keep",
+    "cover",
+    "press",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "press",
+    "press",
+    "press",
+    "drill",
+    "press",
+    "press",
+    "press",
+    "press",
+    "press",
+    "tend:2",
+    "tend:3",
+    "go",
+    "drill",
+    "cover",
+    "press",
+    "press",
+    "press",
+    "force",
+    "drill",
+    "press",
+    "press"
+   ],
+   "reseeds": [],
+   "rules": 2
+  },
+  "chapter": "career",
+  "scene": "q_move",
+  "returnStack": [],
+  "time": 25,
+  "rep": {},
+  "res": {
+   "coin": 0
+  },
+  "favors": {},
+  "flags": {},
+  "counters": {},
+  "npcs": {},
+  "aliases": {},
+  "queue": [],
+  "seen": {
+   "s_camp": 3,
+   "q_household": 3,
+   "q_winter": 23,
+   "q_extras": 25,
+   "q_style": 25,
+   "q_move": 25,
+   "q_cover": 25,
+   "q_turn": 21,
+   "q_posting": 21,
+   "q_way": 25
+  },
+  "journal": [
+   {
+    "at": 3,
+    "scene": "s_camp",
+    "sceneTitle": "The oath",
+    "choice": "Swear the oath.",
+    "changes": []
+   },
+   {
+    "at": 3,
+    "scene": "q_household",
+    "sceneTitle": "Winter quarters",
+    "choice": "Make a home with her.",
+    "changes": [
+     "Takes a woman in britain (unofficial; soldiers cannot marry)."
+    ]
+   },
+   {
+    "at": 3,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Rufus, who trusts you.",
+    "changes": []
+   },
+   {
+    "at": 3,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Rufus, who would drag you out.",
+    "changes": [
+     "Tyou medway: across the water first."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Take the job.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, single combat: you gave ground"
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, close work: you went down"
+    ]
+   },
+   {
+    "at": 7,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Rufus, who would take a blow for you.",
+    "changes": []
+   },
+   {
+    "at": 7,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Rufus, who would take a blow for you.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "Rufus takes a blow meant for you: the debt paid."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_cover",
+    "sceneTitle": "A mate in trouble",
+    "choice": "Step across and take it for him.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, the line: you gave ground"
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, single combat: he broke"
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, the line: he broke"
+    ]
+   },
+   {
+    "at": 11,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Varro, who trusts you.",
+    "changes": []
+   },
+   {
+    "at": 11,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Varro, who would drag you out.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Take the job.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on as you are: legion drill, your best here.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, close work: you held"
+    ]
+   },
+   {
+    "at": 13,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, the line: you held"
+    ]
+   },
+   {
+    "at": 13,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, single combat: he broke"
+    ]
+   },
+   {
+    "at": 13,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on as you are: legion drill, your best here.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, the line: you gave ground"
+    ]
+   },
+   {
+    "at": 15,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Varro, who would take a blow for you.",
+    "changes": []
+   },
+   {
+    "at": 15,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Varro, who would take a blow for you.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, the line: you held"
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, single combat: you held",
+     "The section's name: tier 2"
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_cover",
+    "sceneTitle": "A mate in trouble",
+    "choice": "Step across and take it for him.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, the line: you held",
+     "Varro takes a blow meant for you: the debt paid."
+    ]
+   },
+   {
+    "at": 19,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Celer, who trusts you.",
+    "changes": []
+   },
+   {
+    "at": 19,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Celer, who would drag you out.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_posting",
+    "sceneTitle": "The posting",
+    "choice": "Go to Lower Germany, against Gannascus.",
+    "changes": [
+     "Chapter 2: posted to gannascus."
+    ]
+   },
+   {
+    "at": 21,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Take the job.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on as you are: legion drill, your best here.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_cover",
+    "sceneTitle": "A mate in trouble",
+    "choice": "Step across and take it for him.",
+    "changes": [
+     "Tyou civic crown: you saved a citizen."
+    ]
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, close work: you held"
+    ]
+   },
+   {
+    "at": 21,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, close work: you gave ground"
+    ]
+   },
+   {
+    "at": 21,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, a skirmish: you gave ground",
+     "A mate lost on campaign."
+    ]
+   },
+   {
+    "at": 23,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Celer, who would take a blow for you.",
+    "changes": []
+   },
+   {
+    "at": 23,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Tuscus, who would take a blow for you.",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Take the job.",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_cover",
+    "sceneTitle": "A mate in trouble",
+    "choice": "Step across and take it for him.",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "Celer takes a blow meant for you: the debt paid."
+    ]
+   },
+   {
+    "at": 25,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": [
+     "A fight, close work: you held"
+    ]
+   },
+   {
+    "at": 25,
+    "scene": "q_way",
+    "sceneTitle": "The real work",
+    "choice": "Do it by force.",
+    "changes": [
+     "Gannascus: by force."
+    ]
+   },
+   {
+    "at": 25,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Costs a breath.",
+    "changes": []
+   }
+  ],
+  "checkpoint": "s_camp",
+  "lastOutcome": {
+   "changes": []
+  }
+ }
+}

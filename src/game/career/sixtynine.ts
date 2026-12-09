@@ -1,15 +1,20 @@
 // The year 69 (SPEC section 11, DESIGN 6.7): the candidate, changing sides, the key fight, and
 // whether history changes. A port of the kill-gate model's impactOf() and finale().
 
-import { FINALE, type Cand } from './data';
-import { ask, lvl, say, end, veterans, logistic, type Run } from './state';
+import { FINALE, CONTACT, HOUSEHOLD, type Cand } from './data';
+import { ask, lvl, say, end, veterans, logistic, disgrace, thread, type Run } from './state';
+
+/** A child born by HOUSEHOLD.grownBy, of a woman kept or estranged: grown in 69. */
+export const grownChild = (s: Run) => [...s.pastHouseholds, ...(s.household ? [s.household] : [])]
+  .some((h) => (h.alive || h.estranged) && h.born.some((y) => y <= HOUSEHOLD.grownBy));
 import { fight } from './fight';
 
 export function impactOf(s: Run, cand: Cand) {
   const I = FINALE.impact;
   let v = s.fame / I.famePer + I.veteran * veterans(s) + I.rank * s.rank
-    + I.contact * FINALE.contacts[cand].filter((c) => s.contacts.includes(c)).length
-    + I.presence * lvl(s, 'presence') + I.command * lvl(s, 'command');
+    + I.contact * FINALE.contacts[cand].filter((c) => (s.warmth[c] ?? 0) >= CONTACT.impactFrom).length
+    + I.presence * lvl(s, 'presence') + I.command * lvl(s, 'command')
+    + I.owed * s.lads.filter((l) => l.alive && l.owed).length + (grownChild(s) ? I.grownChild : 0);
   if (cand === 'patron') v += I.patronFavour * s.favour.patron;
   return v;
 }
@@ -27,9 +32,10 @@ export function finale(s: Run) {
       s.finale.switched = true;
       say(s, `turns from ${cand} to Vespasian while there is time`);
       cand = 'vespasian';
-      if (r.chance(FINALE.switchRisk)) return end(s, 'disgraced', 'a turncoat, and seen to be one');
+      if (r.chance(FINALE.switchRisk) && disgrace(s, 'a turncoat, and seen to be one')) return;
     }
   }
+  if (grownChild(s)) thread(s, 'household:grown');
   const [kind, danger] = FINALE.keyFight[cand];
   const res = fight(s, kind, danger);
   if (s.ending) return;
@@ -49,5 +55,5 @@ export function finale(s: Run) {
   say(s, `${cand} falls (impact ${impact.toFixed(1)})`);
   const shield = 1 - FINALE.contactShield * s.contacts.length;
   if (r.chance(Math.max(0, FINALE.loserDeath[cand] * shield))) return end(s, 'killed', `killed on ${cand}'s losing side`);
-  if (r.chance(Math.max(0, FINALE.loserDisgrace[cand] * shield))) return end(s, 'disgraced', `ruined with ${cand}`);
+  if (r.chance(Math.max(0, FINALE.loserDisgrace[cand] * shield))) disgrace(s, `ruined with ${cand}`);
 }

@@ -11,6 +11,7 @@ switch:
   - { if: "career.q == cover", go: q_cover }
   - { if: "career.q == extras", go: q_extras }
   - { if: "career.q == posting", go: q_posting }
+  - { if: "career.q == way", go: q_way }
   - { if: "career.q == family", go: q_family }
   - { if: "career.q == household", go: q_household }
   - { if: "career.q == winter", go: q_winter }

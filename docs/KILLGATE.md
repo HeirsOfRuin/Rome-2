@@ -320,6 +320,90 @@ each. Every one changes some end states: from 98 of 700 (medicine) and 135 (Aram
 (letters). Letters and command carry rank (median rank 3 falls to 1 without them). **No skill or
 language is decoration.**
 
+## Round 3: the frame built (2026-12-09)
+
+`FRAME-ways-and-threads.md` (approved: "Go with recommendations") is built into the career
+layer: three ways through each mission, contacts with warmth, the household one woman at a
+time, the men's wants and grudges, a rival patron, extras that pay in favour and contacts,
+the special move from style level 3, the pilum volley, all six named men in the grade. The
+prototype is retired as the record; `tests/golden.test.ts` (twelve careers hashed) replaced
+the equivalence test. Every number below is from `npm run gate` (200 seeds an arm, 5,600-run
+matrix) or the instruments named, on the final rules.
+
+**The grade is not comparable with rounds 1 and 2.** It now counts all six named men, warm
+contacts and every child of every household, so it rose for everyone (specialist 55.0 → 71.4).
+Compare policies within a round, not grades across rounds.
+
+### Every policy (800 runs each, ±1.1 to ±1.8)
+
+| Policy | Alive 69 | Killed | Broken | Disgraced | Grade | Centurion | History changed | Missions won |
+|---|---|---|---|---|---|---|---|---|
+| specialist | 72.1 | 16.5 | 11.4 | 0.0 | 71.4 | 62.4 | 31.0 | 3.04 |
+| generalist | 68.1 | 23.0 | 8.8 | 0.1 | 66.4 | 17.3 | 33.5 | 2.23 |
+| mates | 74.3 | 15.9 | 9.4 | 0.5 | 66.7 | 28.0 | 26.4 | 2.29 |
+| loneblade | 70.6 | 22.8 | 5.8 | 0.9 | 59.1 | 0.0 | 24.0 | 3.01 |
+| climber | 60.9 | 22.3 | 16.8 | 0.1 | 64.4 | 46.0 | 42.9 | 2.02 |
+| quiet | 71.8 | 11.5 | 11.4 | 5.4 | 67.3 | 44.6 | 0.0 | 2.18 |
+| moneymaker | 72.0 | 17.0 | 9.4 | 1.6 | 74.6 | 26.6 | 0.0 | 1.70 |
+
+Survival rose 7 to 15 points for six policies (round 2: 48.8–73.6%; now 60.9–74.3%); the quiet life's fell 1.8. Disgrace fell most: a
+warm contact rescues a man once (1.6–7.6% of careers by `npm run reach`), and a rival's favour
+shields him from envy. The climber is still the riskiest life and the one that most often
+changes history.
+
+### The frame's targets
+
+| Target (FRAME) | Result | Verdict |
+|---|---|---|
+| Each posting's objective met within 3 points of round 2 | Gannascus 69.6 (68.9), Messalina 46.2 (45.7), Bosporus 50.2 (50.7), Chatti 64.2 (63.5), Gorneae 43.8 (42.0), Cumanus 71.9 (69.1), Felix 72.0, Artaxata 71.2 (both re-centred to 71, below). ±0.8 to ±1.2 | Met |
+| Each way best for 15–60% of builds on its posting | The bots take each way on 22–47% of their missions at every posting (14,000 careers: 500 seeds a background) | Met |
+| People best for mates and climber more than the lone blade | People way taken in 93.5% of mates' careers and 85.9% of climbers', 4.8% of the lone blade's | Met |
+| The special move costs grade for 3+ policies when taken away | −3.4 ± 0.6 pooled; beyond the noise for 4 of 7 policies (worst lone blade −4.2). Was −1.4, none | Met |
+| Each posting of the Felix/Artaxata pair best for some | Felix best for one policy, Artaxata for one, five within the noise. Always Felix: −1.2 ± 0.6; always Artaxata −1.3 (was Felix +3.3, best for five) | Met |
+| Extras best for at least two policies | Always going best for two, five within the noise. Always: +0.3 ± 0.6; never: −1.5 ± 0.6 (was −0.9 and +0.7) | Met |
+| Every thread step reached by some policy, none by all | All 26 steps (`npm run reach`, 800 careers a policy). Three are offers every policy meets by design (a man's want opening, the rival appearing, a child born); what each policy does with them is the next row | Met |
+| The household kept to 69 in 35–55% of runs that took one | The first woman still his at 69: 34.3–43.1% (±2.0) | Met (specialist at the edge) |
+| No thread choice moves the grade by more than a fame tier | Largest: never writing a letter −6.6 ± 0.6, never taking a household −6.3 | Read below |
+
+### What was tuned to get there
+
+- **The ways' difficulty** (`WAY_SHIFT`, one number per posting and way). The first build
+  raised every objective's met rate 3 to 43 points (Gorneae 42.0 → 84.8): three ways is three
+  chances to fit. Shifts were fitted over 500 seeds a background, by the gate's own move rule.
+  A first fit on the reader's moves missed the gate by 4 to 6 points; fitted on 200 seeds it
+  chased those seeds' noise by up to 4 points.
+- **The special move**: 0.6 at level 4, impossible to counter, became 1.25 at level 3, beaten
+  by a guard as a press is. At 1.5 and uncounterable the trained man's win rate rose 2 to 7
+  points above round 2.
+- **Felix and Artaxata.** Re-centring the ways left Felix best for every policy: Artaxata
+  killed or broke 11% of the men who went, Felix 2.5%. Danger 1.2/1.3 became 1.3/1.1 and fame
+  12/14 became 8/18: Judaea under Felix was knife work against the sicarii for little credit;
+  Artaxata opened its gates to Corbulo in 58. Tuned, not sourced (SPEC section 15).
+- **The household**: a woman left behind gives him up at 4% a winter away, not 10%. At 10% the
+  first woman was still his at 69 in 13–26% of careers.
+
+### Still to read
+
+- **The trained man wins more of his own kind of fight than in round 2**: specialist 82.9
+  (83.3), generalist 80.8 (80.1), mates 80.7 (78.4), lone blade 93.3 (92.6), climber 86.9
+  (83.3), quiet 81.6 (77.1), moneymaker 84.5 (81.7), ±0.1 to ±0.4. The special move is most of
+  it. Matching enemies harder (`ENEMY.match` 0.70 → 0.76) took back half a point only. Story
+  mode's 75–80% band was already exceeded by four policies in round 2.
+- **Taking a household is now never worse than not** (+2.0 ± 0.6; never: −6.3). Children of
+  every household count, and a grown child adds impact in 69. The stakes are real (the first
+  woman kept in a third of careers), but on the grade it is no longer a trade.
+- **Letters are worth a great deal** (taking them away costs 5 of 7 policies, worst −13.5):
+  warm contacts open the people way, count in 69 and rescue once.
+- **The way question shows no grade difference per policy** when one way is forced (within the
+  noise in every cell), but each forced way costs grade pooled (force −1.5, craft −1.3,
+  people −2.1, ±0.6). Choosing the way that fits is worth something; no way is best alone.
+  What a way moves is 69: always people raises switching sides by up to 52 points.
+- **The spear is still best nowhere** in the style table, and the generalist now leads the line
+  (84.1 against drill's 83.3).
+- `posting2` (Gannascus best for two policies, Rome for one), `posting3`, `posting4`, the
+  bribe and the turn each have one side never worse than the policies' own play. Each is a
+  trade on fame, rank or 69 rather than grade (`npm run best` lists what each moves).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,
@@ -331,9 +415,9 @@ language is decoration.**
 3. **Story mode moves deaths into "broken"** (10–19% of runs). A wounded man discharged unfit is
    a fair ending, but the Phase 1 measurement should check it reads as a story, not a
    punishment.
-4. **Found after the port (2026-12-09, above):** the special move is close to decoration; Judaea
-   under Felix dominates Armenia; extra jobs never pay in the grade; the spear is best nowhere
-   by the career measure. Proposed fixes are in `FRAME-ways-and-threads.md`, section 4.
+4. **Found after the port (2026-12-09, above):** the special move close to decoration, Judaea
+   under Felix dominating Armenia and extra jobs never paying are fixed in round 3. The spear is
+   still best nowhere.
 5. **Hardcore mode** (decided 2026-12-08: success at 50% or less, no saves) is a later setting.
    It will need its own targets and its own gate run; the model's switches (`ENEMY.match`,
    `FIGHT.readCap`, `DOWN.death`) are where it starts.

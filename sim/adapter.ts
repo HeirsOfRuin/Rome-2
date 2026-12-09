@@ -15,7 +15,7 @@ export const axes = {
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
-const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'extras', 'posting', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 
 /** a question kind, or `posting2`..`posting5` for one chapter's posting */
 type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}`, string>>;

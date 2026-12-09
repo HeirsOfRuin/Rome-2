@@ -3,8 +3,8 @@
 // returns the run as it stands and the question (the step the player is at). A bot's source
 // answers every question, so the same call plays a whole career.
 
-import { TIMELINE, CORBULO_FALL } from './data';
-import { newRun, end, lvl, Pause, type Career, type CareerOptions, type Run, type Query, type Source } from './state';
+import { TIMELINE, CORBULO_FALL, RULES } from './data';
+import { newRun, end, lvl, disgrace, Pause, type Career, type CareerOptions, type Run, type Query, type Source } from './state';
 import { campaign } from './season';
 import { winter } from './winter';
 import { finale } from './sixtynine';
@@ -17,7 +17,7 @@ export interface Played { run: Run; pending: Query | null; career: Career }
 const never: Source = () => undefined;
 
 export function newCareer(seed: number, opts: CareerOptions): Career {
-  return { seed, opts: { ...opts }, answers: [], reseeds: [] };
+  return { seed, opts: { ...opts }, answers: [], reseeds: [], rules: RULES };
 }
 
 /** Rebuild the career from its answers (and `src`'s, past them). Pure: `input` is not changed
@@ -34,7 +34,7 @@ export function play(input: Career, src: Source = never): Played {
       if (s.ending) break;
       if (t.corbuloFalls && s.favour.corbulo >= CORBULO_FALL.favourFrom) {
         const p = CORBULO_FALL.risk - (s.favour.patron >= 4 ? CORBULO_FALL.patronShield : 0) - CORBULO_FALL.presence * lvl(s, 'presence');
-        if (s.rng.career.chance(Math.max(0, p))) { end(s, "disgraced", "Corbulo's man, when Nero struck at Corbulo"); break; }
+        if (s.rng.career.chance(Math.max(0, p)) && disgrace(s, "Corbulo's man, when Nero struck at Corbulo")) break;
       }
       if (t.finale) { s.phase = 'finale'; finale(s); break; }
       s.phase = 'winter';

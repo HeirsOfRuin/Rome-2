@@ -1,6 +1,7 @@
 # FRAME: ways through a mission, and the threads
 
-Status: **draft for the author** (2026-12-09). Nothing here is built. DESIGN §7.2 set the two
+Status: **approved** (2026-12-09): "Go with recommendations", every question and fix as
+recommended. Built in the career layer the same day (DESIGN, as built). DESIGN §7.2 set the two
 kinds of branch and the rule that keeps each finite; this frame proposes what each does to the
 rules, what will be measured, seven questions, and four calibration faults the instruments
 found after the port (section 4). Recommendations are marked. Once answered,

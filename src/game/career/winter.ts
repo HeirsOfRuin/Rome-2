@@ -3,18 +3,29 @@
 // winter(). Where the model's policy chose (the household, each action, a bribe, buying in), the
 // player is asked; a bot answers as the policy did (policies.ts).
 
-import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, PROMOTION, ENVY, type Key } from './data';
-import { ask, lvl, off, say, end, grow, kindOf, newMan, type Run } from './state';
+import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, type Key } from './data';
+import { ask, lvl, off, say, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, type Run, type Household } from './state';
+import { ladThreads } from './season';
+
+/** Where he is this year, as the household reads it: Britain, the Rhine or the East. */
+export function region(s: Run): Household['where'] {
+  const m = s.where.mission ? MISSIONS[s.where.mission] : null;
+  return !m ? 'britain' : m.lang === 'germanic' ? 'rhine' : 'east';
+}
+/** Every woman he has lived with, this one included. */
+export const women = (s: Run) => s.pastHouseholds.length + (s.household ? 1 : 0);
 import { NAMED_START, NAMED_DELAY } from './names';
 import { meets, promote } from './growth';
 
 /** Every winter action open now (DESIGN 6.5). `traded`: trade is once a winter. */
 export function winterOptions(s: Run, traded: boolean): string[] {
   const o: string[] = [];
-  s.lads.forEach((l, i) => { if (l.alive && l.bond < SECTION.bondMax) o.push(`tend:${i}`); });
+  s.lads.forEach((l, i) => { if (l.alive && (l.bond < SECTION.bondMax || l.want === 'open')) o.push(`tend:${i}`); });
   if (s.lang && s.lv[s.lang as Key] < CAP.lang) o.push('lang');
   if (!traded && !off(s, 'trade') && s.money >= MONEY.trade.min && lvl(s, 'letters') >= 1) o.push('trade');
   if (s.money >= MONEY.courtCost * (1 + s.rank) && s.favour.patron < 6) o.push('court');
+  if (s.rivalActive && s.money >= MONEY.courtCost * (1 + s.rank) && s.favour.rival < 6) o.push('court:rival');
+  for (const c of s.contacts) if ((s.warmth[c] ?? 0) < CONTACT.max) o.push(`write:${c}`);
   for (const k of [...STYLES, ...SKILLS, ...LANGS] as Key[]) {
     if (k === 'horse' && !s.ala) continue;
     if (s.lv[k] < CAP[kindOf(k)]) o.push(`train:${k}`);
@@ -30,13 +41,23 @@ export function winter(s: Run) {
 
   // the household
   if (!off(s, 'household')) {
-    if (!s.household && ask(s, { q: 'household', options: ['take', 'not'] }) === 'take') { s.household = { alive: true, children: 0 }; say(s, 'takes a woman (unofficial; soldiers cannot marry)'); }
+    // one woman at a time, up to three over the career (FRAME question 4)
+    if ((!s.household || !s.household.alive) && women(s) < HOUSEHOLD.women && ask(s, { q: 'household', options: ['take', 'not'] }) === 'take') {
+      if (s.household) s.pastHouseholds.push(s.household);
+      s.household = { alive: true, children: 0, where: region(s), born: [], estranged: false };
+      thread(s, `household:${women(s)}`);
+      say(s, `takes a woman in ${s.household.where} (unofficial; soldiers cannot marry)`);
+    }
     const h = s.household;
     if (h && h.alive) {
-      if (h.children < HOUSEHOLD.maxChildren && s.rng.home.chance(HOUSEHOLD.childPerYear)) h.children++;
+      if (h.children < HOUSEHOLD.maxChildren && s.rng.home.chance(HOUSEHOLD.childPerYear)) { h.born.push(s.year); h.children++; thread(s, 'household:child'); }
       s.money -= MONEY.upkeep + MONEY.perChild * h.children;
       if (s.money < 0) { s.money = 0; if (s.rng.home.chance(HOUSEHOLD.lostIfBroke)) { h.alive = false; s.stats.householdLost = true; say(s, 'his household gone: no money'); } }
-      if (h.alive && s.abroad && s.rng.home.chance(HOUSEHOLD.lostAbroad)) { h.alive = false; s.stats.householdLost = true; say(s, 'his household gone while he was abroad'); }
+      // left behind by a posting: she may give him up (estranged; the children are still his)
+      if (h.alive && region(s) !== h.where && s.rng.home.chance(HOUSEHOLD.estrangedAbroad)) {
+        h.alive = false; h.estranged = true; s.stats.householdLost = true; thread(s, 'household:estranged');
+        say(s, 'his woman gives him up while he is away');
+      }
     }
   }
 
@@ -45,7 +66,14 @@ export function winter(s: Run) {
   let traded = false;
   for (let a = 0; a < actions; a++) {
     const act = ask(s, { q: 'winter', a, of: actions, options: winterOptions(s, traded) });
-    if (act.startsWith('tend:')) { const l = s.lads[Number(act.slice(5))]!; l.bond = Math.min(SECTION.bondMax, l.bond + SECTION.bondTend); continue; }
+    if (act.startsWith('tend:')) {
+      const l = s.lads[Number(act.slice(5))]!;
+      l.bond = Math.min(SECTION.bondMax, l.bond + SECTION.bondTend);
+      if (l.want === 'open') { l.want = 'met'; l.owed = true; thread(s, 'lad:owed'); } // his want met: he owes you
+      continue;
+    }
+    if (act.startsWith('write:')) { warm(s, act.slice(6), CONTACT.letter); thread(s, 'contact:letter'); continue; }
+    if (act === 'court:rival') { s.money -= MONEY.courtCost * (1 + s.rank); s.favour.rival += 1; s.favour.patron = Math.max(0, s.favour.patron - RIVAL.seesaw); thread(s, 'rival:courted'); continue; }
     if (act === 'lang') { grow(s, s.lang as Key, TRAIN.languageLocal); continue; }
     if (act === 'trade') {
       traded = true;
@@ -54,7 +82,7 @@ export function winter(s: Run) {
       s.money = Math.round(s.money + stake * ret);
       continue;
     }
-    if (act === 'court') { s.money -= MONEY.courtCost * (1 + s.rank); s.favour.patron += 1; continue; }
+    if (act === 'court') { s.money -= MONEY.courtCost * (1 + s.rank); patronFavour(s, 1); continue; }
     if (act.startsWith('train:')) grow(s, act.slice(6) as Key, TRAIN.perAction);
   }
 
@@ -67,10 +95,13 @@ export function winter(s: Run) {
     if (r.chance(p)) promote(s, 'winter');
   }
 
-  // envy: fame draws jealous officers
-  if (!off(s, 'envy') && s.fameTier >= ENVY.fromTier && r.chance(ENVY.perTier * s.fameTier)) {
+  // the rival patron appears once the patron's favour is worth envying (FRAME question 6)
+  if (!s.rivalActive && s.favour.patron >= RIVAL.appears) { s.rivalActive = true; thread(s, 'rival:appears'); say(s, "a rival of his patron's takes notice"); }
+
+  // envy: fame draws jealous officers; the rival's men keep some of them off
+  if (!off(s, 'envy') && s.fameTier >= ENVY.fromTier && r.chance(ENVY.perTier * s.fameTier * Math.max(0, 1 - ENVY.rivalShield * s.favour.rival))) {
     s.favour.patron = Math.max(0, s.favour.patron - 1);
-    if (s.favour.patron < 1 && r.chance(Math.max(0, ENVY.disgrace * (1 - ENVY.presence * lvl(s, 'presence'))))) return end(s, 'disgraced', 'a jealous officer broke him');
+    if (s.favour.patron < 1 && r.chance(Math.max(0, ENVY.disgrace * (1 - ENVY.presence * lvl(s, 'presence')))) && disgrace(s, 'a jealous officer broke him')) return;
   }
 
   // buying into the equestrian order
@@ -80,6 +111,8 @@ export function winter(s: Run) {
     for (const l of s.lads) l.bond -= 1;
     say(s, 'bought into the equestrian order; the lads see a man leaving them');
   }
+
+  ladThreads(s);
 
   // replacements: green men in dead men's places
   // Story only (the rules never read who he is): each of the first named men to fall makes room
@@ -93,7 +126,7 @@ export function winter(s: Run) {
   for (const l of s.lads) if (!l.alive) {
     const due = !newcomer && s.namedJoined < s.namedDue.length && s.year >= s.namedDue[s.namedJoined]! + NAMED_DELAY;
     if (due) newcomer = true;
-    Object.assign(l, { alive: true, skill: 0, bond: 0, written: false });
+    Object.assign(l, { alive: true, skill: 0, bond: 0, written: false }, newLink(s));
     Object.assign(l, newMan(s, due ? NAMED_START + s.namedJoined++ : null));
   }
 }

@@ -6,7 +6,7 @@
 // (sim/adapter.ts `pick`): every other question, and each chapter's posting on its own
 // (`posting2`..`posting5`), since the four pairs are four decisions. `ban` takes a move or a winter action away.
 const MOVES = ['press', 'guard', 'feint', 'special'];
-const WINTER = ['tend', 'lang', 'trade', 'court', 'train'];
+const WINTER = ['tend', 'lang', 'trade', 'court', 'write', 'train'];
 export default {
   runs: 200, by: ['policy'], pool: ['background'], fixed: { reader: true },
   base: {},
@@ -14,6 +14,7 @@ export default {
     cover_always: { force: { cover: 'always' } }, cover_never: { force: { cover: 'never' } },
     extras_always: { force: { extras: 'always' } }, extras_never: { force: { extras: 'never' } },
     ...Object.fromEntries([2, 3, 4, 5].flatMap((ch) => [[`posting${ch}_first`, { pick: { [`posting${ch}`]: 'A' } }], [`posting${ch}_second`, { pick: { [`posting${ch}`]: 'B' } }]])),
+    ...Object.fromEntries(['force', 'craft', 'people'].map((w) => [`way_${w}`, { pick: { way: w } }])),
     style_drill: { pick: { style: 'drill' } },
     turn_keep: { pick: { turn: 'keep' } }, turn_change: { pick: { turn: 'change' } },
     family_go: { pick: { family: 'go' } }, family_stay: { pick: { family: 'stay' } },
@@ -23,5 +24,5 @@ export default {
     ...Object.fromEntries(MOVES.map((m) => [`move_no${m}`, { ban: { move: m } }])),
     ...Object.fromEntries(WINTER.map((w) => [`winter_no${w}`, { ban: { winter: w } }])),
   },
-  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_turn', 'q_family', 'q_bribe', 'q_buyin'],
+  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_turn', 'q_way', 'q_family', 'q_bribe', 'q_buyin'],
 };

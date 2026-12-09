@@ -1,5 +1,5 @@
-// The fight (SPEC section 7, DESIGN 6.1): 3-5 exchanges; press, guard, feint, and a level-4
-// style's own move. A port of the kill-gate model's fight() and down(), draw for draw. Where the
+// The fight (SPEC section 7, DESIGN 6.1): 3-5 exchanges; press, guard, feint, and a level-3
+// style's own move (level 4 in the kill gate). A port of the kill-gate model's fight() and down(), draw for draw. Where the
 // model's policy chose (the style, covering a mate) and where the model chose for him (each
 // move, the style to turn to), the player is asked; a bot answers as the model did.
 
@@ -8,7 +8,7 @@ import {
   type Kind, type Style,
 } from './data';
 import {
-  ask, lvl, off, say, alive, age, sectionStrength, usable, end, addFame, grow,
+  ask, lvl, off, say, alive, age, sectionStrength, usable, end, addFame, grow, thread,
   type Run, type Move, type ReadShown,
 } from './state';
 
@@ -37,7 +37,7 @@ export function bestStyle(s: Run, kind: Kind): Style {
 
 export function moves(s: Run, st: Style) {
   const l = Math.floor(lvl(s, st));
-  return { list: (l >= 2 ? ['press', 'guard', 'feint'] : ['press', 'guard']) as Basic[], special: l >= 4 };
+  return { list: (l >= 2 ? ['press', 'guard', 'feint'] : ['press', 'guard']) as Basic[], special: l >= FIGHT.specialLevel };
 }
 
 export function readChance(s: Run, st: Style, kind: Kind) {
@@ -150,16 +150,20 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
       m = answer;
       if (m === 'special') { usedSpecial = true; bonus = FIGHT.special; }
     }
-    const rps = m === 'special' ? Math.max(0, rpsOf('press', em)) : rpsOf(m, em);
+    const rps = rpsOf(m === 'special' ? 'press' : m, em);
     const mine = (pw - (breath <= 0 ? FIGHT.breathPenalty : 0)) * (1 + r.float(-FIGHT.noise, FIGHT.noise));
     const theirs = E * (1 + r.float(-FIGHT.noise, FIGHT.noise));
-    const edge = mine - theirs + rps * FIGHT.rps + bonus;
+    // the pilum volley before contact: the first exchange of a line fight, whatever his style (FRAME 4)
+    const volley = kind === 'line' && i === 0 ? FIGHT.pilum * lvl(s, 'spear') : 0;
+    const edge = mine - theirs + rps * FIGHT.rps + bonus + volley;
     if (edge > 0) footing += edge > FIGHT.bigEdge ? 2 : 1;
     else {
       footing -= 1;
       const owed = (k === 'line' || k === 'close') && !off(s, 'cover')
         ? Math.min(FIGHT.coveredBackCap, FIGHT.coveredBack * alive(s).filter((l) => l.bond >= FIGHT.coveredBackBond).length) : 0;
+      const debtor = (k === 'line' || k === 'close') ? alive(s).find((l) => l.owed) : undefined;
       if (owed && s.rng.section.chance(owed)) s.stats.coveredBack++;
+      else if (debtor) { debtor.owed = false; s.stats.coveredBack++; thread(s, 'lad:paid'); say(s, `${debtor.name} takes a blow meant for him: the debt paid`); }
       else blood -= edge < -FIGHT.bigEdge ? 2 : 1;
     }
     breath = Math.min(FIGHT.breath, breath + ({ press: -1, feint: -0.5, guard: 0.5, special: -1.5 })[m]);

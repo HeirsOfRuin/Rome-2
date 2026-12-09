@@ -13,11 +13,11 @@ import { GAME_ID, type ContentBundle } from '../content/schema';
 import type { GameState } from './state';
 import {
   play, answer, grade, writtenAlive, alive, STYLES, KINDS, RANKS,
-  type Played, type Career, type Style, type Cand, type Key,
+  type Played, type Career, type Style, type Cand, type Key, type Way,
 } from './career/index';
 import {
   KIND_NAMES, KEY_NAMES, CAND_NAMES, ladName, namedAlive, bondWord, keyLevel, fitWord, readLine, exchangeLine, burdenLine,
-  postingLine, bandWord, rankName, placeLine, newsWord, ALL_KEYS, PLACE_NAMES,
+  postingLine, bandWord, rankName, placeLine, newsWord, ALL_KEYS, PLACE_NAMES, wayLine, CONTACT_NAMES, warmthWord,
 } from './words';
 
 const st = (s: CoreState) => s as GameState;
@@ -54,7 +54,7 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 // ---- paths -----------------------------------------------------------------------------------------
 
 const FIELDS = ['q', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
-const QS = ['none', 'style', 'move', 'turn', 'cover', 'extras', 'posting', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QS = ['none', 'style', 'move', 'turn', 'cover', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
 function value(s: CoreState, path: string): string | number | boolean | undefined {
@@ -109,6 +109,10 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'winter_line') return q?.q === 'winter' ? `Winter quarters. Action ${q.a + 1} of ${q.of}${run.rank >= 1 ? ' (an immunis is excused fatigues: three actions)' : ' (a miles has two; an immunis is excused fatigues and has three)'}.` : '';
   if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';
   if (name === 'posting_a_name' || name === 'posting_b_name') return q?.q === 'posting' ? PLACE_NAMES[q.ids[name === 'posting_a_name' ? 0 : 1]]! : '';
+  if (name.startsWith('way_') && name !== 'way_place') return q?.q === 'way' ? wayLine(run, q.id, name.slice(4) as Way) : '';
+  if (name === 'way_place') return q?.q === 'way' ? PLACE_NAMES[q.id]! : '';
+  if (name.startsWith('write_')) { const c = name.slice(6); return `${CONTACT_NAMES[c]} (${warmthWord(run.warmth[c] ?? 0)})`; }
+  if (name === 'rival_line') return `The patron's favour ${run.favour.patron}; his rival's ${run.favour.rival}.`;
   if (name === 'style_now') return q?.q === 'turn' ? `${KEY_NAMES[q.style]}, ${fitWord(run, q.style, q.to)}` : '';
   if (name === 'bribe_cost') return q?.q === 'bribe' ? `${q.cost.toLocaleString('en-GB')} sesterces` : '';
   if (name === 'switch_line') return q?.q === 'switch' ? `For ${CAND_NAMES[q.cand]}, the section's weight is ${bandWord(run, q.cand)}.` : '';
@@ -121,6 +125,7 @@ const VARS = [
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
   'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now',
+  'way_force', 'way_craft', 'way_people', 'way_place', 'rival_line', ...Object.keys(CONTACT_NAMES).map((c) => `write_${c}`),
 ];
 
 // ---- what an answer changed, as lines under the choice ---------------------------------------------

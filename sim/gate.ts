@@ -1,6 +1,6 @@
 // The kill-gate tables, from the game's own rules (src/game/career/). Every rate carries one
-// standard error. Until a rule changes on purpose, its output above THE READER BOT equals the
-// prototype's (prototypes/killgate/gate.js) character for character on the same runs.
+// standard error. Until the frame of 2026-12-09 its output above THE READER BOT equalled the
+// prototype's (prototypes/killgate/gate.js, now retired) character for character on the same runs.
 //   npm run gate [runsPerBackground=200]
 // @ts-nocheck  (a port of gate.js; the tables' arithmetic is untyped on purpose, to stay line for line)
 

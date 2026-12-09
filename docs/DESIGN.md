@@ -799,6 +799,68 @@ survival moves −0.9 to +4.9 points, the quiet arm's win rate 73.6% → 77.8%, 
   Silvanus; 51 cognomina for the others, with the names of real men of the period left out).
   Place names and all prose are placeholders too. The content has
   one chapter, `career`; the seven chapters come with the slice.
-- Contacts are names only. The threads and the ways through each mission are framed in `FRAME-ways-and-threads.md`, which waits for the author.
-- The kill-gate prototype stays in `prototypes/killgate/` until the first rule change, then
-  is retired: the career layer is now the model the gate measures.
+- Contacts were names only, and the threads and ways waited on `FRAME-ways-and-threads.md`:
+  built the same day (below).
+- The kill-gate prototype stayed in `prototypes/killgate/` until the first rule change: retired
+  by the frame build (below).
+
+### The frame: ways through a mission, and the threads (2026-12-09)
+
+`FRAME-ways-and-threads.md`, approved ("Go with recommendations"), built into the career layer
+and measured. The numbers and what was tuned are KILLGATE round 3.
+
+**Built**
+- **Three ways through each mission** (`postings.ts`). After a posting's first fight a new
+  question, `way`, offers force, craft or people; a shut way says why in words. Force reads
+  his styles against the posting's kinds of fight and the section, and adds a fight; craft
+  reads the posting's skills and languages; people reads a warm contact, the patron's favour
+  or a man of the section who speaks the language, plus presence, and spends what it leaned
+  on. Each posting and way has its own difficulty shift (`WAY_SHIFT`), fitted so each
+  posting's met rate stays within 3 points of the kill gate's.
+- **Contacts with warmth** 0–3: a met objective makes him 1, a winter letter (`write:<place>`,
+  a new winter action) +1, the people way spends him to 0. Warm (2+) contacts count in 69.
+  Once a career a warm contact saves him from disgrace, and is spent.
+- **The household one woman at a time**, up to three: where he took up with her, the
+  children's birth years; away on a posting she may give him up (estranged, the children still
+  his). A child born by 50 is grown in 69 and adds impact.
+- **The men's threads**: a man at bond 2 wants something; sitting with him then meets it and
+  he is owed: once he takes a blow meant for him, and in 69 he stands with him. Below bond 0 a
+  grudge. Some men speak a language (a link) that opens the people way.
+- **A rival patron** appears at the patron's favour of 3; courting him (`court:rival`) costs
+  the patron half a point; his favour shields from envy.
+- **Calibration**: the special move from style level 3 at 1.25 (beaten by a guard); the pilum
+  volley in a line fight's first exchange; extras pay in favour and a warm contact; all six
+  named men in the grade; Felix and Artaxata re-centred.
+- **Screens**: the way scene (`q_way`), letters and the rival in winter, warmth and the rival
+  on Home, wants, debts, grudges and languages on Section.
+- **Instruments**: `npm run reach` (every thread step by policy, and the household); the way
+  question and the letter in `npm run choices`; `RULES` and the golden set (below).
+
+**Exit**
+| Criterion | Result |
+|---|---|
+| The frame's targets (FRAME sections 1, 2, 4) | Eight of nine met (the household at the edge); the ninth, no thread choice worth more than a fame tier, is to read (letters and the household, −6.6 and −6.3 when taken away). KILLGATE round 3 has each with its number |
+| `npm run gate`, `gate:check` | Run on the final rules (200 seeds an arm); deterministic, every run progressed, invariants hold (3,960 runs played twice) |
+| No stalls | 50,000 careers (seven policies × four backgrounds, reader moves) on the final rules: 0 stalled, 0 threw, 31 s. Mean 362 answers a career, most 489. Endings: alive 36,272 (72.5%), killed 7,869, broken 5,050, disgraced 809 |
+| Through the story engine | `npm run career-bot`: 280 careers scene by scene, 0 failed or differed from the career layer |
+| `npm run check` | Green |
+
+**Found on the way**
+- A man at full bond whose want was open could not be sat with: the winter offered `tend` only
+  below the cap, the bot asked for it anyway, and 292 of 5,600 careers stalled. Tend is offered
+  while a want is open.
+- **Saves and rules.** A save is its answers replayed under the rules. A Phase 1 career meets
+  the new `way` question and its later answers no longer fit. Careers now carry `RULES` (2); a
+  save from other rules is refused on the title screen with its reason, never replayed into
+  nonsense. The one-answer Phase 1 fixture is kept and must be refused; a new fixture,
+  `v1-rules2-save.json`, is 98 answers in, past a way question. Any future rule change that
+  moves a question raises `RULES`.
+- **The golden set** (`tests/golden.test.ts`): twelve careers, each by the model's rule and by
+  the careful reader, hashed. It replaced the equivalence test when the prototype retired.
+  `npm run golden` rewrites it, only with a change meant to move the numbers.
+- The way lines first printed `**bold**` raw and the shut-way reason in rule ids ("a friend in
+  corbulo"). The posting lines had printed raw `**` since Phase 1; the render scan does not
+  look for it (a kit gap, for Game-Workshop).
+
+**Open**: KILLGATE round 3, "Still to read": the trained man's win rate above round 2, the
+household now never worse than none, letters worth a great deal, the spear best nowhere.

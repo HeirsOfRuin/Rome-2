@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { loadContent } from '../tools/content-loader';
 import { SAVE_VERSION, fromSave } from '../src/game/save';
+import { RULES } from '../src/game/career/index';
 import { view, choose } from '../src/game/index';
 
 const content = loadContent();
@@ -16,9 +17,18 @@ describe('save contract', () => {
   it('has a fixture for every save version', () => {
     for (let v = 1; v <= SAVE_VERSION; v++) expect(fixtures).toContain(`v${v}-save.json`);
   });
-  for (const f of fixtures) {
+  // a career begun under earlier rules is refused with its reason (src/game/save.ts); one
+  // under the current rules loads and plays on. v1-rules2: 98 answers in, past a way question.
+  for (const f of [...fixtures, ...readdirSync(dir).filter((x) => /^v\d+-rules\d+-save\.json$/.test(x)).sort()]) {
+    const raw = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+    if ((raw.state?.career?.rules ?? 1) < RULES) {
+      it(`${f}, from earlier rules, is refused with its reason`, () => {
+        expect(() => fromSave(raw, content)).toThrow(/earlier build's rules/);
+      });
+      continue;
+    }
     it(`${f} loads and plays on`, () => {
-      const { state } = fromSave(JSON.parse(readFileSync(new URL(f, dir), 'utf8')), content);
+      const { state } = fromSave(raw, content);
       expect(content.scenes[state.scene], `scene ${state.scene} from ${f} no longer exists`).toBeTruthy();
       const c = view(content, state).choices.find((x) => x.available);
       if (c) expect(choose(content, state, c.id).state.journal.length).toBeGreaterThan(state.journal.length);

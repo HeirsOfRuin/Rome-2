@@ -7,9 +7,10 @@ import {
   grade, alive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME,
   type Run, type Key, type Need,
 } from './career/index';
-import { KEY_NAMES, CAND_NAMES, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine } from './words';
+import { KEY_NAMES, CAND_NAMES, CONTACT_NAMES, PLACE_NAMES, WAY_NAMES, warmthWord, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine } from './words';
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const REGION = { britain: 'Britain', rhine: 'the Rhine camps', east: 'the East' } as const;
 
 export type Row = [string, string];
 export interface Block { title: string; rows: Row[]; note?: string }
@@ -40,7 +41,9 @@ function sectionOf(s: Run): Block[] {
       const l = s.lads[i]!;
       const who = l.named !== null ? '' : `${l.voice}; `;
       const since = l.joined > 42 && s.year > l.joined ? `; with you since ${l.joined}` : l.joined > 42 ? '; new this year' : '';
-      return [l.name, l.alive ? `${who}${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}${since}` : 'gone'] as Row;
+      const thread = l.owed ? '; owes you, and knows it' : l.want === 'open' ? '; wants something of you (sit with him in winter)' : l.grudge ? '; holds a grudge' : '';
+      const link = l.link ? `; speaks ${KEY_NAMES[l.link]}` : '';
+      return [l.name, l.alive ? `${who}${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}${link}${thread}${since}` : 'gone'] as Row;
     }),
     note: `${namedAlive(s)} of the men whose stories you follow are with you.`,
   }];
@@ -73,16 +76,20 @@ function homeOf(s: Run): Block[] {
     rows: [
       ['Savings', `${Math.round(s.money).toLocaleString('en')} sesterces`],
       ['The equestrian census', s.equestrian ? `reached (${s.equestrian === 'rank' ? 'by rank' : 'by wealth'})` : `${MONEY.census.toLocaleString('en')} sesterces and a patron to vouch`],
-      ['Household', h ? (h.alive ? `a woman${h.children ? ` and ${h.children} ${h.children === 1 ? 'child' : 'children'}` : ''}` : 'lost') : 'none'],
+      ['Household', h ? (h.alive ? `a woman in ${REGION[h.where]}${h.children ? `, ${h.children} ${h.children === 1 ? 'child' : 'children'}` : ''}` : h.estranged ? `she gave you up while you were away${h.children ? `; the ${h.children === 1 ? 'child is' : 'children are'} still yours` : ''}` : 'lost') : 'none'],
+      ...s.pastHouseholds.map((p, i) => [`Before, ${i + 1}`, `a woman in ${REGION[p.where]}, ${p.estranged ? 'who gave you up' : 'lost'}${p.children ? `; ${p.children} ${p.children === 1 ? 'child' : 'children'}` : ''}`] as Row),
     ],
-    note: h ? undefined : 'No household: a soldier may not marry, but most keep one near the camp. The choice comes in winter quarters.',
+    note: h ? (h.alive ? 'A posting away from her may cost you her: each winter you are away, she may give you up.' : 'You may take up with another woman, one at a time, up to three over the career.') : 'No household: a soldier may not marry, but most keep one near the camp. The choice comes in winter quarters.',
   }, {
     title: 'Patrons and contacts',
     rows: [
       ["A patron's favour", `${s.favour.patron}`],
       ["Corbulo's favour", `${s.favour.corbulo}`],
-      ['Contacts', s.contacts.length ? s.contacts.join(', ') : 'none yet'],
+      ["His rival's favour", s.rivalActive ? `${s.favour.rival} (favour with one costs some with the other)` : 'no rival has noticed you yet'],
+      ...s.contacts.map((c) => [cap(CONTACT_NAMES[c] ?? c), `${warmthWord(s.warmth[c] ?? 0)}${(s.warmth[c] ?? 0) >= 2 ? '; counts in 69' : '; a winter letter warms him'}`] as Row),
+      ...Object.entries(s.ways).map(([ch, w]) => [cap(PLACE_NAMES[s.chosen[Number(ch)]!]!), `done ${WAY_NAMES[w]}`] as Row),
     ],
+    note: s.contacts.length ? undefined : 'No contacts yet: a posting whose objective you meet leaves you a man there who remembers you.',
   }];
   if (s.year >= 68) out.push({ title: 'The year of four emperors', rows: (['otho', 'vespasian', 'patron'] as const).map((c) => [CAND_NAMES[c], bandWord(s, c)] as Row) });
   return out;
@@ -98,7 +105,8 @@ function recordOf(s: Run): Block[] {
       ['Rank', cap(rankName(s))],
       ['The named men', `${namedAlive(s)} lived; ${s.fallen.filter((f) => f.named !== null).length + s.lads.filter((l) => !l.alive && l.named !== null).length} fell`],
       ['The section', `${alive(s).length} of ${s.lads.length}`],
-      ['Household', s.household ? (s.household.alive ? `kept, ${s.household.children} children` : 'lost') : 'none'],
+      ['Household', s.household ? (s.household.alive ? `kept, ${s.household.children} children` : s.household.estranged ? 'she gave you up' : 'lost') : 'none'],
+      ['Friends who count in 69', `${s.contacts.filter((c) => (s.warmth[c] ?? 0) >= 2).length} of ${s.contacts.length}`],
       ['In 69', s.finale.won ? (s.finale.changed ? 'your side won, and history changed' : 'your side won') : s.finale.part ? 'you played a part' : 'it passed you by'],
     ],
     note: `Fame tier ${s.fameTier} of ${FAME.tiers.length}.`,

@@ -4,11 +4,23 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  type Kind, type Key, type Segment, type Step,
+  WAY, EXTRAS, LADS,
+  type Kind, type Key, type Segment, type Step, type Way,
 } from './data';
-import { ask, lvl, off, say, logistic, addFame, grow, type Run } from './state';
+import { ask, lvl, off, say, logistic, addFame, grow, patronFavour, warm, thread, type Run } from './state';
 import { fight, down } from './fight';
-import { chooseMission, resolveMission } from './postings';
+import { chooseMission, chooseWay, resolveMission } from './postings';
+
+/** The men's own threads (FRAME 2): a want opens at bond LADS.wantFrom; a grudge below
+ *  LADS.grudgeBelow, gone again when he is trusted. */
+export function ladThreads(s: Run) {
+  for (const l of s.lads) {
+    if (!l.alive) continue;
+    if (l.want === null && l.bond >= LADS.wantFrom) { l.want = 'open'; thread(s, 'lad:want'); }
+    if (!l.grudge && l.bond < LADS.grudgeBelow) { l.grudge = true; thread(s, 'lad:grudge'); }
+    else if (l.grudge && l.bond >= 1) l.grudge = false;
+  }
+}
 import { meets, promote } from './growth';
 
 function ladsSeason(s: Run, danger: number) {
@@ -22,6 +34,7 @@ function ladsSeason(s: Run, danger: number) {
     l.skill = Math.min(SECTION.skillCap, l.skill + SECTION.skillPerSeason);
     l.bond = Math.min(SECTION.bondMax, l.bond + SECTION.bondPerSeason);
   }
+  ladThreads(s);
 }
 
 function weightedKind(r: Run['rng']['fight'], kinds: Segment['kinds']): Kind {
@@ -82,18 +95,31 @@ export function campaign(s: Run, t: Step) {
   }
 
   let n = Math.floor(seg.fights) + (r.chance(seg.fights % 1) ? 1 : 0);
+  let extraAt = -1;
   if (r.chance(0.3 + 0.1 * s.fameTier)) {
     const f = s.force.extras;
-    if (f === 'always' || (f !== 'never' && ask(s, { q: 'extras', options: ['go', 'stay'] }) === 'go')) { n++; s.stats.extras++; }
+    if (f === 'always' || (f !== 'never' && ask(s, { q: 'extras', options: ['go', 'stay'] }) === 'go')) { extraAt = n; n++; s.stats.extras++; }
   }
-  for (let i = 0; i < n && !s.ending && !s.outNow; i++) fight(s, weightedKind(r, seg.kinds), danger);
+  // the posting's last season: the real objective is known after its first fight; then the way
+  let way: Way | null = null;
+  const chooseNow = () => { if (missionId && last && !way && !s.ending) { way = chooseWay(s, t.ch, missionId); if (way === 'force') n += WAY.extraFight; } };
+  for (let i = 0; i < n && !s.ending && !s.outNow; i++) {
+    const res = fight(s, weightedKind(r, seg.kinds), danger);
+    // an extra job done well pays in favour and a friend, not only in fame (FRAME 4)
+    if (i === extraAt && (res === 'won' || res === 'decisive')) {
+      patronFavour(s, EXTRAS.favour);
+      if (missionId) { warm(s, MISSIONS[missionId]!.contact, EXTRAS.contact); thread(s, 'contact:extra'); }
+    }
+    if (i === 0) chooseNow();
+  }
+  chooseNow(); // he went down in the first fight: the section still chooses
 
   if (t.battle && !s.ending && !s.outNow) {
     const res = fight(s, 'line', 1.5);
     if (res !== 'down') { addFame(s, 4); fieldPromotion(s); }
   }
   if (s.ending) return;
-  if (missionId && last) resolveMission(s, missionId);
+  if (missionId && last) resolveMission(s, missionId, way!);
   if (s.ending) return;
   if (seg.plunder) s.money += Math.round(s.rng.money.int(MONEY.plunder) * danger);
   if (s.lang && s.lv[s.lang as Key] < CAP.lang) grow(s, s.lang as Key, TRAIN.languagePassive);

@@ -1,4 +1,9 @@
-# Kill-gate prototype
+# Kill-gate prototype (retired 2026-12-09)
+
+**Retired as the record.** The career layer (`src/game/career/`) reproduced this model
+identically (Phase 1), then the frame of 2026-12-09 changed the rules
+(`docs/FRAME-ways-and-threads.md`, KILLGATE round 3). This folder is kept so the round 1 and 2
+tables can be re-made (`npm run proto:gate`); the numbers that count are `npm run gate`'s.
 
 The Stage 2 numbers model (`docs/KILLGATE.md`): one legionary's career, AD 42-69, with no UI
 and no prose. Deterministic: named RNG streams, no `Math.random`.

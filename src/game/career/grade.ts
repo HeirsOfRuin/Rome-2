@@ -2,7 +2,7 @@
 // the kill-gate model's grade(), accepted as set for now.
 
 import { GRADE, SECTION } from './data';
-import { writtenAlive, type Run } from './state';
+import { namedAlive, type Run } from './state';
 
 export function grade(s: Run) {
   const G = GRADE;
@@ -12,8 +12,10 @@ export function grade(s: Run) {
   if (s.finale.part) g += G.partPlayed;
   g += G.rank * s.rank;
   g += Math.min(G.decorationsCap, G.decoration * s.decorations);
-  g += G.writtenLad * writtenAlive(s) + G.otherVeteran * s.lads.filter((l) => l.alive && !l.written && l.skill >= SECTION.veteranSkill).length;
-  if (s.household && s.household.alive) g += G.household + G.child * s.household.children;
+  // the six named men alike (FRAME question 7); his children by every woman kept or estranged
+  g += G.writtenLad * namedAlive(s) + G.otherVeteran * s.lads.filter((l) => l.alive && l.named === null && l.skill >= SECTION.veteranSkill).length;
+  if (s.household && s.household.alive) g += G.household;
+  g += G.child * [...s.pastHouseholds, ...(s.household ? [s.household] : [])].filter((h) => h.alive || h.estranged).reduce((a, h) => a + h.children, 0);
   g += Math.min(G.wealthCap, s.money / G.wealthPer);
   if (s.equestrian) g += G.equestrian;
   g += Math.min(G.contactsCap, G.contact * s.contacts.length);

@@ -5,7 +5,7 @@
 // One rule for the player and the bots (game-building rule 7): a bot answers the same questions
 // the player is asked, through the same ask(), and the career is the same code for both.
 
-import { MISSIONS, MONEY, type Key, type Cand, type Style, type Kind } from './data';
+import { MISSIONS, MONEY, CONTACT, type Key, type Cand, type Style, type Kind, type Way } from './data';
 import { counter, rpsOf, turnStyle, BEATS } from './fight';
 import { fitOf } from './postings';
 import type { Run, Lad, Query, Source, Move } from './state';
@@ -20,11 +20,15 @@ export interface Policy {
   household: number | null; goToFamily: boolean;
   candidate: Cand; switch: (s: Run, est: number, need: number) => boolean;
   buyIn: boolean; trade: boolean; court: boolean; bribe: boolean; tend: boolean;
+  /** writes to his contacts in winter (FRAME 2); courts the rival patron (FRAME question 6) */
+  write: boolean; courtRival: boolean;
+  /** the way he leans to, when two are close (FRAME 1): every policy takes the best chance */
+  lean: Way;
 }
 
-// The written rule for most men: cover a mate who does not yet owe him, or one of the written lads,
-// while his own body can take it.
-const sometimes = (s: Run, mate: Lad) => (mate.written || mate.bond < 2) && s.lasting < 3;
+// The written rule for most men: cover a mate who does not yet owe him, or one of the named men
+// (all six alike, FRAME question 7), while his own body can take it.
+const sometimes = (s: Run, mate: Lad) => (mate.named !== null || mate.bond < 2) && s.lasting < 3;
 const fitPick = (_s: Run, ids: [string, string], fit: (id: string) => number) => (fit(ids[0]) >= fit(ids[1]) ? ids[0] : ids[1]);
 const careful = (s: Run) => s.lasting < 2 && !s.outNow;
 const lowEstimate = (_s: Run, est: number, need: number) => est < need - 1;
@@ -34,12 +38,13 @@ const base: Omit<Policy, 'train'> = {
   style: (_s, _kind, best) => best, household: 46, goToFamily: true,
   candidate: 'vespasian', switch: () => false,
   buyIn: false, trade: false, court: false, bribe: false, tend: false,
+  write: true, courtRival: false, lean: 'craft',
 };
 
 export const POLICIES: Record<string, Policy> = {
   // One style, all the way. Which style is opts.focus (default drill).
   specialist: {
-    ...base, langFirst: false,
+    ...base, langFirst: false, lean: 'force',
     train: (s) => [[s.focus, 2], ['letters', 1], [s.focus, 3], ['command', 1], [s.focus, 4], ['command', 2], [s.focus, 5], ['letters', 2], ['command', 3], ['presence', 2], ['command', 5]],
     mission: (s, ids, fit) => {
       const lean = (id: string) => MISSIONS[id]!.kinds[s.focus as Kind] ?? 0;
@@ -56,13 +61,13 @@ export const POLICIES: Record<string, Policy> = {
   },
   // The lads first: always covers, learns medicine, tends to them.
   mates: {
-    ...base, cover: () => true, tend: true,
+    ...base, cover: () => true, tend: true, lean: 'people',
     train: () => [['medicine', 2], ['drill', 2], ['letters', 1], ['medicine', 3], ['drill', 3], ['command', 2], ['letters', 2], ['knife', 2], ['command', 3], ['drill', 4], ['presence', 2], ['command', 4]],
     candidate: 'otho', switch: lowEstimate,
   },
   // Never covers; trains to win his own fights.
   loneblade: {
-    ...base, langFirst: false, cover: () => false, household: null, goToFamily: false,
+    ...base, langFirst: false, cover: () => false, household: null, goToFamily: false, write: false, lean: 'force',
     train: () => [['drill', 2], ['knife', 2], ['fieldcraft', 1], ['drill', 3], ['knife', 3], ['letters', 1], ['command', 1], ['drill', 4], ['knife', 4], ['command', 2], ['fieldcraft', 3], ['drill', 5], ['command', 4]],
     candidate: 'patron', switch: lowEstimate,
   },
@@ -74,7 +79,7 @@ export const POLICIES: Record<string, Policy> = {
       const w = (id: string) => MISSIONS[id]!.fame * MISSIONS[id]!.danger;
       return w(ids[0]) >= w(ids[1]) ? ids[0] : ids[1];
     },
-    candidate: 'patron', switch: lowEstimate, buyIn: true, court: true, bribe: true,
+    candidate: 'patron', switch: lowEstimate, buyIn: true, court: true, bribe: true, courtRival: true, lean: 'people',
   },
   // Declines the extras; takes the safer posting; saves.
   quiet: {
@@ -95,8 +100,13 @@ export const POLICIES: Record<string, Policy> = {
 /** The model's winter action for action `a`, in its order: tend, the local language, trade,
  *  court, train. */
 function winterAnswer(p: Policy, s: Run, a: number, options: string[]): string {
-  const weak = s.lads.filter((l) => l.alive && l.written && l.bond < 2);
-  if (p.tend && a === 0 && weak.length) return `tend:${s.lads.indexOf(weak[0]!)}`;
+  const wanting = s.lads.filter((l) => l.alive && l.want === 'open');
+  const weak = s.lads.filter((l) => l.alive && l.named !== null && l.bond < 2);
+  if (p.tend && a === 0 && (wanting.length || weak.length)) return `tend:${s.lads.indexOf((wanting[0] ?? weak[0])!)}`;
+  // a letter to the friend most nearly warm enough to count in 69 (once a winter)
+  const cold = s.contacts.filter((c) => (s.warmth[c] ?? 0) < CONTACT.impactFrom).sort((x, y) => (s.warmth[y] ?? 0) - (s.warmth[x] ?? 0));
+  if (p.write && a === 1 && cold.length && options.includes(`write:${cold[0]}`)) return `write:${cold[0]}`;
+  if (p.courtRival && options.includes('court:rival') && s.favour.rival < s.favour.patron - 2) return 'court:rival';
   if (p.langFirst && s.lang && s.lv[s.lang as Key] < 2) return 'lang';
   if (p.trade && options.includes('trade')) return 'trade';
   if ((p.court || (p.trade && s.money >= MONEY.courtWhenRich)) && options.includes('court')) return 'court';
@@ -124,6 +134,10 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'buyin': return p.buyIn ? 'buy' : 'not';
     case 'candidate': return s.cand;
     case 'switch': return p.switch(s, q.est, q.need) ? 'switch' : 'stay';
+    case 'way': { // the best chance, leaning to his own way when it is within a tenth
+      const score = (w: Way) => fitOf(s, q.id, w) + (w === p.lean ? 0.1 : 0);
+      return [...q.options].sort((a, b) => score(b) - score(a))[0]!;
+    }
   }
 }
 

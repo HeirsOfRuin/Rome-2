@@ -9,6 +9,7 @@
 
 import { makeRng, hashString, type Rng } from './rng';
 import { NAMED, NAME_POOL, VOICES } from './names';
+import { LADS, CONTACT, RIVAL, type Lang, type Way } from './data';
 import {
   STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS,
   type Key, type Kind, type Cand, type Style,
@@ -23,6 +24,10 @@ export type StreamName = (typeof STREAMS)[number] | 'read' | 'names';
  *  started with). The rest is story: who he is, and the rules never read it. */
 export interface Lad {
   alive: boolean; skill: number; bond: number; written: boolean;
+  /** a language he brings (his home's): opens the people way where it is spoken (FRAME 1) */
+  link: Lang | null;
+  /** his own thread (FRAME 2): 'open' from bond 2 until met by tending him; then owed, once */
+  want: 'open' | 'met' | null; owed: boolean; grudge: boolean;
   name: string;
   /** index into NAMED for a named man (a story of his own); null for the others */
   named: number | null;
@@ -33,7 +38,12 @@ export interface Lad {
 }
 /** A man of the section who fell: for the record and the continuity rules. */
 export interface Fallen { name: string; named: number | null; year: number }
-export interface Household { alive: boolean; children: number }
+/** A woman he lives with, unofficially (SPEC section 9). One at a time; `alive` while kept. */
+export interface Household {
+  alive: boolean; children: number;
+  /** where he took up with her; the children's birth years; given up on him while he was away */
+  where: 'britain' | 'rhine' | 'east'; born: number[]; estranged: boolean;
+}
 export interface FinaleState { cand: Cand | null; impact: number; won: boolean; changed: boolean; part: boolean; switched: boolean; final?: Cand }
 export interface Stats {
   fought: Record<Kind, number>; won: Record<Kind, number>;
@@ -65,6 +75,8 @@ export interface Career {
   answers: string[];
   /** a load from a save at answer `at` reseeds every stream with `salt` from there (DESIGN 8) */
   reseeds: { at: number; salt: number }[];
+  /** the rules it was begun under (data.ts RULES); absent in saves from before the stamp: 1 */
+  rules?: number;
 }
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
@@ -88,7 +100,9 @@ export type Query =
   | { q: 'bribe'; cost: number; options: ['pay', 'not'] }
   | { q: 'buyin'; options: ['buy', 'not'] }
   | { q: 'candidate'; options: Cand[] }
-  | { q: 'switch'; cand: Cand; est: number; need: number; options: ['switch', 'stay'] };
+  | { q: 'switch'; cand: Cand; est: number; need: number; options: ['switch', 'stay'] }
+  /** the way through a posting (FRAME 1): the ways open to him now */
+  | { q: 'way'; id: string; options: Way[] };
 
 export type QueryKind = Query['q'];
 /** Where answers come from when none is recorded: a bot's policy, or nothing (the player). */
@@ -99,7 +113,17 @@ export interface Run {
   off: string[]; force: Force;
   lv: Record<Key, number>; year: number; ch: number; lang: string | null; abroad: boolean; ala: boolean;
   rank: number; rankSince: number; fame: number; fameTier: number;
-  favour: { patron: number; corbulo: number }; money: number; contacts: string[]; decorations: number;
+  favour: { patron: number; corbulo: number; rival: number }; money: number; contacts: string[]; decorations: number;
+  /** each contact's warmth, 0-3 (FRAME 2); `contacts` lists every one ever made */
+  warmth: Record<string, number>;
+  /** the way taken through each chapter's posting */
+  ways: Record<number, Way>;
+  /** the households before this one (estranged or lost): their children are still his */
+  pastHouseholds: Household[];
+  rivalActive: boolean; rescued: boolean;
+  /** each thread step reached, counted: what the story engine queues scenes from, and what the
+   *  reach report reads (DESIGN 7.2) */
+  threads: Record<string, number>;
   lasting: number; outNow: boolean; fights: number; chosen: Record<number, string>;
   lads: Lad[];
   household: Household | null; equestrian: 'rank' | 'wealth' | null;
@@ -146,7 +170,8 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     off: opts.off || [], force: opts.force || {},
     lv, year: 42, ch: 0, lang: 'germanic', abroad: false, ala: false,
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
-    favour: { patron: B.favour || 0, corbulo: 0 }, money: 0, contacts: [], decorations: 0,
+    favour: { patron: B.favour || 0, corbulo: 0, rival: 0 }, money: 0, contacts: [], decorations: 0,
+    warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {},
     lasting: 0, outNow: false, fights: 0, chosen: {},
     lads: [],
     household: null, equestrian: null,
@@ -163,9 +188,18 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
   };
   for (let i = 0; i < SECTION.size; i++) {
     const written = i < SECTION.written;
-    s.lads.push({ alive: true, skill: SECTION.startSkill, bond: SECTION.startBond, written, ...newMan(s, written ? i : null) });
+    s.lads.push({ alive: true, skill: SECTION.startSkill, bond: SECTION.startBond, written, ...newLink(s), ...newMan(s, written ? i : null) });
   }
   return s;
+}
+
+/** A new man's own rule state: his link (from the section stream: the rules read it) and no
+ *  thread yet. */
+export function newLink(s: Run): Pick<Lad, 'link' | 'want' | 'owed' | 'grudge'> {
+  const r = s.rng.section.float(0, 1);
+  let acc = 0, link: Lang | null = null;
+  for (const [l, p] of Object.entries(LADS.links) as [Lang, number][]) { acc += p; if (r < acc) { link = l; break; } }
+  return { link, want: null, owed: false, grudge: false };
 }
 
 /** Who a new man is: a named man's name, or a name and a voice drawn from the `names` stream,
@@ -207,6 +241,8 @@ export const lvl = (s: Run, k: Key) => (off(s, k) ? 0 : s.lv[k]);
 export const say = (s: Run, msg: string) => { s.log.push(`${s.year} | ${msg}`); };
 export const alive = (s: Run) => s.lads.filter((l) => l.alive);
 export const writtenAlive = (s: Run) => s.lads.filter((l) => l.alive && l.written).length;
+/** The named men alive: the first three and any of the later three who joined (FRAME question 7). */
+export const namedAlive = (s: Run) => s.lads.filter((l) => l.alive && l.named !== null).length;
 export const veterans = (s: Run) => s.lads.filter((l) => l.alive && l.skill >= SECTION.veteranSkill).length;
 export const bondFactor = (l: Lad) => 0.5 + 0.25 * Math.min(l.bond, 2);
 export const sectionStrength = (s: Run) => alive(s).reduce((a, l) => a + l.skill * bondFactor(l), 0) / SECTION.size;
@@ -219,6 +255,35 @@ export function end(s: Run, kind: NonNullable<Run['ending']>, why: string) {
   if (s.ending) return;
   s.ending = kind; s.endYear = s.year;
   say(s, `ENDING ${kind}: ${why}`);
+}
+
+/** Disgrace, unless a warm contact speaks for him: once a career, and it spends the contact
+ *  (FRAME 2). Returns true if he is disgraced. */
+export function disgrace(s: Run, why: string): boolean {
+  if (s.ending) return false;
+  const c = s.rescued ? undefined : Object.keys(s.warmth).find((k) => s.warmth[k]! >= CONTACT.rescueFrom);
+  if (c) {
+    s.rescued = true; s.warmth[c] = 0; thread(s, 'rescue');
+    say(s, `saved from disgrace by his friend in ${c} (${why})`);
+    return false;
+  }
+  end(s, 'disgraced', why);
+  return true;
+}
+
+/** A thread step reached (story only: the rules never read `threads`). */
+export const thread = (s: Run, id: string) => { s.threads[id] = (s.threads[id] ?? 0) + 1; };
+
+/** Favour with the patron, at the rival's cost once he has appeared (FRAME question 6). */
+export function patronFavour(s: Run, n: number) {
+  s.favour.patron += n;
+  if (n > 0 && s.rivalActive) s.favour.rival = Math.max(0, s.favour.rival - RIVAL.seesaw * n);
+}
+
+/** A contact warmer (met on a posting, a letter, an extra job), up to CONTACT.max. */
+export function warm(s: Run, c: string, n: number) {
+  if (!s.contacts.includes(c)) s.contacts.push(c);
+  s.warmth[c] = Math.min(CONTACT.max, (s.warmth[c] ?? 0) + n);
 }
 
 export function addFame(s: Run, n: number) {

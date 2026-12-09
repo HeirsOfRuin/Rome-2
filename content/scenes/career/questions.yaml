@@ -150,6 +150,33 @@
       effects: [ { career: "B" } ]
       next: "@career"
 
+- id: q_way
+  chapter: career
+  title: The real work
+  text: |
+    The first fight in {way_place} is behind you, and now you know what you were sent for. There is more than one way to do it.
+
+    {way_force}
+
+    {way_craft}
+
+    {way_people}
+  choices:
+    - id: force
+      text: "Do it by force."
+      effects: [ { career: "force" } ]
+      next: "@career"
+    - id: craft
+      text: "Do it by craft."
+      visible_if: career.can.craft
+      effects: [ { career: "craft" } ]
+      next: "@career"
+    - id: people
+      text: "Do it through people."
+      visible_if: career.can.people
+      effects: [ { career: "people" } ]
+      next: "@career"
+
 - id: q_family
   chapter: career
   title: Camulodunum
@@ -235,6 +262,41 @@
       text: "Wait on the patron, with a gift."
       visible_if: career.can.court
       effects: [ { career: "court" } ]
+      next: "@career"
+    - id: court_rival
+      text: "Wait on the patron's rival instead. {rival_line}"
+      visible_if: career.can.court_rival
+      effects: [ { career: "court:rival" } ]
+      next: "@career"
+    - id: write_corbulo
+      text: "Write to {write_corbulo}."
+      visible_if: career.can.write_corbulo
+      effects: [ { career: "write:corbulo" } ]
+      next: "@career"
+    - id: write_rome
+      text: "Write to {write_rome}."
+      visible_if: career.can.write_rome
+      effects: [ { career: "write:rome" } ]
+      next: "@career"
+    - id: write_bosporus
+      text: "Write to {write_bosporus}."
+      visible_if: career.can.write_bosporus
+      effects: [ { career: "write:bosporus" } ]
+      next: "@career"
+    - id: write_germany
+      text: "Write to {write_germany}."
+      visible_if: career.can.write_germany
+      effects: [ { career: "write:germany" } ]
+      next: "@career"
+    - id: write_armenia
+      text: "Write to {write_armenia}."
+      visible_if: career.can.write_armenia
+      effects: [ { career: "write:armenia" } ]
+      next: "@career"
+    - id: write_judaea
+      text: "Write to {write_judaea}."
+      visible_if: career.can.write_judaea
+      effects: [ { career: "write:judaea" } ]
       next: "@career"
     - id: train_drill
       text: "Train legion drill (now {lv_drill})."

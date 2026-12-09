@@ -1,7 +1,13 @@
 // The career layer's numbers: every tunable number in one place. Copied value for value from
-// the kill-gate model (prototypes/killgate/data.js, round 2) and typed; tests/equivalence.test.ts
-// holds the two to identical careers. Numbers are TUNED, not sourced (docs/SPEC.md section 15
+// the kill-gate model (prototypes/killgate/data.js, round 2), then changed by the frame of
+// 2026-12-09 (docs/FRAME-ways-and-threads.md; KILLGATE round 3), when the prototype was retired
+// as the record. Numbers are TUNED, not sourced (docs/SPEC.md section 15
 // lists what to check). The career layer reads nothing else.
+
+/** The rules a career was begun under. A save is its answers, replayed: under other rules they
+ *  answer other questions, so a career is only continued under the rules it began with
+ *  (src/game/save.ts). 1: the kill gate's (Phase 1); 2: the frame of 2026-12-09. */
+export const RULES = 2;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -42,7 +48,12 @@ export const FIGHT = {
   noise: 0.15,         // chance moves numbers by about +-15% (both sides)
   bigEdge: 1.2,        // an exchange won or lost by this much counts double
   breathPenalty: 0.6,
-  special: 0.6,        // a level-4 style's own move: once a fight
+  special: 1.25,       // a style's own move at specialLevel, once a fight; a guard still beats it as it
+                       // beats a press. Was 0.6 at level 4, never countered: taking it away cost grade
+                       // nowhere beyond the noise (choices, 2026-12-09). Now 6 of 7 policies. Costs the
+                       // trained man 0.7-4.6 points of win rate above the kill gate (KILLGATE round 3)
+  specialLevel: 3,     // was 4 in the kill gate: it came too late to matter (FRAME-ways-and-threads 4)
+  pilum: 0.15,         // the pilum volley before contact: first exchange of a line fight, per spear level (FRAME 4)
   readBase: 0.30, readPerExp: 0.06, readStyle3: 0.10, readFieldcraft: 0.05, readCap: 0.65,
   readBreadth: 0.05,   // per other style at level 2+: he knows how other men fight
   expPerFights: 8,     // a point of experience per this many fights, up to 5
@@ -117,13 +128,68 @@ export const MONEY = {
   courtWhenRich: 100000, // a trader with money to spare courts a patron too
 };
 
-export const HOUSEHOLD = { childPerYear: 0.2, maxChildren: 3, lostIfBroke: 0.25, lostAbroad: 0.05,
-  revoltLost: 0.75, revoltGoLost: 0.25 };
+export const HOUSEHOLD = { childPerYear: 0.2, maxChildren: 3, lostIfBroke: 0.25,
+  // a posting abroad can leave her behind: each winter he is away from her, she may give him up
+  // (estranged, not lost: her children are still his). Was lostAbroad 0.05 (lost) in the kill gate.
+  // 0.10 left the first woman his at 69 in 13-26% of careers; 0.04 gives 33-44% (target 35-55%,
+  // npm run reach, 800 careers a policy).
+  estrangedAbroad: 0.04,
+  revoltLost: 0.75, revoltGoLost: 0.25,
+  women: 3,             // over the career, one at a time (FRAME-ways-and-threads question 4)
+  grownBy: 50,          // a child born by then is grown in 69
+};
 
 export const TRAIN = { legionDrill: 0.5, legionDrillTo: 2, actions: 2, actionsImmunis: 3, perAction: 0.45, bgMult: 1.3, languageLocal: 0.5, languagePassive: 0.2, fightXp: 0.04, winXp: 0.02,
   commandPerSeason: 0.05, fieldcraftSkirmish: 0.05 };
 
-export const ENVY = { perTier: 0.02, fromTier: 3, disgrace: 0.05, presence: 0.15 };
+export const ENVY = { perTier: 0.02, fromTier: 3, disgrace: 0.05, presence: 0.15,
+  rivalShield: 0.15 };  // per point of the rival's favour: his men keep the jealous officers off
+
+// ---- the frame of 2026-12-09 (docs/FRAME-ways-and-threads.md): ways through a mission and the
+// threads' effects. Tuned, not sourced.
+
+export type Way = 'force' | 'craft' | 'people';
+export const WAYS: Way[] = ['force', 'craft', 'people'];
+/** The three ways through a posting (FRAME 1). Each way's score is set against the posting's
+ *  difficulty plus its WAY_SHIFT; `fame` scales the posting's fame when met. */
+export const WAY = {
+  force: { fame: 1.25, kindWeight: 1.0, sectionWeight: 0.6 },
+  craft: { fame: 1.0 },
+  people: { fame: 0.6, contact: 1.2, favour: 0.6, favourFrom: 2, lad: 1.2, presence: 0.6,
+    needFavour: 3, needBond: 1.5, spendFavour: 1.5, spendBond: 1 },
+  extraFight: 1,         // by force: one more fight in the posting's last season
+};
+/** Per posting and way: a shift of the difficulty, so the missions are not made easier for
+ *  everyone (FRAME question 2) and each way is the best for some builds and not most (FRAME 1).
+ *  Set by measurement (KILLGATE, round 3; tools/_calib.mjs is not kept: the gate re-measures). */
+export const WAY_SHIFT: Record<string, Record<Way, number>> = {
+  gannascus: { force: -0.59, craft: 0.53, people: -0.32 }, messalina: { force: 0.75, craft: 0.86, people: 0.86 },
+  bosporus: { force: 0.67, craft: 0.31, people: 0.46 }, chatti: { force: 0.10, craft: 0.47, people: -0.11 },
+  gorneae: { force: 2.16, craft: 0.40, people: 1.08 }, cumanus: { force: 0.61, craft: -0.07, people: -0.16 },
+  felix: { force: -0.15, craft: 1.10, people: -0.02 }, artaxata: { force: 1.07, craft: 1.12, people: 1.48 },
+};
+
+/** Contacts (FRAME 2): warmth 0-3. A met objective makes him 1; a winter letter +1; used for a
+ *  way, back to 0. In 69 a contact counts at warmth >= impactFrom. Once a career a warm contact
+ *  saves him from disgrace, and is spent. */
+/** The places a posting goes, each with one man who can open a door there. */
+export const CONTACT_IDS = ['corbulo', 'rome', 'bosporus', 'germany', 'armenia', 'judaea'];
+export const CONTACT = { met: 1, letter: 1, max: 3, impactFrom: 2, rescueFrom: 2 };
+
+/** The men's own threads (FRAME 2): a man at bond wantFrom wants something of him; tending him
+ *  while it is open meets it, and he is owed: once he takes a blow meant for him, and in 69 he
+ *  stands with him. A man whose bond falls below grudgeBelow holds a grudge. */
+export const LADS = {
+  links: { greek: 0.20, celtic: 0.15, germanic: 0.15, aramaic: 0.08 } as Record<Lang, number>,
+  wantFrom: 2, grudgeBelow: 0,
+};
+
+/** The rival patron (FRAME question 6): he appears when the patron's favour reaches `appears`;
+ *  favour with one costs `seesaw` with the other. */
+export const RIVAL = { appears: 3, seesaw: 0.5 };
+
+/** Extra jobs pay in favour and contacts, not only fame (FRAME 4). */
+export const EXTRAS = { favour: 0.5, contact: 1 };
 
 // The four backgrounds (SPEC section 12). Starting levels and what grows faster.
 export const BACKGROUNDS: Record<string, Background> = {
@@ -144,6 +210,10 @@ export const SEGMENTS: Record<string, Segment> = {
 
 // The eight postings of chapters 2-5 (SPEC section 4). obj: what the real objective needs
 // (style, skill or language levels, weighted). contact: what success leaves behind.
+// Felix and Artaxata, 2026-12-09: Judaea under Felix was knife work against the sicarii and
+// little glory; Artaxata opened its gates to Corbulo in 58. Danger 1.2/1.3 and fame 12/14 became
+// 1.3/1.1 and 8/18: with the old numbers always taking Felix was best for every policy (choices,
+// 5,600 careers); now each is best for some. Tuned, not sourced.
 export const MISSIONS: Record<string, Mission> = {
   gannascus: { ch: 2, lang: 'germanic', danger: 1.1, fights: 2, kinds: { close: 0.5, skirmish: 0.3, single: 0.2 }, obj: { germanic: 1, fieldcraft: 1, knife: 1 }, diff: 3.0, contact: 'corbulo', money: 2000, fame: 10, patron: 'corbulo' },
   messalina: { ch: 2, lang: 'greek', danger: 0.7, fights: 1, kinds: { close: 0.8, single: 0.2 }, obj: { presence: 1.2, letters: 1, greek: 0.8 }, diff: 2.9, contact: 'rome', money: 5000, fame: 8, intrigue: 0.12 },
@@ -151,8 +221,8 @@ export const MISSIONS: Record<string, Mission> = {
   chatti:    { ch: 3, lang: 'germanic', danger: 1.1, fights: 3, kinds: { skirmish: 0.45, close: 0.35, single: 0.2 }, obj: { fieldcraft: 1.2, germanic: 1, swimming: 0.4 }, diff: 3.0, contact: 'germany', money: 3000, fame: 10 },
   gorneae:   { ch: 4, lang: 'greek', danger: 1.3, fights: 3, kinds: { line: 0.5, close: 0.3, single: 0.2 }, obj: { engineering: 1, presence: 0.6, greek: 0.4, command: 0.6 }, diff: 3.0, contact: 'armenia', money: 3000, fame: 12, intrigue: 0.08, wall: true },
   cumanus:   { ch: 4, lang: 'aramaic', danger: 1.0, fights: 2, kinds: { close: 0.7, line: 0.3 }, obj: { aramaic: 1.2, greek: 0.6, presence: 0.8 }, diff: 3.2, contact: 'judaea', money: 2500, fame: 9 },
-  felix:     { ch: 5, lang: 'aramaic', danger: 1.2, fights: 3, kinds: { close: 0.8, single: 0.2 }, obj: { aramaic: 1.2, fieldcraft: 0.6, knife: 0.8 }, diff: 4.6, contact: 'judaea', money: 4000, fame: 12 },
-  artaxata:  { ch: 5, lang: 'greek', danger: 1.3, fights: 3, kinds: { line: 0.4, skirmish: 0.3, single: 0.1, mounted: 0.2 }, obj: { fieldcraft: 1, engineering: 1, swimming: 0.3, command: 0.6 }, diff: 4.2, contact: 'corbulo', money: 12000, fame: 14, patron: 'corbulo', ala: true, wall: true },
+  felix:     { ch: 5, lang: 'aramaic', danger: 1.3, fights: 3, kinds: { close: 0.8, single: 0.2 }, obj: { aramaic: 1.2, fieldcraft: 0.6, knife: 0.8 }, diff: 4.6, contact: 'judaea', money: 4000, fame: 8 },
+  artaxata:  { ch: 5, lang: 'greek', danger: 1.1, fights: 3, kinds: { line: 0.4, skirmish: 0.3, single: 0.1, mounted: 0.2 }, obj: { fieldcraft: 1, engineering: 1, swimming: 0.3, command: 0.6 }, diff: 4.2, contact: 'corbulo', money: 12000, fame: 18, patron: 'corbulo', ala: true, wall: true },
 };
 export const MISSION_PAIRS: Record<number, [string, string]> = { 2: ['gannascus', 'messalina'], 3: ['bosporus', 'chatti'], 4: ['gorneae', 'cumanus'], 5: ['felix', 'artaxata'] };
 // sectionWeight multiplies the section's strength: the sum of each living lad's skill times
@@ -187,12 +257,12 @@ export const CORBULO_FALL = { favourFrom: 3, risk: 0.15, patronShield: 0.10, pre
 
 // Chapter 7 (SPEC section 11): the impact that can change history.
 export const FINALE: {
-  impact: Record<'famePer' | 'veteran' | 'rank' | 'contact' | 'keyFight' | 'patronFavour' | 'presence' | 'command', number>;
+  impact: Record<'famePer' | 'veteran' | 'rank' | 'contact' | 'keyFight' | 'patronFavour' | 'presence' | 'command' | 'owed' | 'grownChild', number>;
   contacts: Record<Cand, string[]>; threshold: { otho: number; patron: number; vespasianPart: number }; slope: number;
   keyFight: Record<Cand, [Kind, number]>; switchRisk: number; switchImpact: number;
   loserDeath: Record<'otho' | 'patron', number>; loserDisgrace: Record<'otho' | 'patron', number>; contactShield: number;
 } = {
-  impact: { famePer: 40, veteran: 0.45, rank: 0.35, contact: 1.0, keyFight: 1.0, patronFavour: 0.35, presence: 0.3, command: 0.2 },
+  impact: { famePer: 40, veteran: 0.45, rank: 0.35, contact: 1.0, keyFight: 1.0, patronFavour: 0.35, presence: 0.3, command: 0.2, owed: 0.4, grownChild: 0.5 },
   contacts: { otho: ['rome'], vespasian: ['judaea', 'bosporus'], patron: ['corbulo', 'armenia'] },
   threshold: { otho: 8.5, patron: 12.0, vespasianPart: 7.0 }, slope: 1.5,
   keyFight: { otho: ['line', 1.4], vespasian: ['line', 1.3], patron: ['close', 1.5] },
@@ -204,7 +274,7 @@ export const FINALE: {
 export const GRADE = {
   alive: 20, throneWon: 15, throneChanged: 25, partPlayed: 5,
   rank: 4, decoration: 2, decorationsCap: 10,
-  writtenLad: 3, otherVeteran: 1, household: 6, child: 1,
+  writtenLad: 3, otherVeteran: 1, household: 6, child: 1, // writtenLad: each of the six named men (FRAME question 7)
   wealthPer: 40000, wealthCap: 10, equestrian: 12, contact: 1, contactsCap: 6,
   fameTier: 3, // per tier above the first: the section's name is the career
   ending: <Record<string, number>>{ alive: 1.0, broken: 0.7, killed: 0.5, disgraced: 0.2 },

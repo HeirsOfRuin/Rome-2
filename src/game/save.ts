@@ -5,7 +5,7 @@ import { makeSaveCodec, SaveError, type SaveFile as CoreSaveFile, type LoadResul
 import { encodeSaveCode as encodeCode, decodeSaveCode as decodeCode } from '@engine/savecode';
 import type { GameState } from './state';
 import type { ContentBundle } from '../content/schema';
-import { reseed } from './career/index';
+import { reseed, RULES } from './career/index';
 import { playedOf } from './module';
 import { KIND_NAMES } from './words';
 
@@ -23,7 +23,17 @@ export type LoadResult = CoreLoadResult<GameState>;
 /** fromVersion -> the next version's save. Add one when SAVE_VERSION rises, and commit the old fixture first. */
 export const migrations: Record<number, (save: SaveFile) => SaveFile> = {};
 
-export const { toSave, fromSave } = makeSaveCodec<GameState>({ format: SAVE_FORMAT, title: 'Martial and Victorious', version: SAVE_VERSION, migrations });
+const codec = makeSaveCodec<GameState>({ format: SAVE_FORMAT, title: 'Martial and Victorious', version: SAVE_VERSION, migrations });
+export const toSave = codec.toSave;
+/** A save is the career's answers, replayed under the rules: under other rules they would
+ *  answer other questions (a Phase 1 career meets the new way question and breaks). Such a
+ *  career is refused with its reason, not replayed into nonsense. */
+export function fromSave(raw: unknown, content: ContentBundle): LoadResult {
+  const out = codec.fromSave(raw, content);
+  const rules = out.state.career?.rules ?? 1;
+  if (rules !== RULES) throw new SaveError(`this career was begun under an earlier build's rules (${rules}; now ${RULES}), and its answers no longer fit them. Begin a new career`);
+  return out;
+}
 
 /** Save codes: "MVICT1." + base64url of the deflated save (moves a game between devices). */
 export const CODE_PREFIX = 'MVICT1.';

@@ -30,6 +30,8 @@
     "styles": "tsx sim/ablate.js sim/ablations/styles.js --adapter=sim/adapter.ts --json=out/styles.json",
     "skills": "tsx sim/ablate.js sim/ablations/skills.js --adapter=sim/adapter.ts --json=out/skills.json",
     "best": "tsx sim/best.ts",
+    "reach": "tsx sim/reach.ts",
+    "golden": "GOLDEN=write vitest run tests/golden.test.ts",
     "trace": "tsx sim/run.js --adapter=sim/adapter.ts --trace",
     "measure": "tsx sim/run.js --adapter=sim/adapter.ts",
     "proto:gate": "node prototypes/killgate/gate.js 200",

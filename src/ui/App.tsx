@@ -11,10 +11,11 @@ import {
 } from '../game/save';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 
-function load(content: ContentBundle): GameState | null {
+/** The live game, or why it cannot be continued (a save from other rules says so, F35). */
+function load(content: ContentBundle): { state: GameState | null; why?: string } {
   const raw = lsGet(SAVE_KEY);
-  if (!raw) return null;
-  try { return fromSave(JSON.parse(raw), content).state; } catch { return null; }
+  if (!raw) return { state: null };
+  try { return { state: fromSave(JSON.parse(raw), content).state }; } catch (e) { return { state: null, why: (e as Error).message }; }
 }
 function readSlot(key: string): Slot | null {
   const raw = lsGet(key);
@@ -60,12 +61,13 @@ export function App({ content }: { content: ContentBundle }) {
   const begin = (start: string) => { commit(newGame(content, { start, seed: (Math.random() * 2 ** 31) >>> 0, name: 'Marcus' }), null); setTab('story'); };
 
   if (!state) {
-    const saved = load(content);
+    const { state: saved, why } = load(content);
     return (
       <main class="title">
         <h1>{content.config.title}</h1>
         <p class="lede">{document.querySelector('meta[name="description"]')?.getAttribute('content')}</p>
         {!STORAGE_OK && <p class="warn">This browser is refusing to store anything for this page, so progress will not be kept. Menu &gt; Save code still works.</p>}
+        {why && <p class="warn">Your last game cannot be continued: {why}.</p>}
         <div class="stack">
           {saved && <button class="primary" data-act="continue" onClick={() => setState(saved)}>Continue</button>}
           {slotList().filter((x) => x.slot).map((x) => (

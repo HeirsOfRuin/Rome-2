@@ -1,9 +1,9 @@
 // The career in words: every number the screens show comes from the career layer, and these
 // functions only name it. Placeholder wording for Phase 1; calibration (Phase 2) sets the voice.
 import {
-  MISSIONS, SEGMENTS, RANKS, FINALE, ENEMY, SECTION, CAP, STYLES, SKILLS, LANGS,
-  power, bestStyle, impactOf, needOf, objectiveChance, lvl,
-  type Run, type Kind, type Key, type Style, type Cand, type Query,
+  MISSIONS, SEGMENTS, RANKS, FINALE, ENEMY, SECTION, CAP, STYLES, SKILLS, LANGS, WAY,
+  power, bestStyle, impactOf, needOf, objectiveChance, wayOpen, lvl,
+  type Run, type Way, type Kind, type Key, type Style, type Cand, type Query,
 } from './career/index';
 
 export const KIND_NAMES: Record<Kind, string> = { line: 'the line', single: 'single combat', close: 'close work', skirmish: 'a skirmish', mounted: 'a mounted fight' };
@@ -18,6 +18,29 @@ export const PLACE_NAMES: Record<string, string> = {
   chatti: 'Upper Germany, after the Chatti', gorneae: 'Armenia, the fortress of Gorneae', cumanus: 'Judaea, under Cumanus',
   felix: 'Judaea, under Felix', artaxata: 'Armenia, with Corbulo',
 };
+export const WAY_NAMES: Record<Way, string> = { force: 'by force', craft: 'by craft', people: 'through people' };
+export const WAY_WHAT: Record<Way, string> = {
+  force: 'one more fight, and the army sees it if it works',
+  craft: 'no more fighting; your own skills carry it',
+  people: 'no more fighting, little credit, and what you lean on is spent',
+};
+/** The men who can open a door (FRAME 2): one for each place a posting goes. Fictional. */
+export const CONTACT_NAMES: Record<string, string> = {
+  corbulo: "Corbulo's household", rome: 'a freedman in the palace', bosporus: "the allied king's steward",
+  germany: 'a Ubian headman', armenia: 'an Armenian lord', judaea: 'a merchant of Caesarea',
+};
+export const warmthWord = (w: number) => (w >= 3 ? 'a friend' : w >= 2 ? 'warm' : w >= 1 ? 'remembers you' : 'cold');
+/** The way question: each way's chance, what it costs, or why it is shut (rule 6), in words. */
+export function wayLine(s: Run, id: string, way: Way) {
+  const name = `${WAY_NAMES[way][0]!.toUpperCase()}${WAY_NAMES[way].slice(1)}`;
+  if (!wayOpen(s, id, way)) return `${name}: ${chanceWord(objectiveChance(s, id, way))}; ${WAY_WHAT[way]}.`;
+  const m = MISSIONS[id]!;
+  if (way === 'craft') {
+    const keys = Object.keys(m.obj).filter((k) => !(STYLES as string[]).includes(k)).map((k) => KEY_NAMES[k as Key]);
+    return `${name}: shut. It needs one of ${keys.slice(0, -1).join(', ')} or ${keys[keys.length - 1]}, and you have none of them yet.`;
+  }
+  return `${name}: shut. No one here would open a door for you. It needs ${CONTACT_NAMES[m.contact]} to remember you, a patron's favour of ${WAY.people.needFavour} (you have ${s.favour.patron}), or a man of the section who speaks ${KEY_NAMES[m.lang]} and trusts you.`;
+}
 export const CAND_NAMES: Record<Cand, string> = { otho: 'Otho', vespasian: 'Vespasian', patron: 'the patron' };
 /** Placeholder names for the three written lads until the slice's frame names them. */
 
@@ -75,7 +98,7 @@ export function postingLine(s: Run, id: string) {
     const v = lvl(s, k as Key), mark = v >= 2 ? 'you have it' : v >= 1 ? 'you are near' : 'you lack it';
     return `${KEY_NAMES[k as Key]} (${mark})`;
   }).join(', ');
-  return `**${PLACE_NAMES[id]}.** ${dangerWord(m.danger)[0]!.toUpperCase()}${dangerWord(m.danger).slice(1)}. Fights: ${kinds.join(', ')}; your best style for the first is ${KEY_NAMES[styleFor(Object.keys(m.kinds)[0] as Kind)]}.${mounted} The objective will need ${needs}. As you stand now, meeting it is ${chanceWord(objectiveChance(s, id))}.`;
+  return `${PLACE_NAMES[id]![0]!.toUpperCase()}${PLACE_NAMES[id]!.slice(1)}. ${dangerWord(m.danger)[0]!.toUpperCase()}${dangerWord(m.danger).slice(1)}. Fights: ${kinds.join(', ')}; your best style for the first is ${KEY_NAMES[styleFor(Object.keys(m.kinds)[0] as Kind)]}.${mounted} The objective will need ${needs}, or force, or friends there. As you stand now, meeting it is ${chanceWord(objectiveChance(s, id))}.`;
 }
 
 /** 69 shown as bands, never the number (DESIGN 14, question 4). */
