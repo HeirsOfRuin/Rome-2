@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ECEBE6">
+<script>
+// The look before the first paint, so a night device never flashes the day screen.
+// The same rule as src/ui/look.js, which keeps it current after; guarded, as storage can throw.
+(function () {
+  var p = null; try { p = localStorage.getItem('martial-victorious.look.v1'); } catch (e) {}
+  var night = p === 'night' || (p !== 'day' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+  document.documentElement.dataset.look = night ? 'night' : 'day';
+  if (night) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121A21');
+})();
+</script>
 <meta name="description" content="A legionary's life, AD 43 to 69: the Fourteenth Legion, a section of seven, and the year of four emperors.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

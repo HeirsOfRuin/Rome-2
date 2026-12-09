@@ -30,6 +30,13 @@
   --danger: #8F2416;
   --good: var(--verdigris);
   --alarm: var(--minium);
+  --glow: #F6F6F2;          /* the light falling on the top of the slab */
+  --fill: var(--caeruleum); /* the primary button: Egyptian blue, light letters */
+  --fill-hover: color-mix(in srgb, var(--caeruleum) 88%, #000);
+  --on-fill: #F4F6F8;
+  --lift: rgb(28 31 35 / .04);   /* a button's edge shadow */
+  --lift-2: rgb(28 31 35 / .07); /* and on hover */
+  --scrim: rgb(28 31 35 / .4);
 
   --f-display: 'Marcellus', 'Marcellus SC', Georgia, serif;
   --f-caps: 'Marcellus SC', 'Marcellus', Georgia, serif;
@@ -42,13 +49,42 @@
   color-scheme: light;
 }
 
+/* Night: "Vigilia", the watch kept through the night (2026-12-09). The same inscription by lamp:
+   the ground is Egyptian blue gone to shadow, not soot (Vikingr #111213) and not the scaffold's
+   brown-black (this game's first screens, #17130f); letters are the marble; bronze and red lead
+   are ground lighter, because a dark ground eats a dark pigment; a faint lamp glow falls from the
+   top. Set on <html data-look> by index.html before the first paint, then by src/ui/look.js. */
+:root[data-look="night"] {
+  --marble: #121A21;        /* the ground at night */
+  --slab: #19232C;
+  --vein: #2F3C48;
+  --vein-2: #25313B;
+  --ink: #E4E2DA;           /* the marble, now the letters */
+  --ink-2: #9AA4AE;
+  --caeruleum: #78B0D6;     /* the blue, lit: the active tab, the card rule */
+  --caeruleum-2: #8CC0E3;
+  --aes: #C49A5A;           /* bronze catching the lamp */
+  --minium: #E06A4C;
+  --verdigris: #67B19D;
+  --danger: #EE7A60;
+  --glow: color-mix(in srgb, #C49A5A 9%, #121A21);  /* the lamp */
+  --fill: #2A6A93;
+  --fill-hover: #317AA8;
+  --on-fill: #F4F6F8;
+  --lift: rgb(0 0 0 / .25);
+  --lift-2: rgb(0 0 0 / .4);
+  --scrim: rgb(0 0 0 / .55);
+  color-scheme: dark;
+}
+
 * { box-sizing: border-box; }
-html { background: var(--marble); -webkit-tap-highlight-color: transparent; }
+html { background: var(--marble); transition: background-color .3s var(--ease); -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0; color: var(--ink); overscroll-behavior-y: none;
   font: 17px/1.55 var(--f-prose); font-feature-settings: 'kern', 'liga', 'onum';
-  background: radial-gradient(140% 70% at 50% -10%, #F6F6F2 0%, var(--marble) 55%) no-repeat, var(--marble);
+  background: radial-gradient(140% 70% at 50% -10%, var(--glow) 0%, var(--marble) 55%) no-repeat, var(--marble);
   -webkit-font-smoothing: antialiased;
+  transition: color .3s var(--ease);
 }
 ::selection { background: color-mix(in srgb, var(--caeruleum-2) 28%, transparent); }
 #app { max-width: 600px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
@@ -67,15 +103,15 @@ button {
   font: inherit; font-size: 1rem; color: var(--ink); background: var(--slab);
   border: 1px solid var(--vein); border-radius: 3px; min-height: var(--tap); padding: .7em 1em;
   text-align: left; cursor: pointer; position: relative;
-  box-shadow: 0 1px 0 rgb(28 31 35 / .04);
+  box-shadow: 0 1px 0 var(--lift);
   transition: border-color .16s var(--ease), background-color .16s var(--ease), transform .16s var(--ease), box-shadow .16s var(--ease);
 }
 button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 button:focus-visible { outline: 2px solid var(--caeruleum-2); outline-offset: 2px; }
 button:disabled { cursor: not-allowed; color: var(--ink-2); background: transparent; border-style: dashed; }
 button small { display: block; color: var(--ink-2); font-size: .86rem; line-height: 1.4; margin-top: .15em; }
-button.primary { background: var(--caeruleum); border-color: var(--caeruleum); color: #F4F6F8; text-align: center; }
-button.primary small { color: rgb(244 246 248 / .82); }
+button.primary { background: var(--fill); border-color: var(--fill); color: var(--on-fill); text-align: center; }
+button.primary small { color: color-mix(in srgb, var(--on-fill) 82%, transparent); }
 button.danger { border-left: 3px solid var(--minium); }
 
 .stack { display: flex; flex-direction: column; gap: .55rem; } /* a column of buttons must not flex-grow (The Company's 650px buttons) */
@@ -178,16 +214,22 @@ ol.journal small { color: var(--ink-2); }
 .ledger td { padding: .35em .2em; border-bottom: 1px dotted var(--vein); }
 .num { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 
-.scrim { position: fixed; inset: 0; background: rgb(28 31 35 / .4); display: flex; align-items: flex-end; justify-content: center; z-index: 5; animation: fade .2s ease both; }
+.scrim { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; z-index: 5; animation: fade .2s ease both; }
 .sheet { background: var(--slab); width: 100%; max-width: 600px; border-radius: 6px 6px 0 0; padding: 1.3rem 1.1rem calc(1rem + var(--sa-bottom)); max-height: 85dvh; overflow: auto; animation: rise .28s var(--ease) both; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 textarea { width: 100%; font: 12px/1.3 ui-monospace, monospace; background: var(--marble); color: var(--ink); border: 1px solid var(--vein); border-radius: 3px; }
 
+/* the look switch: three stones in a row, the chosen one inlaid in blue */
+.look { margin-top: 1.5rem; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.seg button { text-align: center; font: .9rem var(--f-caps); letter-spacing: .06em; padding: .55em .4em; }
+.seg button[aria-pressed="true"] { border-color: var(--fill); box-shadow: inset 0 -2px 0 var(--caeruleum); color: var(--caeruleum); }
+
 /* Hover only where there is a pointer that hovers: on a phone a tapped button keeps :hover until
    the next tap, and the tapped tab then showed ink instead of its blue (2026-12-09 screenshots). */
 @media (hover: hover) {
-  button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--caeruleum) 55%, var(--vein)); box-shadow: 0 2px 8px rgb(28 31 35 / .07); }
-  button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--caeruleum) 88%, #000); }
+  button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--caeruleum) 55%, var(--vein)); box-shadow: 0 2px 8px var(--lift-2); }
+  button.primary:hover:not(:disabled) { background: var(--fill-hover); border-color: var(--fill-hover); }
   .stack button:hover:not(:disabled) .nr { color: var(--caeruleum); }
   .tabs button:hover:not(:disabled):not(.on) { box-shadow: none; color: var(--ink); }
 }

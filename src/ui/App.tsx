@@ -10,6 +10,7 @@ import {
   makeSlot, loadSlot, autosaveDue, type Slot,
 } from '../game/save';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
+import { lookPref, setLook } from './look.js';
 
 /** The live game, or why it cannot be continued (a save from other rules says so, F35). */
 function load(content: ContentBundle): { state: GameState | null; why?: string } {
@@ -33,6 +34,8 @@ const blocks = (bs: Block[]) => bs.map((b) => (
 ));
 type Tab = 'story' | 'section' | 'soldier' | 'home' | 'journal' | 'menu';
 const TAB_NAMES: Record<Tab, string> = { story: 'Story', section: 'Section', soldier: 'Soldier', home: 'Home', journal: 'Journal', menu: 'Menu' };
+/** The look switch: day, night (Vigilia), or whatever the device is set to (DESIGN 11). */
+const LOOKS = [['day', 'Day'], ['night', 'Night'], ['auto', 'Device']] as const;
 
 export function App({ content }: { content: ContentBundle }) {
   const [state, setState] = useState<GameState | null>(null);
@@ -40,6 +43,7 @@ export function App({ content }: { content: ContentBundle }) {
   const [page, setPage] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const [, setSlotsSeen] = useState(0); // re-render after a slot is written
+  const [look, setLookState] = useState(lookPref());
   // The live game is written after every choice; the autosave at each season and before each fight.
   const commit = (s: GameState | null, prev: GameState | null = state) => {
     setState(s); setPage(0);
@@ -140,6 +144,12 @@ export function App({ content }: { content: ContentBundle }) {
           <button data-act="code" onClick={async () => { const c = await encodeSaveCode(toSave(state, content)); try { await navigator.clipboard.writeText(c); setNote('Save code copied.'); } catch { setNote(c); } }}>Save code (copy)</button>
           <button data-act="load-code" onClick={async () => { const t = prompt('Paste a save code'); if (!t) return; try { commit(fromSave(await decodeSaveCode(t.trim()), content).state); setTab('story'); } catch (e) { setNote(`That code did not load: ${(e as Error).message}`); } }}>Load a save code</button>
           <button data-act="quit" onClick={() => setState(null)}>Back to the title</button></div>
+          <section class="block look"><h3>The screen</h3>
+            <div class="seg" role="group" aria-label="The screen">
+              {LOOKS.map(([k, name]) => <button data-act={`look-${k}`} aria-pressed={look === k} onClick={() => { setLook(k); setLookState(k); }}>{name}</button>)}
+            </div>
+            <p class="hint">Night is the same game by lamplight. Device follows the phone's own day and night setting.</p>
+          </section>
           <p class="hint">Saves live in this browser on this device. Loading a save gives new luck from where it was made; Continue on the title picks up exactly where you left. A save code moves a game to another device.</p></div>}
       </main>
       <nav class="tabs">

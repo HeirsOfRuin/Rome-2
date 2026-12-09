@@ -609,6 +609,39 @@ The motion:
 - the active tab's bar slides in
 - hover is used only on devices that hover; a tapped phone button keeps `:hover` and showed the wrong tab colour
 
+**Night: "Vigilia"** (decided 2026-12-09, built the same day). Vigilia is the watch kept through
+the night: the same inscription, read by lamplight. The ground is Egyptian blue gone to shadow.
+It is not soot (Vikingr #111213), and not the scaffold's brown-black (#17130f), which was this
+game's first background.
+
+| Token | Day | Night |
+|---|---|---|
+| ground | #ECEBE6 | #121A21 |
+| slab | #F8F7F3 | #19232C |
+| ink | #1C1F23 | #E4E2DA (the marble, now the letters) |
+| ink-2 | #5B6169 | #9AA4AE |
+| caeruleum (lines, active tab) | #1F5F86 | #78B0D6 |
+| primary fill | #1F5F86 | #2A6A93 |
+| bronze | #84622E | #C49A5A |
+| red lead | #B23A22 | #E06A4C |
+
+Bronze and red lead are ground lighter at night, because a dark ground eats a dark pigment. A
+faint bronze lamp glow falls from the top of the screen. Every text pair passes WCAG AA in both
+looks:
+- ink on the ground: 13.9:1 by day, 13.5:1 at night
+- quiet text: 5.2:1 and 6.9:1
+- bronze numerals: at least 4.7:1
+
+How it switches:
+- **Day, Night or Device**, under the Menu's "The screen". Device is the default and follows
+  the phone, including a phone that turns to night at sunset.
+- The choice is a preference, not part of a save. It lives under
+  `martial-victorious.look.v1`; losing it costs only the choice.
+- `index.html` sets `<html data-look>` before the first paint, so a night phone never flashes
+  the marble screen. `src/ui/look.js` keeps it current after that, and sets the browser bar's
+  colour.
+- The manifest's splash colour stays marble, because a manifest cannot carry two colours.
+
 **The pixel-art master palette (settled at calibration)** must sit inside Caeruleum. The rules:
 - Egyptian blue and bronze carry the period colour
 - marble and limestone are the light
@@ -617,7 +650,8 @@ The motion:
 - madder red is kept to tunics and shields, small in the frame
 
 It must not look like Vikingr's Runestone, Knight of Adalia's brown and burgundy, or In the
-Trenches' Field Service khaki.
+Trenches' Field Service khaki. The art is the same at night: Vigilia changes the frame around a
+picture, not the picture.
 
 **Sources.** There are no photographs of the period:
 - photographs of the real places (the Medway, Mona, Artaxata's plain) and of museum objects,
