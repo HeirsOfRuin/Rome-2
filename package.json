@@ -22,11 +22,13 @@
     "audit": "tsx tools/narrative/audit-choices.ts",
     "transcript": "tsx tools/transcript.ts",
     "fixture": "tsx tools/make-fixture.ts",
-    "gate": "node prototypes/killgate/gate.js 200",
-    "gate:check": "node prototypes/killgate/check.js",
-    "inert": "node prototypes/killgate/ablate.js prototypes/killgate/ablations/inert.js --adapter=prototypes/killgate/adapter.js",
-    "trace": "node prototypes/killgate/run.js --adapter=prototypes/killgate/adapter.js --trace",
-    "run": "node prototypes/killgate/run.js --adapter=prototypes/killgate/adapter.js"
+    "gate": "tsx sim/gate.ts 200",
+    "gate:check": "tsx sim/check.ts",
+    "inert": "tsx sim/ablate.js sim/ablations/inert.js --adapter=sim/adapter.ts",
+    "trace": "tsx sim/run.js --adapter=sim/adapter.ts --trace",
+    "measure": "tsx sim/run.js --adapter=sim/adapter.ts",
+    "proto:gate": "node prototypes/killgate/gate.js 200",
+    "proto:check": "node prototypes/killgate/check.js"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
