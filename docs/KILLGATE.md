@@ -572,16 +572,24 @@ planning well is what moves it. Survival and fights stay where they were.
 | generalist | 64.3±1.7 | 65.1±1.7 | 1.98 | 1.99 | 29.8 | 32.5 |
 | mates | 70.0±1.6 | 69.0±1.6 | 2.06 | 2.01 | 25.5 | 26.0 |
 | loneblade | 65.5±1.7 | 68.1±1.6 | 2.84 | 2.94 | 29.0 | 43.9 |
-| climber | 54.1±1.8 | 54.9±1.8 | 1.76 | 1.51 | 42.9 | 42.4 |
+| climber | 54.1±1.8 | 51.3±1.8 | 1.76 | 1.29 | 42.9 | 38.1 |
 | quiet | 65.9±1.7 | 67.5±1.7 | 2.02 | 1.91 | 0.0 | 0.0 |
 | moneymaker | 66.3±1.7 | 63.5±1.7 | 1.49 | 1.73 | 0.0 | 0.0 |
 
-The mean alive is 65.0 against 65.0. Every posting's met rate is within 3 points of round 6
-(gannascus 69.3 to 68.7±0.8, messalina 44.4 to 45.2±1.2, bosporus 47.5 to 45.4±1.2, chatti 63.6
-to 66.6±0.8, gorneae 40.4 to 42.0±1.3, cumanus 70.4 to 69.4±0.8, felix 69.1 to 68.9±1.0,
-artaxata 72.0 to 73.3±0.9). Missions won a career, all policies summed: 15.0 against 15.0.
-Planning moves it by policy: the moneymaker +0.24 (he pays his way in), the climber −0.25 (he
-hands the finish on for the patron's favour).
+The mean alive is 64.5 against 65.0 (±0.6 pooled; round 6: 65.1). Every posting's met rate is
+within 3 points of round 6 but one (gannascus 69.3 to 67.7±0.8, messalina 44.4 to 45.2±1.2,
+chatti 63.6 to 66.6±0.8, gorneae 40.4 to 39.2±1.2, cumanus 70.4 to 69.4±0.8, felix 69.1 to
+68.9±1.0, artaxata 72.0 to 71.7±1.0); **bosporus 47.5 to 41.8±1.2**, the climber's usual
+choice in chapter 3. Missions won a career, all policies summed: 14.9 against 15.0. Planning
+moves it by policy: the moneymaker +0.24 (he pays his way in); the climber −0.47, alive −2.8
+(he hands the finish on for the patron's favour, which is now less sure and no safer).
+
+**Handing it on was the best answer everywhere**, found by `npm run choices` on the first gate
+of this round: at 0.4 of the fame and +0.2, forced every time it gave the careful reader alive
++3.0, grade +1.5, and was never worse (5,600 careers). The same fame link: less fame, fewer
+dangerous jobs, for nothing given up. Lowering its margin alone did not help (−0.4: alive still
++2.9). At the full fame and −0.2 it is a trade: alive +0.6, grade −0.3, postings won −0.39
+(scratch, 1,120 careers paired, the reader).
 
 **Two shifts, not tuned:**
 - **The fame curve rose.** Tier 4 by 58: generalist 43.5 to 48.8, mates 36.8 to 40.9, quiet 6.9
@@ -596,9 +604,24 @@ hands the finish on for the patron's favour).
 Standing at the climax averages 5.7; 1.1 complications a career (scratch sweep, 840 careers).
 The trained man in his own kind: 86.0 to 96.3% (round 6: 85.7 to 96.3).
 
+**Do the answers matter?** `npm run choices` (5,600 careers an arm, the careful reader; alive
+±0.6; `out/choices8.txt`). Postings won a career, base 2.28:
+- **The steps and the footing, yes.** The worst step answer every time: 1.89, grade −1.4 (mean);
+  the worst footing 1.95. Each fixed place costs 0.17 to 0.30.
+- **The climax, yes, and no answer best everywhere** (`npm run best`: within noise in every
+  cell). Make sure 2.38, grade +0.4; all of it 1.72, grade −1.5 but more fame; hand it on 1.91,
+  grade 0, the patron's favour.
+- **The briefing, barely** (2.17 to 2.26). It is one beat of four; its clean answer is worth one
+  or two standing, about one point of the objective's chance. A question for the posting's
+  content stage: the frame wanted its answer to open an extra approach in the steps, which is
+  not built.
+- **The credit, barely** on these measures (2.26 to 2.28; grade within 0.6). It moves the
+  patron, the contact or the section, which pay later and elsewhere: chapter 7 for the section
+  −15.9 in its largest cell.
+
 **Determinism.** `npm run gate:check`: 3,960 runs played twice, identical; invariants hold.
-`npm run inert` (560 careers): turning off the plan changes 502 end states. `choices` and
-`career-bot`: in the following commit. Golden set rewritten (`npm run golden`).
+`npm run inert` (560 careers): turning off the plan changes 502 end states. `npm run
+career-bot`: 280 careers, none differed. Golden set rewritten (`npm run golden`).
 
 ## Still open, for Phase 1
 

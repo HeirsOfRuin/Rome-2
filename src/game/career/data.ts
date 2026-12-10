@@ -651,11 +651,15 @@ export const STEPS: Record<Way, [Approach[], Approach[]]> = {
 };
 /** Beat 6, the climax: make sure of it, go for all of it, or hand it to someone else. `margin`
  *  is added to the objective's; `fame` multiplies what meeting it is worth; `favour` the patron's
- *  if it is met. */
+ *  if it is met. Handing it on is less sure (others finish it their way) and wins the patron
+ *  favour. At 0.4 of the fame and +0.2 it was the best answer everywhere for the careful reader
+ *  (alive +3.0, grade +1.5, `npm run choices`, 5,600 careers): less fame, fewer of the dangerous
+ *  jobs. At the full fame and -0.2: alive +0.6, grade -0.3, postings won -0.39 (1,120 careers,
+ *  paired), a trade. */
 export const CLIMAX: Record<string, { margin: number; fame: number; favour: number }> = {
   sure: { margin: 0.4, fame: 1, favour: 0 },
   all: { margin: -0.4, fame: 1.5, favour: 0 },
-  hand: { margin: 0.2, fame: 0.4, favour: 0.5 },
+  hand: { margin: -0.2, fame: 1, favour: 0.5 },
 };
 /** Beat 7, the aftermath of a met objective: who gets the credit. */
 export const AFTER: Record<string, { favour?: number; warmth?: number; bond?: number }> = {

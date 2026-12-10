@@ -451,7 +451,7 @@ export const STEP_WORDS: Record<Way, [PlanLines, PlanLines]> = {
 export const CLIMAX_WORDS: Record<string, string> = {
   sure: 'Make sure of it: take what you can be certain of. Less credit.',
   all: 'Go for all of it. More credit if it works; less likely to.',
-  hand: 'Hand it to {hand_to} to finish, and the credit with it. The patron will be grateful.',
+  hand: 'Hand it to {hand_to} to finish, their way. Less sure; but the patron is grateful for the credit.',
 };
 export const AFTER_WORDS: Record<string, { label: string; told: string }> = {
   patron: { label: 'Let the patron take the credit.', told: 'The patron takes the credit, and remembers who gave it to him.' },

@@ -1176,7 +1176,7 @@ undoing a chapter of good play.
 | A footing | The first season | `q_into` | Standing |
 | The way | After the first fight (as before), with the real objective | `q_way` | Which steps follow |
 | Two steps | Around the last season's fights, inside the way | `q_step` | Standing; complications |
-| The climax | The end of the last season | `q_climax` | The objective's chance: make sure (+0.4, the posting's fame), all of it (−0.4, half as much again), hand it on (+0.2, less fame, the patron's favour) |
+| The climax | The end of the last season | `q_climax` | The objective's chance: make sure (+0.4, the posting's fame), all of it (−0.4, half as much again), hand it on (−0.2, the patron's favour) |
 | The credit | Only when the objective is met | `q_after` | The patron's favour, the contact's warmth, or the section's trust |
 
 **The plan's standing.** A clean outcome adds two, one done at a price adds one, gone wrong
@@ -1204,6 +1204,12 @@ chapter; planning well is what moves it. Three tries, each found by the next mea
 cost them fame; fewer men were known enough for the dangerous jobs, and survival rose 2.7 points
 (64.9% to 67.6%, the gate's seeds). With the plan's fame taken out it was 65.2%, which found the
 cause. "Make sure" now pays the posting's full fame: alive 65.6%.
+
+**Handing it on.** At 0.4 of the fame and +0.2, handing the finish on was the best answer
+everywhere for the careful reader (`npm run choices`: alive +3.0, grade +1.5, never worse): the
+same link, less fame and fewer dangerous jobs, for nothing given up. It now pays the posting's
+fame, is less sure (−0.2: others finish it their way) and wins the patron's favour: alive +0.6,
+grade −0.3, postings won −0.39 against the policies' own play (1,120 careers, paired).
 
 **What each beat reads.** The approaches are `data.ts` `BRIEF`, `INTO`, `STEPS` (two steps for
 each way) with new reads: his first and second craft key, the posting's contact (shut when he is
