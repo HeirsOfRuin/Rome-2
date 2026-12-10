@@ -29,7 +29,7 @@ function ladsSeason(s: Run, danger: number) {
     if (!l.alive) continue;
     if (r.chance(SECTION.attrition * danger * (1 - SECTION.attritionCommand * lvl(s, 'command')))) {
       l.alive = false; s.stats.matesLost++; say(s, 'a mate lost on campaign');
-      tell(s, { e: 'fallen', name: l.name, named: l.named !== null, how: 'campaign' });
+      tell(s, { e: 'fallen', name: l.name, named: l.named !== null, how: 'campaign', place: s.where.mission ?? s.where.seg, year: s.year });
       continue;
     }
     l.skill = Math.min(SECTION.skillCap, l.skill + SECTION.skillPerSeason);

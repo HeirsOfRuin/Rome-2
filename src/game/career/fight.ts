@@ -124,7 +124,7 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
         s.stats.covers++;
         const was = blood;
         if (r.chance(FIGHT.coverHit)) blood -= k === 'close' ? 2 : 1;
-        tell(s, { e: 'cover', name: mate.name, wounded: was - blood });
+        tell(s, { e: 'cover', name: mate.name, wounded: was - blood, kind: k, i, year: s.year, fight: s.fights });
         footing -= FIGHT.coverFooting;
         mate.bond = Math.min(SECTION.bondMax, mate.bond + SECTION.bondCover); addFame(s, FAME.cover);
         if (r.chance(0.06)) { s.decorations++; say(s, 'the civic crown: he saved a citizen'); }
@@ -134,7 +134,7 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
         mate.bond += SECTION.bondIgnored;
         const pd = FIGHT.mateDeath * danger * (1 - FIGHT.mateMedicine * lvl(s, 'medicine'));
         const sr = s.rng.section;
-        if (sr.chance(pd)) { mate.alive = false; s.stats.matesLost++; say(s, `a mate killed beside him (${kind}), uncovered`); tell(s, { e: 'fallen', name: mate.name, named: mate.named !== null, how: 'uncovered', kind }); }
+        if (sr.chance(pd)) { mate.alive = false; s.stats.matesLost++; say(s, `a mate killed beside him (${kind}), uncovered`); tell(s, { e: 'fallen', name: mate.name, named: mate.named !== null, how: 'uncovered', kind, place: s.where.mission ?? s.where.seg, year: s.year }); }
         else if (sr.chance(FIGHT.mateWound)) mate.skill = Math.max(0, mate.skill - 0.3);
       }
     }

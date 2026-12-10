@@ -105,8 +105,39 @@ export function exTold(t: Extract<Told, { e: 'ex' }>) {
     : `${r > 0 ? ', but he was the stronger' : r === 0 ? ', and he was the stronger' : ''}: you lost a step${t.saved ? ` and ${t.saved} took the blow meant for you` : t.big ? ' and took two wounds' : ' and took a wound'}`;
   return `Exchange ${t.i + 1}: ${met}${how}. Footing ${signed(t.footing)}, blood ${t.blood}, ${breathWord(t.breath)}.`;
 }
-export const coverTold = (t: Extract<Told, { e: 'cover' }>) =>
-  `You stepped across for ${t.name}: ${t.wounded ? `${t.wounded === 2 ? 'two wounds' : 'a wound'} taken for him and` : 'no wound, but'} a step of ground given. He will remember it.`;
+/** A fixed pick from a list of tellings, by a key the rules already settled (a name, a year, an
+ *  exchange): the same event is always told the same way, and no stream is drawn. */
+export function pickBy<T>(key: string, list: readonly T[]): T {
+  let h = 5381;
+  for (let i = 0; i < key.length; i++) h = ((h << 5) + h + key.charCodeAt(i)) >>> 0;
+  return list[h % list.length]!;
+}
+/** Covering a mate, told as it fell (the author's second playtest: "it should be worded that you
+ *  block the blow, or kill his man from the side, or are too late"). The rules settle the wound;
+ *  these say how. */
+const COVER_TELLING: Record<0 | 1 | 2, ((n: string) => string)[]> = {
+  0: [
+    (n) => `You got your shield across ${n} in time and took the blow on its boss`,
+    (n) => `You killed the man going for ${n} from the side, before his blow could fall`,
+    (n) => `You hauled ${n} back by his belt and stood in the gap yourself`,
+    (n) => `You caught the blade meant for ${n} on your own and turned it`,
+  ],
+  1: [
+    (n) => `You were a moment late: you caught the blow meant for ${n}, but it opened your arm`,
+    (n) => `You stepped in front of ${n}, and the point found you under the rim of your shield`,
+    (n) => `You put the man going for ${n} down from the side, but not before he cut you across the thigh`,
+  ],
+  2: [
+    (n) => `You threw yourself between ${n} and the knife and took it twice before his man went down`,
+    (n) => `You took the blow meant for ${n} full on, and it put you on your knees`,
+  ],
+};
+export function coverTold(t: Extract<Told, { e: 'cover' }>) {
+  const w = (Math.min(2, Math.max(0, t.wounded)) as 0 | 1 | 2);
+  const how = pickBy(`${t.name}:${t.fight ?? t.year ?? 0}:${t.i ?? 0}:${t.kind ?? ''}`, COVER_TELLING[w])(t.name);
+  const cost = w === 0 ? 'No wound to you' : w === 2 ? 'Two wounds' : 'A wound';
+  return `${how}. ${cost}, and a step of ground given while you turned from your own man. He will remember it.`;
+}
 
 const MONEY_WHY: Record<MoneyWhy, string> = {
   pay: "a year's pay, put by", plunder: 'your share of the plunder', mission: "the posting's reward and the patron's gift",
@@ -122,11 +153,33 @@ export function moneyTold(t: Extract<Told, { e: 'money' }>) {
 }
 /** θ, theta nigrum: the mark set against a dead man's name on a Roman roster. */
 export const DEAD_MARK = 'θ';
+/** How a man died on campaign, by where the season was (placeholders until the places are written;
+ *  the author's second playtest: six men in one career all died "lost on campaign"). */
+const CAMPAIGN_DEATH: Record<string, string[]> = {
+  britannia: ['taken by the marsh fever in the camp', 'drowned at a ford when the bank gave way under him', 'killed by a slingstone from the trees on the march', 'dead of a wound that went bad'],
+  garrison: ['knifed on a foraging party that did not come back', 'dead of the fever that comes up off the marshes', 'killed when a patrol was caught in the open'],
+  revolt: ['killed when the column was ambushed on the road south', 'cut down on a burnt farm the rebels had not left', 'dead of his wounds on the march'],
+  quiet: ['dead of a fever in the winter barracks', 'killed in a tavern brawl that went too far', 'crushed when a wagon went over on a road works'],
+  civilwar: ["killed by the other side's scouts on the march", 'dead of the sickness that ran through the camps'],
+  gannascus: ["lost when a raider's boat came in under the mist", 'drowned when a boat went over in the estuary', 'killed on a beach watch at night'],
+  messalina: ['found in the Tiber', 'killed in a street fight below the Palatine', 'taken by a fever in the city'],
+  bosporus: ["killed when the allied king's men broke and left the flank open", 'dead of fever on the steppe', 'lost on a scouting ride and never found'],
+  chatti: ['killed in an ambush in the forest', 'drowned crossing the river in spate', 'lost on a night patrol among the trees'],
+  gorneae: ['struck by an arrow from the walls', 'dead of the flux inside the fortress', 'killed on a sally that went wrong'],
+  cumanus: ['knifed in a crowded street', 'killed by a stone thrown from a roof', 'dead of a fever in Caesarea'],
+  felix: ['knifed in the crowd at a feast day', 'killed on the road by men who came out of the hills', 'dead of the heat on the march'],
+  artaxata: ['dead of the cold in the mountain passes', 'killed by an arrow from a hill fort', 'fell from the mountain track in the snow'],
+};
+const UNCOVERED_DEATH: Record<string, string[]> = {
+  line: ['cut down in the line at your shoulder while you held your own place', 'killed beside you in the line when the man in front of him got under his shield'],
+  close: ['knifed in the press beside you while you fought your own man', 'killed in the crush beside you, a blade you saw too late to stop'],
+};
 export function fallenTold(t: Extract<Told, { e: 'fallen' }>) {
+  const key = `${t.name}:${t.year ?? 0}`;
   const how = t.how === 'uncovered'
-    ? `killed beside you in ${KIND_NAMES[t.kind ?? 'line']}, when you held your own ground and did not cover him`
-    : 'lost on campaign to a fever, a stray arrow or a river crossing';
-  return `${DEAD_MARK} ${t.name} is dead, ${how}.`;
+    ? `${pickBy(key, UNCOVERED_DEATH[t.kind ?? 'line'] ?? UNCOVERED_DEATH.line!)}: you did not step across for him`
+    : pickBy(key, CAMPAIGN_DEATH[t.place ?? ''] ?? ['lost on campaign']);
+  return `${DEAD_MARK} ${t.name} is dead, ${how}.${t.named ? ' His story ends here.' : ''}`;
 }
 /** What a lost fight cost him (data.ts LOSS): one thing, said plainly, with how long it lasts. */
 export function lossTold(t: Extract<Told, { e: 'loss' }>) {
@@ -226,6 +279,7 @@ export function newsWord(line: string): string | null {
     .replace(/posted to (\w+)/, (m, id: string) => (PLACE_NAMES[id] ? `posted to ${PLACE_NAMES[id]}` : m))
     .replace(/\b(britain|rhine|east|germany|armenia|judaea|rome|otho|vespasian)\b/g, (w) => LOG_NAMES[w]!)
     .replace(/\b(from|by) patron\b/g, '$1 the patron').replace(/^patron falls/, 'the patron falls')
+    .replace(/^promoted (.+) \((winter|in the field)\)$/, (_m, rank: string, why: string) => `promoted to ${rank} ${why === 'winter' ? 'at the winter review' : 'in the field, after the battle'}`)
     .replace(/\bhe\b/g, 'you').replace(/\bhis\b/g, 'your').replace(/\bhim\b/g, 'you');
   return cap(t) + '.';
 }

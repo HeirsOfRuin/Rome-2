@@ -93,9 +93,11 @@ export type Told =
   | { e: 'ex'; mine: Move; theirs: 'press' | 'guard' | 'feint'; won: boolean; big: boolean;
       /** a lad took the blow for him: his name, or 'a mate' */
       saved: string | null; footing: number; blood: number; breath: number; i: number; n: number }
-  | { e: 'cover'; name: string; wounded: number }
+  /** `kind` and `i` (the exchange) only vary the telling (words.ts) */
+  | { e: 'cover'; name: string; wounded: number; kind?: Kind; i?: number; year?: number; fight?: number }
   | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
-  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign'; kind?: Kind }
+  /** `place` (where the season was) and `year` only vary the telling of how he died (words.ts) */
+  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign'; kind?: Kind; place?: string | null; year?: number }
   /** what a lost fight cost him (data.ts LOSS); `n` the amount: bond, fame, blood or sesterces */
   | { e: 'loss'; cost: LossCost; n: number };
 export interface ReadShown { how: 'sure' | 'likely' | 'two'; moves: Move[] }

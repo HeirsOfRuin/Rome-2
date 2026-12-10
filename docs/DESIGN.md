@@ -1047,3 +1047,39 @@ shouldn't be crippling, but it should have an effect"):
 2. **What a lost fight costs.** In story mode losing costs only fame and learning, which a
    player does not feel exchange to exchange. The screens now say it. Whether it should also
    cost something felt (a wound that stays the season, the lads' trust) is a design question.
+
+### The author's second playtest (2026-12-10)
+
+A career from the Gaul, AD 43 to about 63, played on rules 2 (344 decisions). It no longer
+loads: a save is only continued under the rules it began with (`save.ts`), and rules 3 came
+the day before.
+
+**What worked.** Fights now read: 48 won, 10 lost, 2 down (80%); guard 82, feint 45, press 31,
+the special move 18, against "pressing every exchange" in the first playtest. He rose to optio
+in 60.
+
+**What the replay showed.** All four postings failed. Replayed on the build he played: Gannascus
+by force at 45% (people was 75%); the Chatti by craft at 70%; Cumanus through people at 79%;
+Felix by force at 45%. One roll decides a whole posting, so luck can undo a chapter of good
+play, and the way question's words ("more likely than not" for both 70% and 79%) did not
+separate the ways. The author: "Don't add numbers." The answer is a posting of several
+decisions, not numbers on the screen (`FRAME-decisions-and-prose.md`, a draft for the
+author).
+
+**Fixed the same day, in words only** (the golden set unchanged, so no gate re-run):
+- **The dead are told apart.** Six men died in that career, every one "lost on campaign to a
+  fever, a stray arrow or a river crossing". Each death is now told by where the season was
+  (the marsh fever in Britain, a raider's boat in the mist on the Rhine, a knife in the crowd
+  in Judaea), and a man left uncovered by the kind of fight. A named man's death ends "His
+  story ends here."
+- **Promotions read as words.** "Promoted optio (winter)" reads "Promoted to optio at the
+  winter review", or "in the field, after the battle".
+- **Covering a mate is told as it fell** (the author: "block the blow, or kill his man from the
+  side, or are too late"): on the shield's boss, his man killed from the side, hauled back by
+  the belt, a moment late, the point under the shield's rim. The rules still settle only
+  whether he took a wound. A cover that can fail is question 3 of the new frame.
+
+The telling is picked by a hash of the man's name, the year and the exchange (`words.ts`
+`pickBy`), so the same event is always told the same way and no stream is drawn.
+`tests/playtest.test.ts` holds it: across 112 careers, more than 15 different deaths and 6
+different covers, every named man's death marked, and every promotion in words.

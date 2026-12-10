@@ -92,4 +92,29 @@ describe("the author's playtest", () => {
     }
     expect(n).toBeGreaterThan(500);
   });
+
+  // The author's second playtest (2026-12-10): six men died in one career, every one "lost on
+  // campaign" in the same words, a named man not marked; "promoted optio (winter)"; and covering a
+  // mate always told the same way.
+  it('the dead are told apart, named men marked; promotions and covers read as words', () => {
+    const deaths = new Set<string>(), covers = new Set<string>();
+    let named = 0, promos = 0;
+    for (const policy of Object.keys(C.POLICIES)) for (const bg of Object.keys(C.BACKGROUNDS)) for (let seed = 1; seed <= 4; seed++) {
+      const run = C.playPolicy(seed, { policy, background: bg }, C.policySource(policy, true));
+      for (const t of run.told) {
+        if (t.e === 'fallen') {
+          const line = toldLine(t);
+          deaths.add(line.replace(t.name, '').replace(' His story ends here.', ''));
+          if (t.named) { named++; expect(line).toMatch(/His story ends here\.$/); }
+          expect(line).not.toMatch(/lost on campaign\.$/);
+        }
+        if (t.e === 'cover') covers.add(toldLine(t).replace(new RegExp(t.name, 'g'), ''));
+      }
+      for (const l of run.log) if (/promoted/.test(l)) { promos++; expect(newsWord(l)).toMatch(/^Promoted to .+ (at the winter review|in the field, after the battle)\.$/); }
+    }
+    expect(named).toBeGreaterThan(5);
+    expect(promos).toBeGreaterThan(20);
+    expect(deaths.size).toBeGreaterThan(15);
+    expect(covers.size).toBeGreaterThan(6);
+  });
 });
