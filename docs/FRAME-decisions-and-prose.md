@@ -257,6 +257,10 @@ attached. Question 4 asks whether every fight should carry them.
 
 ## 7. The threads: five stages, crossing each other
 
+**Built as rules 7 (2026-12-10).** DESIGN, as built, "Rules 7"; KILLGATE, round 8. Built: the
+want and the test for each kind of thread, as beats. The meeting, the turn and the payoff are what
+the threads already did (no new screens); the men's beats are the named men's.
+
 Each thread (8 contacts, 3 women and the children, the named men, 3 patrons) is 4 to 8
 beats. They are queued in winters and quiet seasons, never in a posting's climax, and never
 more than two deep (as decided).

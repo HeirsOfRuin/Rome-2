@@ -8,8 +8,9 @@
  *  answer other questions, so a career is only continued under the rules it began with
  *  (src/game/save.ts). 1: the kill gate's (Phase 1); 2: the frame of 2026-12-09; 3: experience by kind and the
  *  lost fight's cost (2026-12-09); 4: the fight's beats (2026-12-10); 5: the season's duties and the
- *  night in camp (2026-12-10); 6: the posting's plan in beats (2026-12-10). */
-export const RULES = 6;
+ *  night in camp (2026-12-10); 6: the posting's plan in beats (2026-12-10); 7: the threads in
+ *  beats (2026-12-10). */
+export const RULES = 7;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -132,6 +133,10 @@ export interface FightFx {
   next?: number; avoid?: boolean; ambush?: boolean; learn?: Partial<Record<Key, number>>; man?: number; manSkill?: number;
   /** the posting's beats only (FRAME 4): the plan's standing; a complication (PLAN.complication) */
   standing?: number; complication?: boolean;
+  /** the threads' beats only (FRAME-decisions-and-prose 7): the contact's warmth; a slight to the
+   *  woman (each makes her likelier to give him up while he is away); the rival patron's favour;
+   *  the man's want met, and he owes him */
+  warmth?: number; slight?: number; rival?: number; owed?: boolean;
 }
 /** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
@@ -676,3 +681,65 @@ export const AFTER: Record<string, { favour?: number; warmth?: number; bond?: nu
   section: { bond: 0.05 },
 };
 
+
+/** The threads (FRAME-decisions-and-prose 7): each of the four kinds of thread has a want (they
+ *  want something of him) and a test (it costs him something another thread wants). The meeting
+ *  is what already begins a thread (an objective met, a woman taken, a man's bond, the rival's
+ *  notice); the turn and the payoff are what the threads already do (a door opened, a blow taken,
+ *  a rescue from disgrace, impact in 69). Beats are queued in winters and in the garrison and
+ *  quiet seasons, at most `queue` waiting, one a winter and one a quiet season; each person's
+ *  want and test come once. */
+export type ThreadKind = 'contact' | 'woman' | 'man' | 'rival';
+export interface ThreadBeat { id: string; kind: ThreadKind; stage: 'want' | 'test'; answers: Approach[] }
+export const THREAD = {
+  queue: 2,
+  /** a contact's want from this warmth; his test from this warmth, a winter after his want */
+  contactWant: 2, contactTest: 2,
+  /** the woman's want a winter after he takes her; her test when a child is born and the patron
+   *  has favour to call on */
+  womanTestFavour: 1,
+  /** each slight multiplies her chance of giving him up while he is away by (1 + slight) */
+  slightMax: 3,
+  /** a man's test once he is owed or at this bond */
+  manTest: 2.5,
+  /** the rival's test from this many winters after he appears */
+  rivalAfter: 1,
+};
+export const THREADS: ThreadBeat[] = [
+  { id: 'contact_want', kind: 'contact', stage: 'want', answers: [
+    { id: 'pay', reads: 'none', cost: 300, clean: { warmth: 1 }, price: { warmth: 1 }, wrong: { warmth: 1 } },
+    { id: 'speak', reads: 'presence', clean: { warmth: 1 }, price: {}, wrong: { warmth: -1 } },
+    // refusing his want ends the friendship (the frame: "estranged, if he refuses")
+    { id: 'refuse', reads: 'none', clean: { warmth: -3 }, price: { warmth: -3 }, wrong: { warmth: -3 } },
+  ] },
+  { id: 'contact_test', kind: 'contact', stage: 'test', answers: [
+    { id: 'tell', reads: 'none', clean: { warmth: 1, bond: -0.15 }, price: { warmth: 1, bond: -0.15 }, wrong: { warmth: 1, bond: -0.15 } },
+    { id: 'refuse', reads: 'none', clean: { warmth: -1 }, price: { warmth: -1 }, wrong: { warmth: -1 } },
+    { id: 'half', reads: 'presence', hard: 0.5, clean: {}, price: { warmth: -1 }, wrong: { warmth: -1, bond: -0.1 } },
+  ] },
+  { id: 'woman_want', kind: 'woman', stage: 'want', answers: [
+    { id: 'pay', reads: 'none', cost: 300, clean: { slight: -1 }, price: { slight: -1 }, wrong: { slight: -1 } },
+    { id: 'promise', reads: 'presence', clean: { slight: -1 }, price: {}, wrong: { slight: 1 } },
+    { id: 'refuse', reads: 'none', clean: { slight: 1 }, price: { slight: 1 }, wrong: { slight: 1 } },
+  ] },
+  { id: 'woman_test', kind: 'woman', stage: 'test', answers: [
+    { id: 'go', reads: 'none', clean: { favour: 1, slight: 2 }, price: { favour: 1, slight: 2 }, wrong: { favour: 1, slight: 2 } },
+    { id: 'stay', reads: 'none', clean: { favour: -1, slight: -1 }, price: { favour: -1, slight: -1 }, wrong: { favour: -1, slight: -1 } },
+    { id: 'send', reads: 'section', clean: { slight: -1 }, price: { favour: -0.5 }, wrong: { favour: -1, slight: 1 } },
+  ] },
+  { id: 'man_want', kind: 'man', stage: 'want', answers: [
+    { id: 'give', reads: 'none', cost: 200, clean: { owed: true }, price: { owed: true }, wrong: { owed: true } },
+    { id: 'write', reads: 'letters', clean: { owed: true, man: 0.2 }, price: { owed: true }, wrong: { man: -0.2 } },
+    { id: 'later', reads: 'none', clean: {}, price: {}, wrong: {} },
+  ] },
+  { id: 'man_test', kind: 'man', stage: 'test', answers: [
+    { id: 'lie', reads: 'none', clean: { man: 0.5, favour: -0.5 }, price: { man: 0.5, favour: -0.5 }, wrong: { man: 0.5, favour: -0.5 } },
+    { id: 'report', reads: 'none', clean: { man: -1.5, favour: 0.5 }, price: { man: -1.5, favour: 0.5 }, wrong: { man: -1.5, favour: 0.5 } },
+    { id: 'pay', reads: 'none', cost: 300, clean: { man: 0.3 }, price: { man: 0.3 }, wrong: { man: 0.3 } },
+  ] },
+  { id: 'rival_test', kind: 'rival', stage: 'test', answers: [
+    { id: 'give', reads: 'none', clean: { rival: 1, favour: -1 }, price: { rival: 1, favour: -1 }, wrong: { rival: 1, favour: -1 } },
+    { id: 'refuse', reads: 'none', clean: { rival: -0.5, favour: 0.5 }, price: { rival: -0.5, favour: 0.5 }, wrong: { rival: -0.5, favour: 0.5 } },
+    { id: 'both', reads: 'presence', hard: 0.5, clean: { rival: 0.5 }, price: {}, wrong: { rival: -1, favour: -1 } },
+  ] },
+];

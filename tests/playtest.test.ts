@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import { newsWord } from '../src/game/words';
-import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS } from '../src/game/beats';
+import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS } from '../src/game/beats';
 
 const content = loadContent();
 
@@ -187,5 +187,31 @@ describe("the author's playtest", () => {
       for (const c of v.choices.filter((c) => c.available)) expect(c.text.length, `${s.scene}:${c.id}`).toBeGreaterThan(8);
     });
     expect(screens.size).toBeGreaterThanOrEqual(4);
+  });
+
+  // Frame step 4 (rules 7): the threads were marks the rules kept, never a decision. Each kind of
+  // thread has a want and a test, with words for every answer, told without numbers.
+  it("every thread's want and test has its words, and is told as it fell", () => {
+    for (const b of C.THREADS) for (const a of b.answers) expect(THREAD_WORDS[b.id]?.answers[a.id], `${b.id}:${a.id}`).toBeTruthy();
+    const seen = new Set<string>();
+    for (const policy of Object.keys(C.POLICIES)) for (let seed = 1; seed <= 8; seed++) {
+      const run = C.playPolicy(seed, { policy, background: 'camp' }, C.policySource(policy, true));
+      for (const t of run.told) if (t.e === 'thread') {
+        const w = toldLine(t);
+        expect(w, JSON.stringify(t)).not.toMatch(/\d|undefined|\{/);
+        expect(w.length, JSON.stringify(t)).toBeGreaterThan(10);
+        seen.add(t.id);
+      }
+    }
+    expect([...seen].sort()).toEqual(C.THREADS.map((b) => b.id).sort());
+    const screens = new Set<string>();
+    play(6, 'mates', 'camp', (s) => {
+      if (s.scene !== 'q_thread') return;
+      const v = view(content, s);
+      screens.add(playedOf(s.career).pending!.q === 'thread' ? (playedOf(s.career).pending as { id: string }).id : '');
+      const all = [v.text, ...v.choices.filter((c) => c.available).map((c) => c.text)].join(' ');
+      expect(all, s.scene).not.toMatch(/undefined|\{|NaN/);
+    });
+    expect(screens.size).toBeGreaterThanOrEqual(2);
   });
 });

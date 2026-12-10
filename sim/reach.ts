@@ -4,7 +4,7 @@
 // one and lived to 69 (the SPEC's "real stakes").
 //   npm run reach [runsPerBackground=200]
 // Reads `run.threads`, which the rules write and never read (state.ts `thread`).
-import { POLICIES, BACKGROUNDS, CONTACT_IDS, type Run } from '../src/game/career/index';
+import { POLICIES, BACKGROUNDS, CONTACT_IDS, THREADS, type Run } from '../src/game/career/index';
 import { play } from './adapter';
 import { seRate } from './stats.js';
 
@@ -17,6 +17,8 @@ const STEPS = [
   'lad:want', 'lad:owed', 'lad:paid', 'lad:link', 'lad:grudge',
   'household:1', 'household:2', 'household:3', 'household:child', 'household:estranged', 'household:grown',
   'rival:appears', 'rival:courted',
+  // the threads' beats (rules 7): every answer to every want and test, and a friendship ended
+  ...THREADS.flatMap((b) => b.answers.map((a) => `${b.id}:${a.id}`)), 'contact:estranged',
 ];
 const EVERY = 0.9, NONE = 0.01;
 /** Steps that offer a thread rather than follow a choice: that every policy meets them is the

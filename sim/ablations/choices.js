@@ -5,6 +5,7 @@
 // Forced in the rules: cover and extras (the kill gate's `force`). Forced in the answers
 // (sim/adapter.ts `pick`): every other question, and each chapter's posting on its own
 // (`posting2`..`posting5`), since the four pairs are four decisions. `ban` takes a move or a winter action away.
+import { THREADS } from '../../src/game/career/data';
 const MOVES = ['press', 'guard', 'feint', 'special'];
 const WINTER = ['tend', 'lang', 'trade', 'court', 'write', 'train'];
 export default {
@@ -25,6 +26,9 @@ export default {
     brief_worst: { pick: { brief: 'worst' } }, into_worst: { pick: { into: 'worst' } }, step_worst: { pick: { step: 'worst' } },
     ...Object.fromEntries(['sure', 'all', 'hand'].map((c) => [`climax_${c}`, { pick: { climax: c } }])),
     ...Object.fromEntries(['patron', 'friend', 'section'].map((c) => [`after_${c}`, { pick: { after: c } }])),
+    // the threads' beats (FRAME 7): each beat's answers on their own, then the worst every time
+    ...Object.fromEntries(THREADS.flatMap((b) => b.answers.map((a) => [`${b.id}_${a.id}`, { pick: { [`thread:${b.id}`]: a.id } }]))),
+    thread_worst: { pick: { thread: 'worst' } },
     ...Object.fromEntries(['pursue', 'tend', 'strip'].map((e) => [`end_${e}`, { pick: { end: e } }])),
     ...Object.fromEntries(['cover', 'strike', 'shout'].map((c) => [`cover_${c}`, { pick: { cover: c } }])),
     turn_keep: { pick: { turn: 'keep' } }, turn_change: { pick: { turn: 'change' } },
@@ -35,5 +39,5 @@ export default {
     ...Object.fromEntries(MOVES.map((m) => [`move_no${m}`, { ban: { move: m } }])),
     ...Object.fromEntries(WINTER.map((w) => [`winter_no${w}`, { ban: { winter: w } }])),
   },
-  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_open', 'q_event', 'q_end', 'q_duty', 'q_camp', 'q_step', 'q_climax', 'missionsWon', 'q_turn', 'q_way', 'q_family', 'q_bribe', 'q_buyin'],
+  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_open', 'q_event', 'q_end', 'q_duty', 'q_camp', 'q_step', 'q_climax', 'missionsWon', 'warm69', 'owed69', 'changedHistory', 'q_thread', 'q_turn', 'q_way', 'q_family', 'q_bribe', 'q_buyin'],
 };

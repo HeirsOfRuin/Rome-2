@@ -6,6 +6,7 @@
 import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, type Key } from './data';
 import { ask, lvl, off, say, purse, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, type Run, type Household } from './state';
 import { ladThreads } from './season';
+import { threadBeat } from './threads';
 
 /** Where he is this year, as the household reads it: Britain, the Rhine or the East. */
 export function region(s: Run): Household['where'] {
@@ -44,7 +45,7 @@ export function winter(s: Run) {
     // one woman at a time, up to three over the career (FRAME question 4)
     if ((!s.household || !s.household.alive) && women(s) < HOUSEHOLD.women && ask(s, { q: 'household', options: ['take', 'not'] }) === 'take') {
       if (s.household) s.pastHouseholds.push(s.household);
-      s.household = { alive: true, children: 0, where: region(s), born: [], estranged: false };
+      s.household = { alive: true, children: 0, where: region(s), born: [], estranged: false, slights: 0, since: s.year };
       thread(s, `household:${women(s)}`);
       say(s, `takes a woman in ${s.household.where} (unofficial; soldiers cannot marry)`);
     }
@@ -55,12 +56,16 @@ export function winter(s: Run) {
       purse(s, -Math.min(owed, s.money), 'upkeep');
       if (short) { if (s.rng.home.chance(HOUSEHOLD.lostIfBroke)) { h.alive = false; s.stats.householdLost = true; say(s, 'his household gone: no money'); } }
       // left behind by a posting: she may give him up (estranged; the children are still his)
-      if (h.alive && region(s) !== h.where && s.rng.home.chance(HOUSEHOLD.estrangedAbroad)) {
+      if (h.alive && region(s) !== h.where && s.rng.home.chance(HOUSEHOLD.estrangedAbroad * (1 + (h.slights ?? 0)))) {
         h.alive = false; h.estranged = true; s.stats.householdLost = true; thread(s, 'household:estranged');
         say(s, 'his woman gives him up while he is away');
       }
     }
   }
+
+  // a thread's beat (FRAME-decisions-and-prose 7): one a winter, before the winter's actions
+  threadBeat(s);
+  if (s.ending) return;
 
   // winter actions
   const actions = s.rank >= 1 ? TRAIN.actionsImmunis : TRAIN.actions;
@@ -97,7 +102,7 @@ export function winter(s: Run) {
   }
 
   // the rival patron appears once the patron's favour is worth envying (FRAME question 6)
-  if (!s.rivalActive && s.favour.patron >= RIVAL.appears) { s.rivalActive = true; thread(s, 'rival:appears'); say(s, "a rival of his patron's takes notice"); }
+  if (!s.rivalActive && s.favour.patron >= RIVAL.appears) { s.rivalActive = true; s.rivalSince = s.year; thread(s, 'rival:appears'); say(s, "a rival of his patron's takes notice"); }
 
   // envy: fame draws jealous officers; the rival's men keep some of them off
   if (!off(s, 'envy') && s.fameTier >= ENVY.fromTier && r.chance(ENVY.perTier * s.fameTier * Math.max(0, 1 - ENVY.rivalShield * s.favour.rival))) {

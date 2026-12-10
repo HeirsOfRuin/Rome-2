@@ -10,6 +10,7 @@ import {
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, type Run } from './state';
 import { fight, down, openOf, gradeOf, beatChance, bestStyle } from './fight';
 import { chooseMission, chooseWay, resolveMission, brief, into, step, climax } from './postings';
+import { threadBeat } from './threads';
 
 /** The men's own threads (FRAME 2): a want opens at bond LADS.wantFrom; a grudge below
  *  LADS.grudgeBelow, gone again when he is trusted. */
@@ -184,6 +185,8 @@ export function campaign(s: Run, t: Step) {
   if (s.ending) return;
   // a night in camp, every second year (FRAME 5)
   if (s.year % NIGHT.every === 0 && !s.outNow && !off(s, 'camp')) night(s);
+  // a thread's beat in a garrison or quiet season (FRAME 7): one, if one is due
+  if (!missionId && (t.seg === 'garrison' || t.seg === 'quiet') && !s.outNow) threadBeat(s);
   if (missionId && last) { climax(s, missionId, way!); if (!s.ending) resolveMission(s, missionId, way!); }
   if (s.ending) return;
   if (seg.plunder) purse(s, Math.round(s.rng.money.int(MONEY.plunder) * danger), 'plunder');

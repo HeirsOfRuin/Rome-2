@@ -22,6 +22,7 @@ switch:
   - { if: "career.q == step", go: q_step }
   - { if: "career.q == climax", go: q_climax }
   - { if: "career.q == after", go: q_after }
+  - { if: "career.q == thread", go: q_thread }
   - { if: "career.q == family", go: q_family }
   - { if: "career.q == household", go: q_household }
   - { if: "career.q == winter", go: q_winter }

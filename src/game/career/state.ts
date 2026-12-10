@@ -15,7 +15,7 @@ import {
   type Key, type Kind, type Cand, type Style,
 } from './data';
 
-export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat', 'season', 'plan'] as const;
+export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat', 'season', 'plan', 'thread'] as const;
 /** The model's seven streams; `read`: what the player is shown of a read that is not sure;
  *  `names`: each new man's name and voice. No rule draws from `read` or `names`. */
 export type StreamName = (typeof STREAMS)[number] | 'read' | 'names';
@@ -43,6 +43,10 @@ export interface Household {
   alive: boolean; children: number;
   /** where he took up with her; the children's birth years; given up on him while he was away */
   where: 'britain' | 'rhine' | 'east'; born: number[]; estranged: boolean;
+  /** slights from the threads' beats (data.ts THREAD): each makes her likelier to give him up */
+  slights: number;
+  /** the year he took up with her */
+  since: number;
 }
 export interface FinaleState { cand: Cand | null; impact: number; won: boolean; changed: boolean; part: boolean; switched: boolean; final?: Cand }
 export interface Stats {
@@ -58,6 +62,8 @@ export interface Stats {
   duties: number; avoided: number; ambushes: number; nights: number;
   /** the posting's plan (FRAME 4): beats answered, complications, standing at the climaxes summed */
   planBeats: number; complications: number; standingSum: number;
+  /** the threads' beats (FRAME 7): asked, by kind and stage (`contact_want`...), and contacts estranged */
+  threadBeats: Record<string, number>; estranged: number;
   tierYear: (number | null)[]; centurionYear: number | null; householdLost: boolean;
 }
 
@@ -90,7 +96,7 @@ export interface Career {
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
 /** Why money moved: every change to the purse goes through purse() with one of these. */
-export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp' | 'plan';
+export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp' | 'plan' | 'thread';
 /** What the player is told beside the rules' log (DESIGN 10): each exchange's result, every
  *  sesterce in or out, every man lost by name. The rules never read it, and the golden set leaves
  *  it out of its hash, so nothing written here can move a number (the author's playtest,
@@ -107,6 +113,7 @@ export type Told =
   | { e: 'beat'; q: 'open' | 'event' | 'end'; kind: Kind; id: string; a: string; grade: Grade }
   /** a duty of the season or a night in camp answered (FRAME 5); `man` the one the night is about */
   /** a beat of a posting's plan (FRAME 4): `id` the posting; `standing` after it; `comp` the complication */
+  | { e: 'thread'; id: string; who: string; a: string; grade: Grade; year: number }
   | { e: 'plan'; q: 'brief' | 'into' | 'step' | 'climax' | 'after'; id: string; a: string; grade?: Grade; way?: Way; n?: number; standing: number; comp?: string }
   | { e: 'duty'; q: 'duty' | 'camp'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number }
   /** the man in front was driven off; a new one with his own temper */
@@ -146,6 +153,8 @@ export type Query =
   | { q: 'step'; id: string; way: Way; n: number; standing: number; options: string[]; shut: Record<string, string> }
   | { q: 'climax'; id: string; way: Way; standing: number; chances: Record<string, number>; options: string[] }
   | { q: 'after'; id: string; options: string[] }
+  /** a thread's beat (FRAME 7): `who` a contact's id, a man's index, 'woman' or 'rival' */
+  | { q: 'thread'; id: string; who: string; options: string[]; shut: Record<string, string> }
   /** a night in camp (data.ts NIGHTS) about the man `lad` */
   | { q: 'camp'; id: string; lad: number; options: string[]; shut: Record<string, string> }
   | { q: 'extras'; options: ['go', 'stay'] }
@@ -181,6 +190,9 @@ export interface Run {
   /** each thread step reached, counted: what the story engine queues scenes from, and what the
    *  reach report reads (DESIGN 7.2) */
   threads: Record<string, number>;
+  /** the threads' beats waiting (FRAME 7, at most THREAD.queue): the beat and whose it is; each
+   *  beat already asked, by `id:who`, with the year; the year the rival appeared */
+  tqueue: { id: string; who: string }[]; tdone: Record<string, number>; rivalSince: number | null;
   lasting: number; outNow: boolean; fights: number; chosen: Record<number, string>;
   /** the duties done at each place since its deck was last spent (data.ts DUTIES) */
   dutiesDone: Record<string, string[]>;
@@ -238,7 +250,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     lv, year: 42, ch: 0, lang: 'germanic', abroad: false, ala: false,
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
     favour: { patron: B.favour || 0, corbulo: 0, rival: 0 }, money: 0, contacts: [], decorations: 0,
-    warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {},
+    warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {}, tqueue: [], tdone: {}, rivalSince: null,
     lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, plan: null, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0,
     lads: [],
     household: null, equestrian: null,
@@ -249,7 +261,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
       downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
       losses: { trust: 0, fame: 0, wound: 0, kit: 0 },
       beats: { clean: 0, price: 0, wrong: 0 }, quiet: 0, strikes: 0, shouts: 0, late: 0, newMen: 0, endings: 0,
-      duties: 0, avoided: 0, ambushes: 0, nights: 0, planBeats: 0, complications: 0, standingSum: 0,
+      duties: 0, avoided: 0, ambushes: 0, nights: 0, planBeats: 0, complications: 0, standingSum: 0, threadBeats: {}, estranged: 0,
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], told: [], rng: seedStreams(seed),
@@ -376,7 +388,7 @@ export function grow(s: Run, k: Key, n: number) {
 
 /** A season's or a posting's beat outcome on the run (FRAME-decisions-and-prose 4 and 5). What it does to the season's
  *  fights (next, avoid, ambush) the season reads itself. */
-export function runFx(s: Run, fx: FightFx, why: MoneyWhy, man?: Lad, stream: 'season' | 'plan' = 'season') {
+export function runFx(s: Run, fx: FightFx, why: MoneyWhy, man?: Lad, stream: 'season' | 'plan' | 'thread' = 'season') {
   if (fx.fame) addFame(s, fx.fame);
   if (fx.money) purse(s, Math.round(fx.money), why);
   if (fx.bond) for (const l of alive(s)) l.bond = Math.min(SECTION.bondMax, Math.max(0, l.bond + fx.bond));

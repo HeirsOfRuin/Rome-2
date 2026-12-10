@@ -1243,5 +1243,49 @@ in words, by the way.
 `v1-rules6-save.json` (107 answers in, at a step, past a briefing and a footing). Measured in
 KILLGATE round 7.
 
-**Next.** Frame step 4: the threads.
+**Next.** Frame step 4: the threads (built: "Rules 7", below).
+
+### Rules 7: the threads in beats (2026-12-10)
+
+Frame step 4 of `FRAME-decisions-and-prose.md` §7. The threads (a contact, the woman, the named
+men, the rival patron) were marks the rules kept: a contact warmed by a met objective or a
+letter, a man's want met by sitting with him, a woman taken or lost. None was a decision of its
+own, and none cost another thread.
+
+**What a thread is now.** Each kind has two beats, each one screen (`q_thread`), three
+approaches graded clean, at a price or wrong (`data.ts` `THREADS`, `src/game/career/threads.ts`):
+
+| Thread | The want | The test: what it costs |
+|---|---|---|
+| A contact (warmth 2+) | His nephew wants a place: pay, speak for him (presence), or refuse (the friendship ends) | A winter later: he asks where the cohort marches. Tell him (the section's trust falls), refuse (he cools), or tell him something true and useless (presence) |
+| The woman (a year after he takes her) | Money for her hungry family: send it, promise and find a way (presence), or refuse | When a child is born and the patron has favour to call on: the patron's errand that night. Go (favour, she holds it against him), stay (favour falls), or send a man of the section |
+| A named man (his want open) | Money and a letter home: send the money, write it (letters), or later (sitting with him in winter can still meet it) | Once he is owed or close: he asks him to swear to a lie. Swear it (the patron thinks less of him), tell the truth (the man's trust falls to a grudge), or pay to make it go away |
+| The rival patron (a winter after he appears) | (none: his want is the test) | His freedman asks what the patron writes. Show him (the rival's favour, the patron's falls), refuse, or please both (presence) |
+
+The woman's slights (0 to 3) each multiply her chance of giving him up while he is away. A man
+owed takes a blow meant for him, as before.
+
+**When.** One beat a winter, before the winter's actions, and one in a garrison or quiet
+season; at most two waiting (`THREAD.queue`). A beat no longer worth asking (the man dead, the
+woman gone, the friend gone cold) is dropped. Each person's want and test come once. The
+situations of the men's beats vary by the man (three each), so six named men do not meet the
+same words.
+
+**Changes from the frame.** The meeting stage is what already begins each thread (an objective
+met, a woman taken, a man's bond, the rival's notice); the turn and the payoff are what the
+threads already did (a door opened, a blow taken, a rescue from disgrace, impact in 69). The
+beats built are the two between them, the want and the test: the frame's "important one" is the
+test. The men's beats are the named men's only (the author, 2026-12-09: the named men are the
+ones with stories); an unnamed man's want is still met by sitting with him.
+
+**Words.** `beats.ts` `THREAD_WORDS`: each beat's situation and answers, placeholder prose,
+fiction. Told without numbers ("Rufus owes you", "she holds it against you", "the freedman in
+the palace cooler towards you", "the patron thinks less of you").
+
+**State.** `RULES` 7: careers begun under rules 6 are refused with their reason. A new stream,
+`thread`. `Run.tqueue`, `tdone`, `rivalSince`; `Household.slights`, `since`. New fixture
+`v1-rules7-save.json` (280 answers in, at a thread's beat). Measured in KILLGATE round 8.
+
+**Next.** The calibration round (DESIGN, Phase 2; frame §12 step 5): one fight, one duty and one
+posting beat written in full, in the house voice, for the author to read.
 

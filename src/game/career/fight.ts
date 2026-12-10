@@ -109,7 +109,7 @@ export function beatChance(s: Run, a: Pick<Approach, 'reads' | 'hard'>, kind: Ki
   return logistic(BEAT.slope * (readsLevel(s, a.reads, kind, st) - BEAT.mid - (a.hard ?? 0) - BEAT.danger * (danger - 1)));
 }
 /** Clean, done at a price, or gone wrong: drawn from the `beat` stream (the season's beats: `season`). */
-export function gradeOf(s: Run, p: number, stream: 'beat' | 'season' | 'plan' = 'beat'): Grade {
+export function gradeOf(s: Run, p: number, stream: 'beat' | 'season' | 'plan' | 'thread' = 'beat'): Grade {
   const u = s.rng[stream].float(0, 1);
   const g: Grade = u < p ? 'clean' : u < p + (1 - p) * BEAT.wrong ? 'wrong' : 'price';
   s.stats.beats[g]++;

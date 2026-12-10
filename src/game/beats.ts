@@ -4,7 +4,7 @@
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import {
   OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, EDGE, MISSIONS, beatChance, shutWhy, bestStyle,
-  type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way,
+  type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf,
 } from './career/index';
 import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, pickBy, toldLine, chanceWord } from './words';
 import { postingKind } from './career/postings';
@@ -211,6 +211,7 @@ export function told(t: Told): string {
   if (t.e === 'newman') return newmanTold(t);
   if (t.e === 'duty') return dutyTold(t);
   if (t.e === 'plan') return planTold(t);
+  if (t.e === 'thread') return threadTold(t);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
   return toldLine(t);
 }
@@ -551,4 +552,97 @@ export function planTold(t: Extract<Told, { e: 'plan' }>): string {
   const what = planFxWords(a[t.grade]).filter((x) => x !== 'some silver');
   const opened = t.q === 'brief' && t.grade === 'clean' && EDGE[t.a] ? ` ${EDGE_WORDS[EDGE[t.a]!.id]!.opened}` : '';
   return `${planAnswer(t.q, t.a, t.way, t.n)[t.grade]}${what.length ? ` ${sentence(what)}` : ''}${t.comp ? ` ${COMP_WORDS[t.comp]}` : ''}${opened}`;
+}
+
+// ---- the threads (FRAME-decisions-and-prose 7, rules 7) ---------------------------------------
+
+/** Each thread beat's situation and answers. {who}: the contact or the man by name. Placeholder
+ *  prose, fiction: written for the frame, not yet the house voice. */
+export const THREAD_WORDS: Record<string, { text: string | string[]; answers: Record<string, Lines> }> = {
+  contact_want: { text: '{Who} has a favour to ask. His nephew wants a place with the army\'s suppliers, and a word from a soldier who is known would help.', answers: {
+    pay: { label: 'Pay what it takes to get the boy the place.', clean: 'The boy has his place. {Who} will not forget it.', price: 'The boy has his place. {Who} will not forget it.', wrong: 'The boy has his place. {Who} will not forget it.' },
+    speak: { label: 'Put in a word yourself, with whoever will listen.', clean: 'Your word is enough, and {who} is grateful.', price: 'Nothing comes of it, but {who} knows you tried.', wrong: 'The wrong man hears it, and {who} is embarrassed.' },
+    refuse: { label: 'Tell him you cannot.', clean: '{Who} says he understands. You do not hear from him again.', price: '{Who} says he understands. You do not hear from him again.', wrong: '{Who} says he understands. You do not hear from him again.' },
+  } },
+  contact_test: { text: '{Who} asks you, as a friend, where the cohort marches in the spring. It would help his trade. It is the section\'s business, and the centurion\'s.', answers: {
+    tell: { label: 'Tell him.', clean: 'He has what he wanted. Word gets round the section that you talk.', price: 'He has what he wanted. Word gets round the section that you talk.', wrong: 'He has what he wanted. Word gets round the section that you talk.' },
+    refuse: { label: 'Tell him it is not yours to tell.', clean: 'He takes it badly. He thought you were his friend.', price: 'He takes it badly. He thought you were his friend.', wrong: 'He takes it badly. He thought you were his friend.' },
+    half: { label: 'Tell him something true and useless.', clean: 'He goes away content, and nothing is given away.', price: 'He sees through it.', wrong: 'He sees through it, and the section hears you were asked.' },
+  } },
+  woman_want: { text: 'She wants money sent to her family, who are going hungry this winter.', answers: {
+    pay: { label: 'Send it.', clean: 'Her family eats this winter.', price: 'Her family eats this winter.', wrong: 'Her family eats this winter.' },
+    promise: { label: 'Promise her you will see to it, and find a way.', clean: 'You find a way, and she knows you kept your word.', price: 'You find some of it. She says nothing.', wrong: 'You cannot find it, and she knows you promised.' },
+    refuse: { label: 'Tell her you have nothing to spare.', clean: 'She says nothing.', price: 'She says nothing.', wrong: 'She says nothing.' },
+  } },
+  woman_test: { text: 'The night the child is born, the patron sends for you: an errand, tonight, and he does not ask twice.', answers: {
+    go: { label: 'Go.', clean: 'The patron has his errand done. She had the child without you.', price: 'The patron has his errand done. She had the child without you.', wrong: 'The patron has his errand done. She had the child without you.' },
+    stay: { label: 'Stay with her.', clean: 'You are there when the child comes. The patron hears you would not come.', price: 'You are there when the child comes. The patron hears you would not come.', wrong: 'You are there when the child comes. The patron hears you would not come.' },
+    send: { label: 'Send a man of the section in your place.', clean: 'He does it well. The patron is content, and you stay.', price: 'He does it, badly, and the patron notices.', wrong: 'He makes a mess of it, and she knows what you tried.' },
+  } },
+  man_want: { text: ['{Who} wants something of you: money sent home to his mother, and a letter with it in words she can have read to her.', '{Who} wants something of you: his brother is in debt at home, and the lender wants silver and a letter saying more will come.', '{Who} wants something of you: a girl in the settlement, money for her father, and a letter to say he means it.'], answers: {
+    give: { label: 'Send the money for him.', clean: 'It is sent.', price: 'It is sent.', wrong: 'It is sent.' },
+    write: { label: 'Write the letter for him.', clean: 'It is a good letter.', price: 'It is written.', wrong: 'The letter comes out wrong, and {who} is hurt by it.' },
+    later: { label: 'Tell him it will have to wait: a winter beside him might do it.', clean: 'He says he understands. The want is still there.', price: 'He says he understands. The want is still there.', wrong: 'He says he understands. The want is still there.' },
+  } },
+  man_test: { text: ['{Who} was not where he should have been on watch, and the optio is asking. He asks you to swear he was with you.', 'Wine is missing from the century\'s stores, and {who} was on the store-room door. He asks you to swear the jars were short when he came on.', '{Who} struck a man of another century in a quarrel, and that man\'s centurion wants a name. {Who} asks you to say it was not him.'], answers: {
+    lie: { label: 'Swear it for him.', clean: '{Who} is safe. No one believes you, and it reaches the patron.', price: '{Who} is safe. No one believes you, and it reaches the patron.', wrong: '{Who} is safe. No one believes you, and it reaches the patron.' },
+    report: { label: 'Tell the truth.', clean: '{Who} is punished. He will not forget who said it.', price: '{Who} is punished. He will not forget who said it.', wrong: '{Who} is punished. He will not forget who said it.' },
+    pay: { label: 'Pay to make it go away.', clean: 'It goes away, for silver.', price: 'It goes away, for silver.', wrong: 'It goes away, for silver.' },
+  } },
+  rival_test: { text: 'The rival patron\'s freedman finds you. His master would like to know what your patron writes to you, and would be grateful.', answers: {
+    give: { label: 'Show him the letters.', clean: 'The rival is grateful. Your patron will hear of it, in time.', price: 'The rival is grateful. Your patron will hear of it, in time.', wrong: 'The rival is grateful. Your patron will hear of it, in time.' },
+    refuse: { label: 'Send him away.', clean: 'Your patron hears you were loyal. The rival does not forget it.', price: 'Your patron hears you were loyal. The rival does not forget it.', wrong: 'Your patron hears you were loyal. The rival does not forget it.' },
+    both: { label: 'Give him something that pleases both and costs neither.', clean: 'The rival is pleased, and your patron loses nothing.', price: 'Nothing comes of it either way.', wrong: 'Both of them hear what you tried.' },
+  } },
+};
+/** A beat's situation: some have several, one for each man by his name (the same man, the same one). */
+function textOf(id: string, who: string) {
+  const t = THREAD_WORDS[id]!.text;
+  return typeof t === 'string' ? t : t[[...who].reduce((a, c) => a + c.charCodeAt(0), 0) % t.length]!;
+}
+/** Who a thread beat is about, by name. */
+function whoName(kind: ThreadKind, who: string) {
+  return kind === 'contact' ? (CONTACT_NAMES[who] ?? 'your friend').replace(/^a /, 'the ') : kind === 'man' ? who : kind === 'woman' ? 'she' : 'the rival patron';
+}
+const fillWho = (t: string, name: string) => t.replace(/\{Who\}/g, name[0]!.toUpperCase() + name.slice(1)).replace(/\{who\}/g, name);
+/** What a thread beat does, in words. */
+function threadFxWords(fx: FightFx, kind: ThreadKind, name: string): string[] {
+  const w = seasonFxWords({ ...fx, favour: undefined, warmth: undefined, slight: undefined, rival: undefined, owed: undefined } as FightFx);
+  if (fx.favour) w.push(fx.favour > 0 ? 'the patron thinks better of you' : 'the patron thinks less of you');
+  if (fx.bond) { const i = w.findIndex((x) => /lads|section/.test(x)); if (i >= 0) w.splice(i, 1); w.push(fx.bond > 0 ? "the section's trust in you grows" : "the section's trust in you falls"); }
+  if (fx.warmth) w.push(fx.warmth > 0 ? `${name} warmer towards you` : fx.warmth <= -3 ? `${name} no longer your friend` : `${name} cooler towards you`);
+  if (fx.slight) w.push(fx.slight > 0 ? 'she holds it against you' : 'she thinks better of you');
+  if (fx.rival) w.push(fx.rival > 0 ? "the rival patron's favour grows" : "the rival patron's favour falls");
+  if (fx.owed) w.push(`${name} owes you`);
+  return w.map((x) => x.replace(/\bhis trust in you\b/, `${kind === 'man' ? `${name}'s` : 'his'} trust in you`));
+}
+/** The text variables of a thread beat's screen. */
+export function threadVar(s: Run, q: Query | null, name: string): string | undefined {
+  const tq = q?.q === 'thread' ? q : null;
+  if (name === 'thread_line') return tq ? fillWho(textOf(tq.id, tq.who), whoName(beatOf(tq.id).kind, tq.who)) : '';
+  if (name === 'thread_shut') {
+    if (!tq) return '';
+    const w = THREAD_WORDS[tq.id]!, who = whoName(beatOf(tq.id).kind, tq.who);
+    return Object.entries(tq.shut).map(([id, why]) => `Shut to you: "${fillWho(w.answers[id]!.label, who)}" (${why}).`).join(' ');
+  }
+  if (/^th_\d$/.test(name)) {
+    if (!tq) return '';
+    const id = tq.options[Number(name.slice(3)) - 1];
+    if (!id) return '';
+    const b = beatOf(tq.id), a = b.answers.find((x) => x.id === id)!, who = whoName(b.kind, tq.who);
+    const p = beatChance(s, a, 'line', bestStyle(s, 'line'), 1);
+    const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(a.reads, 'line', bestStyle(s, 'line'))}: ${oddsWord(p)}.`;
+    const good = threadFxWords(a.clean, b.kind, who), bad = threadFxWords(a.wrong, b.kind, who);
+    const risk = a.reads === 'none' ? (good.length ? ` ${sentence(good)}` : ' Nothing changes, for now.') : ` If it goes well: ${good.length ? good.join(', ') : 'nothing given away'}. If not: ${bad.length ? bad.join(', ') : 'nothing lost'}.`;
+    return `${fillWho(THREAD_WORDS[tq.id]!.answers[id]!.label, who)}${lean}${risk}${a.cost ? ` It costs ${a.cost} sesterces.` : ''}`;
+  }
+  return undefined;
+}
+export const THREAD_VARS = ['thread_line', 'thread_shut', 'th_1', 'th_2', 'th_3'];
+/** A thread beat, told as it fell. */
+export function threadTold(t: Extract<Told, { e: 'thread' }>): string {
+  const b = beatOf(t.id), a = b.answers.find((x) => x.id === t.a), w = THREAD_WORDS[t.id]?.answers[t.a];
+  if (!a || !w) return '';
+  const who = whoName(b.kind, t.who), what = threadFxWords(a[t.grade], b.kind, who).filter((x) => x !== 'some silver');
+  return `${fillWho(w[t.grade], who)}${what.length ? ` ${sentence(what)}` : ''}`;
 }

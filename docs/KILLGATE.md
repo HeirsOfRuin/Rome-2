@@ -625,6 +625,50 @@ The trained man in his own kind: 86.0 to 96.3% (round 6: 85.7 to 96.3).
 `npm run inert` (560 careers): turning off the plan changes 502 end states. `npm run
 career-bot`: 280 careers, none differed. Golden set rewritten (`npm run golden`).
 
+## Round 8: the threads in beats (rules 7, 2026-12-10)
+
+Frame step 4 (`FRAME-decisions-and-prose.md` §7). A want and a test for each kind of thread (a
+contact, the woman, a named man, the rival patron), queued in winters and quiet seasons, two
+deep (DESIGN, as built, "Rules 7"). The target: decisions in the threads without moving the
+career's numbers, and the household inside its band (the first woman still his at 69 in 35-55%
+of the careers that took one and lived).
+
+**Threads on against off** (scratch, the gate's seeds, 1,680 careers an arm): a career meets 11
+thread beats. Alive 64.4% against 64.1%; grade 64.1 against 64.5; the first woman kept 42.8%
+against 46.7%; warm contacts at 69, 2.18 against 2.30; the patron's favour at the end 6.30
+against 6.95; chapter 7 changed 24.7% against 26.8%.
+
+**Found on the way:**
+- **No friend was ever lost.** Refusing a contact's want cooled him from 2 to 1, and a test needs
+  2: nothing reached 0. The frame has the want end the thread when refused; it now does.
+- **Her want came the winter he took her**, in AD 42 with 180 sesterces to his name: "send it"
+  shut, both other answers a slight. It now comes a year on.
+- **The same test for every man.** Five men of one career met the same words; the beats are the
+  named men's (the author, 2026-12-09), each with one of three situations.
+
+`out/gate9.txt` (800 careers a policy, 5,600 in all):
+
+| Policy | Alive, round 7 | Round 8 | Ch. 7 changed, round 7 | Round 8 | Household | Missions won |
+|---|---|---|---|---|---|---|
+| specialist | 66.8±1.7 | 66.6±1.7 | 39.0 | 38.6 | 90.3 | 3.00 |
+| generalist | 65.5±1.7 | 64.1±1.7 | 33.9 | 28.8 | 86.9 | 2.00 |
+| mates | 68.8±1.6 | 67.3±1.7 | 25.8 | 24.9 | 87.5 | 2.03 |
+| loneblade | 68.1±1.6 | 68.1±1.6 | 44.0 | 40.0 | 0.0 | 2.94 |
+| climber | 50.9±1.8 | 51.3±1.8 | 38.3 | 36.8 | 82.1 | 1.32 |
+| quiet | 67.4±1.7 | 68.4±1.6 | 0.0 | 0.0 | 85.9 | 1.94 |
+| moneymaker | 62.6±1.7 | 63.3±1.7 | 0.0 | 0.0 | 87.9 | 1.73 |
+
+The mean alive is 64.2 against 65.0 (round 7: 64.3). Every posting's met rate within 2 points of
+round 7. The fame curve is unchanged within noise (tier 4 by 58: 92.4, 47.1, 41.4, 92.4, 38.6,
+10.1, 18.9). **Chapter 7 fell for the generalist (−5.1) and the loneblade (−4.0)**, ±1.7 each:
+the threads spend the patron's favour on the section and the household (a man's lie, a night
+with the child), as a player who keeps faith with them would. A trade the player makes, not
+tuned.
+
+**Determinism.** `npm run gate:check`: 3,960 runs played twice, identical; invariants hold.
+`inert`, `reach`, `choices` and `career-bot`: in the following commit. Golden set rewritten
+(`npm run golden`).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

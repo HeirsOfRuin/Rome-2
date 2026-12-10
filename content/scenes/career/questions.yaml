@@ -362,6 +362,29 @@
       effects: [ { career: "section" } ]
       next: "@career"
 
+- id: q_thread
+  chapter: career
+  title: Owed and owing
+  text: |
+    {thread_line}
+
+    {thread_shut}
+  choices:
+    - id: n1
+      text: "{th_1}"
+      effects: [ { career: "#1" } ]
+      next: "@career"
+    - id: n2
+      text: "{th_2}"
+      visible_if: career.n >= 2
+      effects: [ { career: "#2" } ]
+      next: "@career"
+    - id: n3
+      text: "{th_3}"
+      visible_if: career.n >= 3
+      effects: [ { career: "#3" } ]
+      next: "@career"
+
 - id: q_extras
   chapter: career
   title: Another job

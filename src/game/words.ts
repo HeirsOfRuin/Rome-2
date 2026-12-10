@@ -155,7 +155,7 @@ const MONEY_WHY: Record<MoneyWhy, string> = {
   missionFailed: 'a little from a posting that failed', upkeep: "the household's keep for the year", court: 'a gift for the patron',
   courtRival: "a gift for the patron's rival", trade: '', bribe: 'the price of a word in the right ear',
   kit: 'kit lost in the fight, stopped from your pay', spoils: 'what you took from the beaten enemy',
-  duty: 'what came of a duty', camp: 'paid to keep the peace in the section', plan: "spent on the posting's plan",
+  duty: 'what came of a duty', camp: 'paid to keep the peace in the section', plan: "spent on the posting's plan", thread: 'spent keeping faith with someone',
 };
 export const money = (v: number) => `${Math.round(v).toLocaleString('en-GB')} sesterces`;
 /** Every sesterce in or out, with why and what is left (the author's playtest: "Money was hard to follow"). */

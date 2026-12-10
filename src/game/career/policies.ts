@@ -8,6 +8,7 @@
 import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
 import { counter, rpsOf, turnStyle, beatChance, bestStyle, BEATS } from './fight';
 import { fitOf, postingKind, stepList } from './postings';
+import { beatOf } from './threads';
 import type { Run, Lad, Query, Source, Move } from './state';
 
 export interface Policy {
@@ -154,6 +155,10 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'brief': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, BRIEF, q.options);
     case 'into': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, INTO, q.options);
     case 'step': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, stepList(s, q.way, q.n), q.options);
+    case 'thread': {
+      const b = beatOf(q.id), man = b.kind === 'man' ? s.lads.find((l) => l.alive && l.name === q.who) : undefined;
+      return bestApproach(p, s, 'line', bestStyle(s, 'line'), 1, b.answers, q.options, 0, false, man);
+    }
     case 'climax': return p.climax(s, q);
     case 'after': return p.credit(s, q.id);
     case 'extras': return p.extras(s) ? 'go' : 'stay';
@@ -183,15 +188,22 @@ function fxValue(fx: FightFx, s: Run, footing = 0): number {
     + 0.8 * (fx.next ?? 0) + (fx.avoid ? 1 : 0) - (fx.ambush ? 1.5 : 0)
     + 3 * Object.values(fx.learn ?? {}).reduce((a, b) => a + (b ?? 0), 0) + 0.6 * (fx.man ?? 0) + 0.5 * (fx.manSkill ?? 0)
     // the posting's plan: a point of standing is worth about a step; a complication costs one
-    + 0.8 * (fx.standing ?? 0) - (fx.complication ? 1 : 0);
+    + 0.8 * (fx.standing ?? 0) - (fx.complication ? 1 : 0)
+    // the threads: a contact's warmth, a slight to the woman, the rival's favour, a man owed
+    + 0.5 * (fx.warmth ?? 0) - 0.4 * (fx.slight ?? 0) + 0.2 * (fx.rival ?? 0) + (fx.owed ? 1.2 : 0);
 }
+/** What a policy cares for in the threads, on top of fxValue: the letter-writers their friends,
+ *  the men who keep a woman her, the rival's courtiers the rival. */
+const threadLean = (p: Policy, fx: FightFx) => (p.write ? 0.4 : 0) * (fx.warmth ?? 0)
+  - (p.household !== null ? 0.5 : 0) * (fx.slight ?? 0) + (p.courtRival ? 0.5 : 0) * (fx.rival ?? 0);
 /** The approach with the best expected outcome, leaning a little to what the policy leans on. */
 export function bestApproach(p: Policy, s: Run, kind: Kind, st: Style, danger: number, list: Approach[], options: string[], footing = 0, worst = false, man?: Lad): string {
   let best = options[0]!, bv = -Infinity;
   for (const id of options) {
     const a = list.find((x) => x.id === id)!;
     const c = beatChance(s, a, kind, st, danger), w = (1 - c) * BEAT.wrong;
-    const v = c * fxValue(a.clean, s, footing) + w * fxValue(a.wrong, s, footing) + (1 - c - w) * fxValue(a.price, s, footing) + (p.leans.includes(a.reads) ? 0.3 : 0)
+    const ev = (fx: FightFx) => fxValue(fx, s, footing) + threadLean(p, fx);
+    const v = c * ev(a.clean) + w * ev(a.wrong) + (1 - c - w) * ev(a.price) + (p.leans.includes(a.reads) ? 0.3 : 0)
       - (a.cost ?? 0) / 200 + (man && p.tend ? 0.3 * ((a.clean.man ?? 0) > 0 ? 1 : 0) : 0);
     const vv = worst ? -v : v;
     if (vv > bv) { bv = vv; best = id; }
