@@ -5,8 +5,8 @@
 // One rule for the player and the bots (game-building rule 7): a bot answers the same questions
 // the player is asked, through the same ask(), and the career is the same code for both.
 
-import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
-import { counter, rpsOf, turnStyle, beatChance, BEATS } from './fight';
+import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
+import { counter, rpsOf, turnStyle, beatChance, bestStyle, BEATS } from './fight';
 import { fitOf } from './postings';
 import type { Run, Lad, Query, Source, Move } from './state';
 
@@ -140,6 +140,8 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'open': return bestApproach(p, s, q.kind, q.style, q.danger, OPENINGS[q.kind], q.options);
     case 'event': return bestApproach(p, s, q.kind, q.style, q.danger, EVENTS.find((e) => e.id === q.id)!.answers, q.options, q.ex.footing);
     case 'end': { const r = p.rout(s); return r === 'best' ? bestApproach(p, s, q.kind, s.lastFight?.style ?? 'drill', q.danger, ENDINGS, q.options) : r; }
+    case 'duty': return bestApproach(p, s, 'line', bestStyle(s, 'line'), q.danger, DUTIES.find((d) => d.id === q.id)!.answers, q.options);
+    case 'camp': return bestApproach(p, s, 'line', bestStyle(s, 'line'), 1, NIGHTS.find((d) => d.id === q.id)!.answers, q.options, 0, false, s.lads[q.lad]);
     case 'extras': return p.extras(s) ? 'go' : 'stay';
     case 'posting': return p.mission(s, q.ids, (id) => fitOf(s, id)) === q.ids[0] ? 'A' : 'B';
     case 'family': return p.goToFamily ? 'go' : 'stay';
@@ -162,15 +164,19 @@ function fxValue(fx: FightFx, s: Run, footing = 0): number {
   return (fx.footing ?? 0) + 0.8 * (fx.edge1 ?? 0) + 0.3 * (fx.breath ?? 0) + 1.2 * (fx.blood ?? 0) + 0.8 * (fx.readNext ?? 0)
     + 1.5 * (fx.guard ?? 0) + 1.2 * (fx.press ?? 0) + 10 * (1 - (fx.enemy ?? 1)) + (fx.second === true ? -1 : fx.second === false ? 1 : 0)
     + 0.5 * (1 - (fx.mates ?? 1)) + (fx.end === 'won' ? 3 - footing : fx.end === 'quiet' ? 2.5 : 0)
-    + 0.3 * (fx.fame ?? 0) + (fx.money ?? 0) / 200 + 3 * (fx.bond ?? 0) + 0.5 * (fx.favour ?? 0) - (fx.hurt ?? 0) * (s.hurt ? 1.5 : 1) - (fx.mateHurt ?? 0);
+    + 0.3 * (fx.fame ?? 0) + (fx.money ?? 0) / 200 + 3 * (fx.bond ?? 0) + 0.5 * (fx.favour ?? 0) - (fx.hurt ?? 0) * (s.hurt ? 1.5 : 1) - (fx.mateHurt ?? 0)
+    // the season's beats: a fight spared or begun a step up; an ambush; a key learned; one man
+    + 0.8 * (fx.next ?? 0) + (fx.avoid ? 1 : 0) - (fx.ambush ? 1.5 : 0)
+    + 3 * Object.values(fx.learn ?? {}).reduce((a, b) => a + (b ?? 0), 0) + 0.6 * (fx.man ?? 0) + 0.5 * (fx.manSkill ?? 0);
 }
 /** The approach with the best expected outcome, leaning a little to what the policy leans on. */
-export function bestApproach(p: Policy, s: Run, kind: Kind, st: Style, danger: number, list: Approach[], options: string[], footing = 0, worst = false): string {
+export function bestApproach(p: Policy, s: Run, kind: Kind, st: Style, danger: number, list: Approach[], options: string[], footing = 0, worst = false, man?: Lad): string {
   let best = options[0]!, bv = -Infinity;
   for (const id of options) {
     const a = list.find((x) => x.id === id)!;
     const c = beatChance(s, a, kind, st, danger), w = (1 - c) * BEAT.wrong;
-    const v = c * fxValue(a.clean, s, footing) + w * fxValue(a.wrong, s, footing) + (1 - c - w) * fxValue(a.price, s, footing) + (p.leans.includes(a.reads) ? 0.3 : 0);
+    const v = c * fxValue(a.clean, s, footing) + w * fxValue(a.wrong, s, footing) + (1 - c - w) * fxValue(a.price, s, footing) + (p.leans.includes(a.reads) ? 0.3 : 0)
+      - (a.cost ?? 0) / 200 + (man && p.tend ? 0.3 * ((a.clean.man ?? 0) > 0 ? 1 : 0) : 0);
     const vv = worst ? -v : v;
     if (vv > bv) { bv = vv; best = id; }
   }

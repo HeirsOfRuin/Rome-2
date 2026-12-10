@@ -15,7 +15,7 @@ import {
   type Key, type Kind, type Cand, type Style,
 } from './data';
 
-export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat'] as const;
+export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat', 'season'] as const;
 /** The model's seven streams; `read`: what the player is shown of a read that is not sure;
  *  `names`: each new man's name and voice. No rule draws from `read` or `names`. */
 export type StreamName = (typeof STREAMS)[number] | 'read' | 'names';
@@ -54,6 +54,8 @@ export interface Stats {
   /** the fight's beats (FRAME-decisions-and-prose 6): grades drawn, fights ended without a blow,
    *  covers by strike and shout and how many came too late, new men in front, routs followed up */
   beats: Record<Grade, number>; quiet: number; strikes: number; shouts: number; late: number; newMen: number; endings: number;
+  /** the season's beats (FRAME 5): duties done, fights they spared, ambushes they brought, nights in camp */
+  duties: number; avoided: number; ambushes: number; nights: number;
   tierYear: (number | null)[]; centurionYear: number | null; householdLost: boolean;
 }
 
@@ -86,7 +88,7 @@ export interface Career {
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
 /** Why money moved: every change to the purse goes through purse() with one of these. */
-export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils';
+export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp';
 /** What the player is told beside the rules' log (DESIGN 10): each exchange's result, every
  *  sesterce in or out, every man lost by name. The rules never read it, and the golden set leaves
  *  it out of its hash, so nothing written here can move a number (the author's playtest,
@@ -101,6 +103,8 @@ export type Told =
   | { e: 'cover'; name: string; wounded: number; kind?: Kind; i?: number; year?: number; fight?: number; how?: 'cover' | 'strike' | 'shout'; grade?: Grade; late?: boolean; died?: boolean }
   /** a beat of the fight answered (FRAME-decisions-and-prose 6): `q` which, `id` the event, `a` the answer */
   | { e: 'beat'; q: 'open' | 'event' | 'end'; kind: Kind; id: string; a: string; grade: Grade }
+  /** a duty of the season or a night in camp answered (FRAME 5); `man` the one the night is about */
+  | { e: 'duty'; q: 'duty' | 'camp'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number }
   /** the man in front was driven off; a new one with his own temper */
   | { e: 'newman'; temper: string }
   | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
@@ -129,6 +133,10 @@ export type Query =
   | { q: 'event'; kind: Kind; style: Style; danger: number; id: string; ex: ExchangeState; options: string[]; shut: Record<string, string> }
   /** the enemy broke: what next (data.ts ENDINGS) */
   | { q: 'end'; kind: Kind; danger: number; options: string[] }
+  /** a duty of the season (data.ts DUTIES), at `place` (SEGMENTS key); `n` the first or second */
+  | { q: 'duty'; id: string; place: string; n: number; danger: number; options: string[]; shut: Record<string, string> }
+  /** a night in camp (data.ts NIGHTS) about the man `lad` */
+  | { q: 'camp'; id: string; lad: number; options: string[]; shut: Record<string, string> }
   | { q: 'extras'; options: ['go', 'stay'] }
   /** A the first posting of the chapter's pair, B the second (`ids`) */
   | { q: 'posting'; ch: number; ids: [string, string]; options: ['A', 'B'] }
@@ -163,6 +171,8 @@ export interface Run {
    *  reach report reads (DESIGN 7.2) */
   threads: Record<string, number>;
   lasting: number; outNow: boolean; fights: number; chosen: Record<number, string>;
+  /** the duties done at each place since its deck was last spent (data.ts DUTIES) */
+  dutiesDone: Record<string, string[]>;
   /** fights fought in each kind: his experience of it (data.ts KINDX) */
   kx: Record<Kind, number>;
   /** blood off each fight for the rest of the season: a lost fight's wound (data.ts LOSS) */
@@ -216,7 +226,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
     favour: { patron: B.favour || 0, corbulo: 0, rival: 0 }, money: 0, contacts: [], decorations: 0,
     warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {},
-    lasting: 0, outNow: false, fights: 0, chosen: {}, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0,
+    lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0,
     lads: [],
     household: null, equestrian: null,
     ending: null, endYear: null,
@@ -226,6 +236,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
       downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
       losses: { trust: 0, fame: 0, wound: 0, kit: 0 },
       beats: { clean: 0, price: 0, wrong: 0 }, quiet: 0, strikes: 0, shouts: 0, late: 0, newMen: 0, endings: 0,
+      duties: 0, avoided: 0, ambushes: 0, nights: 0,
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], told: [], rng: seedStreams(seed),

@@ -12,6 +12,8 @@ switch:
   - { if: "career.q == open", go: q_open }
   - { if: "career.q == event", go: q_event }
   - { if: "career.q == end", go: q_end }
+  - { if: "career.q == duty", go: q_duty }
+  - { if: "career.q == camp", go: q_camp }
   - { if: "career.q == extras", go: q_extras }
   - { if: "career.q == posting", go: q_posting }
   - { if: "career.q == way", go: q_way }

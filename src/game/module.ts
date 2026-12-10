@@ -20,7 +20,7 @@ import {
   postingLine, bandWord, rankName, placeLine, newsWord, ALL_KEYS, PLACE_NAMES, wayLine, CONTACT_NAMES, warmthWord,
   fightEndLine, temperLine, tradeLine, courtCost, money,
 } from './words';
-import { beatVar, BEAT_VARS, told as toldOf } from './beats';
+import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, told as toldOf } from './beats';
 
 const st = (s: CoreState) => s as GameState;
 const ct = (c: CoreContent) => c as ContentBundle;
@@ -45,9 +45,10 @@ const runOf = (s: CoreState) => playedOf(st(s).career);
 export const answerId = (a: string) => (a === 'A' ? 'first' : a === 'B' ? 'second' : a.replace(':', '_'));
 /** The scene choice that gives an answer. The fight's opening and turns of events offer different
  *  approaches by kind of fight, so their scenes list them by place (n1, n2, n3: the order the career
- *  offers them), and the `career` effect turns `#2` back into the approach. */
+ *  offers them), and the `career` effect turns `#2` back into the approach. The season's duties
+ *  and nights likewise. */
 export const choiceIdFor = (q: Query | null, a: string) =>
-  (q?.q === 'open' || q?.q === 'event' ? `n${q.options.indexOf(a) + 1}` : answerId(a));
+  (q?.q === 'open' || q?.q === 'event' || q?.q === 'duty' || q?.q === 'camp' ? `n${q.options.indexOf(a) + 1}` : answerId(a));
 
 // ---- the date (DESIGN 4): the turn is a season; campaign in summer, quarters in winter ----------
 
@@ -61,7 +62,7 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 // ---- paths -----------------------------------------------------------------------------------------
 
 const FIELDS = ['q', 'n', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
-const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
 function value(s: CoreState, path: string): string | number | boolean | undefined {
@@ -115,7 +116,7 @@ function textVar(name: string, s: CoreState): string | undefined {
     if (name === 'ex_line') return exchangeLine(q);
     if (name === 'temper_line' || name === 'read_line' || name === 'temper') return '';
   }
-  const bv = beatVar(run, q, name);
+  const bv = beatVar(run, q, name) ?? seasonVar(run, q, name);
   if (bv !== undefined) return bv;
   if (q?.q === 'style' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.kind);
   if (q?.q === 'turn' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.to);
@@ -142,7 +143,7 @@ const VARS = [
   'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'bribe_cost', 'switch_line', 'fight_last',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
-  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS,
+  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS,
   'way_force', 'way_craft', 'way_people', 'way_place', 'rival_line', ...Object.keys(CONTACT_NAMES).map((c) => `write_${c}`),
 ];
 

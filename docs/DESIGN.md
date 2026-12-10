@@ -1123,5 +1123,42 @@ them), because the approaches differ by kind and the validator requires one choi
 `beat`, so the fight's own draws hold where the rules did not change. New fixture
 `v1-rules4-save.json` (157 answers in, at a turn of events). Measured in KILLGATE round 5.
 
-**Next.** Frame step 2: the season's duties and the night in camp.
+**Next.** Frame step 2: the season's duties and the night in camp (built the same day, below).
+
+### Rules 5: the season's duties and the night in camp (2026-12-10)
+
+Frame step 2 of `FRAME-decisions-and-prose.md` §5. A season outside a posting (Britain 43–46,
+the garrison years, the revolt, the quiet years, 68–69) was its fights and nothing else.
+
+**What a season is now.** The orders (one line, by place: `beats.ts` `ORDERS`); a **duty**
+before the fights and a second between them (`data.ts` `DUTIES`: twelve, each in the decks of
+the places it belongs to, none repeated until the place's deck is spent); the fights; and in
+even years, at the season's end, **a night in camp** about one man of the section (`NIGHTS`:
+six, in postings too).
+
+**A duty is one beat**, three approaches, each reading one key: swim the rope across
+(swimming), lash a raft-bridge (engineering), find a ford upstream (fieldcraft). Its outcomes
+are small: a little fame, silver, the lads' trust, a step of a skill, a wound for the season.
+Never the patron's favour: with it, nearly thirty duties a career moved chapter 7 by 6 to 21
+points (KILLGATE round 6). What ties it to the fights: done well, the next fight begins a step up
+(`next`), or, for the duties that talk or slip past, a fight is spared (`avoid`); gone wrong,
+an ambush (`ambush`: a skirmish begun a step down). The places' fight counts were raised about
+a tenth so that a career fights as many as under rules 4 (56.0 against 56.5 on a scratch
+sweep, 240 careers a policy).
+
+**A night is about one man**, drawn from the living: a quarrel over dice, a letter he cannot
+write, his fear before the season, the fire, his fever, a theft he is blamed for. The answers
+move his trust in you (`man`) and sometimes his skill (`manSkill`); one answer costs money
+(pay his debt, shut without it: "you have not the money"); one covers for him against the
+centurion (the patron's favour falls).
+
+**Screens.** `q_duty` and `q_camp`, choices by place as in the fight's beats; the words are
+`beats.ts` (`DUTY_WORDS`, `NIGHT_WORDS`), told without numbers ("the next fight begun a step
+up", "a fight spared the section", "Celer's trust in you grows").
+
+**State.** `RULES` 5: careers begun under rules 4 are refused with their reason. A new stream,
+`season`, for the duty and night draws and grades. New fixture `v1-rules5-save.json` (156
+answers in, at a duty, past a night in camp). Measured in KILLGATE round 6.
+
+**Next.** Frame step 3: the postings' six beats.
 

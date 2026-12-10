@@ -486,6 +486,51 @@ three ways of covering are within noise of each other pooled, and never covering
 layer. The golden set was rewritten (`npm run golden`): this change was meant to move the
 numbers.
 
+## Round 6: the season's duties and the night in camp (rules 5, 2026-12-10)
+
+Frame step 2 (`FRAME-decisions-and-prose.md` §5). Two duties a season outside a posting, the
+fights around them, and a night in camp every second year. The target was that the season
+gains decisions without moving the numbers: the same fights on average, the same survival.
+
+**What was tuned to get there**, each on a scratch sweep (`tools/_season.mjs`, not committed):
+- **The fight count.** As first built, duties spared 4.2 fights a career and ambushes added 0.7:
+  56.5 fights fell to 51.9 and survival rose 2.1 points (160 careers a policy). Three duties that
+  spared a fight now start the next one a step up instead (five still spare one: the ford
+  upstream and the four that talk), and the places' fight counts were raised about a tenth
+  (Britain 3 to 3.4 a season). A career now fights 56.0 (240 careers a policy).
+- **The patron's favour.** With favour 0.5 to 1 on a dozen duty outcomes, "history changed" in
+  chapter 7 rose 9 to 21 points for four policies (loneblade 28.9 to 50.4, 800 careers). At 0.2
+  to 0.3 it still rose 6 to 8. The frame lists a duty's outcomes as fame, money, trust, a skill,
+  a wound and an edge: favour was taken out, replaced by a little fame.
+
+`out/gate7.txt` (800 careers a policy, 5,600 in all). Alive in 69:
+
+| Policy | Round 5 | Round 6 | Chapter 7 changed, round 5 | Round 6 |
+|---|---|---|---|---|
+| specialist | 68.9±1.6 | 69.9±1.6 | 39.4 | 43.1 |
+| generalist | 62.9±1.7 | 64.3±1.7 | 34.5 | 29.8 |
+| mates | 72.4±1.6 | 70.0±1.6 | 25.6 | 25.5 |
+| loneblade | 62.5±1.7 | 65.5±1.7 | 28.9 | 29.0 |
+| climber | 53.4±1.8 | 54.1±1.8 | 41.0 | 42.9 |
+| quiet | 71.6±1.6 | 65.9±1.7 | 0.0 | 0.0 |
+| moneymaker | 63.5±1.7 | 66.3±1.7 | 0.0 | 0.0 |
+
+The mean is 65.1 against 65.0. **Quiet's fall (5.7) is mostly the draws moving, not the
+duties**: on the gate's seeds, quiet with the duties and nights on survives 69%, with them off
+(the new fight counts kept) 71% (±2.3, 800 careers). Changing the fight counts shifts every
+later draw of the season, so single-policy moves of this size are expected between rule sets;
+the pooled mean and the same-seed comparison are the measures that hold.
+
+The trained man in his own kind: 85.7 to 96.3% (round 5: 85.5 to 95.8). Fame curve: tier 4
+by 58 within 2.1 points of round 5 for every policy (each up 0.8 to 2.1: the duties' fame).
+
+**Every approach is best somewhere** (`npm run choices`): running at this commit; its numbers follow in
+the next.
+
+**Determinism.** `npm run gate:check`: 3,960 runs played twice, identical; invariants hold.
+`npm run inert` (560 careers): turning off the duties changes 559 end states, the nights 512.
+`npm run career-bot`: 280 careers, none differed. Golden set rewritten (`npm run golden`).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import { newsWord } from '../src/game/words';
-import { told as toldLine } from '../src/game/beats';
+import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS } from '../src/game/beats';
 
 const content = loadContent();
 
@@ -52,7 +52,7 @@ describe("the author's playtest", () => {
 
   it('a lost fight he walks away from costs one thing, said under its end (FRAME-experience-and-loss)', () => {
     let lost = 0;
-    for (const [seed, bg] of [[2, 'gaul'], [8, 'farmer']] as const) {
+    for (const [seed, bg] of [[2, 'gaul'], [8, 'farmer'], [14, 'camp']] as const) {
       play(seed, 'quiet', bg, (s) => {
         const ch = view(content, s).outcome?.changes ?? [];
         ch.forEach((c, i) => {
@@ -134,5 +134,24 @@ describe("the author's playtest", () => {
     }
     for (const k of ['open:line', 'open:single', 'open:close', 'open:skirmish', 'end:end', 'newman', 'cover:strike', 'cover:shout']) expect(seen, k).toContain(k);
     expect([...seen].filter((k) => k.startsWith('event:')).length).toBeGreaterThan(8);
+  });
+
+  // Frame step 2 (rules 5): a season outside a posting was "its fights and nothing else". Every
+  // duty and night has its words, every place its orders, and they are told without numbers.
+  it('every duty and night in camp has its words, and is told as it fell', () => {
+    for (const d of C.DUTIES) for (const a of d.answers) expect(DUTY_WORDS[d.id]?.answers[a.id], `${d.id}:${a.id}`).toBeTruthy();
+    for (const d of C.NIGHTS) for (const a of d.answers) expect(NIGHT_WORDS[d.id]?.answers[a.id], `${d.id}:${a.id}`).toBeTruthy();
+    for (const p of Object.keys(C.SEGMENTS)) expect(ORDERS[p], p).toBeTruthy();
+    const seen = new Set<string>();
+    for (const policy of Object.keys(C.POLICIES)) for (let seed = 1; seed <= 6; seed++) {
+      const run = C.playPolicy(seed, { policy, background: 'camp' }, C.policySource(policy, true));
+      for (const t of run.told) if (t.e === 'duty') {
+        const w = toldLine(t);
+        expect(w, JSON.stringify(t)).not.toMatch(/\d|undefined|\{man\}/);
+        seen.add(`${t.q}:${t.id}`);
+      }
+    }
+    expect([...seen].filter((k) => k.startsWith('duty:')).length).toBe(C.DUTIES.length);
+    expect([...seen].filter((k) => k.startsWith('camp:')).length).toBe(C.NIGHTS.length);
   });
 });

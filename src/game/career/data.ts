@@ -7,8 +7,9 @@
 /** The rules a career was begun under. A save is its answers, replayed: under other rules they
  *  answer other questions, so a career is only continued under the rules it began with
  *  (src/game/save.ts). 1: the kill gate's (Phase 1); 2: the frame of 2026-12-09; 3: experience by kind and the
- *  lost fight's cost (2026-12-09); 4: the fight's beats (2026-12-10). */
-export const RULES = 4;
+ *  lost fight's cost (2026-12-09); 4: the fight's beats (2026-12-10); 5: the season's duties and the
+ *  night in camp (2026-12-10). */
+export const RULES = 5;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -122,9 +123,15 @@ export interface FightFx {
   footing?: number; breath?: number; blood?: number; edge1?: number; readNext?: number;
   guard?: number; press?: number; enemy?: number; second?: boolean; mates?: number; exchanges?: number;
   end?: 'won' | 'quiet'; fame?: number; money?: number; bond?: number; favour?: number; hurt?: number; mateHurt?: number;
+  /** the season's beats only (FRAME-decisions-and-prose 5): `next` the footing the next fight of
+   *  the season starts at; `avoid` one fight fewer this season; `ambush` a skirmish now, begun a
+   *  step down; `learn` a little of a key; `man` and `manSkill` the trust and the skill of the one
+   *  man the night is about */
+  next?: number; avoid?: boolean; ambush?: boolean; learn?: Partial<Record<Key, number>>; man?: number; manSkill?: number;
 }
-/** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first). */
-export interface Approach { id: string; reads: Reads; hard?: number; clean: FightFx; price: FightFx; wrong: FightFx }
+/** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
+ *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
+export interface Approach { id: string; reads: Reads; hard?: number; cost?: number; clean: FightFx; price: FightFx; wrong: FightFx }
 /** A turn of events: `when` the footing it needs (a man begs only when he is losing); `fx`
  *  applied whatever he answers (a second man arrives). */
 export interface FightEvent { id: string; kinds: Kind[]; when?: { footingAtLeast?: number }; fx?: FightFx; answers: Approach[] }
@@ -364,12 +371,15 @@ export const BACKGROUNDS: Record<string, Background> = {
 };
 
 // Campaign segments: where the section is, what the fighting is like.
+// `fights`: the season's fights before its duties (rules 5): raised about a tenth (3 -> 3.4 in
+// Britain) so that, with the fights the duties spare and the ambushes they bring, a career fights
+// as many as it did under rules 4 (KILLGATE round 6).
 export const SEGMENTS: Record<string, Segment> = {
-  britannia: { lang: 'celtic', danger: 0.9, fights: 3, kinds: { line: 0.45, single: 0.15, close: 0.15, skirmish: 0.15, mounted: 0.10 }, plunder: true },
-  garrison:  { lang: 'celtic', danger: 0.8, fights: 1.5, kinds: { line: 0.3, close: 0.2, skirmish: 0.4, single: 0.1 } },
-  revolt:    { lang: 'celtic', danger: 1.3, fights: 3, kinds: { line: 0.6, close: 0.2, single: 0.1, skirmish: 0.1 }, plunder: true },
-  quiet:     { lang: 'celtic', danger: 0.5, fights: 0.5, kinds: { close: 0.4, skirmish: 0.4, line: 0.2 } },
-  civilwar:  { lang: null, danger: 1.1, fights: 2, kinds: { line: 0.6, close: 0.3, single: 0.1 } },
+  britannia: { lang: 'celtic', danger: 0.9, fights: 3.4, kinds: { line: 0.45, single: 0.15, close: 0.15, skirmish: 0.15, mounted: 0.10 }, plunder: true },
+  garrison:  { lang: 'celtic', danger: 0.8, fights: 1.7, kinds: { line: 0.3, close: 0.2, skirmish: 0.4, single: 0.1 } },
+  revolt:    { lang: 'celtic', danger: 1.3, fights: 3.3, kinds: { line: 0.6, close: 0.2, single: 0.1, skirmish: 0.1 }, plunder: true },
+  quiet:     { lang: 'celtic', danger: 0.5, fights: 0.6, kinds: { close: 0.4, skirmish: 0.4, line: 0.2 } },
+  civilwar:  { lang: null, danger: 1.1, fights: 2.2, kinds: { line: 0.6, close: 0.3, single: 0.1 } },
 };
 
 // The eight postings of chapters 2-5 (SPEC section 4). obj: what the real objective needs
@@ -451,3 +461,114 @@ export const GRADE = {
 // (one move, right this often) or "one of two" (the true move and another). Drawn from its own
 // stream, so the model's draws are untouched. Tuned at calibration, measured by the reader bot.
 export const READ = { likely: 0.5, likelyRight: 0.67 };
+
+// ---- the campaign season's beats (FRAME-decisions-and-prose 5, rules 5) ----------------------
+
+/** A duty of the season: drawn from the deck of the place (`places`: SEGMENTS keys), two a season
+ *  outside a posting; none repeats until the place's deck is spent. A duty done well can spare
+ *  the section a fight (`avoid`) or start the next one a step up (`next`); one gone wrong can
+ *  bring an ambush on. The fight count is held near what it was (KILLGATE round 6). */
+export interface Duty { id: string; places: string[]; answers: Approach[] }
+export const DUTIES: Duty[] = [
+  { id: 'ford', places: ['britannia', 'revolt', 'civilwar'], answers: [
+    { id: 'rope', reads: 'swimming', clean: { fame: 0.5, next: 1 }, price: {}, wrong: { mateHurt: 0.3 } },
+    { id: 'bridge', reads: 'engineering', clean: { fame: 0.3, learn: { engineering: 0.1 } }, price: {}, wrong: { ambush: true } },
+    { id: 'upstream', reads: 'fieldcraft', clean: { avoid: true }, price: {}, wrong: { ambush: true } },
+  ] },
+  { id: 'forage', places: ['britannia', 'garrison', 'revolt', 'quiet'], answers: [
+    { id: 'barter', reads: 'lang', clean: { avoid: true, money: 30 }, price: {}, wrong: { ambush: true } },
+    { id: 'take', reads: 'command', clean: { money: 60, bond: 0.02 }, price: { money: 20 }, wrong: { ambush: true } },
+    { id: 'range', reads: 'fieldcraft', clean: { next: 1, learn: { fieldcraft: 0.1 } }, price: {}, wrong: { hurt: 1 } },
+  ] },
+  { id: 'watch', places: ['britannia', 'garrison', 'revolt', 'quiet', 'civilwar'], answers: [
+    { id: 'still', reads: 'drill', clean: { next: 1 }, price: {}, wrong: { ambush: true } },
+    { id: 'rounds', reads: 'command', clean: { bond: 0.03, next: 1 }, price: {}, wrong: { bond: -0.03 } },
+    { id: 'listen', reads: 'fieldcraft', clean: { next: 1, fame: 0.3 }, price: {}, wrong: { ambush: true } },
+  ] },
+  { id: 'fort', places: ['britannia', 'garrison', 'revolt', 'civilwar'], answers: [
+    { id: 'ditch', reads: 'engineering', clean: { next: 1, fame: 0.3 }, price: { learn: { engineering: 0.05 } }, wrong: { hurt: 1 } },
+    { id: 'drive', reads: 'command', clean: { fame: 0.3, bond: -0.03 }, price: { bond: -0.03 }, wrong: { ambush: true } },
+    { id: 'share', reads: 'section', clean: { bond: 0.05 }, price: {}, wrong: { hurt: 1 } },
+  ] },
+  { id: 'village', places: ['britannia', 'garrison', 'revolt', 'quiet'], answers: [
+    { id: 'headman', reads: 'lang', clean: { avoid: true, fame: 0.5 }, price: {}, wrong: { ambush: true } },
+    { id: 'search', reads: 'fieldcraft', clean: { fame: 0.3, money: 40 }, price: {}, wrong: { mateHurt: 0.3 } },
+    { id: 'example', reads: 'command', clean: { fame: 0.5, next: 1, bond: -0.03 }, price: { bond: -0.05 }, wrong: { ambush: true, bond: -0.05 } },
+  ] },
+  { id: 'prisoner', places: ['britannia', 'revolt', 'civilwar'], answers: [
+    { id: 'question', reads: 'lang', clean: { fame: 0.3 }, price: {}, wrong: { ambush: true } },
+    { id: 'tend', reads: 'medicine', clean: { fame: 0.3, bond: 0.02 }, price: {}, wrong: {} },
+    { id: 'hurry', reads: 'drill', clean: { next: 1 }, price: {}, wrong: { hurt: 1 } },
+  ] },
+  { id: 'march', places: ['britannia', 'revolt', 'civilwar'], answers: [
+    { id: 'pace', reads: 'drill', clean: { fame: 0.3 }, price: {}, wrong: { hurt: 1 } },
+    { id: 'feet', reads: 'medicine', clean: { bond: 0.04 }, price: {}, wrong: { mateHurt: 0.3 } },
+    { id: 'screen', reads: 'fieldcraft', clean: { next: 1 }, price: {}, wrong: { ambush: true } },
+  ] },
+  { id: 'despatch', places: ['garrison', 'quiet', 'civilwar'], answers: [
+    { id: 'ride', reads: 'horse', clean: { fame: 0.3 }, price: {}, wrong: { hurt: 1 } },
+    { id: 'road', reads: 'fieldcraft', clean: { fame: 0.3, next: 1 }, price: {}, wrong: { ambush: true } },
+    { id: 'copy', reads: 'letters', clean: { fame: 0.3, learn: { letters: 0.1 } }, price: {}, wrong: { fame: -0.5 } },
+  ] },
+  { id: 'fever', places: ['garrison', 'quiet'], answers: [
+    { id: 'nurse', reads: 'medicine', clean: { bond: 0.05 }, price: {}, wrong: { mateHurt: 0.3 } },
+    { id: 'surgeon', reads: 'letters', clean: { bond: 0.03, fame: 0.3 }, price: {}, wrong: { mateHurt: 0.3 } },
+    { id: 'move', reads: 'engineering', clean: { bond: 0.03, learn: { engineering: 0.05 } }, price: {}, wrong: { mateHurt: 0.3 } },
+  ] },
+  { id: 'stores', places: ['garrison', 'quiet'], answers: [
+    { id: 'ledger', reads: 'letters', clean: { fame: 0.3, money: 50 }, price: {}, wrong: { fame: -0.5 } },
+    { id: 'clerk', reads: 'presence', clean: { money: 80 }, price: { money: 20 }, wrong: { fame: -0.5 } },
+    { id: 'night', reads: 'knife', clean: { money: 120, bond: 0.03 }, price: { money: 40 }, wrong: { hurt: 1, fame: -1 } },
+  ] },
+  { id: 'tribute', places: ['garrison', 'quiet'], answers: [
+    { id: 'count', reads: 'letters', clean: { fame: 0.3 }, price: {}, wrong: { fame: -0.5 } },
+    { id: 'talk', reads: 'lang', clean: { avoid: true, fame: 0.3 }, price: {}, wrong: { ambush: true } },
+    { id: 'escort', reads: 'drill', clean: { next: 1 }, price: {}, wrong: { ambush: true } },
+  ] },
+  { id: 'pickets', places: ['civilwar'], answers: [
+    { id: 'hail', reads: 'presence', clean: { avoid: true, fame: 0.5 }, price: {}, wrong: { ambush: true } },
+    { id: 'slip', reads: 'fieldcraft', clean: { next: 1 }, price: {}, wrong: { ambush: true } },
+    { id: 'drive', reads: 'style', clean: { fame: 0.5, next: 1 }, price: {}, wrong: { hurt: 1 } },
+  ] },
+];
+/** Two duties a season outside a posting; an ambush is a skirmish begun `ambushFooting` down.
+ *  A duty never moves the patron's favour (FRAME 5 lists fame, money, trust, a skill, a wound, an
+ *  edge): with favour 0.5 to 1, nearly thirty duties a career raised "history changed" in
+ *  chapter 7 by 9 to 21 points, and still by 6 to 8 at 0.2 to 0.3 (KILLGATE round 6). */
+export const DUTY = { perSeason: 2, ambushFooting: -1 };
+
+/** A night in camp (FRAME 5): every second year, one beat about one man of the section. */
+export interface Night { id: string; answers: Approach[] }
+export const NIGHTS: Night[] = [
+  { id: 'dice', answers: [
+    { id: 'settle', reads: 'command', clean: { man: 0.3, bond: 0.02 }, price: { man: 0.1 }, wrong: { man: -0.2 } },
+    { id: 'laugh', reads: 'presence', clean: { bond: 0.04 }, price: {}, wrong: { man: -0.2 } },
+    { id: 'pay', reads: 'none', cost: 100, clean: { man: 0.4 }, price: { man: 0.4 }, wrong: { man: 0.4 } },
+  ] },
+  { id: 'letter', answers: [
+    { id: 'write', reads: 'letters', clean: { man: 0.5, learn: { letters: 0.05 } }, price: { man: 0.3 }, wrong: { man: 0.1 } },
+    { id: 'listen', reads: 'presence', clean: { man: 0.3 }, price: { man: 0.1 }, wrong: {} },
+  ] },
+  { id: 'fear', answers: [
+    { id: 'drill', reads: 'drill', clean: { man: 0.2, manSkill: 0.3 }, price: { manSkill: 0.15 }, wrong: { man: -0.1 } },
+    { id: 'talk', reads: 'presence', clean: { man: 0.4 }, price: { man: 0.2 }, wrong: {} },
+    { id: 'leave', reads: 'none', clean: {}, price: {}, wrong: {} },
+  ] },
+  { id: 'fire', answers: [
+    { id: 'story', reads: 'presence', clean: { bond: 0.04, fame: 0.2 }, price: { bond: 0.02 }, wrong: {} },
+    { id: 'listen', reads: 'section', clean: { bond: 0.03 }, price: { bond: 0.01 }, wrong: {} },
+    { id: 'sleep', reads: 'none', clean: {}, price: {}, wrong: {} },
+  ] },
+  { id: 'sick', answers: [
+    { id: 'nurse', reads: 'medicine', clean: { man: 0.4 }, price: { man: 0.2, manSkill: -0.15 }, wrong: { manSkill: -0.3 } },
+    { id: 'surgeon', reads: 'letters', clean: { man: 0.2 }, price: { manSkill: -0.15 }, wrong: { manSkill: -0.3 } },
+  ] },
+  { id: 'theft', answers: [
+    { id: 'judge', reads: 'command', clean: { bond: 0.04 }, price: { man: -0.1 }, wrong: { man: -0.3, bond: -0.02 } },
+    { id: 'alibi', reads: 'none', clean: { man: 0.5, favour: -0.3 }, price: { man: 0.5, favour: -0.3 }, wrong: { man: 0.5, favour: -0.3 } },
+    { id: 'report', reads: 'letters', clean: { favour: 0.2, man: -0.4 }, price: { man: -0.4 }, wrong: { man: -0.4, bond: -0.02 } },
+  ] },
+];
+/** The night comes in even years, at the season's end, about a man drawn from the living. */
+export const NIGHT = { every: 2 };
+

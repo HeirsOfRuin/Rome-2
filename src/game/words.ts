@@ -155,6 +155,7 @@ const MONEY_WHY: Record<MoneyWhy, string> = {
   missionFailed: 'a little from a posting that failed', upkeep: "the household's keep for the year", court: 'a gift for the patron',
   courtRival: "a gift for the patron's rival", trade: '', bribe: 'the price of a word in the right ear',
   kit: 'kit lost in the fight, stopped from your pay', spoils: 'what you took from the beaten enemy',
+  duty: 'what came of a duty', camp: 'paid to keep the peace in the section',
 };
 export const money = (v: number) => `${Math.round(v).toLocaleString('en-GB')} sesterces`;
 /** Every sesterce in or out, with why and what is left (the author's playtest: "Money was hard to follow"). */
@@ -291,6 +292,7 @@ export function newsWord(line: string): string | null {
   t = t.replace(/\bby (people|force|craft)\b/g, (_m, w: string) => LOG_NAMES[w]!)
     .replace(/^(\w+):/, (m, id: string) => (PLACE_NAMES[id] ? `${PLACE_NAMES[id]}:` : m))
     .replace(/posted to (\w+)/, (m, id: string) => (PLACE_NAMES[id] ? `posted to ${PLACE_NAMES[id]}` : m))
+    .replace(/by his friend in (\w+)/, (m, id: string) => (CONTACT_NAMES[id] ? `by ${CONTACT_NAMES[id]}, his friend` : m))
     .replace(/\b(britain|rhine|east|germany|armenia|judaea|rome|otho|vespasian)\b/g, (w) => LOG_NAMES[w]!)
     .replace(/\b(from|by) patron\b/g, '$1 the patron').replace(/^patron falls/, 'the patron falls')
     .replace(/^promoted (.+) \((winter|in the field)\)$/, (_m, rank: string, why: string) => `promoted to ${rank} ${why === 'winter' ? 'at the winter review' : 'in the field, after the battle'}`)

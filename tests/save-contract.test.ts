@@ -20,7 +20,8 @@ describe('save contract', () => {
   // a career begun under earlier rules is refused with its reason (src/game/save.ts); one
   // under the current rules loads and plays on. v1-rules2: 98 answers in, past a way question
   // (refused since rules 3); v1-rules3: past a way question, at a winter, the lost-fight costs in it;
-  // v1-rules4: 157 answers in, at a fight's turn of events.
+  // v1-rules4: 157 answers in, at a fight's turn of events (refused since rules 5); v1-rules5: 156
+  // answers in, at a season's duty, past a night in camp.
   for (const f of [...fixtures, ...readdirSync(dir).filter((x) => /^v\d+-rules\d+-save\.json$/.test(x)).sort()]) {
     const raw = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
     if ((raw.state?.career?.rules ?? 1) < RULES) {

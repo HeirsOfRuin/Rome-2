@@ -99,9 +99,9 @@ export function beatChance(s: Run, a: Pick<Approach, 'reads' | 'hard'>, kind: Ki
   if (a.reads === 'none') return 1;
   return logistic(BEAT.slope * (readsLevel(s, a.reads, kind, st) - BEAT.mid - (a.hard ?? 0) - BEAT.danger * (danger - 1)));
 }
-/** Clean, done at a price, or gone wrong: drawn from the `beat` stream. */
-function gradeOf(s: Run, p: number): Grade {
-  const u = s.rng.beat.float(0, 1);
+/** Clean, done at a price, or gone wrong: drawn from the `beat` stream (the season's beats: `season`). */
+export function gradeOf(s: Run, p: number, stream: 'beat' | 'season' = 'beat'): Grade {
+  const u = s.rng[stream].float(0, 1);
   const g: Grade = u < p ? 'clean' : u < p + (1 - p) * BEAT.wrong ? 'wrong' : 'price';
   s.stats.beats[g]++;
   return g;
@@ -110,9 +110,10 @@ function gradeOf(s: Run, p: number): Grade {
  *  may not have at all: some of the tongue spoken where he is. */
 export function shutWhy(s: Run, a: Approach): string | null {
   if (a.reads === 'lang' && (!s.lang || lvl(s, s.lang as Key) < 1)) return 'you have no word of the tongue they speak here';
+  if (a.cost && s.money < a.cost) return 'you have not the money';
   return null;
 }
-const openOf = (s: Run, list: Approach[]) => {
+export const openOf = (s: Run, list: Approach[]) => {
   const options: string[] = [], shut: Record<string, string> = {};
   for (const a of list) { const w = shutWhy(s, a); if (w) shut[a.id] = w; else options.push(a.id); }
   return { options, shut };
@@ -133,7 +134,8 @@ function onRun(s: Run, fx: FightFx) {
 
 export type Result = 'decisive' | 'won' | 'lost' | 'down';
 
-export function fight(s: Run, kind: Kind, danger: number): Result {
+/** `start`: the footing it begins at (a season's duty done well, or an ambush). */
+export function fight(s: Run, kind: Kind, danger: number, start = 0): Result {
   const r = s.rng.fight;
   const best = bestStyle(s, kind);
   let st = ask(s, { q: 'style', kind, best, options: STYLES.filter((o) => usable(s, o)) }) as Style;
@@ -149,7 +151,7 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
   const lads = alive(s);
   const endurance = BACKGROUNDS[s.background]!.endurance || 0;
   // a lost fight's wound stays the season (LOSS), never below the floor
-  let blood = Math.max(LOSS.bloodFloor, FIGHT.blood + (endurance && r.chance(endurance) ? 1 : 0) - s.hurt), breath = FIGHT.breath, footing = 0, usedSpecial = false;
+  let blood = Math.max(LOSS.bloodFloor, FIGHT.blood + (endurance && r.chance(endurance) ? 1 : 0) - s.hurt), breath = FIGHT.breath, footing = start, usedSpecial = false;
   let result: Result | null = null;
   s.fights++; s.stats.fought[kind]++; s.kx[kind]++;
   const trained = FIT[kind][st] === 1 && lvl(s, st) >= 3;

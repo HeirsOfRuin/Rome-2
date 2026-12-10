@@ -144,6 +144,10 @@ three different ways.
 
 ## 5. The campaign season: orders, duties and a night in camp
 
+**Built as rules 5 (2026-12-10).** DESIGN, as built, "Rules 5"; KILLGATE, round 6. Changes from
+this section: twelve duties (not about 20 a place; the deck is the mechanics, the prose comes at
+calibration), and the night comes in even years, in postings too.
+
 A season outside a posting (Britain 43–47, the garrison years, the revolt, 69) is now its
 fights and nothing else. In the new shape:
 

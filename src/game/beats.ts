@@ -3,7 +3,7 @@
 // the voice; the rules are data.ts OPENINGS, EVENTS, ENDINGS and COVER, and nothing here is read
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import {
-  OPENINGS, EVENTS, ENDINGS, beatChance, shutWhy,
+  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, beatChance, shutWhy, bestStyle,
   type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told,
 } from './career/index';
 import { KIND_NAMES, KEY_NAMES, pickBy, toldLine } from './words';
@@ -207,6 +207,172 @@ export function coverWayTold(t: Extract<Told, { e: 'cover' }>): string {
 export function told(t: Told): string {
   if (t.e === 'beat') return beatTold(t);
   if (t.e === 'newman') return newmanTold(t);
+  if (t.e === 'duty') return dutyTold(t);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
   return toldLine(t);
+}
+
+// ---- the season's beats (FRAME-decisions-and-prose 5, rules 5) ------------------------------
+
+/** The orders: one line, where the legion is going and why, by place (DESIGN 4). */
+export const ORDERS: Record<string, string> = {
+  britannia: 'The legion pushes west from the Thames, fort by fort, against the tribes that have not yet come in.',
+  garrison: 'The legion holds the frontier forts on the Welsh march. Patrols, convoys, and the tribes in the hills watching.',
+  revolt: 'The province is burning behind the army. The governor marches to meet the rebels with what he can gather.',
+  quiet: 'Peace of a kind in the province. The legion builds roads, guards the tribute, and keeps its edge on patrol.',
+  civilwar: 'Rome has more than one emperor, and the legions march against each other.',
+};
+
+/** The duties (data.ts DUTIES): what happens, and each answer. */
+export const DUTY_WORDS: Record<string, { text: string; answers: Record<string, Lines> }> = {
+  ford: { text: 'The column must cross a river in spate, and the far bank is wooded.', answers: {
+    rope: { label: 'Swim the first rope across yourself.', clean: 'You make the far bank and the rope goes taut. The column crosses dry and ready.', price: 'You get the rope over, half drowned.', wrong: 'The current takes the rope, and a mate goes under before they haul him out.' },
+    bridge: { label: 'Lash a raft-bridge from the timber on the bank.', clean: 'The bridge holds, and the prefect asks who built it.', price: 'It holds, just, and the column crosses.', wrong: 'It takes all day, and they are waiting in the trees when you cross.' },
+    upstream: { label: 'Find a ford upstream, away from the trees.', clean: 'A shallow place a mile up. Whoever waited in the trees waited for nothing.', price: 'You find a ford, after a long search.', wrong: 'The ford you find is the one they were watching.' },
+  } },
+  forage: { text: 'The section is sent out to forage. The farms nearby have hidden their grain.', answers: {
+    barter: { label: 'Talk to the farmers in their own tongue, and buy.', clean: 'They sell, and one of them tells you where the war band is lying up.', price: 'They sell, sullen.', wrong: 'Your words give you away as a soldier who can be followed home.' },
+    take: { label: 'Take it, with the section behind you.', clean: 'You take the grain and a little more besides. The lads eat well.', price: 'You take what you can carry.', wrong: 'The farmers run to the hills, and come back with friends.' },
+    range: { label: 'Range wide, and find their hidden stores.', clean: 'A pit of grain under a byre, and the tracks of men who use it.', price: 'You find a little.', wrong: 'You turn an ankle in a bog and limp home with nothing.' },
+  } },
+  watch: { text: 'Night watch on the rampart. Something is moving in the dark.', answers: {
+    still: { label: 'Stand your post, still and silent.', clean: 'You see them before they see you. The alarm is yours.', price: 'Whatever it was, it goes away.', wrong: 'They are over the ditch before you know it.' },
+    rounds: { label: 'Walk the line and keep the others awake.', clean: 'Every man on the wall is awake when it matters.', price: 'The night passes.', wrong: 'You find two of the lads asleep and have to report it.' },
+    listen: { label: 'Go out past the ditch and listen.', clean: 'You hear them gathering, and are back with the word before they move.', price: 'You hear nothing, and come back cold.', wrong: 'They hear you first.' },
+  } },
+  fort: { text: 'The legion stops to build a marching camp before dark.', answers: {
+    ditch: { label: 'Lay out the ditch yourself, the way it should be done.', clean: 'A ditch the centurion stops to look at. Nothing will cross it tonight.', price: 'A ditch, and a lesson in digging one.', wrong: 'A collapsing bank, and a spade in your leg.' },
+    drive: { label: 'Drive the men hard to finish first.', clean: 'Your stretch is done first, and the prefect sees it. The men curse you.', price: 'Done, and the men curse you.', wrong: 'Done badly, in the dark, and the enemy finds the weak place.' },
+    share: { label: 'Dig beside them, and share the work.', clean: 'You dig beside the lads all evening. They will remember it.', price: 'You dig with them until dark.', wrong: 'You dig until your back gives out.' },
+  } },
+  village: { text: 'A village to search for weapons. The people stand and watch.', answers: {
+    headman: { label: 'Speak to the headman in his own tongue.', clean: 'He gives up the spears, and the name of the man who brought them.', price: 'He gives up a few old spears.', wrong: 'He hears your accent and lies. The spears are used on you later.' },
+    search: { label: 'Search the thatch and the storage pits.', clean: 'Spears in the thatch and silver in a pit. The tribune is pleased.', price: 'You find little worth the trouble.', wrong: 'A mate is knifed in a dark hut.' },
+    example: { label: 'Make an example of them.', clean: 'They will not hide spears again. Some of the lads do not like what was done.', price: 'It is done. The lads do not like it.', wrong: 'The village empties into the woods, and the woods fill with men.' },
+  } },
+  prisoner: { text: 'A prisoner to bring in to the tribune, a day\'s march back.', answers: {
+    question: { label: 'Question him on the road, in his tongue.', clean: 'He talks. The tribune hears it from you first.', price: 'He says nothing you can use.', wrong: 'He shouts in his own tongue, and someone hears.' },
+    tend: { label: 'See to his wounds, so he lives to talk.', clean: 'He lives, and talks to the tribune. The lads see you are no butcher.', price: 'He lives, and says little.', wrong: 'He dies on the road anyway.' },
+    hurry: { label: 'Hurry him along and be back before dark.', clean: 'You are back before dark, and on the wall when the attack comes.', price: 'You are back, footsore, after dark.', wrong: 'You drive yourself as hard as him, and pay for it.' },
+  } },
+  march: { text: 'A long march in the rain, with the baggage strung out behind.', answers: {
+    pace: { label: 'Keep the pace, whatever it costs.', clean: 'The section is the first into camp. The legate sees it.', price: 'You keep up, and no more than that.', wrong: 'Something tears in your leg on the last mile.' },
+    feet: { label: 'See to the men\'s feet at every halt.', clean: 'Not a man limping by evening. They know who to thank.', price: 'You do what you can.', wrong: 'One of the lads goes lame anyway.' },
+    screen: { label: 'Walk the flank, out where the trees are.', clean: 'You see the ambush before it is sprung.', price: 'Nothing in the trees.', wrong: 'They were in the trees.' },
+  } },
+  despatch: { text: 'A despatch must reach the next fort before the week is out.', answers: {
+    ride: { label: 'Ride it there yourself.', clean: 'It is there in two days. The commander notes your name.', price: 'It is there in time, and you with it.', wrong: 'You come off the horse on a bad road.' },
+    road: { label: 'Take the back ways, where no one waits.', clean: 'There and back unseen, and you saw where they gather.', price: 'There and back, slowly, with nothing seen.', wrong: 'The back ways are theirs too.' },
+    copy: { label: 'Copy it fair and add what you know of the road.', clean: 'The commander reads your note twice.', price: 'The despatch goes, and nobody remarks on it.', wrong: 'A mistake in your copy, and you are blamed for it.' },
+  } },
+  fever: { text: 'Fever in the barracks. Three of the section are down with it.', answers: {
+    nurse: { label: 'Nurse them yourself.', clean: 'All three are on their feet in a week.', price: 'They mend, slowly, and the section is short-handed for a month.', wrong: 'One of them comes out of it weaker.' },
+    surgeon: { label: 'Write to the surgeon and get them seen.', clean: 'The surgeon comes, and the tribune hears you asked.', price: 'The surgeon comes, late.', wrong: 'The surgeon never comes.' },
+    move: { label: 'Move the tents off the low ground.', clean: 'Off the marsh, the fever lifts.', price: 'It helps a little. The fever runs its course.', wrong: 'It spreads anyway.' },
+  } },
+  stores: { text: 'The quartermaster\'s stores are short, and someone will pay for it.', answers: {
+    ledger: { label: 'Go through the ledger and find the fault.', clean: 'A clerk\'s fraud, found by you. There is a reward.', price: 'You find nothing.', wrong: 'Your name is on the wrong page of the ledger.' },
+    clerk: { label: 'Make a friend of the clerk.', clean: 'The clerk sees the section right, and a little over.', price: 'The clerk is a little kinder.', wrong: 'The clerk tells the quartermaster you tried it on.' },
+    night: { label: 'Take what the section needs, at night.', clean: 'The section eats well, and no one knows.', price: 'You get away with a little.', wrong: 'You are caught, and beaten for it.' },
+  } },
+  tribute: { text: 'The section guards the tribute on its way in from the tribes.', answers: {
+    count: { label: 'Count it in yourself, coin by coin.', clean: 'Every coin is there. The procurator\'s man is pleased.', price: 'It is counted, and the procurator\'s man says nothing.', wrong: 'It is short, and you counted it.' },
+    talk: { label: 'Talk to the chiefs as they bring it in.', clean: 'They pay, and grumble to you instead of to their spears.', price: 'They pay, and look at you as if they will remember your face.', wrong: 'One of them takes your words for an insult.' },
+    escort: { label: 'Keep the escort tight and watchful.', clean: 'Nobody gets near the carts.', price: 'Nothing happens, and nothing is said of it.', wrong: 'Someone gets near the carts.' },
+  } },
+  pickets: { text: 'Their pickets are within shouting distance. Last year they were your own side.', answers: {
+    hail: { label: 'Hail them, as old comrades.', clean: 'They shout back, and there is no fight today.', price: 'They do not answer.', wrong: 'They answer with javelins.' },
+    slip: { label: 'Slip past them in the dark.', clean: 'You are behind them before they know it.', price: 'You get past them, and learn nothing.', wrong: 'They see you, and the alarm goes up.' },
+    drive: { label: 'Drive them in.', clean: 'They run, and the army sees who drove them.', price: 'They fall back a little way, and wait.', wrong: 'They do not fall back.' },
+  } },
+};
+
+/** The nights in camp (data.ts NIGHTS); `{man}` is the man it is about. */
+export const NIGHT_WORDS: Record<string, { text: string; answers: Record<string, Lines> }> = {
+  dice: { text: '{man} has lost at dice to another of the section, and they are at each other\'s throats.', answers: {
+    settle: { label: 'Settle it, as the man in charge.', clean: 'You settle it fairly, and both of them accept it.', price: 'They accept it, grudging.', wrong: '{man} thinks you took the other man\'s side.' },
+    laugh: { label: 'Laugh it off and get the section laughing.', clean: 'The section laughs, and the quarrel goes out of it.', price: 'It goes quiet, for tonight.', wrong: '{man} thinks you are laughing at him.' },
+    pay: { label: 'Pay his debt yourself.', clean: '{man} will not forget it.', price: '{man} will not forget it.', wrong: '{man} will not forget it.' },
+  } },
+  letter: { text: '{man} cannot write, and wants a letter sent home to his mother.', answers: {
+    write: { label: 'Write it for him.', clean: 'You write it as he says it, and read it back. He is quiet a long time.', price: 'You write it, more or less.', wrong: 'You get it wrong, and he can tell.' },
+    listen: { label: 'Tell him to say it to you, and send word with a trader.', clean: 'He says it all. It does him good.', price: 'He says a little, and that is something.', wrong: 'He says nothing.' },
+  } },
+  fear: { text: '{man} is afraid of the coming season. He has not said so, but you can see it.', answers: {
+    drill: { label: 'Drill with him until he stops shaking.', clean: 'An hour with the practice swords, and he is steadier, and better.', price: 'He is a little steadier.', wrong: 'He thinks you are mocking him.' },
+    talk: { label: 'Talk to him, quietly, away from the others.', clean: 'He tells you. It helps, saying it.', price: 'He says a little, and that is something.', wrong: 'He will not talk.' },
+    leave: { label: 'Leave him be. Every man is afraid.', clean: 'You leave him be.', price: 'You leave him be.', wrong: 'You leave him be.' },
+  } },
+  fire: { text: 'The section sits late round the fire, talking of home.', answers: {
+    story: { label: 'Tell them a story.', clean: 'They are still repeating it the next morning, and the next cohort hears it too.', price: 'They laugh, and the night goes on.', wrong: 'It falls flat, and someone else tells a better one.' },
+    listen: { label: 'Listen to theirs.', clean: 'You learn more about them in an evening than in a year.', price: 'You listen, half asleep.', wrong: 'You fall asleep.' },
+    sleep: { label: 'Go to sleep. Tomorrow is long.', clean: 'You turn in early and sleep like the dead.', price: 'You turn in early and sleep like the dead.', wrong: 'You turn in early and sleep like the dead.' },
+  } },
+  sick: { text: '{man} is sick with a fever, and the surgeon has others to see.', answers: {
+    nurse: { label: 'Sit up with him and nurse him.', clean: 'He comes through it, and he knows who sat with him.', price: 'He comes through, weaker.', wrong: 'He lives, but the fever takes something from him.' },
+    surgeon: { label: 'Go and make the surgeon come.', clean: 'The surgeon comes. He lives.', price: 'The surgeon comes late.', wrong: 'The surgeon does not come in time to help much.' },
+  } },
+  theft: { text: 'Money is missing from the section\'s common chest, and they say {man} took it.', answers: {
+    judge: { label: 'Hear it out, and judge it yourself.', clean: 'The truth comes out, and the section trusts your word.', price: '{man} is cleared, but thinks you doubted him.', wrong: 'You get it wrong, and everyone knows it.' },
+    alibi: { label: 'Say he was with you that night.', clean: '{man} knows what you did for him. The centurion suspects.', price: '{man} knows what you did for him. The centurion suspects.', wrong: '{man} knows what you did for him. The centurion suspects.' },
+    report: { label: 'Report it to the centurion.', clean: 'The centurion approves. {man} does not.', price: '{man} does not forgive it.', wrong: '{man} does not forgive it, and nor do the others.' },
+  } },
+};
+
+const seasonWords = (q: 'duty' | 'camp', id: string) => (q === 'duty' ? DUTY_WORDS[id] : NIGHT_WORDS[id]);
+const seasonList = (q: 'duty' | 'camp', id: string) => (q === 'duty' ? DUTIES.find((d) => d.id === id)! : NIGHTS.find((d) => d.id === id)!).answers;
+
+/** What a season beat does, in words: the fight-side words, and the season's own. */
+export function seasonFxWords(fx: FightFx): string[] {
+  const w = fxWords(fx).filter((x) => x !== 'spoils');
+  if (fx.money && fx.money > 0) w.push('some silver');
+  if (fx.next) w.push(fx.next > 0 ? 'the next fight begun a step up' : 'the next fight begun a step down');
+  if (fx.avoid) w.push('a fight spared the section');
+  if (fx.ambush) w.push('an ambush');
+  if (fx.learn) w.push(`something learned of ${Object.keys(fx.learn).map((k) => KEY_NAMES[k as Key]).join(' and ')}`);
+  if (fx.man) w.push(fx.man > 0 ? 'his trust in you grows' : 'his trust in you falls');
+  if (fx.manSkill) w.push(fx.manSkill > 0 ? 'he is a better soldier for it' : 'he is the weaker for it');
+  return w;
+}
+/** A season beat's button: what it leans on, how strong he is in it, and what it risks. */
+export function seasonLine(s: Run, a: Approach, words: Lines, danger: number, man = '') {
+  const p = beatChance(s, a, 'line', bestStyle(s, 'line'), danger);
+  const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(a.reads, 'line', bestStyle(s, 'line'))}: ${oddsWord(p)}.`;
+  const good = seasonFxWords(a.clean), bad = seasonFxWords(a.wrong);
+  const cost = a.cost ? ` It costs ${a.cost} sesterces.` : '';
+  const risk = a.reads === 'none' ? (good.length ? ` ${sentence(good)}` : '') : ` If it goes well: ${good.length ? good.join(', ') : 'nothing more'}. If not: ${bad.length ? bad.join(', ') : 'nothing lost'}.`;
+  return `${words.label.replace(/\{man\}/g, man)}${lean}${risk}${cost}`;
+}
+
+/** The text variables of the season's beat screens. */
+export function seasonVar(s: Run, q: Query | null, name: string): string | undefined {
+  if (name === 'orders_line') return q?.q === 'duty' ? ORDERS[q.place] ?? '' : '';
+  if (name === 'season_line') {
+    if (q?.q === 'duty') return DUTY_WORDS[q.id]!.text;
+    if (q?.q === 'camp') return NIGHT_WORDS[q.id]!.text.replace(/\{man\}/g, s.lads[q.lad]?.name ?? 'a man of the section');
+    return '';
+  }
+  if (name === 'season_shut') {
+    if (q?.q !== 'duty' && q?.q !== 'camp') return '';
+    const list = seasonList(q.q, q.id), words = seasonWords(q.q, q.id)!;
+    return list.filter((a) => shutWhy(s, a)).map((a) => `Shut to you: "${words.answers[a.id]!.label}" (${shutWhy(s, a)}).`).join(' ');
+  }
+  if (/^sea_\d$/.test(name)) {
+    if (q?.q !== 'duty' && q?.q !== 'camp') return '';
+    const id = q.options[Number(name.slice(4)) - 1];
+    if (!id) return '';
+    const a = seasonList(q.q, q.id).find((x) => x.id === id)!;
+    return seasonLine(s, a, seasonWords(q.q, q.id)!.answers[id]!, q.q === 'duty' ? q.danger : 1, q.q === 'camp' ? s.lads[q.lad]?.name : '');
+  }
+  return undefined;
+}
+export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1', 'sea_2', 'sea_3'];
+
+/** A duty or a night, told as it fell. */
+export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
+  const w = seasonWords(t.q, t.id), a = seasonList(t.q, t.id).find((x) => x.id === t.a);
+  if (!w || !a) return '';
+  const what = seasonFxWords(a[t.grade]).filter((x) => x !== 'some silver');
+  const man = t.man ?? 'he';
+  return `${w.answers[t.a]![t.grade].replace(/\{man\}/g, man)}${what.length ? ` ${sentence(what).replace(/\bhis trust\b/i, `${man}'s trust`)}` : ''}`;
 }

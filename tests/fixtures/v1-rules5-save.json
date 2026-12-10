@@ -1,0 +1,1604 @@
+{
+ "format": "martial-victorious-save",
+ "saveVersion": 1,
+ "contentHash": "1700536c1b6e",
+ "state": {
+  "version": 1,
+  "contentHash": "1700536c1b6e",
+  "seed": 6,
+  "rng": [
+   578129819,
+   2720394478,
+   2284572534,
+   3701374823
+  ],
+  "characters": {
+   "hero": {
+    "name": "Fixture",
+    "sex": "male",
+    "born": -68,
+    "alive": true,
+    "attributes": {},
+    "skills": {},
+    "health": 8,
+    "traits": [],
+    "injuries": [],
+    "items": [],
+    "station": "miles"
+   }
+  },
+  "hero": "hero",
+  "start": "camp",
+  "career": {
+   "seed": 6,
+   "opts": {
+    "background": "camp"
+   },
+   "answers": [
+    "not",
+    "train:celtic",
+    "tend:3",
+    "go",
+    "range",
+    "drill",
+    "wall",
+    "shout",
+    "guard",
+    "press",
+    "back",
+    "press",
+    "spear",
+    "rush",
+    "guard",
+    "press",
+    "spear",
+    "shields",
+    "guard",
+    "keep",
+    "guard",
+    "half",
+    "guard",
+    "take",
+    "train:germanic",
+    "tend:5",
+    "stay",
+    "rounds",
+    "spear",
+    "shields",
+    "guard",
+    "knife",
+    "ground",
+    "press",
+    "cover",
+    "press",
+    "drill",
+    "feint",
+    "ditch",
+    "knife",
+    "wall",
+    "press",
+    "guard",
+    "back",
+    "guard",
+    "keep",
+    "guard",
+    "tend:6",
+    "train:swimming",
+    "go",
+    "example",
+    "knife",
+    "shoulder",
+    "press",
+    "half",
+    "press",
+    "train:germanic",
+    "tend:4",
+    "stay",
+    "pace",
+    "spear",
+    "shoulder",
+    "guard",
+    "close",
+    "guard",
+    "press",
+    "guard",
+    "press",
+    "spear",
+    "wing",
+    "guard",
+    "press",
+    "hold",
+    "press",
+    "pursue",
+    "bridge",
+    "spear",
+    "shields",
+    "guard",
+    "shout",
+    "guard",
+    "shoot",
+    "guard",
+    "write",
+    "train:spear",
+    "train:letters",
+    "B",
+    "knife",
+    "straight",
+    "press",
+    "guard",
+    "press",
+    "train:spear",
+    "train:letters",
+    "sling",
+    "first",
+    "guard",
+    "keep",
+    "guard",
+    "shout",
+    "guard",
+    "force",
+    "tend:2",
+    "train:drill",
+    "B",
+    "drill",
+    "straight",
+    "press",
+    "keep",
+    "shout",
+    "press",
+    "guard",
+    "feint",
+    "tend:4",
+    "train:greek",
+    "knife",
+    "ground",
+    "press",
+    "guard",
+    "force",
+    "not",
+    "train:celtic",
+    "tend:5",
+    "A",
+    "spear",
+    "measure",
+    "guard",
+    "press",
+    "ignore",
+    "press",
+    "sling",
+    "shields",
+    "guard",
+    "call",
+    "guard",
+    "press",
+    "guard",
+    "take",
+    "tend:5",
+    "train:knife",
+    "stay",
+    "drill",
+    "shoulder",
+    "feint",
+    "drag",
+    "press",
+    "press",
+    "guard",
+    "strip",
+    "force",
+    "sling",
+    "straight",
+    "guard",
+    "press",
+    "rest",
+    "tend:6"
+   ],
+   "reseeds": [],
+   "rules": 5
+  },
+  "chapter": "career",
+  "scene": "q_duty",
+  "returnStack": [],
+  "time": 45,
+  "rep": {},
+  "res": {
+   "coin": 0
+  },
+  "favors": {},
+  "flags": {},
+  "counters": {},
+  "npcs": {},
+  "aliases": {},
+  "queue": [],
+  "seen": {
+   "s_camp": 3,
+   "q_household": 39,
+   "q_winter": 43,
+   "q_extras": 41,
+   "q_duty": 45,
+   "q_style": 41,
+   "q_open": 41,
+   "q_cover": 25,
+   "q_move": 41,
+   "q_event": 41,
+   "q_turn": 29,
+   "q_end": 41,
+   "q_camp": 17,
+   "q_posting": 37,
+   "q_way": 41
+  },
+  "journal": [
+   {
+    "at": 3,
+    "scene": "s_camp",
+    "sceneTitle": "The oath",
+    "choice": "Swear the oath.",
+    "changes": []
+   },
+   {
+    "at": 3,
+    "scene": "q_household",
+    "sceneTitle": "Winter quarters",
+    "choice": "Not this winter.",
+    "changes": []
+   },
+   {
+    "at": 3,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train Celtic (now untried).",
+    "changes": []
+   },
+   {
+    "at": 3,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Modestus, who trusts you.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Take the job.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_duty",
+    "sceneTitle": "Duty",
+    "choice": "Range wide, and find their hidden stores. Leans on your fieldcraft: a long shot. If it goes well: the next fight begun a step up, something learned of fieldcraft. If not: a wound that will last the season.",
+    "changes": [
+     "You turn an ankle in a bog and limp home with nothing. A wound that will last the season."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Put your back to a wall. Leans on your fieldcraft: a long shot. If it goes well: your guard stronger for the rest of the fight, the fight will be shorter. If not: a step lost.",
+    "changes": [
+     "The wall keeps your back safe, and it will be short. The fight will be shorter."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_cover",
+    "sceneTitle": "A mate in trouble",
+    "choice": "Shout a warning: a long shot. It costs you nothing; if he does not hear, the blow lands on him.",
+    "changes": [
+     "You shouted too late: the blow landed on Maximus. He is hurt."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: your guard beat his press: you gained a step. Footing +1, blood 3, breath 3."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: your press beat his feint: you gained a step. Footing +2, blood 3, breath 2."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Drop back a rank and let the man behind take your place. Leans on the section: a stretch for you. If it goes well: a step lost, breath back. If not: two steps lost.",
+    "changes": [
+     "Your shield splits down the middle. Dropping back, you give two steps. Two steps lost."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 3: your press met his press, and he was the stronger: you lost a step and took a wound. Footing −1, blood 2, breath 1.",
+     "Close work, lost: you ended it giving ground. No credit to the section's name, and less learned from it.",
+     "A cut that will not close before winter: two blood fewer in every fight for the rest of the season."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with spear and pilum (a poor fit).",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Rush them before they are ready. Leans on your spear and pilum: a stretch for you. If it goes well: a step gained, breath spent. If not: a wound, breath spent.",
+    "changes": [
+     "You are among them, but a stone finds you on the way. A step gained, a wound."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: your guard beat his press: you gained a step. Footing +2, blood 1, breath 3."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: your press beat his feint: you gained a step. Footing +3, blood 1, breath 2.",
+     "A skirmish, won: he broke. The section's name grows, half again for a rout."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with spear and pilum (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Lock shields and take their charge. Leans on your legion drill: you could do this. If it goes well: the better of the next exchange. If not: a step lost.",
+    "changes": [
+     "The wall gives where you stand; you are a step back before you begin. A step lost."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: his feint beat your guard: you lost a step and took a wound. Footing −2, blood 1, breath 3."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on as you are: spear and pilum, a bad fit.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 2: your guard beat his press: you gained a step. Footing −1, blood 1, breath 3."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on with what is left of it. Leans on your legion drill: you could do this. If it goes well: your guard weaker for the rest of the fight. If not: a wound, your guard weaker for the rest of the fight.",
+    "changes": [
+     "Your shield splits down the middle. Half a shield still turns most of his blows. Your guard weaker for the rest of the fight."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 3: his feint beat your guard: you lost a step and took two wounds. Footing −2, blood -1, breath 3.",
+     "θ Varro is dead, taken by the marsh fever in the camp. His story ends here.",
+     "The line: you went down.",
+     "+83 sesterces: your share of the plunder. Savings 383 sesterces.",
+     "+300 sesterces: a year's pay, put by. Savings 683 sesterces."
+    ]
+   },
+   {
+    "at": 7,
+    "scene": "q_household",
+    "sceneTitle": "Winter quarters",
+    "choice": "Make a home with her.",
+    "changes": [
+     "Takes a woman in Britain (unofficial; soldiers cannot marry).",
+     "−120 sesterces: the household's keep for the year. Savings 563 sesterces."
+    ]
+   },
+   {
+    "at": 7,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train Germanic (now 1.0 of 3).",
+    "changes": []
+   },
+   {
+    "at": 7,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Quartus, who trusts you.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Leave it to someone else.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_duty",
+    "sceneTitle": "Duty",
+    "choice": "Walk the line and keep the others awake. Leans on your command: a long shot. If it goes well: the lads' trust grows, the next fight begun a step up. If not: the lads' trust falls a little.",
+    "changes": [
+     "Every man on the wall is awake when it matters. The lads' trust grows, the next fight begun a step up."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with spear and pilum (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Lock shields and take their charge. Leans on your legion drill: you are strong here. If it goes well: the better of the next exchange. If not: a step lost.",
+    "changes": [
+     "Their rush breaks on the shield wall, and the first blow is yours. The better of the next exchange."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: your guard beat his press: you drove him back two steps. Footing +3, blood 4, breath 3.",
+     "The line, won: he broke. The section's name grows, half again for a rout."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with knife and fists (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Go to ground and wait. Leans on your fieldcraft: a long shot. If it goes well: a better read of his next move. If not: a step lost.",
+    "changes": [
+     "You wait, cold and cramped, and it costs you. Breath spent."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 1: your press met his press, and he was the stronger: you lost a step and took a wound. Footing −1, blood 3, breath 1½."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Shield up and wait it out. Leans on your legion drill: you are strong here. If it goes well: breath back. If not: a step lost.",
+    "changes": [
+     "Stones come from a slinger in the rocks. You get your breath back under the shield. Breath back."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: his guard beat your press: you lost a step and took two wounds. Footing −2, blood 1, breath 1½."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight it with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Feint: draw his guard and go round it. Beats a guard, loses to a press. Costs half a breath.",
+    "changes": [
+     "Exchange 3: your feint met his feint, and you were the stronger: you gained a step. Footing −1, blood 1, breath 1.",
+     "A skirmish, lost: you ended it giving ground. No credit to the section's name, and less learned from it.",
+     "Word goes round that you gave ground: the section's name suffers."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_duty",
+    "sceneTitle": "Duty",
+    "choice": "Lay out the ditch yourself, the way it should be done. Leans on your engineering: a long shot. If it goes well: the section's name grows, the next fight begun a step up. If not: a wound that will last the season.",
+    "changes": [
+     "A collapsing bank, and a spade in your leg. A wound that will last the season."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with knife and fists (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Put your back to a wall. Leans on your fieldcraft: a long shot. If it goes well: your guard stronger for the rest of the fight, the fight will be shorter. If not: a step lost.",
+    "changes": [
+     "You back into a corner and give him the ground. A step lost."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 1: your press met his press, and he was the stronger: you lost a step and took a wound. Footing −2, blood 2, breath 2."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 2: your guard beat his press: you gained a step. Footing −1, blood 2, breath 2½."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Drop back a rank and let the man behind take your place. Leans on the section: a stretch for you. If it goes well: a step lost, breath back. If not: two steps lost.",
+    "changes": [
+     "Your shield splits down the middle. Dropping back, you give two steps. Two steps lost."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 3: your guard met his guard, and he was the stronger: you lost a step and took a wound. Footing −4, blood 1, breath 3."
+    ]
+   },
+   {
+    "at": 9,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on as you are: knife and fists, a bad fit.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 4: your guard met his guard, and he was the stronger: you lost a step and took a wound. Footing −5, blood 0, breath 3.",
+     "Close work: you went down.",
+     "+7 sesterces: your share of the plunder. Savings 570 sesterces.",
+     "+300 sesterces: a year's pay, put by. Savings 870 sesterces.",
+     "−120 sesterces: the household's keep for the year. Savings 750 sesterces."
+    ]
+   },
+   {
+    "at": 11,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Senecio, who trusts you.",
+    "changes": []
+   },
+   {
+    "at": 11,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train swimming (now 1.0 of 5).",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Take the job.",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_duty",
+    "sceneTitle": "Duty",
+    "choice": "Make an example of them. Leans on your command: a long shot. If it goes well: the section's name grows, the lads' trust falls a little, the next fight begun a step up. If not: the lads' trust falls a little, an ambush.",
+    "changes": [
+     "They will not hide spears again. Some of the lads do not like what was done. The section's name grows, the lads' trust falls a little, the next fight begun a step up."
+    ]
+   },
+   {
+    "at": 13,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with knife and fists (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 13,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Keep the man beside you close. Leans on the section: a stretch for you. If it goes well: the better of the next exchange, the men beside you safer this fight. If not: a step lost.",
+    "changes": [
+     "You and the man at your shoulder move as one; neither of you will be caught alone. The better of the next exchange, the men beside you safer this fight."
+    ]
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 1: his guard beat your press: you lost a step and took two wounds. Footing 0, blood 2, breath 2."
+    ]
+   },
+   {
+    "at": 13,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on with what is left of it. Leans on your legion drill: you are strong here. If it goes well: your guard weaker for the rest of the fight. If not: a wound, your guard weaker for the rest of the fight.",
+    "changes": [
+     "Your shield splits down the middle. Half a shield still turns most of his blows. Your guard weaker for the rest of the fight."
+    ]
+   },
+   {
+    "at": 13,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: his guard beat your press: you lost a step and took two wounds. Footing −1, blood 0, breath 1.",
+     "The line: you went down.",
+     "A lasting wound (1).",
+     "+266 sesterces: your share of the plunder. Savings 1,016 sesterces.",
+     "+300 sesterces: a year's pay, put by. Savings 1,316 sesterces.",
+     "−180 sesterces: the household's keep for the year. Savings 1,136 sesterces."
+    ]
+   },
+   {
+    "at": 15,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train Germanic (now 1.6 of 3).",
+    "changes": []
+   },
+   {
+    "at": 15,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Maximus, who trusts you.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Leave it to someone else.",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_duty",
+    "sceneTitle": "Duty",
+    "choice": "Keep the pace, whatever it costs. Leans on your legion drill: you are strong here. If it goes well: the section's name grows. If not: a wound that will last the season.",
+    "changes": [
+     "You keep up, and no more than that."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with spear and pilum (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Keep the man beside you close. Leans on the section: a stretch for you. If it goes well: the better of the next exchange, the men beside you safer this fight. If not: a step lost.",
+    "changes": [
+     "You look to your file and the enemy is on you first. A step lost."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: his feint beat your guard: you lost a step and took a wound. Footing −2, blood 3, breath 3."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Close up and hold the line. Leans on your legion drill: you are strong here. If it goes well: your guard stronger for the rest of the fight. If not: a step lost.",
+    "changes": [
+     "A gap opens in their line, right in front of you. You lock shields and hold; your guard is the stronger for it. Your guard stronger for the rest of the fight."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 2: his feint beat your guard: you lost a step and took a wound. Footing −3, blood 2, breath 3."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 3: your press met his press, and he was the stronger: you lost a step and took a wound. Footing −4, blood 1, breath 2."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 4: your guard beat his press: you gained a step. Footing −3, blood 1, breath 2½."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 5: your press beat his feint: you gained a step. Footing −2, blood 1, breath 1½.",
+     "The line, lost: you ended it giving ground. No credit to the section's name, and less learned from it.",
+     "Word goes round that you gave ground: the section's name suffers."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with spear and pilum (a poor fit).",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Hold the wing together. Leans on your command: a long shot. If it goes well: the enemy shaken, the men beside you safer this fight. If not: the enemy fired up.",
+    "changes": [
+     "You keep them together. No more."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: your guard met his guard, and you were the stronger: you gained a step. Footing +1, blood 4, breath 3."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: your press beat his feint: you gained a step. Footing +2, blood 4, breath 2."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Hold on and keep it going. Leans on your the spatha from horseback: a long shot. If it goes well: nothing lost. If not: two wounds.",
+    "changes": [
+     "Your horse is hit and going down. The horse stays up, but you take a blow. A wound."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 3: your press beat his feint: you gained a step. Footing +3, blood 3, breath 1.",
+     "A mounted fight, won: he broke. The section's name grows, half again for a rout."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_end",
+    "sceneTitle": "They break",
+    "choice": "Go after them. Leans on your fieldcraft: a long shot. If it goes well: the section's name grows, spoils. If not: a wound that will last the season.",
+    "changes": [
+     "You run them a long way, and the army sees it. The section's name grows."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_duty",
+    "sceneTitle": "Duty",
+    "choice": "Lash a raft-bridge from the timber on the bank. Leans on your engineering: a long shot. If it goes well: the section's name grows, something learned of engineering. If not: an ambush.",
+    "changes": [
+     "The bridge holds, and the prefect asks who built it. The section's name grows, something learned of engineering."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with spear and pilum (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 17,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Lock shields and take their charge. Leans on your legion drill: you are strong here. If it goes well: the better of the next exchange. If not: a step lost.",
+    "changes": [
+     "Their rush breaks on the shield wall, and the first blow is yours. The better of the next exchange."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: your guard beat his press: you drove him back two steps. Footing +2, blood 4, breath 3.",
+     "He goes down, and another takes his place: a steady man. Read him afresh."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_cover",
+    "sceneTitle": "A mate in trouble",
+    "choice": "Shout a warning: a stretch for you. It costs you nothing; if he does not hear, the blow lands on him.",
+    "changes": [
+     "You shouted, and Senecio turned the blow himself."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 2: your guard met his guard, and he was the stronger: you lost a step and took a wound. Footing +1, blood 3, breath 3."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Shoot back. Leans on your sling and bow: a long shot. If it goes well: the enemy shaken. If not: nothing lost.",
+    "changes": [
+     "Stones come from a slinger in the rocks. Your stone finds him, and the others shrink back. The enemy shaken."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 3: your guard met his guard, and you were the stronger: you gained a step. Footing +2, blood 3, breath 3.",
+     "The line, won: you ended it ahead on footing. The section's name grows."
+    ]
+   },
+   {
+    "at": 17,
+    "scene": "q_camp",
+    "sceneTitle": "A night in camp",
+    "choice": "Write it for him. Leans on your letters: a long shot. If it goes well: something learned of letters, his trust in you grows. If not: his trust in you grows.",
+    "changes": [
+     "You get it wrong, and he can tell. Celer's trust in you grows.",
+     "θ Aper is dead, drowned at a ford when the bank gave way under him.",
+     "θ Quartus is dead, killed by a slingstone from the trees on the march.",
+     "+63 sesterces: your share of the plunder. Savings 1,199 sesterces.",
+     "+300 sesterces: a year's pay, put by. Savings 1,499 sesterces.",
+     "−180 sesterces: the household's keep for the year. Savings 1,319 sesterces."
+    ]
+   },
+   {
+    "at": 19,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train spear and pilum (now 0.8 of 5).",
+    "changes": []
+   },
+   {
+    "at": 19,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train letters (now untried).",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_posting",
+    "sceneTitle": "The posting",
+    "choice": "Go to Rome, in the palace.",
+    "changes": [
+     "Chapter 2: posted to Rome, in the palace."
+    ]
+   },
+   {
+    "at": 21,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with knife and fists (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 21,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Go straight in. Leans on your knife and fists: a long shot. If it goes well: a step gained, breath spent. If not: a wound, breath spent.",
+    "changes": [
+     "You run onto his point. A wound, breath spent."
+    ]
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 1: your press met his press, and he was the stronger: you lost a step and took a wound. Footing −1, blood 2, breath 1."
+    ]
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 2: your guard beat his press: you gained a step. Footing 0, blood 2, breath 1½."
+    ]
+   },
+   {
+    "at": 21,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 3: his guard beat your press: you lost a step and took two wounds. Footing −1, blood 0, breath ½.",
+     "Single combat: you went down.",
+     "+300 sesterces: a year's pay, put by. Savings 1,619 sesterces.",
+     "−180 sesterces: the household's keep for the year. Savings 1,439 sesterces."
+    ]
+   },
+   {
+    "at": 23,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train spear and pilum (now 1.3 of 5).",
+    "changes": []
+   },
+   {
+    "at": 23,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train letters (now 0.5 of 5).",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with sling and bow (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Strike first, with the knife. Leans on your knife and fists: a long shot. If it goes well: a step gained, breath spent. If not: a wound.",
+    "changes": [
+     "You have him before he knows you have moved. A step gained, breath spent."
+    ]
+   },
+   {
+    "at": 25,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: your guard met his guard, and he was the stronger: you lost a step and took a wound. Footing 0, blood 3, breath 3."
+    ]
+   },
+   {
+    "at": 25,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on as you are: sling and bow, a bad fit.",
+    "changes": []
+   },
+   {
+    "at": 25,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 2: your guard met his guard, and he was the stronger: you lost a step and took a wound. Footing −1, blood 2, breath 3."
+    ]
+   },
+   {
+    "at": 25,
+    "scene": "q_cover",
+    "sceneTitle": "A mate in trouble",
+    "choice": "Shout a warning: a stretch for you. It costs you nothing; if he does not hear, the blow lands on him.",
+    "changes": [
+     "You shouted too late: the blow landed on Maximus. He is hurt."
+    ]
+   },
+   {
+    "at": 25,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 3: his feint beat your guard: you lost a step and took two wounds. Footing −2, blood 0, breath 3.",
+     "Close work: you went down.",
+     "A lasting wound (2)."
+    ]
+   },
+   {
+    "at": 25,
+    "scene": "q_way",
+    "sceneTitle": "The real work",
+    "choice": "Do it by force.",
+    "changes": [
+     "Rome, in the palace: by force.",
+     "Rome, in the palace: failed by force.",
+     "+1,500 sesterces: a little from a posting that failed. Savings 2,939 sesterces.",
+     "+300 sesterces: a year's pay, put by. Savings 3,239 sesterces.",
+     "−180 sesterces: the household's keep for the year. Savings 3,059 sesterces."
+    ]
+   },
+   {
+    "at": 27,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Celer, who would drag you out.",
+    "changes": []
+   },
+   {
+    "at": 27,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train legion drill (now 2.4 of 5).",
+    "changes": []
+   },
+   {
+    "at": 29,
+    "scene": "q_posting",
+    "sceneTitle": "The posting",
+    "choice": "Go to Upper Germany, after the Chatti.",
+    "changes": [
+     "Chapter 3: posted to Upper Germany, after the Chatti."
+    ]
+   },
+   {
+    "at": 29,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 29,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Go straight in. Leans on your legion drill: you are strong here. If it goes well: a step gained, breath spent. If not: a wound, breath spent.",
+    "changes": [
+     "You are on him before he is set. A step gained, breath spent."
+    ]
+   },
+   {
+    "at": 29,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 1: your press beat his feint: you gained a step. Footing +2, blood 4, breath 1."
+    ]
+   },
+   {
+    "at": 29,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on as you are: legion drill, your best here.",
+    "changes": []
+   },
+   {
+    "at": 29,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Shout for a mate. Leans on the section: a stretch for you. If it goes well: the second man dealt with, the lads' trust grows. If not: nothing lost.",
+    "changes": [
+     "A second man comes at you from the side. A mate comes and takes him off you. The second man dealt with, the lads' trust grows."
+    ]
+   },
+   {
+    "at": 29,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: his guard beat your press: you lost a step and took two wounds. Footing +1, blood 2, breath spent."
+    ]
+   },
+   {
+    "at": 29,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 3: your guard met his guard, and he was the stronger: you lost a step and a mate took the blow meant for you. Footing 0, blood 2, breath ½."
+    ]
+   },
+   {
+    "at": 29,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Feint: draw his guard and go round it. Beats a guard, loses to a press. Costs half a breath.",
+    "changes": [
+     "Exchange 4: his press beat your feint: you lost a step and took two wounds. Footing −1, blood 0, breath spent.",
+     "Single combat: you went down.",
+     "Your woman gives you up while you is away.",
+     "+300 sesterces: a year's pay, put by. Savings 3,359 sesterces.",
+     "−180 sesterces: the household's keep for the year. Savings 3,179 sesterces."
+    ]
+   },
+   {
+    "at": 31,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Maximus, who would take a blow for you.",
+    "changes": []
+   },
+   {
+    "at": 31,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train Greek (now 0.4 of 3).",
+    "changes": []
+   },
+   {
+    "at": 33,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with knife and fists (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 33,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Go to ground and wait. Leans on your fieldcraft: a long shot. If it goes well: a better read of his next move. If not: a step lost.",
+    "changes": [
+     "From cover you watch how they move. You will read the first of them. A better read of his next move."
+    ]
+   },
+   {
+    "at": 33,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 1: his guard beat your press: you lost a step and took two wounds. Footing −1, blood 2, breath 2."
+    ]
+   },
+   {
+    "at": 33,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 2: his feint beat your guard: you lost a step and took two wounds. Footing −2, blood 0, breath 2½.",
+     "A skirmish: you went down."
+    ]
+   },
+   {
+    "at": 33,
+    "scene": "q_way",
+    "sceneTitle": "The real work",
+    "choice": "Do it by force.",
+    "changes": [
+     "θ Modestus is dead, lost on a night patrol among the trees.",
+     "Upper Germany, after the Chatti: by force.",
+     "Upper Germany, after the Chatti: the real objective met by force.",
+     "+4,500 sesterces: the posting's reward and the patron's gift. Savings 7,679 sesterces.",
+     "+300 sesterces: a year's pay, put by. Savings 7,979 sesterces."
+    ]
+   },
+   {
+    "at": 35,
+    "scene": "q_household",
+    "sceneTitle": "Winter quarters",
+    "choice": "Not this winter.",
+    "changes": []
+   },
+   {
+    "at": 35,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train Celtic (now 1.3 of 3).",
+    "changes": []
+   },
+   {
+    "at": 35,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Pansa, who barely knows you.",
+    "changes": []
+   },
+   {
+    "at": 37,
+    "scene": "q_posting",
+    "sceneTitle": "The posting",
+    "choice": "Go to Armenia, the fortress of Gorneae.",
+    "changes": [
+     "Chapter 4: posted to Armenia, the fortress of Gorneae."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with spear and pilum (a poor fit).",
+    "changes": []
+   },
+   {
+    "at": 37,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Circle, and take his measure first. Leans on your experience of single combat: a long shot. If it goes well: you will read his next move. If not: a step lost.",
+    "changes": [
+     "He does not wait to be measured; he comes in while you watch. A step lost."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: your guard beat his press: you gained a step. Footing 0, blood 4, breath 3."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: your press met his press, and he was the stronger: you lost a step and took a wound. Footing −1, blood 3, breath 2."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Shut them out and watch his feet. Leans on your experience of single combat: a long shot. If it goes well: a better read of his next move. If not: nothing lost.",
+    "changes": [
+     "The watching army cheers for him. You keep your eyes on him."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 3: your press met his press, and you were the stronger: you gained a step. Footing 0, blood 3, breath 1.",
+     "Single combat, lost: you ended it giving ground. No credit to the section's name, and less learned from it.",
+     "The lads saw you give ground: every man's trust in you falls a little."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with sling and bow (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 37,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Lock shields and take their charge. Leans on your legion drill: you are strong here. If it goes well: the better of the next exchange. If not: a step lost.",
+    "changes": [
+     "Their rush breaks on the shield wall, and the first blow is yours. The better of the next exchange."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: his feint beat your guard: you lost a step and a mate took the blow meant for you. Footing −1, blood 4, breath 3."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Call the lads through with you. Leans on your command: a long shot. If it goes well: a step gained, the section's name grows, the lads' trust grows. If not: the men beside you more exposed.",
+    "changes": [
+     "A gap opens in their line, right in front of you. They come, and you gain a step. A step gained."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 2: your guard beat his press, but he was the stronger: you lost a step and Maximus took the blow meant for you. Footing −1, blood 4, breath 3."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 3: your press beat his feint, but he was the stronger: you lost a step and took two wounds. Footing −2, blood 2, breath 2."
+    ]
+   },
+   {
+    "at": 37,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 4: his feint beat your guard: you lost a step and took two wounds. Footing −3, blood 0, breath 2½.",
+     "θ Rufus is dead, struck by an arrow from the walls. His story ends here.",
+     "The line: you went down.",
+     "+300 sesterces: a year's pay, put by. Savings 8,279 sesterces."
+    ]
+   },
+   {
+    "at": 39,
+    "scene": "q_household",
+    "sceneTitle": "Winter quarters",
+    "choice": "Make a home with her.",
+    "changes": [
+     "Takes a woman in the East (unofficial; soldiers cannot marry).",
+     "−120 sesterces: the household's keep for the year. Savings 8,159 sesterces."
+    ]
+   },
+   {
+    "at": 39,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Pansa, who barely knows you.",
+    "changes": []
+   },
+   {
+    "at": 39,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Train knife and fists (now 0.2 of 5).",
+    "changes": []
+   },
+   {
+    "at": 41,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Leave it to someone else.",
+    "changes": []
+   },
+   {
+    "at": 41,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 41,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Keep the man beside you close. Leans on the section: a stretch for you. If it goes well: the better of the next exchange, the men beside you safer this fight. If not: a step lost.",
+    "changes": [
+     "You and the man at your shoulder move as one; neither of you will be caught alone. The better of the next exchange, the men beside you safer this fight."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Feint: draw his guard and go round it. Beats a guard, loses to a press. Costs half a breath.",
+    "changes": [
+     "Exchange 1: your feint met his feint, and you were the stronger: you gained a step. Footing +1, blood 4, breath 2½."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Drag him back behind the line. Leans on the section: a stretch for you. If it goes well: a step lost, the patron hears of it. If not: a step lost, a wound.",
+    "changes": [
+     "The centurion goes down beside you. You get him back alive. He will not forget it, and nor will the patron. A step lost, the patron hears of it."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: your press met his press, and you were the stronger: you gained a step. Footing +1, blood 4, breath 1½."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 3: his guard beat your press, but you were the stronger: you gained a step. Footing +2, blood 4, breath ½."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 4: your guard met his guard, and you were the stronger: you gained a step. Footing +3, blood 4, breath 1.",
+     "The line, won: he broke. The section's name grows, half again for a rout."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_end",
+    "sceneTitle": "They break",
+    "choice": "Strip the dead. Leans on your experience of the line: a stretch for you. If it goes well: spoils, the lads' trust falls a little. If not: spoils, the lads' trust falls a little.",
+    "changes": [
+     "Good iron and a purse. Some of the lads do not like it. The lads' trust falls a little.",
+     "+120 sesterces: what you took from the beaten enemy. Savings 8,279 sesterces."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_way",
+    "sceneTitle": "The real work",
+    "choice": "Do it by force.",
+    "changes": [
+     "Armenia, the fortress of Gorneae: by force."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with sling and bow (a bad fit).",
+    "changes": []
+   },
+   {
+    "at": 41,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Go straight in. Leans on your sling and bow: a long shot. If it goes well: a step gained, breath spent. If not: a wound, breath spent.",
+    "changes": [
+     "You run onto his point. A wound, breath spent."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "Exchange 1: his feint beat your guard: you lost a step and took two wounds. Footing −1, blood 1, breath 2½."
+    ]
+   },
+   {
+    "at": 41,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "Exchange 2: your press beat his feint, but he was the stronger: you lost a step and took two wounds. Footing −2, blood -1, breath 1½.",
+     "Single combat: you went down.",
+     "Armenia, the fortress of Gorneae: failed by force.",
+     "+900 sesterces: a little from a posting that failed. Savings 9,179 sesterces.",
+     "+300 sesterces: a year's pay, put by. Savings 9,479 sesterces.",
+     "−120 sesterces: the household's keep for the year. Savings 9,359 sesterces."
+    ]
+   },
+   {
+    "at": 43,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Rest.",
+    "changes": []
+   },
+   {
+    "at": 43,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Senecio, who would take a blow for you.",
+    "changes": []
+   }
+  ],
+  "checkpoint": "s_camp",
+  "lastOutcome": {
+   "changes": []
+  }
+ }
+}
