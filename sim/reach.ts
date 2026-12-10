@@ -15,7 +15,7 @@ const STEPS = [
   'way:force', 'way:craft', 'way:people',
   ...CONTACT_IDS.map((c) => `contact:${c}`), 'contact:extra', 'contact:letter', 'contact:spent', 'rescue',
   'lad:want', 'lad:owed', 'lad:paid', 'lad:link', 'lad:grudge',
-  'household:1', 'household:2', 'household:3', 'household:child', 'household:estranged', 'household:grown',
+  'woman:met', 'woman:spoke', 'woman:passed', 'woman:gone', 'household:1', 'household:2', 'household:3', 'household:follow', 'household:home', 'household:child', 'household:estranged', 'household:grown',
   'rival:appears', 'rival:courted',
   // the threads' beats (rules 7): every answer to every want and test, and a friendship ended
   ...THREADS.flatMap((b) => b.answers.map((a) => `${b.id}:${a.id}`)), 'contact:estranged',
@@ -24,7 +24,7 @@ const EVERY = 0.9, NONE = 0.01;
 /** Steps that offer a thread rather than follow a choice: that every policy meets them is the
  *  point (a man's want opens when his bond reaches 2; the rival shows himself). What a policy
  *  then does with them is the next step's row. */
-const OFFERS = new Set(['lad:want', 'rival:appears', 'household:child']);
+const OFFERS = new Set(['lad:want', 'rival:appears', 'household:child', 'woman:met']);
 
 const all: Record<string, Run[]> = {};
 for (const policy of policies) {

@@ -20,7 +20,7 @@ export const axes = {
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
-const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 
 /** a question kind, or `posting2`..`posting5` for one chapter's posting */
 type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}` | `thread:${string}`, string>>;
@@ -100,7 +100,7 @@ export function metrics(s: Run) {
     household: !!(s.household && s.household.alive), householdLost: s.stats.householdLost,
     changedHistory: s.finale.changed, throneWon: s.finale.won, part: s.finale.part, switched: s.finale.switched,
     impact: Math.round(s.finale.impact * 10) / 10,
-    missionsWon: s.stats.missionsWon, decorations: s.decorations, money: s.money, fame: Math.round(s.fame),
+    missionsWon: s.stats.missionsWon, missionsPart: s.stats.missionsPart, decorations: s.decorations, money: s.money, fame: Math.round(s.fame),
     trainedFought: s.stats.trainedFought, trainedWon: s.stats.trainedWon, turned: s.stats.turned,
     downs: s.stats.downs, covers: s.stats.covers, late: s.stats.late, strikes: s.stats.strikes, shouts: s.stats.shouts,
     quietFights: s.stats.quiet, newMen: s.stats.newMen, endings: s.stats.endings, duties: s.stats.duties, avoided: s.stats.avoided, ambushes: s.stats.ambushes, nights: s.stats.nights, fights: s.fights, planBeats: s.stats.planBeats, threadBeats: Object.values(s.stats.threadBeats).reduce((a, b) => a + b, 0), estranged: s.stats.estranged,

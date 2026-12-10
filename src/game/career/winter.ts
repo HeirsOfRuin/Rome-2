@@ -3,16 +3,13 @@
 // winter(). Where the model's policy chose (the household, each action, a bribe, buying in), the
 // player is asked; a bot answers as the policy did (policies.ts).
 
-import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, type Key } from './data';
-import { ask, lvl, off, say, purse, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, type Run, type Household } from './state';
+import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, WOMAN, SAFE_CITY, type Key } from './data';
+import { ask, lvl, off, say, purse, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, tell, postOf, regionOf, householdEnds, type Run } from './state';
 import { ladThreads } from './season';
 import { threadBeat } from './threads';
 
-/** Where he is this year, as the household reads it: Britain, the Rhine or the East. */
-export function region(s: Run): Household['where'] {
-  const m = s.where.mission ? MISSIONS[s.where.mission] : null;
-  return !m ? 'britain' : m.lang === 'germanic' ? 'rhine' : 'east';
-}
+/** Where he is this year, as the household reads it. */
+export const region = (s: Run) => regionOf(postOf(s));
 /** Every woman he has lived with, this one included. */
 export const women = (s: Run) => s.pastHouseholds.length + (s.household ? 1 : 0);
 import { NAMED_START, NAMED_DELAY } from './names';
@@ -42,22 +39,46 @@ export function winter(s: Run) {
 
   // the household
   if (!off(s, 'household')) {
-    // one woman at a time, up to three over the career (FRAME question 4)
-    if ((!s.household || !s.household.alive) && women(s) < HOUSEHOLD.women && ask(s, { q: 'household', options: ['take', 'not'] }) === 'take') {
-      if (s.household) s.pastHouseholds.push(s.household);
-      s.household = { alive: true, children: 0, where: region(s), born: [], estranged: false, slights: 0, since: s.year };
-      thread(s, `household:${women(s)}`);
-      say(s, `takes a woman in ${s.household.where} (unofficial; soldiers cannot marry)`);
+    // one woman at a time, up to three over the career (FRAME question 4). Each is met first, and
+    // can be tied to him in the two winters after, when he is where she is; then she is gone
+    // (the author, 2026-12-10). None before the winter of 45.
+    const free = !s.household || !s.household.alive, here = postOf(s);
+    if (free && !s.woman && s.womenMet < HOUSEHOLD.women && s.year >= s.nextWoman) {
+      s.womenMet++;
+      thread(s, 'woman:met');
+      if (ask(s, { q: 'woman', post: here, options: ['speak', 'pass'] }) === 'speak') {
+        s.woman = { met: s.year, where: region(s), post: here };
+        thread(s, 'woman:spoke');
+        tell(s, { e: 'woman', stage: 'met', post: here, n: women(s) + 1, year: s.year });
+        say(s, `meets a woman at ${here}`);
+      } else { s.nextWoman = s.year + WOMAN.gap; thread(s, 'woman:passed'); }
+    } else if (free && s.woman && s.year > s.woman.met) {
+      const w = s.woman, last = s.year >= w.met + WOMAN.offers;
+      if (here === w.post && ask(s, { q: 'household', post: w.post, last, options: ['take', 'not'] }) === 'take') {
+        if (s.household) s.pastHouseholds.push(s.household);
+        s.household = { alive: true, children: 0, where: w.where, post: w.post, follows: false, born: [], estranged: false, slights: 0, since: s.year };
+        s.woman = null;
+        thread(s, `household:${women(s)}`);
+        say(s, `takes a woman in ${SAFE_CITY[w.post] ?? 'the town'} (unofficial; soldiers cannot marry)`);
+      } else if (last) {
+        s.woman = null; s.nextWoman = s.year + WOMAN.gap;
+        thread(s, 'woman:gone');
+        tell(s, { e: 'woman', stage: 'gone', post: w.post, n: women(s) + 1, year: s.year });
+      }
     }
     const h = s.household;
     if (h && h.alive) {
-      if (h.children < HOUSEHOLD.maxChildren && s.rng.home.chance(HOUSEHOLD.childPerYear)) { h.born.push(s.year); h.children++; thread(s, 'household:child'); }
-      const owed = MONEY.upkeep + MONEY.perChild * h.children, short = s.money < owed;
+      // apart: she made her home where he is not. No child is born while he is away.
+      const apart = h.post !== here;
+      if (!apart && h.children < HOUSEHOLD.maxChildren && s.rng.home.chance(HOUSEHOLD.childPerYear)) { h.born.push(s.year); h.children++; thread(s, 'household:child'); }
+      const owed = Math.round((MONEY.upkeep + MONEY.perChild * h.children) * (h.follows ? WOMAN.follow.upkeep : 1)), short = s.money < owed;
       purse(s, -Math.min(owed, s.money), 'upkeep');
-      if (short) { if (s.rng.home.chance(HOUSEHOLD.lostIfBroke)) { h.alive = false; s.stats.householdLost = true; say(s, 'his household gone: no money'); } }
-      // left behind by a posting: she may give him up (estranged; the children are still his)
-      if (h.alive && region(s) !== h.where && s.rng.home.chance(HOUSEHOLD.estrangedAbroad * (1 + (h.slights ?? 0)))) {
-        h.alive = false; h.estranged = true; s.stats.householdLost = true; thread(s, 'household:estranged');
+      if (short) { if (s.rng.home.chance(HOUSEHOLD.lostIfBroke)) { h.alive = false; s.stats.householdLost = true; householdEnds(s); say(s, 'his household gone: no money'); } }
+      // left behind by a posting, she may give him up (estranged; the children are still his);
+      // beside him, only if he has slighted her
+      const leave = apart ? HOUSEHOLD.estrangedAbroad * (1 + h.slights) : HOUSEHOLD.estrangedNear * h.slights;
+      if (h.alive && leave > 0 && s.rng.home.chance(leave)) {
+        h.alive = false; h.estranged = true; s.stats.householdLost = true; householdEnds(s); thread(s, 'household:estranged');
         say(s, 'his woman gives him up while he is away');
       }
     }

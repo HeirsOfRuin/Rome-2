@@ -4,7 +4,7 @@
 
 import {
   MISSIONS, MISSION_PAIRS, OBJECTIVE, MONEY, FAME, BACKGROUNDS, STYLES, FIT, WAY, WAY_SHIFT, WAYS,
-  PLAN, BRIEF, INTO, STEPS, EDGE, CLIMAX, AFTER, SECTION,
+  PLAN, BRIEF, INTO, STEPS, EDGE, CLIMAX, AFTER, SECTION, RESULT,
   type Key, type Kind, type Style, type Way, type Approach, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, sectionStrength, addFame, logistic, disgrace, patronFavour, warm, thread, alive, runFx, type Run, type Lad, type Query } from './state';
@@ -193,17 +193,29 @@ export function resolveMission(s: Run, id: string, way: Way) {
   if (r.chance(p)) {
     s.stats.missionsWon++;
     addFame(s, m.fame * FAME.missionWin * WAY[way].fame * cl.fame);
-    patronFavour(s, 1.5 + cl.favour);
-    if (m.patron === 'corbulo') s.favour.corbulo += 1.5;
+    patronFavour(s, RESULT.met.favour + cl.favour);
+    if (m.patron === 'corbulo') s.favour.corbulo += RESULT.met.favour;
+    tell(s, { e: 'mission', id, result: 'met', year: s.year });
     if ((s.warmth[m.contact] ?? 0) < 1) warm(s, m.contact, 1 - (s.warmth[m.contact] ?? 0));
     thread(s, `contact:${m.contact}`);
     purse(s, m.money + MONEY.patronGift * s.fameTier, 'mission');
     if (r.chance(m.wall ? 0.3 : 0.15)) s.decorations++;
     say(s, `${id}: the real objective met by ${way} (p ${p.toFixed(2)})`);
     after(s, id);
+  } else if (r.chance(RESULT.partOfMisses)) {
+    // met in part (rules 8): a little of the name and the pay, a little of the patron's favour
+    s.stats.missionsPart++;
+    addFame(s, m.fame * FAME.missionWin * WAY[way].fame * cl.fame * RESULT.part.fame);
+    patronFavour(s, RESULT.part.favour);
+    if (m.patron === 'corbulo') s.favour.corbulo += RESULT.part.favour;
+    purse(s, Math.round(m.money * RESULT.part.money), 'missionPart');
+    tell(s, { e: 'mission', id, result: 'part', year: s.year });
+    say(s, `${id}: met in part by ${way} (p ${p.toFixed(2)})`);
   } else {
     addFame(s, FAME.missionLose);
-    s.favour.patron = Math.max(0, s.favour.patron - 1);
+    s.favour.patron = Math.max(0, s.favour.patron + RESULT.failed.favour);
+    if (m.patron === 'corbulo') s.favour.corbulo = Math.max(0, s.favour.corbulo + RESULT.failed.favour);
+    tell(s, { e: 'mission', id, result: 'failed', year: s.year });
     purse(s, Math.round(m.money * 0.3), 'missionFailed');
     say(s, `${id}: failed by ${way} (p ${p.toFixed(2)})`);
     if (m.intrigue) {

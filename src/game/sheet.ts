@@ -4,13 +4,13 @@
 import type { GameState } from './state';
 import { playedOf } from './module';
 import {
-  grade, alive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME, KINDS, KINDX, kindExp,
+  grade, alive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME, KINDS, KINDX, kindExp, SAFE_CITY,
   type Run, type Key, type Need,
 } from './career/index';
 import { KEY_NAMES, CAND_NAMES, CONTACT_NAMES, PLACE_NAMES, WAY_NAMES, warmthWord, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine, DEAD_MARK, KIND_NAMES } from './words';
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const REGION = { britain: 'Britain', rhine: 'the Rhine camps', east: 'the East' } as const;
+const REGION = { britain: 'Britain', rhine: 'the Rhine camps', east: 'the East', italy: 'Italy' } as const;
 
 export type Row = [string, string];
 export interface Block { title: string; rows: Row[]; note?: string }
@@ -75,7 +75,7 @@ function soldierOf(s: Run): Block[] {
 }
 
 const MONEY_SHORT: Record<string, string> = {
-  pay: 'pay put by', plunder: 'plunder', mission: 'a posting met', missionFailed: "part-pay from a failed posting", upkeep: "the household's keep",
+  pay: 'pay put by', plunder: 'plunder', mission: 'a posting met', missionPart: 'a posting met in part', move: 'her journey after you', missionFailed: "part-pay from a failed posting", upkeep: "the household's keep",
   court: 'gift to the patron', courtRival: "gift to the patron's rival", tradeUp: 'a venture came back', tradeDown: 'a venture lost', bribe: 'a word bought', kit: 'kit lost in a fight',
 };
 function homeOf(s: Run): Block[] {
@@ -85,10 +85,10 @@ function homeOf(s: Run): Block[] {
     rows: [
       ['Savings', `${Math.round(s.money).toLocaleString('en')} sesterces`],
       ['The equestrian census', s.equestrian ? `reached (${s.equestrian === 'rank' ? 'by rank' : 'by wealth'})` : `${MONEY.census.toLocaleString('en')} sesterces and a patron to vouch`],
-      ['Household', h ? (h.alive ? `a woman in ${REGION[h.where]}${h.children ? `, ${h.children} ${h.children === 1 ? 'child' : 'children'}` : ''}` : h.estranged ? `she gave you up while you were away${h.children ? `; the ${h.children === 1 ? 'child is' : 'children are'} still yours` : ''}` : 'lost') : 'none'],
-      ...s.pastHouseholds.map((p, i) => [`Before, ${i + 1}`, `a woman in ${REGION[p.where]}, ${p.estranged ? 'who gave you up' : 'lost'}${p.children ? `; ${p.children} ${p.children === 1 ? 'child' : 'children'}` : ''}`] as Row),
+      ['Household', h ? (h.alive ? `a woman in ${SAFE_CITY[h.post] ?? REGION[h.where]}, ${h.follows ? 'following you' : 'where she made her home'}${h.children ? `, ${h.children} ${h.children === 1 ? 'child' : 'children'}` : ''}` : h.estranged ? `she gave you up while you were away${h.children ? `; the ${h.children === 1 ? 'child is' : 'children are'} still yours` : ''}` : 'lost') : 'none'],
+      ...s.pastHouseholds.map((p, i) => [`Before, ${i + 1}`, `a woman in ${SAFE_CITY[p.post] ?? REGION[p.where]}, ${p.estranged ? 'who gave you up' : 'lost'}${p.children ? `; ${p.children} ${p.children === 1 ? 'child' : 'children'}` : ''}`] as Row),
     ],
-    note: h ? (h.alive ? 'A posting away from her may cost you her: each winter you are away, she may give you up.' : 'You may take up with another woman, one at a time, up to three over the career.') : 'No household: a soldier may not marry, but most keep one near the camp. The choice comes in winter quarters.',
+    note: h ? (h.alive ? 'At each change of posting she follows you, to the safe city nearest it, or stays where her home is. Following costs the journey and a dearer keep in a city; staying, while you are away she may give you up, and no child is born.' : 'You may take up with another woman, one at a time, up to three over the career: you will meet her first, and she waits two winters.') : 'No household: a soldier may not marry, but most keep one near the camp. Not in your first three years: you will meet her first, in winter quarters, and she waits two winters.',
   }, {
     title: 'Patrons and contacts',
     rows: [

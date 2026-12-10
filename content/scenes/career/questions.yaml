@@ -467,15 +467,45 @@
   chapter: career
   title: Winter quarters
   text: |
-    {household_line} There is a woman in the settlement outside the fort who would make a home with you. Soldiers cannot marry; the law will not know her, and she will not have its protection.
+    {woman_line} Soldiers cannot marry; the law will not know her, and she will not have its protection.
   choices:
     - id: take
       text: "Make a home with her."
       effects: [ { career: "take" } ]
       next: "@career"
     - id: not
-      text: "Not this winter."
+      text: "{woman_not}"
       effects: [ { career: "not" } ]
+      next: "@career"
+
+- id: q_woman
+  chapter: career
+  title: Winter quarters
+  text: |
+    {woman_met}
+  choices:
+    - id: speak
+      text: "Find a reason to speak with her."
+      effects: [ { career: "speak" } ]
+      next: "@career"
+    - id: pass
+      text: "Let it pass. A soldier's life is no life to ask her into."
+      effects: [ { career: "pass" } ]
+      next: "@career"
+
+- id: q_follow
+  chapter: career
+  title: A new posting
+  text: |
+    {follow_line}
+  choices:
+    - id: follow
+      text: "{follow_go}"
+      effects: [ { career: "follow" } ]
+      next: "@career"
+    - id: home
+      text: "{follow_home}"
+      effects: [ { career: "home" } ]
       next: "@career"
 
 - id: q_winter

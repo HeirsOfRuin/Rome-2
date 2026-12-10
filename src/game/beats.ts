@@ -3,10 +3,10 @@
 // the voice; the rules are data.ts OPENINGS, EVENTS, ENDINGS and COVER, and nothing here is read
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import {
-  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, EDGE, MISSIONS, beatChance, shutWhy, bestStyle,
+  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, bestStyle,
   type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf,
 } from './career/index';
-import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, pickBy, toldLine, chanceWord } from './words';
+import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, chanceWord } from './words';
 import { postingKind } from './career/postings';
 import { craftKeys } from './career/fight';
 
@@ -212,6 +212,8 @@ export function told(t: Told): string {
   if (t.e === 'duty') return dutyTold(t);
   if (t.e === 'plan') return planTold(t);
   if (t.e === 'thread') return threadTold(t);
+  if (t.e === 'woman') return womanTold(t);
+  if (t.e === 'mission') return missionTold(t);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
   return toldLine(t);
 }
@@ -646,3 +648,48 @@ export function threadTold(t: Extract<Told, { e: 'thread' }>): string {
   const who = whoName(b.kind, t.who), what = threadFxWords(a[t.grade], b.kind, who).filter((x) => x !== 'some silver');
   return `${fillWho(w[t.grade], who)}${what.length ? ` ${sentence(what)}` : ''}`;
 }
+
+// ---- the women and a posting's result (rules 8; the author, 2026-12-10) ------------------------
+
+/** Where she is: the safe city of a posting (data.ts SAFE_CITY). */
+const cityOf = (post: string) => SAFE_CITY[post] ?? 'the town';
+/** Each woman is met first, in a scene of her own, by where he is. Placeholder prose, fiction. */
+export const WOMAN_MET: Record<string, string> = {
+  britain: 'In the settlement outside the fort there is a woman who keeps the bread oven by the gate. She laughs at your Celtic, and corrects it. You find reasons to buy bread.',
+  gannascus: 'At Ara Ubiorum a widow keeps a wine shop by the river. She asks where your legion is from, and remembers the answer the next time.',
+  messalina: 'At Ostia a woman keeps the accounts for a grain merchant. She is the only person in the port who wants nothing from a soldier.',
+  bosporus: 'In Byzantium a woman sells fish at the harbour, and haggles with you in a Greek you cannot follow. She lets you win the last obol.',
+  chatti: 'At Mogontiacum a freedwoman mends cloaks for the legion. She sews a tear in yours and will not take the coin.',
+  gorneae: 'In Antioch a woman sings in a tavern off the colonnaded street. Between songs she asks about the mountains, and listens to the answer.',
+  cumanus: 'In Caesarea a woman sells oil at the harbour market. She knows every rumour in the city a day before the procurator does.',
+  felix: 'In Caesarea a woman sells oil at the harbour market. She knows every rumour in the city a day before the procurator does.',
+  artaxata: 'In Antioch a woman sings in a tavern off the colonnaded street. Between songs she asks about the mountains, and listens to the answer.',
+  civilwar: 'In Verona a woman runs her dead husband\'s inn, and feeds whichever army is passing. She feeds yours a little better.',
+};
+export function womanTold(t: Extract<Told, { e: 'woman' }>): string {
+  const city = cityOf(t.post);
+  if (t.stage === 'met') return 'You find a reason to speak with her, and then another. Nothing is promised. Next winter, perhaps.';
+  if (t.stage === 'gone') return `The woman in ${city} did not wait. She has married a man of the town.`;
+  if (t.stage === 'follow') return `She packs what the household owns and follows you to ${city}. The journey costs, and a city is dearer to live in, but she will not be far.`;
+  return `She stays in ${city}, where her home is. You go on without her.`;
+}
+export function missionTold(t: Extract<Told, { e: 'mission' }>): string {
+  if (t.result === 'met') return 'The posting is done, and its real objective met. The patron thinks better of you.';
+  if (t.result === 'part') return 'The posting is done, and its objective met in part: something to show for it, not all. The patron thinks a little better of you.';
+  return 'The posting is done, and its objective not met. The patron thinks less of you.';
+}
+/** The household's and the follow question's words. */
+export function womanVar(s: Run, q: Query | null, name: string): string | undefined {
+  if (name === 'woman_met') return q?.q === 'woman' ? WOMAN_MET[q.post] ?? `In ${cityOf(q.post)} there is a woman who notices you.` : '';
+  if (name === 'woman_line') {
+    if (q?.q !== 'household') return '';
+    return `The woman you met in ${cityOf(q.post)} would make a home with you.${q.last ? ' She will not wait another winter.' : ''}`;
+  }
+  if (name === 'woman_not') return q?.q === 'household' && q.last ? 'Let her go.' : 'Not this winter.';
+  if (q?.q !== 'follow') return name === 'follow_line' || name === 'follow_go' || name === 'follow_home' ? '' : undefined;
+  if (name === 'follow_line') return `You are posted to ${q.to === 'britain' ? 'Britain again' : PLACE_NAMES[q.to] ?? cityOf(q.to)}. She is in ${cityOf(q.from)}. She cannot go with you on the posting itself, but she could follow, and wait for you in ${cityOf(q.to)}.`;
+  if (name === 'follow_go') return `Bring her to ${cityOf(q.to)}. The journey costs, and a city is dearer to live in; but she will be near.`;
+  if (name === 'follow_home') return `Leave her to make her home in ${cityOf(q.from)}. Cheaper, and out of whatever is coming where you go; but you will be apart, no child will come of it, and she may not wait.`;
+  return undefined;
+}
+export const WOMAN_VARS = ['woman_met', 'woman_line', 'woman_not', 'follow_line', 'follow_go', 'follow_home'];

@@ -1304,3 +1304,57 @@ the palace cooler towards you", "the patron thinks less of you").
 **Next.** The calibration round (DESIGN, Phase 2; frame §12 step 5): one fight, one duty and one
 posting beat written in full, in the house voice, for the author to read.
 
+### Rules 8: a posting's result for the patron; the women met, tied and following (2026-12-10)
+
+The author, 2026-12-10 (SPEC, decisions): a posting done for a patron pays in favour by how it
+went; a woman is not there every winter; each is met in a scene first and tied to him later;
+at every change of posting she follows him or makes a home where she is.
+
+**A posting's result** (`postings.ts` `resolveMission`, `data.ts` `RESULT`). It was met or failed.
+Of the postings whose objective is missed, 40% are now met in part:
+
+| Result | The patron's favour | Fame | Pay |
+|---|---|---|---|
+| Met | +1.5 (and the climax's) | in full | the reward and the patron's gift |
+| Met in part | +0.5 | 0.4 of it | 0.6 of the reward |
+| Failed | −1 | the failure's cost | 0.3 of the reward |
+
+Every posting is the patron's (he asked for them in chapter 2); Corbulo's own two move his
+favour the same way (they did not before on failure). The result is told in words.
+
+**The women** (`winter.ts`, `season.ts` `moved`, `data.ts` `WOMAN`, `SAFE_CITY`):
+- **None in his first three years**: the first is met in the winter of 45 at the earliest.
+- **Each is met first, in a scene of her own** (`q_woman`, by where he is): speak with her, or
+  let it pass. Let pass, she is gone.
+- **She can be tied to him in the two winters after** (`q_household`), when he is where she is;
+  then she is gone. The next is met two winters on. Three women are met over a career, taken
+  or not; one household at a time, as before.
+- **At every change of posting** (`q_follow`), she follows him or makes her home where she is.
+  She cannot go on the posting itself: following, she waits in its nearest safe city
+  (Camulodunum for Britain, Ara Ubiorum, Ostia, Byzantium, Mogontiacum, Antioch, Caesarea,
+  Verona; from memory, unchecked).
+
+| | Follows him | Makes her home |
+|---|---|---|
+| Cost | the journey (200) and her keep half again dearer in a city | her keep as it was |
+| Apart from him | never | while he is posted elsewhere |
+| Children | as before | none born while he is away |
+| Giving him up | only if he has slighted her (0.04 a slight, a winter) | 0.04 × (1 + slights) a winter while he is away; as when beside him while he is there |
+| Danger | where he goes: a woman who followed him back to Britain is at Camulodunum in 60 | none where he goes: the revolt reaches only a household in Britain |
+
+**Bots.** A policy that keeps a household speaks with the women; the loneblade lets them pass. The
+climber and the moneymaker leave her to make a home; the rest bring her. Choices force each.
+
+**Found on the way.**
+- The meeting was first a line told among the fight's results; it is now a scene with a choice.
+- **A woman who followed him was never estranged.** The threads' slights (the errand on the
+  child's night, a promise broken) counted only while he was away. Beside him, each slight now
+  gives her a chance to leave him.
+- **A man who let every woman pass was asked again every two winters**, ten times a career.
+  Three women are met, taken or not.
+
+**State.** `RULES` 8: careers begun under rules 7 are refused with their reason. `Run.woman`,
+`nextWoman`, `womenMet`, `post`; `Household.post`, `follows`; `Stats.missionsPart`. New questions
+`woman` and `follow`; the household question carries her place and whether she waits again. New
+fixture `v1-rules8-save.json`. Measured in KILLGATE round 9.
+

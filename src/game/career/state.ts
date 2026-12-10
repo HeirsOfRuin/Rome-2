@@ -9,7 +9,7 @@
 
 import { makeRng, hashString, type Rng } from './rng';
 import { NAMED, NAME_POOL, VOICES } from './names';
-import { LADS, CONTACT, RIVAL, LOSS, type Lang, type Way, type LossCost, type Grade, type FightFx } from './data';
+import { LADS, CONTACT, RIVAL, LOSS, WOMAN, MISSIONS, type Lang, type Way, type LossCost, type Grade, type FightFx } from './data';
 import {
   STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS,
   type Key, type Kind, type Cand, type Style,
@@ -39,10 +39,14 @@ export interface Lad {
 /** A man of the section who fell: for the record and the continuity rules. */
 export interface Fallen { name: string; named: number | null; year: number }
 /** A woman he lives with, unofficially (SPEC section 9). One at a time; `alive` while kept. */
+export type Region = 'britain' | 'rhine' | 'east' | 'italy';
 export interface Household {
   alive: boolean; children: number;
-  /** where he took up with her; the children's birth years; given up on him while he was away */
-  where: 'britain' | 'rhine' | 'east'; born: number[]; estranged: boolean;
+  /** the region she is in; the children's birth years; given up on him while he was away */
+  where: Region; born: number[]; estranged: boolean;
+  /** where she lives: a posting's id, or 'britain' or 'civilwar' (data.ts SAFE_CITY); whether she
+   *  followed him there (rules 8) or made her home there */
+  post: string; follows: boolean;
   /** slights from the threads' beats (data.ts THREAD): each makes her likelier to give him up */
   slights: number;
   /** the year he took up with her */
@@ -53,6 +57,8 @@ export interface Stats {
   fought: Record<Kind, number>; won: Record<Kind, number>;
   downs: number; covers: number; coveredBack: number; turned: number; trainedFought: number; trainedWon: number;
   ignored: number; matesLost: number; missions: number; missionsWon: number; deeds: number; extras: number;
+  /** postings met in part (rules 8) */
+  missionsPart: number;
   /** lost fights' costs, by kind of cost (data.ts LOSS) */
   losses: Record<LossCost, number>;
   /** the fight's beats (FRAME-decisions-and-prose 6): grades drawn, fights ended without a blow,
@@ -96,7 +102,7 @@ export interface Career {
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
 /** Why money moved: every change to the purse goes through purse() with one of these. */
-export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp' | 'plan' | 'thread';
+export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp' | 'plan' | 'thread' | 'missionPart' | 'move';
 /** What the player is told beside the rules' log (DESIGN 10): each exchange's result, every
  *  sesterce in or out, every man lost by name. The rules never read it, and the golden set leaves
  *  it out of its hash, so nothing written here can move a number (the author's playtest,
@@ -119,6 +125,10 @@ export type Told =
   /** the man in front was driven off; a new one with his own temper */
   | { e: 'newman'; temper: string }
   | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
+  /** a posting's result (rules 8): the objective met, met in part, or failed */
+  | { e: 'mission'; id: string; result: 'met' | 'part' | 'failed'; year: number }
+  /** the women (rules 8): one met, one gone who waited, and where she went at a change of posting */
+  | { e: 'woman'; stage: 'met' | 'gone' | 'follow' | 'home'; post: string; n: number; year: number }
   /** `place` (where the season was) and `year` only vary the telling of how he died (words.ts) */
   | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign' | 'late'; kind?: Kind; place?: string | null; year?: number }
   /** what a lost fight cost him (data.ts LOSS); `n` the amount: bond, fame, blood or sesterces */
@@ -161,7 +171,12 @@ export type Query =
   /** A the first posting of the chapter's pair, B the second (`ids`) */
   | { q: 'posting'; ch: number; ids: [string, string]; options: ['A', 'B'] }
   | { q: 'family'; options: ['go', 'stay'] }
-  | { q: 'household'; options: ['take', 'not'] }
+  /** a woman met, in a scene of her own (rules 8): speak with her, or let it pass */
+  | { q: 'woman'; post: string; options: ['speak', 'pass'] }
+  /** tie the woman he met to him: `last` this is the last winter she waits (rules 8) */
+  | { q: 'household'; post: string; last: boolean; options: ['take', 'not'] }
+  /** a change of posting, with her: follow him to `to`'s safe city, or make her home where she is */
+  | { q: 'follow'; from: string; to: string; options: ['follow', 'home'] }
   | { q: 'winter'; a: number; of: number; options: string[] }
   | { q: 'bribe'; cost: number; options: ['pay', 'not'] }
   | { q: 'buyin'; options: ['buy', 'not'] }
@@ -204,6 +219,11 @@ export interface Run {
   hurt: number;
   lads: Lad[];
   household: Household | null; equestrian: 'rank' | 'wealth' | null;
+  /** the woman met and not yet tied to him (rules 8): the winter met, where; the year the next
+   *  may be met; the posting he was last at */
+  woman: { met: number; where: Region; post: string } | null; nextWoman: number; post: string | null;
+  /** the women met over the career, taken or not (at most HOUSEHOLD.women) */
+  womenMet: number;
   ending: 'alive' | 'killed' | 'broken' | 'disgraced' | null; endYear: number | null;
   finale: FinaleState;
   stats: Stats;
@@ -253,12 +273,12 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {}, tqueue: [], tdone: {}, rivalSince: null,
     lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, plan: null, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0,
     lads: [],
-    household: null, equestrian: null,
+    household: null, equestrian: null, woman: null, nextWoman: WOMAN.from, post: null, womenMet: 0,
     ending: null, endYear: null,
     finale: { cand: null, impact: 0, won: false, changed: false, part: false, switched: false },
     stats: {
       fought: zero(), won: zero(),
-      downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
+      downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, missionsPart: 0, deeds: 0, extras: 0,
       losses: { trust: 0, fame: 0, wound: 0, kit: 0 },
       beats: { clean: 0, price: 0, wrong: 0 }, quiet: 0, strikes: 0, shouts: 0, late: 0, newMen: 0, endings: 0,
       duties: 0, avoided: 0, ambushes: 0, nights: 0, planBeats: 0, complications: 0, standingSum: 0, threadBeats: {}, estranged: 0,
@@ -322,6 +342,19 @@ export const off = (s: Run, k: string) => s.off.includes(k);
 export const lvl = (s: Run, k: Key) => (off(s, k) ? 0 : s.lv[k]);
 export const say = (s: Run, msg: string) => { s.log.push(`${s.year} | ${msg}`); };
 /** Tell the player something the rules did (Told); never read back by the rules. */
+/** Where he is posted this season: the posting's id, or 'britain' (every season in the province)
+ *  or 'civilwar' (68-69). A woman lives at one (data.ts SAFE_CITY). */
+export function postOf(s: Run): string {
+  return s.where.mission ?? (s.where.seg === 'civilwar' ? 'civilwar' : 'britain');
+}
+/** A posting's region: Britain, the Rhine, the East or Italy. */
+export function regionOf(post: string): Region {
+  const m = MISSIONS[post];
+  return post === 'civilwar' ? 'italy' : !m ? 'britain' : m.lang === 'germanic' ? 'rhine' : 'east';
+}
+/** A household ends (lost or estranged): the next woman may be met `WOMAN.gap` winters on. */
+export function householdEnds(s: Run) { s.nextWoman = Math.max(s.nextWoman, s.year + WOMAN.gap); }
+
 export const tell = (s: Run, t: Told) => { s.told.push(t); };
 /** The one place money changes: the purse, and the line the player is told. */
 export const purse = (s: Run, delta: number, why: MoneyWhy) => { s.money += delta; tell(s, { e: 'money', delta, why, balance: s.money, year: s.year }); };

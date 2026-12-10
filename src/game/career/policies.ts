@@ -19,6 +19,8 @@ export interface Policy {
   mission: (s: Run, ids: [string, string], fit: (id: string) => number) => string;
   style: (s: Run, kind: Kind, best: Style) => Style;
   household: number | null; goToFamily: boolean;
+  /** at a change of posting, with a woman (rules 8): she follows him, or makes her home where she is */
+  follow: (s: Run) => 'follow' | 'home';
   candidate: Cand; switch: (s: Run, est: number, need: number) => boolean;
   buyIn: boolean; trade: boolean; court: boolean; bribe: boolean; tend: boolean;
   /** writes to his contacts in winter (FRAME 2); courts the rival patron (FRAME question 6) */
@@ -50,7 +52,7 @@ const lowEstimate = (_s: Run, est: number, need: number) => est < need - 1;
 
 const base: Omit<Policy, 'train'> = {
   langFirst: true, cover: sometimes, extras: careful, mission: fitPick,
-  style: (_s, _kind, best) => best, household: 46, goToFamily: true,
+  style: (_s, _kind, best) => best, household: 46, goToFamily: true, follow: () => 'follow',
   candidate: 'vespasian', switch: () => false,
   buyIn: false, trade: false, court: false, bribe: false, tend: false,
   write: true, courtRival: false, lean: 'craft',
@@ -100,7 +102,7 @@ export const POLICIES: Record<string, Policy> = {
   },
   // Covers where officers can see it; seeks the most dangerous posting; bribes and courts.
   climber: {
-    ...base, cover: (_s, _mate, kind) => kind === 'line', extras: () => true, household: 50, goToFamily: false,
+    ...base, cover: (_s, _mate, kind) => kind === 'line', extras: () => true, household: 50, goToFamily: false, follow: () => 'home',
     leans: ['presence', 'command'], coverHow: (_s, q) => (q.kind === 'line' ? 'cover' : 'shout'), rout: () => 'pursue',
     climax: (_s, q) => (q.chances.all! >= 0.5 ? 'all' : 'hand'), credit: () => 'patron',
     // the patron first: he pays rather than spend his name, goes on the errand, gives up the man
@@ -124,7 +126,7 @@ export const POLICIES: Record<string, Policy> = {
   },
   // Takes the paying postings; trades; buys into the equestrian order if he can.
   moneymaker: {
-    ...base, extras: (s) => s.fameTier < 3 && careful(s), trade: true, buyIn: true, rout: () => 'strip',
+    ...base, extras: (s) => s.fameTier < 3 && careful(s), trade: true, buyIn: true, rout: () => 'strip', follow: () => 'home',
     // pays: what money settles he settles with money
     threads: { contact_want: 'pay', woman_want: 'pay', man_want: 'give', man_test: 'pay' },
     train: () => [['letters', 2], ['drill', 2], ['presence', 2], ['command', 1], ['drill', 3], ['letters', 3], ['presence', 3], ['command', 2], ['knife', 2], ['command', 3]],
@@ -184,6 +186,8 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'extras': return p.extras(s) ? 'go' : 'stay';
     case 'posting': return p.mission(s, q.ids, (id) => fitOf(s, id)) === q.ids[0] ? 'A' : 'B';
     case 'family': return p.goToFamily ? 'go' : 'stay';
+    case 'follow': return p.follow(s);
+    case 'woman': return p.household !== null ? 'speak' : 'pass';
     case 'household': return p.household !== null && s.year >= p.household ? 'take' : 'not';
     case 'winter': return winterAnswer(p, s, q.a, q.options);
     case 'bribe': return p.bribe ? 'pay' : 'not';

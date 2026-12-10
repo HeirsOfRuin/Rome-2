@@ -9,8 +9,9 @@
  *  (src/game/save.ts). 1: the kill gate's (Phase 1); 2: the frame of 2026-12-09; 3: experience by kind and the
  *  lost fight's cost (2026-12-09); 4: the fight's beats (2026-12-10); 5: the season's duties and the
  *  night in camp (2026-12-10); 6: the posting's plan in beats (2026-12-10); 7: the threads in
- *  beats (2026-12-10). */
-export const RULES = 7;
+ *  beats (2026-12-10); 8: a posting's result in the patron's favour, and the women met, tied and
+ *  following (2026-12-10). */
+export const RULES = 8;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -304,14 +305,46 @@ export const MONEY = {
   courtWhenRich: 100000, // a trader with money to spare courts a patron too
 };
 
+/** A posting's result, for the patron who asked for it (the author, 2026-12-10: "a mission done
+ *  for a patron should give favour if successful; a partial success, minor favour; a failure
+ *  loses favour"). Of the postings whose objective is missed, `partOfMisses` are met in part:
+ *  `part.fame` and `part.money` are shares of what meeting it pays. Every posting is the patron's
+ *  (he asked for them, chapter 2); Corbulo's own (`patron: 'corbulo'`) move his favour the same
+ *  way. Tuned, not sourced. */
+export const RESULT = { partOfMisses: 0.4, met: { favour: 1.5 }, part: { favour: 0.5, fame: 0.4, money: 0.6 }, failed: { favour: -1 } };
+
+/** The women (the author, 2026-12-10). None in his first three years (`from`: the winter of 45).
+ *  Each is met first, in a winter (told, a scene of its own), and can be tied to him only in the
+ *  `offers` winters after, when he is where she is; then she is gone. The next is met `gap`
+ *  winters after the last was gone or the last household ended. At every change of posting she
+ *  follows him (to the posting's safe city: `follow.move` the journey, her keep `follow.upkeep`
+ *  times dearer in a city, never apart from him) or makes a home where she is (her keep as it was;
+ *  while he is away she may give him up, and no child is born). Tuned, not sourced. */
+export const WOMAN = { from: 45, offers: 2, gap: 2, follow: { move: 200, upkeep: 1.5 } };
+/** Where a woman who follows him waits: the nearest safe place to each posting. From memory,
+ *  unchecked (SPEC section 15): Ara Ubiorum before it was a colony (50); Mogontiacum, the Rhine
+ *  legions' base; Ostia, for a posting in Rome; Byzantium, for the Bosporan war of 49; Antioch, the
+ *  governor of Syria's city; Caesarea, the procurator's. Britain's is Camulodunum, the colony,
+ *  which was not safe in 60. */
+export const SAFE_CITY: Record<string, string> = {
+  britain: 'Camulodunum', gannascus: 'Ara Ubiorum', messalina: 'Ostia', bosporus: 'Byzantium',
+  chatti: 'Mogontiacum', gorneae: 'Antioch', cumanus: 'Caesarea', felix: 'Caesarea', artaxata: 'Antioch',
+  civilwar: 'Verona',
+};
+
 export const HOUSEHOLD = { childPerYear: 0.2, maxChildren: 3, lostIfBroke: 0.25,
   // a posting abroad can leave her behind: each winter he is away from her, she may give him up
   // (estranged, not lost: her children are still his). Was lostAbroad 0.05 (lost) in the kill gate.
   // 0.10 left the first woman his at 69 in 13-26% of careers; 0.04 gives 33-44% (target 35-55%,
   // npm run reach, 800 careers a policy).
   estrangedAbroad: 0.04,
+  // beside him (she followed, or he is posted where her home is), only the threads' slights can
+  // drive her off: this, per slight, each winter. Without it a woman who followed was never
+  // estranged, and the slights meant nothing to her (reach, rules 8: the first woman his at 69 in
+  // 56-75% of the careers that followed)
+  estrangedNear: 0.04,
   revoltLost: 0.75, revoltGoLost: 0.25,
-  women: 3,             // over the career, one at a time (FRAME-ways-and-threads question 4)
+  women: 3,             // met over the career, taken or not; one household at a time (FRAME-ways-and-threads question 4; rules 8)
   grownBy: 50,          // a child born by then is grown in 69
 };
 

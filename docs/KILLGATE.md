@@ -710,6 +710,55 @@ for some builds, 15-60%") is not met by grade: every answer ties. Whether the th
 weigh on the grade (who stands with him in 69, SPEC section 14) is the payoff's to decide, with
 the chapter 7 frame.
 
+## Round 9: a posting's result for the patron; the women (rules 8, 2026-12-10)
+
+The author's rules of 2026-12-10 (SPEC, decisions; DESIGN, as built, "Rules 8"): a posting met,
+met in part or failed moves the patron's favour +1.5, +0.5 or −1; the women are met in a scene
+first, from the winter of 45, wait two winters, and at every change of posting follow him to a
+safe city or make a home where they are.
+
+**Found on the way** (`npm run reach`, 800 careers a policy):
+- **A woman who followed him was never estranged**: the threads' slights counted only while he
+  was away, so following erased them, and the first woman was still his at 69 in 56-75% of the
+  careers that followed. Beside him, each slight is now a 0.04 chance a winter that she leaves.
+- **A man who let every woman pass was asked every two winters** (the loneblade, ten times a
+  career). Three women are met, taken or not.
+- **The meeting was a line among the fight's results**; it is a scene with a choice.
+
+**The household** (reach, first woman still his at 69 of those who took one and lived; target
+35-55%): specialist 53.6, generalist **68.8**, mates **61.5**, climber 36.3, quiet 42.1,
+moneymaker 47.3 (±1.9-2.3). The women who follow him and are not slighted stay: following is
+how a player keeps her, at the cost of the journeys, a dearer keep, and Camulodunum in 60. Two
+policies above the band; not tuned, for the author.
+
+**A partial result costs survival.** The same seeds with the rule off (scratch, 800 careers a
+policy): alive generalist 63.9 against 60.6, specialist 67.5 against 66.1, climber 54.0 against
+52.3, mates 67.0 against 66.6. A partial result's fame explains about a point of the
+generalist's (60.6 with it, 61.5 without); the favour and pay it brings explain the rest (the
+patron's work is harder work). The fame curve rises with it (tier 4 by 58: generalist 47.5 to
+52.9, climber 41.0 to 50.4).
+
+`out/gate11.txt` (800 careers a policy, 5,600 in all):
+
+| Policy | Alive, round 8 | Round 9 | Ch. 7 changed, round 8 | Round 9 | Household | Missions won |
+|---|---|---|---|---|---|---|
+| specialist | 66.9±1.7 | 66.1±1.7 | 38.6 | 38.9 | 90.3 | 3.01 |
+| generalist | 64.5±1.7 | 60.6±1.7 | 22.8 | 24.6 | 87.6 | 1.95 |
+| mates | 68.5±1.6 | 66.6±1.7 | 22.9 | 22.4 | 86.6 | 1.99 |
+| loneblade | 64.8±1.7 | 65.4±1.7 | 35.5 | 39.4 | 0.0 | 2.93 |
+| climber | 51.1±1.8 | 52.3±1.8 | 41.4 | 45.5 | 59.0 | 1.34 |
+| quiet | 68.1±1.6 | 68.3±1.6 | 0.0 | 0.0 | 79.6 | 1.96 |
+| moneymaker | 63.8±1.7 | 65.0±1.7 | 0.0 | 0.0 | 81.8 | 1.77 |
+
+The mean alive is 63.5 against 65.0 (round 8: 64.0). Every posting's met rate within 2 points of
+round 8 (met, not met in part). Chapter 7 rose for the loneblade (+3.9) and the climber (+4.1):
+a posting met in part now pays favour instead of costing it. The climber's household (a woman
+at 69) fell from 79.8 to 59.0: he leaves her to make her home, and is away.
+
+**Determinism.** `npm run gate:check` (`out/gatecheck11.txt`): 3,960 runs played twice,
+identical; invariants hold. `inert`, `choices`, `best` and `career-bot`: in the following
+commit. Golden set rewritten (`npm run golden`).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

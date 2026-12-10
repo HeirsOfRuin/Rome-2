@@ -4,13 +4,33 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
-import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, type Run } from './state';
+import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, type Run } from './state';
 import { fight, down, openOf, gradeOf, beatChance, bestStyle } from './fight';
 import { chooseMission, chooseWay, resolveMission, brief, into, step, climax } from './postings';
 import { threadBeat } from './threads';
+
+/** A change of posting (the author, 2026-12-10): she follows him, to the new posting's safe city
+ *  (data.ts SAFE_CITY), never apart from him but dearer kept, or makes her home where she is. Asked
+ *  when he leaves the posting where she is, or goes on from one to another while she follows. */
+function moved(s: Run) {
+  const to = postOf(s), from = s.post;
+  s.post = to;
+  const h = s.household;
+  if (from === null || from === to || !h || !h.alive || off(s, 'household') || h.post === to) {
+    if (h && h.alive && h.post === to) h.follows = false; // back where her home is
+    return;
+  }
+  const a = ask(s, { q: 'follow', from: h.post, to, options: ['follow', 'home'] }) as 'follow' | 'home';
+  if (a === 'follow') {
+    purse(s, -Math.min(WOMAN.follow.move, s.money), 'move');
+    h.post = to; h.where = regionOf(to); h.follows = true;
+  } else h.follows = false;
+  thread(s, `household:${a}`);
+  tell(s, { e: 'woman', stage: a, post: a === 'follow' ? to : h.post, n: 0, year: s.year });
+}
 
 /** The men's own threads (FRAME 2): a want opens at bond LADS.wantFrom; a grudge below
  *  LADS.grudgeBelow, gone again when he is trusted. */
@@ -98,6 +118,7 @@ export function campaign(s: Run, t: Step) {
     s.abroad = false;
     s.where = { seg: t.seg!, mission: null };
   }
+  moved(s);
   const danger = seg.danger;
   s.lang = seg.lang;
   s.outNow = false; s.hurt = 0; // a new season: last season's wounds have closed
@@ -126,12 +147,14 @@ export function campaign(s: Run, t: Step) {
       say(s, 'heard the rumours in the Britons\' own words, and in time');
     }
   }
-  if (t.revolt && s.household && s.household.alive && !off(s, 'household')) {
+  // the revolt reaches a household in the province: one that followed him there, or made its
+  // home there (rules 8), not one he left in the East
+  if (t.revolt && s.household && s.household.alive && s.household.post === 'britain' && !off(s, 'household')) {
     const go = ask(s, { q: 'family', options: ['go', 'stay'] }) === 'go';
     let lost = HOUSEHOLD.revoltLost;
     if (go) { const res = fight(s, 'close', 1.4); lost = res === 'down' || res === 'lost' ? HOUSEHOLD.revoltLost : HOUSEHOLD.revoltGoLost; }
     if (warned) lost *= RUMOURS.warned;
-    if (!s.ending && s.rng.home.chance(lost)) { s.household.alive = false; s.stats.householdLost = true; say(s, 'his household lost at Camulodunum'); }
+    if (!s.ending && s.rng.home.chance(lost)) { s.household.alive = false; s.stats.householdLost = true; householdEnds(s); say(s, 'his household lost at Camulodunum'); }
   }
 
   let n = Math.floor(seg.fights) + (r.chance(seg.fights % 1) ? 1 : 0);

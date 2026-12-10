@@ -25,6 +25,8 @@ switch:
   - { if: "career.q == thread", go: q_thread }
   - { if: "career.q == family", go: q_family }
   - { if: "career.q == household", go: q_household }
+  - { if: "career.q == follow", go: q_follow }
+  - { if: "career.q == woman", go: q_woman }
   - { if: "career.q == winter", go: q_winter }
   - { if: "career.q == bribe", go: q_bribe }
   - { if: "career.q == buyin", go: q_buyin }

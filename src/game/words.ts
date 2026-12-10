@@ -152,7 +152,8 @@ export function coverTold(t: Extract<Told, { e: 'cover' }>) {
 
 const MONEY_WHY: Record<MoneyWhy, string> = {
   pay: "a year's pay, put by", plunder: 'your share of the plunder', mission: "the posting's reward and the patron's gift",
-  missionFailed: 'a little from a posting that failed', upkeep: "the household's keep for the year", court: 'a gift for the patron',
+  missionFailed: 'a little from a posting that failed', missionPart: "part of the posting's reward, for part of its objective",
+  move: 'her journey, following you to your new posting', upkeep: "the household's keep for the year", court: 'a gift for the patron',
   courtRival: "a gift for the patron's rival", trade: '', bribe: 'the price of a word in the right ear',
   kit: 'kit lost in the fight, stopped from your pay', spoils: 'what you took from the beaten enemy',
   duty: 'what came of a duty', camp: 'paid to keep the peace in the section', plan: "spent on the posting's plan", thread: 'spent keeping faith with someone',
@@ -277,7 +278,7 @@ export function placeLine(s: Run) {
 }
 
 /** Log lines the player hears another way: the fallen and a debt paid come as Told lines. */
-const TOLD_ELSEWHERE = [/^a mate lost on campaign/, /^a mate killed beside him/, / takes a blow meant for him: the debt paid$/];
+const TOLD_ELSEWHERE = [/^a mate lost on campaign/, /^a mate killed beside him/, / takes a blow meant for him: the debt paid$/, /^meets a woman /];
 /** Ids in the rules' log, as the player names them. */
 const LOG_NAMES: Record<string, string> = {
   britain: 'Britain', rhine: 'the Rhine camps', east: 'the East', germany: 'Germany', armenia: 'Armenia', judaea: 'Judaea',

@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import { newsWord } from '../src/game/words';
-import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS } from '../src/game/beats';
+import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS, WOMAN_MET } from '../src/game/beats';
 
 const content = loadContent();
 
@@ -187,6 +187,34 @@ describe("the author's playtest", () => {
       for (const c of v.choices.filter((c) => c.available)) expect(c.text.length, `${s.scene}:${c.id}`).toBeGreaterThan(8);
     });
     expect(screens.size).toBeGreaterThanOrEqual(4);
+  });
+
+  // Rules 8 (the author, 2026-12-10): each woman met in a scene of her own, by where he is; at a
+  // change of posting she follows or makes her home; a posting met, met in part or failed.
+  it('every woman is met in words of her place, and the household and a posting are told as they fell', () => {
+    for (const post of Object.keys(C.SAFE_CITY)) expect(WOMAN_MET[post], post).toBeTruthy();
+    for (const id of Object.keys(C.MISSIONS)) expect(C.SAFE_CITY[id], id).toBeTruthy();
+    const seen = new Set<string>();
+    for (const policy of Object.keys(C.POLICIES)) for (let seed = 1; seed <= 8; seed++) {
+      const run = C.playPolicy(seed, { policy, background: 'camp' }, C.policySource(policy, true));
+      for (const t of run.told) if (t.e === 'woman' || t.e === 'mission') {
+        const w = toldLine(t);
+        expect(w, JSON.stringify(t)).not.toMatch(/\d|undefined|\{/);
+        expect(w.length, JSON.stringify(t)).toBeGreaterThan(10);
+        seen.add(t.e === 'woman' ? t.stage : t.result);
+      }
+    }
+    expect([...seen].sort()).toEqual(['failed', 'follow', 'gone', 'home', 'met', 'part']);
+    const screens = new Set<string>();
+    for (const policy of ['mates', 'moneymaker']) play(6, policy, 'camp', (s) => {
+      if (s.scene !== 'q_woman' && s.scene !== 'q_follow' && s.scene !== 'q_household') return;
+      const v = view(content, s);
+      screens.add(s.scene);
+      const all = [v.text, ...v.choices.filter((c) => c.available).map((c) => c.text)].join(' ');
+      expect(all, s.scene).not.toMatch(/undefined|\{|NaN/);
+      for (const c of v.choices.filter((c) => c.available)) expect(c.text.length, `${s.scene}:${c.id}`).toBeGreaterThan(8);
+    });
+    expect([...screens].sort()).toEqual(['q_follow', 'q_household', 'q_woman']);
   });
 
   // Frame step 4 (rules 7): the threads were marks the rules kept, never a decision. Each kind of
