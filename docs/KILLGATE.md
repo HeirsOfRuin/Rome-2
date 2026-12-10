@@ -524,8 +524,17 @@ the pooled mean and the same-seed comparison are the measures that hold.
 The trained man in his own kind: 85.7 to 96.3% (round 5: 85.5 to 95.8). Fame curve: tier 4
 by 58 within 2.1 points of round 5 for every policy (each up 0.8 to 2.1: the duties' fame).
 
-**Every approach is best somewhere** (`npm run choices`): running at this commit; its numbers follow in
-the next.
+**Do the answers matter?** `npm run choices` (5,600 careers, ±0.6 pooled; `out/choices7.txt`):
+- **Duties, yes.** The worst answer every time costs 5.4 points of survival and 3.9 of grade.
+  Forcing any one place (the first, second or third answer every time) costs 2.8 to 4.7 points
+  of survival, but raises the fame curve (tier 4 by 58 up to +5.6): a fixed answer brings more
+  ambushes, and an ambush is a fight. Survival against fame is a real trade, not a dominant
+  answer.
+- **Nights, barely.** The worst answer every time costs 1.3 points of survival and 0.8 of
+  grade; the others are within about 1. A night moves one man's trust, and one man's trust
+  rarely decides a career. Left as it is for now: the nights carry the section's story, and
+  their weight is a question for the author at the next playtest (a want or a grudge opened by
+  a night, as the threads do, would give them teeth).
 
 **Determinism.** `npm run gate:check`: 3,960 runs played twice, identical; invariants hold.
 `npm run inert` (560 careers): turning off the duties changes 559 end states, the nights 512.
