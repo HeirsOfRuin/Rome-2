@@ -9,13 +9,13 @@
 
 import { makeRng, hashString, type Rng } from './rng';
 import { NAMED, NAME_POOL, VOICES } from './names';
-import { LADS, CONTACT, RIVAL, type Lang, type Way, type LossCost, type Grade } from './data';
+import { LADS, CONTACT, RIVAL, LOSS, type Lang, type Way, type LossCost, type Grade, type FightFx } from './data';
 import {
   STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS,
   type Key, type Kind, type Cand, type Style,
 } from './data';
 
-export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat', 'season'] as const;
+export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat', 'season', 'plan'] as const;
 /** The model's seven streams; `read`: what the player is shown of a read that is not sure;
  *  `names`: each new man's name and voice. No rule draws from `read` or `names`. */
 export type StreamName = (typeof STREAMS)[number] | 'read' | 'names';
@@ -56,6 +56,8 @@ export interface Stats {
   beats: Record<Grade, number>; quiet: number; strikes: number; shouts: number; late: number; newMen: number; endings: number;
   /** the season's beats (FRAME 5): duties done, fights they spared, ambushes they brought, nights in camp */
   duties: number; avoided: number; ambushes: number; nights: number;
+  /** the posting's plan (FRAME 4): beats answered, complications, standing at the climaxes summed */
+  planBeats: number; complications: number; standingSum: number;
   tierYear: (number | null)[]; centurionYear: number | null; householdLost: boolean;
 }
 
@@ -88,7 +90,7 @@ export interface Career {
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
 /** Why money moved: every change to the purse goes through purse() with one of these. */
-export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp';
+export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp' | 'plan';
 /** What the player is told beside the rules' log (DESIGN 10): each exchange's result, every
  *  sesterce in or out, every man lost by name. The rules never read it, and the golden set leaves
  *  it out of its hash, so nothing written here can move a number (the author's playtest,
@@ -104,6 +106,8 @@ export type Told =
   /** a beat of the fight answered (FRAME-decisions-and-prose 6): `q` which, `id` the event, `a` the answer */
   | { e: 'beat'; q: 'open' | 'event' | 'end'; kind: Kind; id: string; a: string; grade: Grade }
   /** a duty of the season or a night in camp answered (FRAME 5); `man` the one the night is about */
+  /** a beat of a posting's plan (FRAME 4): `id` the posting; `standing` after it; `comp` the complication */
+  | { e: 'plan'; q: 'brief' | 'into' | 'step' | 'climax' | 'after'; id: string; a: string; grade?: Grade; way?: Way; n?: number; standing: number; comp?: string }
   | { e: 'duty'; q: 'duty' | 'camp'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number }
   /** the man in front was driven off; a new one with his own temper */
   | { e: 'newman'; temper: string }
@@ -135,6 +139,13 @@ export type Query =
   | { q: 'end'; kind: Kind; danger: number; options: string[] }
   /** a duty of the season (data.ts DUTIES), at `place` (SEGMENTS key); `n` the first or second */
   | { q: 'duty'; id: string; place: string; n: number; danger: number; options: string[]; shut: Record<string, string> }
+  /** the posting's plan (data.ts BRIEF, INTO, STEPS, CLIMAX, AFTER): `chance` the objective met,
+   *  as it stands; for the climax, by each answer */
+  | { q: 'brief'; id: string; options: string[]; shut: Record<string, string> }
+  | { q: 'into'; id: string; standing: number; options: string[]; shut: Record<string, string> }
+  | { q: 'step'; id: string; way: Way; n: number; standing: number; options: string[]; shut: Record<string, string> }
+  | { q: 'climax'; id: string; way: Way; standing: number; chances: Record<string, number>; options: string[] }
+  | { q: 'after'; id: string; options: string[] }
   /** a night in camp (data.ts NIGHTS) about the man `lad` */
   | { q: 'camp'; id: string; lad: number; options: string[]; shut: Record<string, string> }
   | { q: 'extras'; options: ['go', 'stay'] }
@@ -173,6 +184,8 @@ export interface Run {
   lasting: number; outNow: boolean; fights: number; chosen: Record<number, string>;
   /** the duties done at each place since its deck was last spent (data.ts DUTIES) */
   dutiesDone: Record<string, string[]>;
+  /** the posting under way: its plan's standing and the climax chosen (FRAME 4) */
+  plan: { id: string; standing: number; beats: number; climax: string | null } | null;
   /** fights fought in each kind: his experience of it (data.ts KINDX) */
   kx: Record<Kind, number>;
   /** blood off each fight for the rest of the season: a lost fight's wound (data.ts LOSS) */
@@ -226,7 +239,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
     favour: { patron: B.favour || 0, corbulo: 0, rival: 0 }, money: 0, contacts: [], decorations: 0,
     warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {},
-    lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0,
+    lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, plan: null, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0,
     lads: [],
     household: null, equestrian: null,
     ending: null, endYear: null,
@@ -236,7 +249,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
       downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
       losses: { trust: 0, fame: 0, wound: 0, kit: 0 },
       beats: { clean: 0, price: 0, wrong: 0 }, quiet: 0, strikes: 0, shouts: 0, late: 0, newMen: 0, endings: 0,
-      duties: 0, avoided: 0, ambushes: 0, nights: 0,
+      duties: 0, avoided: 0, ambushes: 0, nights: 0, planBeats: 0, complications: 0, standingSum: 0,
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], told: [], rng: seedStreams(seed),
@@ -359,4 +372,18 @@ export function addFame(s: Run, n: number) {
 export function grow(s: Run, k: Key, n: number) {
   const fast = BACKGROUNDS[s.background]!.fast.includes(k) ? TRAIN.bgMult : 1;
   s.lv[k] = Math.min(CAP[kindOf(k)], s.lv[k] + n * fast);
+}
+
+/** A season's or a posting's beat outcome on the run (FRAME-decisions-and-prose 4 and 5). What it does to the season's
+ *  fights (next, avoid, ambush) the season reads itself. */
+export function runFx(s: Run, fx: FightFx, why: MoneyWhy, man?: Lad, stream: 'season' | 'plan' = 'season') {
+  if (fx.fame) addFame(s, fx.fame);
+  if (fx.money) purse(s, Math.round(fx.money), why);
+  if (fx.bond) for (const l of alive(s)) l.bond = Math.min(SECTION.bondMax, Math.max(0, l.bond + fx.bond));
+  if (fx.favour) patronFavour(s, fx.favour);
+  if (fx.hurt) s.hurt = Math.min(LOSS.woundMax, s.hurt + fx.hurt);
+  if (fx.mateHurt) { const l = alive(s); if (l.length) { const m = l[s.rng[stream].int(l.length)]!; m.skill = Math.max(0, m.skill - fx.mateHurt); } }
+  if (fx.learn) for (const [k, v] of Object.entries(fx.learn)) grow(s, k as Key, v!);
+  if (man && fx.man) man.bond = Math.min(SECTION.bondMax, Math.max(0, man.bond + fx.man));
+  if (man && fx.manSkill) man.skill = Math.min(SECTION.skillCap, Math.max(0, man.skill + fx.manSkill));
 }

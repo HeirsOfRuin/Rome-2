@@ -540,6 +540,66 @@ by 58 within 2.1 points of round 5 for every policy (each up 0.8 to 2.1: the dut
 `npm run inert` (560 careers): turning off the duties changes 559 end states, the nights 512.
 `npm run career-bot`: 280 careers, none differed. Golden set rewritten (`npm run golden`).
 
+## Round 7: the posting's plan (rules 6, 2026-12-10)
+
+Frame step 3 (`FRAME-decisions-and-prose.md` §4). A posting was one roll for the real
+objective; now a briefing, a footing, two steps inside the way, a climax and, when it is met,
+the credit. The target was the frame's: the met rate stays where it was, chapter by chapter, and
+planning well is what moves it. Survival and fights stay where they were.
+
+**What was tuned to get there.** Each fault was found by the next measurement:
+- **A fixed centre of 5** made postings easier for everyone: met 75.2% against 62.2% with the
+  plan off (scratch sweep, 840 careers an arm).
+- **A fixed centre of 7.5** held the pooled rate (62.3%), but the first gate showed a tilt: a
+  footing in every season before the last gave chapter 5 (three seasons) a second footing, its
+  standing at the climax stood 2.5 higher (7.9 to 8.7 against 5.2 to 6.1), and its postings rose
+  6 to 10 points while chapter 2's fell 4 to 9. Now one footing, in the first season, as the
+  frame had it.
+- **One footing, one centre (1.8 a beat)**: chapter 2 still 6.7 points down (2,800 careers an
+  arm on the gate's seeds). His skills are lowest there and his beats go wrong more. The centre
+  is now by chapter (`PLAN.perBeat`: 1.5, 1.7, 1.7, 1.8): met by chapter 62.4 / 59.6 / 61.3 /
+  70.4% against 62.8 / 57.8 / 60.4 / 70.5% plan-off.
+- **Survival rose 2.7 points** with the plan (64.9% to 67.6%, same seeds). Taking each part out
+  in turn found it: without the plan's fame, 65.2%. "Make sure", the bots' usual finish, paid 0.7
+  of the posting's fame; less fame, fewer of the dangerous jobs offered to known men, more men
+  alive. It now pays the full fame: alive 65.6%.
+
+`out/gate8.txt` (800 careers a policy, 5,600 in all):
+
+| Policy | Alive, round 6 | Round 7 | Missions won a career, round 6 | Round 7 | Ch. 7 changed, round 6 | Round 7 |
+|---|---|---|---|---|---|---|
+| specialist | 69.9±1.6 | 66.9±1.7 | 2.87 | 2.99 | 43.1 | 39.0 |
+| generalist | 64.3±1.7 | 65.1±1.7 | 1.98 | 1.99 | 29.8 | 32.5 |
+| mates | 70.0±1.6 | 69.0±1.6 | 2.06 | 2.01 | 25.5 | 26.0 |
+| loneblade | 65.5±1.7 | 68.1±1.6 | 2.84 | 2.94 | 29.0 | 43.9 |
+| climber | 54.1±1.8 | 54.9±1.8 | 1.76 | 1.51 | 42.9 | 42.4 |
+| quiet | 65.9±1.7 | 67.5±1.7 | 2.02 | 1.91 | 0.0 | 0.0 |
+| moneymaker | 66.3±1.7 | 63.5±1.7 | 1.49 | 1.73 | 0.0 | 0.0 |
+
+The mean alive is 65.0 against 65.0. Every posting's met rate is within 3 points of round 6
+(gannascus 69.3 to 68.7±0.8, messalina 44.4 to 45.2±1.2, bosporus 47.5 to 45.4±1.2, chatti 63.6
+to 66.6±0.8, gorneae 40.4 to 42.0±1.3, cumanus 70.4 to 69.4±0.8, felix 69.1 to 68.9±1.0,
+artaxata 72.0 to 73.3±0.9). Missions won a career, all policies summed: 15.0 against 15.0.
+Planning moves it by policy: the moneymaker +0.24 (he pays his way in), the climber −0.25 (he
+hands the finish on for the patron's favour).
+
+**Two shifts, not tuned:**
+- **The fame curve rose.** Tier 4 by 58: generalist 43.5 to 48.8, mates 36.8 to 40.9, quiet 6.9
+  to 9.3, moneymaker 11.4 to 18.9 (±1.4 to 1.8); the specialist and loneblade unchanged. The
+  plan's beats carry a little fame ("the section's name grows"), and "all of it" pays half as
+  much again. Survival is on target with it.
+- **Chapter 7 for the loneblade: 29.0 to 43.9.** He gives the credit to the patron (+0.5
+  favour) when the contact is warm, and the patron's favour carries him in chapter 7. Unlike
+  round 6's duties, this favour is a choice the player makes against the contact's warmth or the
+  section's trust. A question for the author, not a fault to tune away.
+
+Standing at the climax averages 5.7; 1.1 complications a career (scratch sweep, 840 careers).
+The trained man in his own kind: 86.0 to 96.3% (round 6: 85.7 to 96.3).
+
+**Determinism.** `npm run gate:check`: 3,960 runs played twice, identical; invariants hold.
+`npm run inert` (560 careers): turning off the plan changes 502 end states. `choices` and
+`career-bot`: in the following commit. Golden set rewritten (`npm run golden`).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

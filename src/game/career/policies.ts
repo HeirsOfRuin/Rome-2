@@ -5,9 +5,9 @@
 // One rule for the player and the bots (game-building rule 7): a bot answers the same questions
 // the player is asked, through the same ask(), and the career is the same code for both.
 
-import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
+import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
 import { counter, rpsOf, turnStyle, beatChance, bestStyle, BEATS } from './fight';
-import { fitOf } from './postings';
+import { fitOf, postingKind } from './postings';
 import type { Run, Lad, Query, Source, Move } from './state';
 
 export interface Policy {
@@ -29,6 +29,10 @@ export interface Policy {
   leans: Reads[];
   coverHow: (s: Run, q: Extract<Query, { q: 'cover' }>) => 'cover' | 'strike' | 'shout';
   rout: (s: Run) => 'pursue' | 'tend' | 'strip' | 'best';
+  /** a posting's climax (FRAME 4): make sure, go for all of it, or hand it on; and who gets the
+   *  credit after */
+  climax: (s: Run, q: Extract<Query, { q: 'climax' }>) => string;
+  credit: (s: Run, id: string) => string;
 }
 
 // The written rule for most men: cover a mate who does not yet owe him, or one of the named men
@@ -45,6 +49,10 @@ const base: Omit<Policy, 'train'> = {
   buyIn: false, trade: false, court: false, bribe: false, tend: false,
   write: true, courtRival: false, lean: 'craft',
   leans: [], coverHow: (_s, q) => (q.strike >= 0.75 ? 'strike' : 'cover'), rout: () => 'best',
+  // the safer finish unless the objective is near sure either way
+  climax: (_s, q) => (q.chances.all! >= 0.8 ? 'all' : 'sure'),
+  // credit to the friend there until he would count in 69, then the patron
+  credit: (s, id) => ((s.warmth[MISSIONS[id]!.contact] ?? 0) < CONTACT.impactFrom ? 'friend' : 'patron'),
 };
 
 export const POLICIES: Record<string, Policy> = {
@@ -67,7 +75,7 @@ export const POLICIES: Record<string, Policy> = {
   },
   // The lads first: always covers, learns medicine, tends to them.
   mates: {
-    ...base, cover: () => true, tend: true, lean: 'people', leans: ['section', 'medicine'], coverHow: () => 'cover', rout: () => 'tend',
+    ...base, cover: () => true, tend: true, lean: 'people', leans: ['section', 'medicine'], coverHow: () => 'cover', rout: () => 'tend', credit: () => 'section',
     train: () => [['medicine', 2], ['drill', 2], ['letters', 1], ['medicine', 3], ['drill', 3], ['command', 2], ['letters', 2], ['knife', 2], ['command', 3], ['drill', 4], ['presence', 2], ['command', 4]],
     candidate: 'otho', switch: lowEstimate,
   },
@@ -82,6 +90,7 @@ export const POLICIES: Record<string, Policy> = {
   climber: {
     ...base, cover: (_s, _mate, kind) => kind === 'line', extras: () => true, household: 50, goToFamily: false,
     leans: ['presence', 'command'], coverHow: (_s, q) => (q.kind === 'line' ? 'cover' : 'shout'), rout: () => 'pursue',
+    climax: (_s, q) => (q.chances.all! >= 0.5 ? 'all' : 'hand'), credit: () => 'patron',
     train: () => [['letters', 2], ['drill', 2], ['command', 2], ['presence', 2], ['drill', 3], ['command', 3], ['letters', 3], ['presence', 3], ['command', 4], ['drill', 4], ['command', 5]],
     mission: (_s, ids) => {
       const w = (id: string) => MISSIONS[id]!.fame * MISSIONS[id]!.danger;
@@ -91,7 +100,7 @@ export const POLICIES: Record<string, Policy> = {
   },
   // Declines the extras; takes the safer posting; saves.
   quiet: {
-    ...base, extras: () => false, leans: ['drill', 'fieldcraft', 'section'], rout: () => 'tend',
+    ...base, extras: () => false, leans: ['drill', 'fieldcraft', 'section'], rout: () => 'tend', climax: () => 'sure',
     train: () => [['engineering', 2], ['letters', 2], ['drill', 2], ['medicine', 1], ['command', 1], ['drill', 3], ['engineering', 3], ['command', 2], ['letters', 3], ['command', 3]],
     mission: (_s, ids) => (MISSIONS[ids[0]]!.danger <= MISSIONS[ids[1]]!.danger ? ids[0] : ids[1]),
     candidate: 'vespasian',
@@ -142,6 +151,11 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'end': { const r = p.rout(s); return r === 'best' ? bestApproach(p, s, q.kind, s.lastFight?.style ?? 'drill', q.danger, ENDINGS, q.options) : r; }
     case 'duty': return bestApproach(p, s, 'line', bestStyle(s, 'line'), q.danger, DUTIES.find((d) => d.id === q.id)!.answers, q.options);
     case 'camp': return bestApproach(p, s, 'line', bestStyle(s, 'line'), 1, NIGHTS.find((d) => d.id === q.id)!.answers, q.options, 0, false, s.lads[q.lad]);
+    case 'brief': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, BRIEF, q.options);
+    case 'into': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, INTO, q.options);
+    case 'step': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, STEPS[q.way][q.n - 1]!, q.options);
+    case 'climax': return p.climax(s, q);
+    case 'after': return p.credit(s, q.id);
     case 'extras': return p.extras(s) ? 'go' : 'stay';
     case 'posting': return p.mission(s, q.ids, (id) => fitOf(s, id)) === q.ids[0] ? 'A' : 'B';
     case 'family': return p.goToFamily ? 'go' : 'stay';
@@ -167,7 +181,9 @@ function fxValue(fx: FightFx, s: Run, footing = 0): number {
     + 0.3 * (fx.fame ?? 0) + (fx.money ?? 0) / 200 + 3 * (fx.bond ?? 0) + 0.5 * (fx.favour ?? 0) - (fx.hurt ?? 0) * (s.hurt ? 1.5 : 1) - (fx.mateHurt ?? 0)
     // the season's beats: a fight spared or begun a step up; an ambush; a key learned; one man
     + 0.8 * (fx.next ?? 0) + (fx.avoid ? 1 : 0) - (fx.ambush ? 1.5 : 0)
-    + 3 * Object.values(fx.learn ?? {}).reduce((a, b) => a + (b ?? 0), 0) + 0.6 * (fx.man ?? 0) + 0.5 * (fx.manSkill ?? 0);
+    + 3 * Object.values(fx.learn ?? {}).reduce((a, b) => a + (b ?? 0), 0) + 0.6 * (fx.man ?? 0) + 0.5 * (fx.manSkill ?? 0)
+    // the posting's plan: a point of standing is worth about a step; a complication costs one
+    + 0.8 * (fx.standing ?? 0) - (fx.complication ? 1 : 0);
 }
 /** The approach with the best expected outcome, leaning a little to what the policy leans on. */
 export function bestApproach(p: Policy, s: Run, kind: Kind, st: Style, danger: number, list: Approach[], options: string[], footing = 0, worst = false, man?: Lad): string {

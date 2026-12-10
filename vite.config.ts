@@ -12,5 +12,7 @@ export default defineConfig({
   base: './',
   plugins: [preact()],
   resolve: { alias: { '@engine': here('./packages/engine/src'), '@tools': here('./packages/tools/src') } },
-  test: { include: ['tests/**/*.test.ts', 'packages/**/tests/*.test.ts'] },
+  // whole careers played screen by screen take 2 to 5 s each since rules 6 (more screens a
+  // career); 5 s timed out under a measurement run on the other cores
+  test: { include: ['tests/**/*.test.ts', 'packages/**/tests/*.test.ts'], testTimeout: 30000 },
 } as never);

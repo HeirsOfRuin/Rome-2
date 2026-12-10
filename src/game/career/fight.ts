@@ -5,7 +5,7 @@
 
 import {
   STYLES, FIT, FIGHT, DOWN, ENEMY, TURNS, FAME_WIN, FAME, SECTION, TRAIN, BACKGROUNDS, READ, KINDX, LOSS,
-  BEAT, OPENINGS, EVENTS, ENDINGS, END, COVER, NEWMAN,
+  BEAT, OPENINGS, EVENTS, ENDINGS, END, COVER, NEWMAN, MISSIONS, PLAN, WAY,
   type Kind, type Style, type LossCost, type Key, type Reads, type Grade, type Approach, type FightFx,
 } from './data';
 import {
@@ -91,8 +91,17 @@ export function readsLevel(s: Run, reads: Reads, kind: Kind, st: Style): number 
     case 'exp': return kindExp(s, kind);
     case 'section': return BEAT.sectionScale * sectionStrength(s);
     case 'lang': return s.lang ? BEAT.langScale * lvl(s, s.lang as Key) : 0;
+    case 'craft1': case 'craft2': { const k = craftKeys(s)[reads === 'craft1' ? 0 : 1] ?? craftKeys(s)[0]; return k ? lvl(s, k) : 0; }
+    case 'contact': { const m = s.where.mission ? MISSIONS[s.where.mission] : null; return m ? PLAN.contactScale * (s.warmth[m.contact] ?? 0) : 0; }
+    case 'favour': return PLAN.favourScale * s.favour.patron;
     default: return lvl(s, reads);
   }
+}
+/** The posting's own skills and languages, weightiest first (MISSIONS obj, styles left out). */
+export function craftKeys(s: Run): Key[] {
+  const m = s.where.mission ? MISSIONS[s.where.mission] : null;
+  if (!m) return [];
+  return (Object.entries(m.obj) as [Key, number][]).filter(([k]) => !(STYLES as string[]).includes(k)).sort((a, b) => b[1] - a[1]).map(([k]) => k);
 }
 /** The chance an approach comes out clean (data.ts BEAT). */
 export function beatChance(s: Run, a: Pick<Approach, 'reads' | 'hard'>, kind: Kind, st: Style, danger: number) {
@@ -100,7 +109,7 @@ export function beatChance(s: Run, a: Pick<Approach, 'reads' | 'hard'>, kind: Ki
   return logistic(BEAT.slope * (readsLevel(s, a.reads, kind, st) - BEAT.mid - (a.hard ?? 0) - BEAT.danger * (danger - 1)));
 }
 /** Clean, done at a price, or gone wrong: drawn from the `beat` stream (the season's beats: `season`). */
-export function gradeOf(s: Run, p: number, stream: 'beat' | 'season' = 'beat'): Grade {
+export function gradeOf(s: Run, p: number, stream: 'beat' | 'season' | 'plan' = 'beat'): Grade {
   const u = s.rng[stream].float(0, 1);
   const g: Grade = u < p ? 'clean' : u < p + (1 - p) * BEAT.wrong ? 'wrong' : 'price';
   s.stats.beats[g]++;
@@ -111,6 +120,8 @@ export function gradeOf(s: Run, p: number, stream: 'beat' | 'season' = 'beat'): 
 export function shutWhy(s: Run, a: Approach): string | null {
   if (a.reads === 'lang' && (!s.lang || lvl(s, s.lang as Key) < 1)) return 'you have no word of the tongue they speak here';
   if (a.cost && s.money < a.cost) return 'you have not the money';
+  if (a.reads === 'contact') { const m = s.where.mission ? MISSIONS[s.where.mission] : null; if (!m || !(s.warmth[m.contact] ?? 0)) return 'no one here remembers you'; }
+  if (a.reads === 'favour' && s.favour.patron < WAY.people.needFavour) return "the patron's favour is not enough to lean on";
   return null;
 }
 export const openOf = (s: Run, list: Approach[]) => {

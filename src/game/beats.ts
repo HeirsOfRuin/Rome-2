@@ -3,10 +3,12 @@
 // the voice; the rules are data.ts OPENINGS, EVENTS, ENDINGS and COVER, and nothing here is read
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import {
-  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, beatChance, shutWhy, bestStyle,
-  type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told,
+  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, MISSIONS, beatChance, shutWhy, bestStyle,
+  type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way,
 } from './career/index';
-import { KIND_NAMES, KEY_NAMES, pickBy, toldLine } from './words';
+import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, pickBy, toldLine, chanceWord } from './words';
+import { postingKind } from './career/postings';
+import { craftKeys } from './career/fight';
 
 type Lines = { label: string; clean: string; price: string; wrong: string };
 
@@ -208,6 +210,7 @@ export function told(t: Told): string {
   if (t.e === 'beat') return beatTold(t);
   if (t.e === 'newman') return newmanTold(t);
   if (t.e === 'duty') return dutyTold(t);
+  if (t.e === 'plan') return planTold(t);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
   return toldLine(t);
 }
@@ -375,4 +378,167 @@ export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
   const what = seasonFxWords(a[t.grade]).filter((x) => x !== 'some silver');
   const man = t.man ?? 'he';
   return `${w.answers[t.a]![t.grade].replace(/\{man\}/g, man)}${what.length ? ` ${sentence(what).replace(/\bhis trust\b/i, `${man}'s trust`)}` : ''}`;
+}
+
+// ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) ------------------------------
+
+/** Each posting's official objective and its real one, revealed with the way. Placeholders from
+ *  memory until the postings are framed and the history checked (docs/HISTORY, SPEC 15). */
+export const OBJECTIVES: Record<string, { official: string; real: string }> = {
+  gannascus: { official: 'Clear the Chauci raiders from the coast of Lower Germany.', real: 'Find where Gannascus beaches his boats, and who among the Frisii hides him.' },
+  messalina: { official: 'Guard duty at the palace while the Emperor is at Ostia.', real: 'Get word of what the Empress is doing to Narcissus before her friends can stop it.' },
+  bosporus: { official: "Escort the allied king's column east.", real: "Keep the steppe horsemen from going over to the deposed king." },
+  chatti: { official: 'Pursue the Chatti raiders back across the Rhine.', real: "Find the men of Varus's legions still held among the Chatti, forty years on, and bring them out." },
+  gorneae: { official: 'Reinforce the garrison of Gorneae.', real: 'Keep the prefect from selling the fortress, and the king who has taken refuge in it.' },
+  cumanus: { official: 'Keep order in Jerusalem at the Passover.', real: 'Find who is buying blades for the Galileans before the feud becomes a massacre.' },
+  felix: { official: 'Hunt the bandits in the hills of Judaea.', real: 'Find the daggermen inside the city before they kill again at a feast.' },
+  artaxata: { official: 'March with Corbulo on Artaxata.', real: 'Take the city without a siege the army cannot afford.' },
+};
+const HAND_TO: Record<string, string> = {
+  gannascus: "Corbulo's own officers", messalina: "Narcissus's freedmen", bosporus: "the allied king's men", chatti: 'the legate',
+  gorneae: "the Armenian lord's men", cumanus: "the Temple's own guard", felix: "the governor's men", artaxata: "Corbulo's staff",
+};
+
+type PlanLines = { text: string; answers: Record<string, Lines> };
+export const BRIEF_WORDS: PlanLines = { text: 'Before you march: the briefing. {official} How do you make ready?', answers: {
+  ground: { label: 'Prepare in what the work will need most.', clean: 'You go in knowing what the work will ask of you.', price: 'You know a little more than you did.', wrong: 'What you learned turns out to be wrong.' },
+  guide: { label: 'Find someone who knows the place and speaks its tongue.', clean: 'You find a man who knows it well, and he talks.', price: 'You find someone, who knows a little.', wrong: 'The man you find talks to others too.' },
+  ready: { label: 'Make the section ready for what is coming.', clean: 'The section goes in sharp, and you have your plan.', price: 'The section is ready, at least.', wrong: 'The drill goes badly, and nothing is gained.' },
+} };
+export const INTO_WORDS: PlanLines = { text: 'You have been here a season. To get anything done, you need a footing.', answers: {
+  force: { label: 'Make your presence felt: go in hard.', clean: 'They know your name here now, and they step aside.', price: 'They step aside, and a man of the section is hurt doing it.', wrong: 'It goes badly, and the whole place turns against you.' },
+  skill: { label: 'Learn how the place works.', clean: 'You learn who matters and how things are done.', price: 'You learn a little.', wrong: 'You ask the wrong questions, and people notice.' },
+  people: { label: 'Make friends: the right people, the right words.', clean: 'You have friends here now.', price: 'A few doors open.', wrong: 'Someone takes offence, and word spreads.' },
+} };
+export const STEP_WORDS: Record<Way, [PlanLines, PlanLines]> = {
+  force: [
+    { text: 'They hold what you need. It has to be taken.', answers: {
+      strike: { label: 'Lead the assault yourself.', clean: 'You are first in, and it is yours.', price: 'It is yours, and a man of the section paid for it.', wrong: 'They throw you back.' },
+      section: { label: 'Go in as a section, shields together.', clean: 'The section goes in as one, and nothing stops it.', price: 'You take it, with men hurt.', wrong: 'The section is broken up and thrown back.' },
+      lead: { label: 'Plan it, and put each man where he is needed.', clean: 'Every man where he should be. It is over quickly.', price: 'It works, roughly.', wrong: 'The plan comes apart in the first moments.' },
+    } },
+    { text: 'They are falling back to their last ground.', answers: {
+      ground: { label: 'Choose the ground for the last fight.', clean: 'You choose it, and they must come to you.', price: 'The ground is good enough.', wrong: 'They chose better.' },
+      drive: { label: 'Drive them before they can dig in.', clean: 'They have no time to dig in.', price: 'They are driven back, and it costs you.', wrong: 'You run into them dug in.' },
+      show: { label: 'Show them the whole cohort, and let them think about it.', clean: 'They look, and they think, and some of them leave.', price: 'Some of them waver.', wrong: 'They are not impressed.' },
+    } },
+  ],
+  craft: [
+    { text: 'You need to get close without being seen for what you are.', answers: {
+      pass: { label: 'Pass as a local, in their own tongue.', clean: 'No one looks at you twice.', price: 'A few look twice, and let it go.', wrong: 'Someone knows a soldier when he hears one.' },
+      watch: { label: 'Watch from cover until you know the pattern.', clean: 'You know when they come and go.', price: 'You learn some of it, slowly.', wrong: 'You are seen watching.' },
+      coin: { label: 'Pay your way in.', clean: 'Silver opens the door.', price: 'Silver opens the door.', wrong: 'Silver opens the door.' },
+    } },
+    { text: 'Now to find the one thing that matters.', answers: {
+      read: { label: 'Work it out from what you know.', clean: 'It falls into place.', price: 'You have part of it.', wrong: 'You work it out wrong.' },
+      follow: { label: 'Follow the trail where it leads.', clean: 'The trail leads where you hoped.', price: 'It leads somewhere useful.', wrong: 'The trail leads into a trap.' },
+      man: { label: 'Send a man of the section who can pass.', clean: 'He comes back with it. He did you a favour, and he knows it.', price: 'He brings back part of it.', wrong: 'He is found out.' },
+    } },
+  ],
+  people: [
+    { text: 'You need someone on the inside.', answers: {
+      friend: { label: 'Call on your friend here.', clean: 'He opens every door you need.', price: 'He opens one door.', wrong: 'He is afraid, and says no.' },
+      patron: { label: "Use the patron's name.", clean: "The patron's name is enough.", price: 'It opens a door, grudgingly.', wrong: "The patron's name means nothing here." },
+      talk: { label: 'Win them over yourself.', clean: 'They like you, and they help.', price: 'They help, a little.', wrong: 'They do not like you.' },
+    } },
+    { text: 'They will help, for a price.', answers: {
+      tongue: { label: 'Persuade them in their own tongue.', clean: 'They agree, and mean it.', price: 'They agree, and may not mean it.', wrong: 'Your words offend them.' },
+      bribe: { label: 'Pay them.', clean: 'They are paid, and they help.', price: 'They are paid, and they help.', wrong: 'They are paid, and they help.' },
+      man: { label: 'Let a man of the section with friends here do the talking.', clean: 'His friends help, for his sake. It spends some of his goodwill.', price: 'They help, a little.', wrong: 'His friends will not.' },
+    } },
+  ],
+};
+export const CLIMAX_WORDS: Record<string, string> = {
+  sure: 'Make sure of it: take what you can be certain of. Less credit.',
+  all: 'Go for all of it. More credit if it works; less likely to.',
+  hand: 'Hand it to {hand_to} to finish, and the credit with it. The patron will be grateful.',
+};
+export const AFTER_WORDS: Record<string, { label: string; told: string }> = {
+  patron: { label: 'Let the patron take the credit.', told: 'The patron takes the credit, and remembers who gave it to him.' },
+  friend: { label: 'Make sure your friend here is thanked and remembered.', told: 'Your friend here is thanked, and will remember it.' },
+  section: { label: 'Give it to the section: they earned it.', told: 'You give the credit to the section. The lads will not forget it.' },
+};
+/** What going wrong brings, by the way the plan has taken (postings.ts complicate). */
+const COMP_HINT: Record<Way | 'none', string> = {
+  none: 'a man of the section may be hurt', force: 'it may come to a fight', craft: 'they will start watching you', people: 'it may cost silver to put right',
+};
+const COMP_WORDS: Record<string, string> = {
+  hurt: 'A man of the section is hurt in it.',
+  suspicion: 'Now they are watching you: the plan suffers again.',
+  money: 'It costs silver to put right.',
+  fight: 'It ends in a fight.',
+};
+const planWords = (q: 'brief' | 'into' | 'step', way?: Way, n?: number) =>
+  (q === 'brief' ? BRIEF_WORDS : q === 'into' ? INTO_WORDS : STEP_WORDS[way!][(n ?? 1) - 1]!);
+const planList = (q: 'brief' | 'into' | 'step', way?: Way, n?: number) =>
+  (q === 'brief' ? BRIEF : q === 'into' ? INTO : STEPS[way!][(n ?? 1) - 1]!);
+/** What the plan's standing does, in words. */
+function planFxWords(fx: FightFx): string[] {
+  const w = seasonFxWords({ ...fx, standing: undefined, complication: undefined } as FightFx);
+  if (fx.standing) w.unshift(fx.standing >= 2 ? 'the plan goes forward' : fx.standing > 0 ? 'the plan goes forward a little' : 'the plan goes back');
+  return w;
+}
+/** Where the plan stands, in words. The chance itself is shown at the climax: before it, the
+ *  standing is still being built (it starts at nothing and averages about 6 by the climax). */
+export function standingLine(standing: number) {
+  const w = standing < 1 ? 'barely begun' : standing < 3 ? 'under way' : standing < 5 ? 'going well' : standing < 7 ? 'well forward' : 'as far forward as it can be';
+  return `The plan so far: ${w}.`;
+}
+
+/** The text variables of the plan's screens. */
+export function planVar(s: Run, q: Query | null, name: string): string | undefined {
+  const pq = q?.q === 'brief' || q?.q === 'into' || q?.q === 'step' ? q : null;
+  if (name === 'plan_line') {
+    if (!pq) return '';
+    return planWords(pq.q, pq.q === 'step' ? pq.way : undefined, pq.q === 'step' ? pq.n : undefined).text.replace('{official}', OBJECTIVES[pq.id]!.official);
+  }
+  if (name === 'plan_standing') {
+    if (pq) return pq.q === 'brief' ? '' : standingLine(pq.standing);
+    return q?.q === 'climax' ? standingLine(q.standing) : '';
+  }
+  if (name === 'plan_shut') {
+    if (!pq) return '';
+    const list = planList(pq.q, pq.q === 'step' ? pq.way : undefined, pq.q === 'step' ? pq.n : undefined);
+    const words = planWords(pq.q, pq.q === 'step' ? pq.way : undefined, pq.q === 'step' ? pq.n : undefined);
+    return list.filter((a) => shutWhy(s, a)).map((a) => `Shut to you: "${words.answers[a.id]!.label}" (${shutWhy(s, a)}).`).join(' ');
+  }
+  if (/^pl_\d$/.test(name)) {
+    if (!pq) return '';
+    const id = pq.options[Number(name.slice(3)) - 1];
+    if (!id) return '';
+    const way = pq.q === 'step' ? pq.way : undefined, n = pq.q === 'step' ? pq.n : undefined;
+    const a = planList(pq.q, way, n).find((x) => x.id === id)!;
+    const kind = postingKind(pq.id), st = bestStyle(s, kind);
+    const p = beatChance(s, a, kind, st, MISSIONS[pq.id]!.danger);
+    const words = planWords(pq.q, way, n).answers[id]!;
+    const lean = a.reads === 'none' ? '' : ` Leans on ${planReads(s, a.reads, kind, st, pq.id)}: ${oddsWord(p)}.`;
+    const good = planFxWords(a.clean), bad = planFxWords(a.wrong);
+    const risk = a.reads === 'none' ? ` ${sentence(good)}` : ` If it goes well: ${good.join(', ') || 'nothing more'}. If not: ${bad.length ? bad.join(', ') : 'nothing gained'}${a.wrong.complication ? `, and ${COMP_HINT[way ?? 'none']}` : ''}.`;
+    return `${words.label}${lean}${risk}${a.cost ? ` It costs ${a.cost} sesterces.` : ''}`;
+  }
+  if (name === 'real_line') return q?.q === 'way' || q?.q === 'climax' || q?.q === 'step' ? `The real objective: ${OBJECTIVES[q.id]!.real}` : '';
+  if (name.startsWith('climax_')) {
+    if (q?.q !== 'climax') return '';
+    const c = name.slice(7);
+    return `${CLIMAX_WORDS[c]!.replace('{hand_to}', HAND_TO[q.id] ?? 'others')} Meeting it this way is ${chanceWord(q.chances[c]!)}.`;
+  }
+  if (name.startsWith('after_')) return q?.q === 'after' ? AFTER_WORDS[name.slice(6)]!.label.replace('your friend here', CONTACT_NAMES[MISSIONS[q.id]!.contact] ?? 'your friend here') : '';
+  return undefined;
+}
+function planReads(s: Run, r: Reads, kind: Kind, st: Style, id: string) {
+  if (r === 'craft1' || r === 'craft2') { const k = craftKeys(s)[r === 'craft1' ? 0 : 1] ?? craftKeys(s)[0]; return k ? `your ${KEY_NAMES[k]}` : 'nothing you have'; }
+  if (r === 'contact') return CONTACT_NAMES[MISSIONS[id]!.contact] ?? 'your friend here';
+  if (r === 'favour') return "the patron's favour";
+  return readsWord(r, kind, st);
+}
+export const PLAN_VARS = ['plan_line', 'plan_standing', 'plan_shut', 'pl_1', 'pl_2', 'pl_3', 'real_line', 'climax_sure', 'climax_all', 'climax_hand', 'after_patron', 'after_friend', 'after_section'];
+
+/** A beat of the plan, told as it fell. */
+export function planTold(t: Extract<Told, { e: 'plan' }>): string {
+  if (t.q === 'climax') return `${t.a === 'sure' ? 'You go for what you can be sure of.' : t.a === 'all' ? 'You go for all of it.' : 'You hand it on, and let others finish it.'}`;
+  if (t.q === 'after') return AFTER_WORDS[t.a]?.told ?? '';
+  const w = planWords(t.q, t.way, t.n), a = planList(t.q, t.way, t.n).find((x) => x.id === t.a);
+  if (!a || !t.grade) return '';
+  const what = planFxWords(a[t.grade]).filter((x) => x !== 'some silver');
+  return `${w.answers[t.a]![t.grade]}${what.length ? ` ${sentence(what)}` : ''}${t.comp ? ` ${COMP_WORDS[t.comp]}` : ''}`;
 }

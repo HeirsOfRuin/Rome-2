@@ -1160,5 +1160,72 @@ up", "a fight spared the section", "Celer's trust in you grows").
 `season`, for the duty and night draws and grades. New fixture `v1-rules5-save.json` (156
 answers in, at a duty, past a night in camp). Measured in KILLGATE round 6.
 
-**Next.** Frame step 3: the postings' six beats.
+**Next.** Frame step 3: the postings' six beats (built: "Rules 6", below).
+
+### Rules 6: the posting's plan (2026-12-10)
+
+Frame step 3 of `FRAME-decisions-and-prose.md` §4. A posting was two decisions (which posting,
+which way) and then one roll for the real objective: the playtest's "79% failure", one bad roll
+undoing a chapter of good play.
+
+**What a posting is now.** Up to seven beats around its fights, each one screen:
+
+| Beat | When | Screen | What it sets |
+|---|---|---|---|
+| The briefing | Before the first season, with the official objective | `q_brief` | Standing; done well by drilling the section, the first fight begins a step up |
+| A footing | The first season | `q_into` | Standing |
+| The way | After the first fight (as before), with the real objective | `q_way` | Which steps follow |
+| Two steps | Around the last season's fights, inside the way | `q_step` | Standing; complications |
+| The climax | The end of the last season | `q_climax` | The objective's chance: make sure (+0.4, the posting's fame), all of it (−0.4, half as much again), hand it on (+0.2, less fame, the patron's favour) |
+| The credit | Only when the objective is met | `q_after` | The patron's favour, the contact's warmth, or the section's trust |
+
+**The plan's standing.** A clean outcome adds two, one done at a price adds one, gone wrong
+takes one away and brings a complication by the way taken: by force one more fight, by craft
+suspicion (standing down again), through people silver (or suspicion when he has none), before
+the way a man of the section hurt. At the climax the chance is the way's margin, as before, plus
+`PLAN.weight` (0.3) × (standing − `PLAN.perBeat` × the beats it had: four), plus the climax's
+margin. `perBeat` is by chapter (1.5, 1.7, 1.7, 1.8): what is expected of his plan at that point
+in his career.
+
+**Re-centred, as the frame asked.** The met rate stays where it was without the plan, chapter by
+chapter; planning well is what moves it. Three tries, each found by the next measurement:
+- A fixed centre of 5 made postings easier for everyone: met 75.2% against 62.2% plan-off (840
+  careers an arm, scratch sweep).
+- A fixed centre of 7.5 held the pooled rate (62.3%), but the first gate showed a tilt: a
+  footing in every season before the last gave chapter 5 (three seasons) a second footing, it
+  stood 2.5 higher, and its postings rose 6 to 10 points while chapter 2's fell 4 to 9. Now one
+  footing, as the frame had it.
+- With one footing and one centre, chapter 2 was still 6.7 points down (2,800 careers an arm on
+  the gate's seeds): his skills are lowest there and his beats go wrong more. The centre is now
+  by chapter. As set: met 62.4 / 59.6 / 61.3 / 70.4% by chapter against 62.8 / 57.8 / 60.4 /
+  70.5% plan-off.
+
+**Fame, and survival.** With "make sure" paying 0.7 of the posting's fame, the bots' usual finish
+cost them fame; fewer men were known enough for the dangerous jobs, and survival rose 2.7 points
+(64.9% to 67.6%, the gate's seeds). With the plan's fame taken out it was 65.2%, which found the
+cause. "Make sure" now pays the posting's full fame: alive 65.6%.
+
+**What each beat reads.** The approaches are `data.ts` `BRIEF`, `INTO`, `STEPS` (two steps for
+each way) with new reads: his first and second craft key, the posting's contact (shut when he is
+cold), the patron's favour (shut under the people way's threshold), and money (pay your way in,
+600 sesterces; the bribe, 1,000: sure, small, never wrong).
+
+**Words.** `beats.ts`: the official and the real objective of each posting (placeholders from
+memory, marked so, until the postings are framed and the history checked), the briefing, the
+footing, each way's two steps, the climax and the credit. The steps are written once per way,
+not per posting: the frame's 15,700 words a posting are the content stage, not this one. The
+frame's aftermath asked three questions (credit, the man who helped, the truth to the patron);
+one is built (the credit).
+
+**Screens.** The step and the climax show the real objective; "The plan so far" in words
+(barely begun to as far forward as it can be: the chance itself shows at the climax, where it
+decides, since earlier it would read "unlikely" for a plan on course); what going wrong brings
+in words, by the way.
+
+**State.** `RULES` 6: careers begun under rules 5 are refused with their reason. A new stream,
+`plan`, for its grades; `Run.plan` holds the posting's standing. New fixture
+`v1-rules6-save.json` (107 answers in, at a step, past a briefing and a footing). Measured in
+KILLGATE round 7.
+
+**Next.** Frame step 4: the threads.
 

@@ -9,7 +9,8 @@
 // choices. The kill gate's own forced choices (cover, extras, posting, candidate) stay in `force`.
 
 import { bestApproach } from '../src/game/career/policies';
-import { OPENINGS, EVENTS, DUTIES, NIGHTS } from '../src/game/career/data';
+import { OPENINGS, EVENTS, DUTIES, NIGHTS, BRIEF, INTO, STEPS } from '../src/game/career/data';
+import { postingKind } from '../src/game/career/postings';
 import { playPolicy, policySource, bestStyle, grade, writtenAlive, veterans, POLICIES, BACKGROUNDS, STYLES, KINDS, type Run, type CareerOptions, type Query, type Source } from '../src/game/career/index';
 
 export const axes = {
@@ -17,7 +18,7 @@ export const axes = {
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
-const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'brief', 'into', 'step', 'climax', 'after', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 
 /** a question kind, or `posting2`..`posting5` for one chapter's posting */
 type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}`, string>>;
@@ -35,6 +36,11 @@ function chooser(src: Source, pick: Pick, ban: Ban): Source {
       else if (forced === 'worst' && (q.q === 'open' || q.q === 'event')) { // the approach a careful player would rank last
         const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
         return bestApproach(POLICIES[s.policy ?? 'generalist']!, s, q.kind, q.style, q.danger, list, opts, q.q === 'event' ? q.ex.footing : 0, true);
+      }
+      else if (forced === 'worst' && (q.q === 'brief' || q.q === 'into' || q.q === 'step')) {
+        const list = q.q === 'brief' ? BRIEF : q.q === 'into' ? INTO : STEPS[q.way][q.n - 1]!;
+        const k = postingKind(q.id);
+        return bestApproach(POLICIES[s.policy ?? 'generalist']!, s, k, bestStyle(s, k), 1, list, opts, 0, true);
       }
       else if (forced === 'worst' && (q.q === 'duty' || q.q === 'camp')) {
         const list = q.q === 'duty' ? DUTIES.find((d) => d.id === q.id)!.answers : NIGHTS.find((d) => d.id === q.id)!.answers;
@@ -92,7 +98,7 @@ export function metrics(s: Run) {
     missionsWon: s.stats.missionsWon, decorations: s.decorations, money: s.money, fame: Math.round(s.fame),
     trainedFought: s.stats.trainedFought, trainedWon: s.stats.trainedWon, turned: s.stats.turned,
     downs: s.stats.downs, covers: s.stats.covers, late: s.stats.late, strikes: s.stats.strikes, shouts: s.stats.shouts,
-    quietFights: s.stats.quiet, newMen: s.stats.newMen, endings: s.stats.endings, duties: s.stats.duties, avoided: s.stats.avoided, ambushes: s.stats.ambushes, nights: s.stats.nights, fights: s.fights, clean: s.stats.beats.clean, wrong: s.stats.beats.wrong, matesLost: s.stats.matesLost, lasting: s.lasting,
+    quietFights: s.stats.quiet, newMen: s.stats.newMen, endings: s.stats.endings, duties: s.stats.duties, avoided: s.stats.avoided, ambushes: s.stats.ambushes, nights: s.stats.nights, fights: s.fights, planBeats: s.stats.planBeats, complications: s.stats.complications, standing: s.stats.missions ? s.stats.standingSum / s.stats.missions : 0, clean: s.stats.beats.clean, wrong: s.stats.beats.wrong, matesLost: s.stats.matesLost, lasting: s.lasting,
   };
   for (const k of KINDS) {
     m[`f_${k}`] = s.stats.fought[k]; m[`w_${k}`] = s.stats.won[k];

@@ -242,6 +242,121 @@
       effects: [ { career: "#3" } ]
       next: "@career"
 
+- id: q_brief
+  chapter: career
+  title: The briefing
+  text: |
+    {plan_line}
+
+    {plan_shut}
+  choices:
+    - id: n1
+      text: "{pl_1}"
+      effects: [ { career: "#1" } ]
+      next: "@career"
+    - id: n2
+      text: "{pl_2}"
+      visible_if: career.n >= 2
+      effects: [ { career: "#2" } ]
+      next: "@career"
+    - id: n3
+      text: "{pl_3}"
+      visible_if: career.n >= 3
+      effects: [ { career: "#3" } ]
+      next: "@career"
+
+- id: q_into
+  chapter: career
+  title: A footing
+  text: |
+    {plan_line}
+
+    {plan_standing}
+
+    {plan_shut}
+  choices:
+    - id: n1
+      text: "{pl_1}"
+      effects: [ { career: "#1" } ]
+      next: "@career"
+    - id: n2
+      text: "{pl_2}"
+      visible_if: career.n >= 2
+      effects: [ { career: "#2" } ]
+      next: "@career"
+    - id: n3
+      text: "{pl_3}"
+      visible_if: career.n >= 3
+      effects: [ { career: "#3" } ]
+      next: "@career"
+
+- id: q_step
+  chapter: career
+  title: The work
+  text: |
+    {real_line}
+
+    {plan_line}
+
+    {plan_standing}
+
+    {plan_shut}
+  choices:
+    - id: n1
+      text: "{pl_1}"
+      effects: [ { career: "#1" } ]
+      next: "@career"
+    - id: n2
+      text: "{pl_2}"
+      visible_if: career.n >= 2
+      effects: [ { career: "#2" } ]
+      next: "@career"
+    - id: n3
+      text: "{pl_3}"
+      visible_if: career.n >= 3
+      effects: [ { career: "#3" } ]
+      next: "@career"
+
+- id: q_climax
+  chapter: career
+  title: The last move
+  text: |
+    {real_line}
+
+    {plan_standing} Now it comes to the end. How do you finish it?
+  choices:
+    - id: sure
+      text: "{climax_sure}"
+      effects: [ { career: "sure" } ]
+      next: "@career"
+    - id: all
+      text: "{climax_all}"
+      effects: [ { career: "all" } ]
+      next: "@career"
+    - id: hand
+      text: "{climax_hand}"
+      effects: [ { career: "hand" } ]
+      next: "@career"
+
+- id: q_after
+  chapter: career
+  title: The credit
+  text: |
+    It is done: the real objective is met. The report goes up with someone's name on it. Whose?
+  choices:
+    - id: patron
+      text: "{after_patron}"
+      effects: [ { career: "patron" } ]
+      next: "@career"
+    - id: friend
+      text: "{after_friend}"
+      effects: [ { career: "friend" } ]
+      next: "@career"
+    - id: section
+      text: "{after_section}"
+      effects: [ { career: "section" } ]
+      next: "@career"
+
 - id: q_extras
   chapter: career
   title: Another job

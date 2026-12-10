@@ -21,6 +21,10 @@ export default {
     open_worst: { pick: { open: 'worst' } }, event_worst: { pick: { event: 'worst' } },
     ...Object.fromEntries([0, 1, 2].flatMap((n) => [[`duty_${n + 1}`, { pick: { duty: `#${n}` } }], [`camp_${n + 1}`, { pick: { camp: `#${n}` } }]])),
     duty_worst: { pick: { duty: 'worst' } }, camp_worst: { pick: { camp: 'worst' } },
+    ...Object.fromEntries(['brief', 'into', 'step'].flatMap((b) => [0, 1, 2].map((n) => [`${b}_${n + 1}`, { pick: { [b]: `#${n}` } }]))),
+    brief_worst: { pick: { brief: 'worst' } }, into_worst: { pick: { into: 'worst' } }, step_worst: { pick: { step: 'worst' } },
+    ...Object.fromEntries(['sure', 'all', 'hand'].map((c) => [`climax_${c}`, { pick: { climax: c } }])),
+    ...Object.fromEntries(['patron', 'friend', 'section'].map((c) => [`after_${c}`, { pick: { after: c } }])),
     ...Object.fromEntries(['pursue', 'tend', 'strip'].map((e) => [`end_${e}`, { pick: { end: e } }])),
     ...Object.fromEntries(['cover', 'strike', 'shout'].map((c) => [`cover_${c}`, { pick: { cover: c } }])),
     turn_keep: { pick: { turn: 'keep' } }, turn_change: { pick: { turn: 'change' } },
@@ -31,5 +35,5 @@ export default {
     ...Object.fromEntries(MOVES.map((m) => [`move_no${m}`, { ban: { move: m } }])),
     ...Object.fromEntries(WINTER.map((w) => [`winter_no${w}`, { ban: { winter: w } }])),
   },
-  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_open', 'q_event', 'q_end', 'q_duty', 'q_camp', 'q_turn', 'q_way', 'q_family', 'q_bribe', 'q_buyin'],
+  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_open', 'q_event', 'q_end', 'q_duty', 'q_camp', 'q_step', 'q_climax', 'missionsWon', 'q_turn', 'q_way', 'q_family', 'q_bribe', 'q_buyin'],
 };

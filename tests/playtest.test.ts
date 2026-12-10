@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import { newsWord } from '../src/game/words';
-import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS } from '../src/game/beats';
+import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS } from '../src/game/beats';
 
 const content = loadContent();
 
@@ -153,5 +153,37 @@ describe("the author's playtest", () => {
     }
     expect([...seen].filter((k) => k.startsWith('duty:')).length).toBe(C.DUTIES.length);
     expect([...seen].filter((k) => k.startsWith('camp:')).length).toBe(C.NIGHTS.length);
+  });
+
+  // Frame step 3 (rules 6): a posting was "a choice of way and then a number". Its plan is six beats,
+  // each with its words, an official and a real objective, and the screens show them whole.
+  it("every beat of a posting's plan has its words, and its screens show them whole", () => {
+    for (const id of Object.keys(C.MISSIONS)) expect(OBJECTIVES[id], id).toBeTruthy();
+    for (const a of C.BRIEF) expect(BRIEF_WORDS.answers[a.id], a.id).toBeTruthy();
+    for (const a of C.INTO) expect(INTO_WORDS.answers[a.id], a.id).toBeTruthy();
+    for (const w of Object.keys(C.STEPS) as C.Way[]) C.STEPS[w].forEach((list, n) => { for (const a of list) expect(STEP_WORDS[w][n]!.answers[a.id], `${w}${n}:${a.id}`).toBeTruthy(); });
+    for (const c of Object.keys(C.CLIMAX)) expect(CLIMAX_WORDS[c], c).toBeTruthy();
+    for (const c of Object.keys(C.AFTER)) expect(AFTER_WORDS[c], c).toBeTruthy();
+    const seen = new Set<string>();
+    for (const policy of Object.keys(C.POLICIES)) for (let seed = 1; seed <= 6; seed++) {
+      const run = C.playPolicy(seed, { policy, background: 'gaul' }, C.policySource(policy, true));
+      for (const t of run.told) if (t.e === 'plan') {
+        const w = toldLine(t);
+        expect(w, JSON.stringify(t)).not.toMatch(/\d|undefined|\{/);
+        expect(w.length, JSON.stringify(t)).toBeGreaterThan(10);
+        seen.add(`${t.q}:${t.way ?? ''}:${t.a}`);
+      }
+    }
+    for (const q of ['brief', 'into', 'step', 'climax', 'after']) expect([...seen].some((k) => k.startsWith(`${q}:`)), q).toBe(true);
+    const screens = new Set<string>();
+    play(4, 'generalist', 'gaul', (s) => {
+      if (!['q_brief', 'q_into', 'q_step', 'q_climax', 'q_after'].includes(s.scene)) return;
+      screens.add(s.scene);
+      const v = view(content, s);
+      const all = [v.text, ...v.choices.filter((c) => c.available).map((c) => c.text)].join(' ');
+      expect(all, s.scene).not.toMatch(/undefined|\{|NaN/);
+      for (const c of v.choices.filter((c) => c.available)) expect(c.text.length, `${s.scene}:${c.id}`).toBeGreaterThan(8);
+    });
+    expect(screens.size).toBeGreaterThanOrEqual(4);
   });
 });

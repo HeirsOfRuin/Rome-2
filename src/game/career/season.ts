@@ -7,9 +7,9 @@ import {
   WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
-import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, type Run, type Lad, type MoneyWhy } from './state';
+import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, type Run } from './state';
 import { fight, down, openOf, gradeOf, beatChance, bestStyle } from './fight';
-import { chooseMission, chooseWay, resolveMission } from './postings';
+import { chooseMission, chooseWay, resolveMission, brief, into, step, climax } from './postings';
 
 /** The men's own threads (FRAME 2): a want opens at bond LADS.wantFrom; a grudge below
  *  LADS.grudgeBelow, gone again when he is trusted. */
@@ -38,20 +38,6 @@ function ladsSeason(s: Run, danger: number) {
   ladThreads(s);
 }
 
-/** A season beat's outcome on the run (FRAME-decisions-and-prose 5). What it does to the season's
- *  fights (next, avoid, ambush) the season reads itself. */
-function seasonFx(s: Run, fx: FightFx, why: MoneyWhy, man?: Lad) {
-  if (fx.fame) addFame(s, fx.fame);
-  if (fx.money) purse(s, Math.round(fx.money), why);
-  if (fx.bond) for (const l of alive(s)) l.bond = Math.min(SECTION.bondMax, Math.max(0, l.bond + fx.bond));
-  if (fx.favour) patronFavour(s, fx.favour);
-  if (fx.hurt) s.hurt = Math.min(LOSS.woundMax, s.hurt + fx.hurt);
-  if (fx.mateHurt) { const l = alive(s); if (l.length) { const m = l[s.rng.season.int(l.length)]!; m.skill = Math.max(0, m.skill - fx.mateHurt); } }
-  if (fx.learn) for (const [k, v] of Object.entries(fx.learn)) grow(s, k as Key, v!);
-  if (man && fx.man) man.bond = Math.min(SECTION.bondMax, Math.max(0, man.bond + fx.man));
-  if (man && fx.manSkill) man.skill = Math.min(SECTION.skillCap, Math.max(0, man.skill + fx.manSkill));
-}
-
 /** A duty of the season at `place` (data.ts DUTIES): drawn from the place's deck, none again
  *  until the deck is spent; answered, graded and applied. Returns what it does to the fights. */
 function duty(s: Run, place: string, danger: number, n: number): FightFx {
@@ -67,7 +53,7 @@ function duty(s: Run, place: string, danger: number, n: number): FightFx {
   const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), danger), 'season');
   s.stats.duties++;
   tell(s, { e: 'duty', q: 'duty', id: d.id, a, grade: g, place, year: s.year });
-  seasonFx(s, ap[g], 'duty');
+  runFx(s, ap[g], 'duty');
   return ap[g];
 }
 
@@ -84,7 +70,7 @@ function night(s: Run) {
   const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), 1), 'season');
   s.stats.nights++;
   tell(s, { e: 'duty', q: 'camp', id: nt.id, a, grade: g, man: man.name, year: s.year });
-  seasonFx(s, ap[g], 'camp', man);
+  runFx(s, ap[g], 'camp', man);
 }
 
 function weightedKind(r: Run['rng']['fight'], kinds: Segment['kinds']): Kind {
@@ -115,6 +101,9 @@ export function campaign(s: Run, t: Step) {
   s.lang = seg.lang;
   s.outNow = false; s.hurt = 0; // a new season: last season's wounds have closed
   const r = s.rng.fight;
+  // the posting's plan (FRAME-decisions-and-prose 4): the briefing before its first season
+  let next = 0;
+  if (missionId && t.mission === 1) next += brief(s, missionId);
 
   if (t.deed) {
     const k = DEEDS[t.deed]!;
@@ -155,7 +144,7 @@ export function campaign(s: Run, t: Step) {
   const chooseNow = () => { if (missionId && last && !way && !s.ending) { way = chooseWay(s, t.ch, missionId); if (way === 'force') n += WAY.extraFight; } };
   // the season's duties (FRAME-decisions-and-prose 5): outside a posting, one before the fights
   // and one between them; done well, a fight spared or the next begun a step up; gone wrong, an ambush
-  let dutiesLeft = t.seg && !off(s, 'duty') ? DUTY.perSeason : 0, next = 0, fought = 0;
+  let dutiesLeft = t.seg && !off(s, 'duty') ? DUTY.perSeason : 0, fought = 0;
   const onDuty = () => {
     if (!dutiesLeft || s.ending || s.outNow) return;
     const fx = duty(s, t.seg!, danger, DUTY.perSeason - dutiesLeft + 1);
@@ -166,8 +155,15 @@ export function campaign(s: Run, t: Step) {
   };
   onDuty();
   const dutyAt = Math.ceil(n / 2);
+  // into the place, in a posting's first season (only: a second footing in chapter 5's three
+  // seasons put its standing 2.5 above the others, KILLGATE round 7); the way's two steps in the last
+  let intoLeft = missionId && t.mission === 1 && !last ? 1 : 0, stepsDone = 0;
+  const onInto = () => { if (intoLeft && !s.ending) { intoLeft--; into(s, missionId!); } };
+  const onStep = () => { if (way && stepsDone < 2 && !s.ending) { stepsDone++; step(s, missionId!, way, stepsDone as 1 | 2); } };
   for (let i = 0; i < n && !s.ending && !s.outNow; i++) {
     if (i === dutyAt && i > 0) { onDuty(); if (s.ending || s.outNow || i >= n) break; }
+    if (i === dutyAt && i > 0) onInto();
+    if (i === n - 1 && i >= 2) onStep();
     const res = fight(s, weightedKind(r, seg.kinds), danger, next);
     next = 0; fought++;
     // an extra job done well pays in favour and a friend, not only in fame (FRAME 4)
@@ -175,10 +171,11 @@ export function campaign(s: Run, t: Step) {
       patronFavour(s, EXTRAS.favour);
       if (missionId) { warm(s, MISSIONS[missionId]!.contact, EXTRAS.contact); thread(s, 'contact:extra'); }
     }
-    if (i === 0) chooseNow();
+    if (i === 0) { chooseNow(); onStep(); }
   }
   chooseNow(); // he went down in the first fight: the section still chooses
   onDuty(); // a season with one fight or none: the second duty after it
+  onInto(); onStep(); onStep(); // the plan's beats the fights left no room for
 
   if (t.battle && !s.ending && !s.outNow) {
     const res = fight(s, 'line', 1.5);
@@ -187,7 +184,7 @@ export function campaign(s: Run, t: Step) {
   if (s.ending) return;
   // a night in camp, every second year (FRAME 5)
   if (s.year % NIGHT.every === 0 && !s.outNow && !off(s, 'camp')) night(s);
-  if (missionId && last) resolveMission(s, missionId, way!);
+  if (missionId && last) { climax(s, missionId, way!); if (!s.ending) resolveMission(s, missionId, way!); }
   if (s.ending) return;
   if (seg.plunder) purse(s, Math.round(s.rng.money.int(MONEY.plunder) * danger), 'plunder');
   if (s.lang && s.lv[s.lang as Key] < CAP.lang) grow(s, s.lang as Key, TRAIN.languagePassive);

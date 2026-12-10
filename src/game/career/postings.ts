@@ -4,9 +4,11 @@
 
 import {
   MISSIONS, MISSION_PAIRS, OBJECTIVE, MONEY, FAME, BACKGROUNDS, STYLES, FIT, WAY, WAY_SHIFT, WAYS,
-  type Key, type Kind, type Style, type Way,
+  PLAN, BRIEF, INTO, STEPS, CLIMAX, AFTER, SECTION,
+  type Key, type Kind, type Style, type Way, type Approach, type FightFx,
 } from './data';
-import { ask, lvl, say, purse, sectionStrength, addFame, logistic, disgrace, patronFavour, warm, thread, type Run, type Lad } from './state';
+import { ask, lvl, off, say, purse, tell, sectionStrength, addFame, logistic, disgrace, patronFavour, warm, thread, alive, runFx, type Run, type Lad, type Query } from './state';
+import { fight, openOf, gradeOf, beatChance, bestStyle } from './fight';
 
 const isStyle = (k: string): k is Style => (STYLES as string[]).includes(k);
 
@@ -92,21 +94,105 @@ export function chooseWay(s: Run, ch: number, id: string): Way {
   return way;
 }
 
+// ---- the plan (FRAME-decisions-and-prose 4, rules 6) -----------------------------------------
+
+/** The kind of fight the posting brings most: what a beat reading his style reads. */
+export const postingKind = (id: string) => (Object.entries(MISSIONS[id]!.kinds) as [Kind, number][]).sort((a, b) => b[1] - a[1])[0]![0];
+/** The plan's standing, and how far it is ahead of what its beats would give on average (none:
+ *  as it would be without the plan). */
+const standingOf = (s: Run) => (s.plan && !off(s, 'plan') ? s.plan.standing : 0);
+const aheadOf = (s: Run) => (s.plan && !off(s, 'plan') ? s.plan.standing - (PLAN.perBeat[s.ch] ?? PLAN.perBeat[5]!) * s.plan.beats : 0);
+/** The chance the real objective is met: the way's margin, the plan's standing, the climax's. */
+export function planChance(s: Run, id: string, way: Way, climax = 0) {
+  return logistic((fitOf(s, id, way) + PLAN.weight * aheadOf(s) + climax) * OBJECTIVE.slope);
+}
+
+/** A beat gone wrong brings a complication, by the way the plan has taken: by force one more
+ *  fight; by craft suspicion (standing down again); through people money; before a way, a man hurt. */
+function complicate(s: Run, id: string, way: Way | null): string {
+  s.stats.complications++;
+  const m = MISSIONS[id]!;
+  if (way === 'force') { fight(s, postingKind(id), m.danger, -1); return 'fight'; }
+  if (way === 'craft') { s.plan!.standing += PLAN.complication.suspicion; return 'suspicion'; }
+  if (way === 'people') {
+    if (s.money >= PLAN.complication.money) { purse(s, -PLAN.complication.money, 'plan'); return 'money'; }
+    s.plan!.standing += PLAN.complication.suspicion; return 'suspicion';
+  }
+  const l = alive(s);
+  if (l.length) { const man = l[s.rng.plan.int(l.length)]!; man.skill = Math.max(0, man.skill - PLAN.complication.hurt); }
+  return 'hurt';
+}
+
+/** One beat of the plan: the approaches open to him, asked, graded, applied. Returns the outcome. */
+function planBeat(s: Run, q: 'brief' | 'into' | 'step', id: string, list: Approach[], way: Way | null = null, n = 0): FightFx {
+  const { options, shut } = openOf(s, list);
+  const standing = s.plan!.standing;
+  const a = q === 'brief' ? ask(s, { q, id, options, shut })
+    : q === 'into' ? ask(s, { q, id, standing, options, shut })
+    : ask(s, { q, id, way: way!, n, standing, options, shut });
+  const ap = list.find((x) => x.id === a)!;
+  if (ap.cost) purse(s, -ap.cost, 'plan');
+  const kind = postingKind(id);
+  const g = gradeOf(s, beatChance(s, ap, kind, bestStyle(s, kind), MISSIONS[id]!.danger), 'plan');
+  const fx = ap[g];
+  s.plan!.standing += fx.standing ?? 0;
+  s.plan!.beats++;
+  runFx(s, fx, 'plan', undefined, 'plan');
+  const comp = fx.complication ? complicate(s, id, way) : undefined;
+  s.stats.planBeats++;
+  tell(s, { e: 'plan', q, id, a, grade: g, way: way ?? undefined, n, standing: s.plan!.standing, comp });
+  return fx;
+}
+/** Beat 1, before the first season: returns the footing the first fight starts at. */
+export function brief(s: Run, id: string): number {
+  s.plan = { id, standing: 0, beats: 0, climax: null };
+  if (off(s, 'plan')) return 0;
+  return planBeat(s, 'brief', id, BRIEF).next ?? 0;
+}
+/** Beat 2, in each season before the last. */
+export function into(s: Run, id: string) { if (!off(s, 'plan')) planBeat(s, 'into', id, INTO); }
+/** Beats 4 and 5, inside the way. */
+export function step(s: Run, id: string, way: Way, n: 1 | 2) { if (!off(s, 'plan')) planBeat(s, 'step', id, STEPS[way][n - 1]!, way, n); }
+/** Beat 6: how to finish it. */
+export function climax(s: Run, id: string, way: Way) {
+  if (off(s, 'plan')) return;
+  const options = Object.keys(CLIMAX);
+  const chances = Object.fromEntries(options.map((c) => [c, planChance(s, id, way, CLIMAX[c]!.margin)]));
+  const a = ask(s, { q: 'climax', id, way, standing: s.plan!.standing, chances, options });
+  s.plan!.climax = a;
+  s.stats.planBeats++;
+  tell(s, { e: 'plan', q: 'climax', id, a, way, standing: s.plan!.standing });
+}
+/** Beat 7, after a met objective: who gets the credit. */
+function after(s: Run, id: string) {
+  if (off(s, 'plan')) return;
+  const a = ask(s, { q: 'after', id, options: Object.keys(AFTER) });
+  const fx = AFTER[a]!;
+  if (fx.favour) patronFavour(s, fx.favour);
+  if (fx.warmth) { warm(s, MISSIONS[id]!.contact, fx.warmth); thread(s, 'contact:credit'); }
+  if (fx.bond) for (const l of alive(s)) l.bond = Math.min(SECTION.bondMax, l.bond + fx.bond);
+  s.stats.planBeats++;
+  tell(s, { e: 'plan', q: 'after', id, a, standing: s.plan?.standing ?? 0 });
+}
+
 export function resolveMission(s: Run, id: string, way: Way) {
   const m = MISSIONS[id]!, r = s.rng.mission;
   s.stats.missions++;
-  const p = objectiveChance(s, id, way);
+  const cl = s.plan?.climax && !off(s, 'plan') ? CLIMAX[s.plan.climax]! : { margin: 0, fame: 1, favour: 0 };
+  s.stats.standingSum += standingOf(s);
+  const p = planChance(s, id, way, cl.margin);
   if (way === 'people') spend(s, id);
   if (r.chance(p)) {
     s.stats.missionsWon++;
-    addFame(s, m.fame * FAME.missionWin * WAY[way].fame);
-    patronFavour(s, 1.5);
+    addFame(s, m.fame * FAME.missionWin * WAY[way].fame * cl.fame);
+    patronFavour(s, 1.5 + cl.favour);
     if (m.patron === 'corbulo') s.favour.corbulo += 1.5;
     if ((s.warmth[m.contact] ?? 0) < 1) warm(s, m.contact, 1 - (s.warmth[m.contact] ?? 0));
     thread(s, `contact:${m.contact}`);
     purse(s, m.money + MONEY.patronGift * s.fameTier, 'mission');
     if (r.chance(m.wall ? 0.3 : 0.15)) s.decorations++;
     say(s, `${id}: the real objective met by ${way} (p ${p.toFixed(2)})`);
+    after(s, id);
   } else {
     addFame(s, FAME.missionLose);
     s.favour.patron = Math.max(0, s.favour.patron - 1);
@@ -117,6 +203,7 @@ export function resolveMission(s: Run, id: string, way: Way) {
       if (r.chance(pd)) disgrace(s, `${id}: on the wrong side when it fell`);
     }
   }
+  s.plan = null;
 }
 
 /** The people way spends what it leaned on: the contact back to nothing, the patron's favour,

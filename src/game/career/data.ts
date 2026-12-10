@@ -8,8 +8,8 @@
  *  answer other questions, so a career is only continued under the rules it began with
  *  (src/game/save.ts). 1: the kill gate's (Phase 1); 2: the frame of 2026-12-09; 3: experience by kind and the
  *  lost fight's cost (2026-12-09); 4: the fight's beats (2026-12-10); 5: the season's duties and the
- *  night in camp (2026-12-10). */
-export const RULES = 5;
+ *  night in camp (2026-12-10); 6: the posting's plan in beats (2026-12-10). */
+export const RULES = 6;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -112,7 +112,9 @@ export type LossCost = keyof typeof LOSS.weights;
 /** What an approach reads: a style, skill or language; `style` the style he is fighting in;
  *  `exp` his experience of this kind of fight; `section` the section's strength; `lang` the
  *  language spoken where he is; `none` always clean. */
-export type Reads = Key | 'style' | 'exp' | 'section' | 'lang' | 'none';
+/** What an approach reads. The posting's own: `craft1`, `craft2` its first and second skill or
+ *  language (MISSIONS obj, styles left out); `contact` his friend there; `favour` the patron's. */
+export type Reads = Key | 'style' | 'exp' | 'section' | 'lang' | 'none' | 'craft1' | 'craft2' | 'contact' | 'favour';
 export type Grade = 'clean' | 'price' | 'wrong';
 /** What one outcome of a fight beat does. Now: footing, breath, blood; the next exchange only:
  *  edge1, readNext; the rest of the fight (shown as marks): guard, press, enemy, second, mates;
@@ -128,6 +130,8 @@ export interface FightFx {
    *  step down; `learn` a little of a key; `man` and `manSkill` the trust and the skill of the one
    *  man the night is about */
   next?: number; avoid?: boolean; ambush?: boolean; learn?: Partial<Record<Key, number>>; man?: number; manSkill?: number;
+  /** the posting's beats only (FRAME 4): the plan's standing; a complication (PLAN.complication) */
+  standing?: number; complication?: boolean;
 }
 /** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
@@ -571,4 +575,92 @@ export const NIGHTS: Night[] = [
 ];
 /** The night comes in even years, at the season's end, about a man drawn from the living. */
 export const NIGHT = { every: 2 };
+
+// ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
+
+/** A posting is a plan built in beats: the briefing before it, a beat to get into the place in
+ *  each season before the last, two steps inside the way chosen, the climax, and the aftermath.
+ *  Each beat moves the plan's standing (clean +2, at a price +1, gone wrong -1 and a
+ *  complication). At the climax the objective's margin is the way's (as before) plus `weight` x
+ *  (standing - `perBeat` x the beats the plan had: four), plus the climax's own. `perBeat` is by
+ *  chapter, what is expected of a man's plan at that point in his career: his skills are lower in
+ *  chapter 2, his beats go wrong more, and with one centre (1.8) chapter 2's postings were met
+ *  6.7 points less often than without the plan. As set, every chapter is within 2 points of the
+ *  plan off (gate seeds, 2,800 careers an arm), 63% pooled. At a fixed centre of 5 the rate rose to
+ *  75%; with a footing in every season before the last, chapter 5 stood 2.5 higher and rose 6 to
+ *  10 points (KILLGATE round 7). Planning well is what moves it, and a plan that goes badly costs
+ *  (FRAME question 2, re-centred). A sure finish pays the posting's full fame: at 0.7, the bots'
+ *  usual finish cost fame, fewer known men were sent on the dangerous jobs, and survival rose 2.7.
+ *  `perSkill`: how many points of a contact's warmth or the patron's favour count as one level. */
+export const PLAN = {
+  weight: 0.3, perBeat: { 2: 1.5, 3: 1.7, 4: 1.7, 5: 1.8 } as Record<number, number>, contactScale: 1.0, favourScale: 0.5,
+  /** what goes wrong, by the way the plan has taken (before a way: a man hurt) */
+  complication: { hurt: 0.3, money: 150, suspicion: -1 },
+};
+const ok2 = { standing: 2 }, ok1 = { standing: 1 }, bad = { standing: -1, complication: true };
+/** Beat 1, the briefing: how to make ready. */
+export const BRIEF: Approach[] = [
+  { id: 'ground', reads: 'craft1', clean: ok2, price: ok1, wrong: {} },
+  { id: 'guide', reads: 'lang', clean: { standing: 2, fame: 0.3 }, price: ok1, wrong: { complication: true } },
+  { id: 'ready', reads: 'command', clean: { standing: 1, next: 1 }, price: { next: 1 }, wrong: {} },
+];
+/** Beat 2, into the place: one approach each of force, skill and people. */
+export const INTO: Approach[] = [
+  { id: 'force', reads: 'style', clean: { standing: 2, fame: 0.5 }, price: { standing: 1, mateHurt: 0.2 }, wrong: bad },
+  { id: 'skill', reads: 'craft2', clean: ok2, price: ok1, wrong: bad },
+  { id: 'people', reads: 'presence', clean: ok2, price: ok1, wrong: bad },
+];
+/** Beats 4 and 5, two steps inside the way: each reads three different things. */
+export const STEPS: Record<Way, [Approach[], Approach[]]> = {
+  force: [
+    [
+      { id: 'strike', reads: 'style', clean: { standing: 2, fame: 0.5 }, price: { standing: 1, mateHurt: 0.2 }, wrong: bad },
+      { id: 'section', reads: 'section', clean: ok2, price: { standing: 1, mateHurt: 0.2 }, wrong: bad },
+      { id: 'lead', reads: 'command', clean: { standing: 2, fame: 0.5 }, price: ok1, wrong: bad },
+    ],
+    [
+      { id: 'ground', reads: 'fieldcraft', clean: ok2, price: ok1, wrong: bad },
+      { id: 'drive', reads: 'style', clean: { standing: 2, fame: 0.5 }, price: { standing: 1, mateHurt: 0.2 }, wrong: bad },
+      { id: 'show', reads: 'presence', clean: ok2, price: ok1, wrong: bad },
+    ],
+  ],
+  craft: [
+    [
+      { id: 'pass', reads: 'lang', clean: ok2, price: ok1, wrong: bad },
+      { id: 'watch', reads: 'fieldcraft', clean: ok2, price: ok1, wrong: bad },
+      { id: 'coin', reads: 'none', cost: 600, clean: ok1, price: ok1, wrong: ok1 },
+    ],
+    [
+      { id: 'read', reads: 'craft1', clean: ok2, price: ok1, wrong: bad },
+      { id: 'follow', reads: 'craft2', clean: ok2, price: ok1, wrong: bad },
+      { id: 'man', reads: 'section', clean: { standing: 2, bond: -0.02 }, price: { standing: 1, bond: -0.02 }, wrong: bad },
+    ],
+  ],
+  people: [
+    [
+      { id: 'friend', reads: 'contact', clean: ok2, price: ok1, wrong: bad },
+      { id: 'patron', reads: 'favour', clean: ok2, price: ok1, wrong: bad },
+      { id: 'talk', reads: 'presence', clean: ok2, price: ok1, wrong: bad },
+    ],
+    [
+      { id: 'tongue', reads: 'lang', clean: ok2, price: ok1, wrong: bad },
+      { id: 'bribe', reads: 'none', cost: 1000, clean: ok1, price: ok1, wrong: ok1 },
+      { id: 'man', reads: 'section', clean: { standing: 2, bond: -0.02 }, price: { standing: 1, bond: -0.02 }, wrong: bad },
+    ],
+  ],
+};
+/** Beat 6, the climax: make sure of it, go for all of it, or hand it to someone else. `margin`
+ *  is added to the objective's; `fame` multiplies what meeting it is worth; `favour` the patron's
+ *  if it is met. */
+export const CLIMAX: Record<string, { margin: number; fame: number; favour: number }> = {
+  sure: { margin: 0.4, fame: 1, favour: 0 },
+  all: { margin: -0.4, fame: 1.5, favour: 0 },
+  hand: { margin: 0.2, fame: 0.4, favour: 0.5 },
+};
+/** Beat 7, the aftermath of a met objective: who gets the credit. */
+export const AFTER: Record<string, { favour?: number; warmth?: number; bond?: number }> = {
+  patron: { favour: 0.5 },
+  friend: { warmth: 1 },
+  section: { bond: 0.05 },
+};
 

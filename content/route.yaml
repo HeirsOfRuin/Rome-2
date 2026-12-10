@@ -17,6 +17,11 @@ switch:
   - { if: "career.q == extras", go: q_extras }
   - { if: "career.q == posting", go: q_posting }
   - { if: "career.q == way", go: q_way }
+  - { if: "career.q == brief", go: q_brief }
+  - { if: "career.q == into", go: q_into }
+  - { if: "career.q == step", go: q_step }
+  - { if: "career.q == climax", go: q_climax }
+  - { if: "career.q == after", go: q_after }
   - { if: "career.q == family", go: q_family }
   - { if: "career.q == household", go: q_household }
   - { if: "career.q == winter", go: q_winter }
