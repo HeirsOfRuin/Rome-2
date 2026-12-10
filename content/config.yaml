@@ -13,5 +13,5 @@ chapters: [prologue, career]
 counter_labels: {}
 aliases: []
 chapter_cards:
-  prologue: { title: "The Oath", subtitle: "The Rhine, AD 42", epigraph: "Martia Victrix." }
+  prologue: { title: "The Oath", subtitle: "The Rhine, AD 42", epigraph: "Legio XIIII Gemina." }
   career: { title: "The Fourteenth", subtitle: "AD 43 to 69", epigraph: "Martial and victorious." }

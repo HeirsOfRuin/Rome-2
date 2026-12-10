@@ -1,8 +1,8 @@
 # FRAME: the shape of every decision — the posting, the season, the fight, the thread
 
-Status: **draft, for the author.** Nothing here is built. Once answered, the answers go in
-the SPEC's decisions table, the rules are built in the career layer (rules 4), measured with
-the gate, and given placeholder scenes before any prose is written to this shape.
+Status: **approved** (2026-12-10): "Go with recommendations", every question as recommended
+(SPEC, decisions). Built in order: the fight first (section 12, step 1), then the season, the
+posting and the threads, each measured with the gate before the next.
 
 The author, 2026-12-10, after the second playtest:
 

@@ -568,7 +568,7 @@ fights. You have trained neither spear nor horse."
 
 **Pixel scenes, as Vikingr and In the Trenches** (decided 2026-12-08). A source image per key
 scene is converted by a committed tool (Vikingr's `tools/art.ts`, copied) to wide pixel art
-in one fixed master palette, with no dithering. Sources are kept in `art/src/`, and every key
+in one fixed master palette, with no dithering. Sources are kept in `art/src/` (as JPEG at quality 92: a generated 3 MB PNG is 0.5 MB, and the 400 × 160 conversion is the same to the colour count), and every key
 has a code-drawn fallback, so missing art never blocks the game. Animation is done in code
 over the stills:
 - palette cycling for torches, fires and water

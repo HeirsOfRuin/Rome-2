@@ -24,7 +24,9 @@ export type Effect = BaseEffect | { if: CondInput; then: Effect[]; else?: Effect
 export const EffectSchema: z.ZodType<Effect> = z.lazy(() => wrapEffects<Effect>(BaseEffectSchema, () => EffectSchema));
 
 // ---- Scenes ---------------------------------------------------------------
-export const { OutcomeSchema, ChoiceSchema, SceneSchema } = makeSceneSchemas(EffectSchema);
+// `art`: the key of a scene image (src/art/<key>.png, made by tools/art.ts from art/src/). A key
+// with no image shows nothing: missing art never blocks the game (DESIGN §11).
+export const { OutcomeSchema, ChoiceSchema, SceneSchema } = makeSceneSchemas(EffectSchema, { art: Id.optional() });
 export type Outcome = z.infer<typeof OutcomeSchema>;
 export type Choice = z.infer<typeof ChoiceSchema>;
 export type Scene = z.infer<typeof SceneSchema>;

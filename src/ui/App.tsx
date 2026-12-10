@@ -11,6 +11,7 @@ import {
 } from '../game/save';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { lookPref, setLook } from './look.js';
+import { artUrl } from './art';
 
 /** The live game, or why it cannot be continued (a save from other rules says so, F35). */
 function load(content: ContentBundle): { state: GameState | null; why?: string } {
@@ -29,6 +30,11 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 /** How a result line is set (the words are the career's, words.ts): the dead, a loss, money. */
 const tone = (line: string) => (line.startsWith('θ') ? 'dead' : /, lost:|: you went down|^Promoted|^The section's name|, won:/.test(line)
   ? (/, won:|^Promoted|^The section's name/.test(line) ? 'won' : 'lost') : /^[+−]\d/.test(line) ? 'coin' : '');
+/** A scene image (src/ui/art.ts), drawn at whole pixels; a key with no image shows nothing. */
+const Art = ({ k, alt }: { k?: string; alt: string }) => {
+  const src = artUrl(k);
+  return src ? <figure class="scene-art"><img src={src} alt={alt} width={400} height={160} /></figure> : null;
+};
 const paras = (t: string) => t.trim().split(/\n\s*\n/).map((p) => <p>{p}</p>);
 const blocks = (bs: Block[]) => bs.map((b) => (
   <section class="block"><h3>{b.title}</h3>
@@ -74,6 +80,7 @@ export function App({ content }: { content: ContentBundle }) {
     const { state: saved, why } = load(content);
     return (
       <main class="title leaf">
+        <Art k="title" alt="A legionary on a ridge at dawn, the legion's column marching down the valley below" />
         <div class="ansata" aria-label="Legio XIIII Gemina">LEG<i>·</i>XIIII<i>·</i>GEMINA</div>
         <h1>{content.config.title}</h1>
         <p class="years">AD XLIII – LXIX</p>
@@ -114,6 +121,7 @@ export function App({ content }: { content: ContentBundle }) {
             {v.outcome.changes.length > 0 && <ul class="told">{v.outcome.changes.map((c) => <li class={tone(c)}>{c}</li>)}</ul>}
           </section>}
           {v.cause && <p class="hint">Because: {v.cause.text}</p>}
+          {page === 0 && <Art k={content.scenes[state.scene]?.art} alt="" />}
           <h2>{v.title}</h2>
           {paras(pages[Math.min(page, pages.length - 1)] ?? '')}
           {v.ended

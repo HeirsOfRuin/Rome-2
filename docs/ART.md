@@ -71,3 +71,20 @@ contact sheet, and can be regenerated.
 
 Written into this file as each chapter is framed: the prologue × 4 (one a background), chapter
 1 × 6, the postings × 8 × 2, the revolt × 5, chapter 7 × 6, a winter camp, the household.
+
+## Calibration, 2026-12-10
+
+The author generated `title`, `prologue_rhine` and `channel_beach` from the prompts above.
+`tools/art.ts` (copied from Vikingr, the browser taken from `tools/browser.mjs`) converted all
+three to 400 × 160 against the master palette in `src/ui/scene/palette.ts` (65 colours inside
+Caeruleum, settled on these three): 44, 34 and 32 colours used. All three survive at phone
+size. Each crop was raised (`art/art.json`, cy 0.4 to 0.45) so the helmets and the freedman's
+head are not cut off.
+
+- `title` is on the title screen, above the tablet. `prologue_rhine` heads the four oath scenes
+  (a scene's `art` field). `channel_beach` waits for the Channel scene, which comes with the
+  prologue's prose (Phase 3).
+- **To watch in `channel_beach`:** two ships have curved, dragon-like stem posts, and one at the
+  right has a tower like a later ship. At 400 × 160 they read as ships, so it stays, but a
+  regenerated image should say "Roman merchant ships with a single square sail and a
+  goose-neck stern post, no dragon heads, no towers".

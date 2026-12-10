@@ -244,3 +244,9 @@ textarea { width: 100%; font: 12px/1.3 ui-monospace, monospace; background: var(
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (max-width: 360px) { body { font-size: 16px; } h1 { font-size: 2.1rem; } .ansata { letter-spacing: .1em; } }
+
+/* Scene art (DESIGN §11): pixel art at whole pixels, framed like a panel set into the wall.
+   The picture is the same at night; Vigilia changes only the frame around it. */
+.scene-art { margin: 0 0 1rem; border: 1px solid var(--vein); background: var(--slab); line-height: 0; }
+.scene-art img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; image-rendering: pixelated; }
+main.title .scene-art { margin: 0 0 1.25rem; }
