@@ -697,8 +697,18 @@ round 7. The fame curve is unchanged within noise (tier 4 by 58: 92.3, 47.5, 41.
 
 **Determinism.** `npm run gate:check` (`out/gatecheck10.txt`): 3,960 runs played twice,
 identical; invariants hold. `npm run inert`: turning the threads off changes 504 of 560 end
-states. `choices`, `best` and `career-bot`: in the following commit. Golden set rewritten
-(`npm run golden`).
+states. `npm run career-bot`: 280 careers through the story engine, none differs from the career
+layer. Golden set rewritten (`npm run golden`).
+
+**Choices** (`out/choices10.txt`, `best10.txt`; 800 careers a cell, careful-reader moves): no
+thread answer is better than a policy's own play in any cell by grade, and none worse beyond
+noise; always taking the worst-looking answer moves the grade between −2.8 (moneymaker) and
++2.9 (specialist). What the answers move is the story, as the frame meant: a contact's answers
+move making centurion by up to 16.5 points and chapter 7 by 8.4; the woman's, losing her by
+about 10; a man's test, switching sides in chapter 7 by 11. The frame's bar ("each approach best
+for some builds, 15-60%") is not met by grade: every answer ties. Whether the threads should
+weigh on the grade (who stands with him in 69, SPEC section 14) is the payoff's to decide, with
+the chapter 7 frame.
 
 ## Still open, for Phase 1
 
