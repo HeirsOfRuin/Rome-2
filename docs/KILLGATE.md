@@ -756,8 +756,18 @@ a posting met in part now pays favour instead of costing it. The climber's house
 at 69) fell from 79.8 to 59.0: he leaves her to make her home, and is away.
 
 **Determinism.** `npm run gate:check` (`out/gatecheck11.txt`): 3,960 runs played twice,
-identical; invariants hold. `inert`, `choices`, `best` and `career-bot`: in the following
-commit. Golden set rewritten (`npm run golden`).
+identical; invariants hold. `npm run inert`: the household off changes 423 of 560 end states.
+`npm run career-bot`: 280 careers through the story engine, none differs. Golden set rewritten
+(`npm run golden`).
+
+**Choices** (`out/choices11.txt`, `best11.txt`; 800 careers a cell, careful-reader moves):
+- **Follow or make a home** (asked 4.7 times a career): neither is better by grade in any cell;
+  following lowers losing her by up to 21 points. A trade, as the author asked.
+- **Speak with her or let it pass**: no difference in grade; letting her pass takes the
+  household away (−93 points of a household at 69).
+- **Taking her** is better by grade for five policies of seven and worse for none (it was in
+  round 8: the grade counts a household). For the author: whether a household should weigh on
+  the grade, or only on the story.
 
 ## Still open, for Phase 1
 
