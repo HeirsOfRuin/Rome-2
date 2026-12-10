@@ -708,7 +708,9 @@ export const THREAD = {
 export const THREADS: ThreadBeat[] = [
   { id: 'contact_want', kind: 'contact', stage: 'want', answers: [
     { id: 'pay', reads: 'none', cost: 300, clean: { warmth: 1 }, price: { warmth: 1 }, wrong: { warmth: 1 } },
-    { id: 'speak', reads: 'presence', clean: { warmth: 1 }, price: {}, wrong: { warmth: -1 } },
+    // speaking for him spends the patron's name: without a price speaking was never worse than
+    // refusing, so refusing was no choice (KILLGATE round 8)
+    { id: 'speak', reads: 'presence', clean: { warmth: 1, favour: -0.5 }, price: { favour: -0.5 }, wrong: { warmth: -1, favour: -0.5 } },
     // refusing his want ends the friendship (the frame: "estranged, if he refuses")
     { id: 'refuse', reads: 'none', clean: { warmth: -3 }, price: { warmth: -3 }, wrong: { warmth: -3 } },
   ] },
@@ -719,12 +721,15 @@ export const THREADS: ThreadBeat[] = [
   ] },
   { id: 'woman_want', kind: 'woman', stage: 'want', answers: [
     { id: 'pay', reads: 'none', cost: 300, clean: { slight: -1 }, price: { slight: -1 }, wrong: { slight: -1 } },
-    { id: 'promise', reads: 'presence', clean: { slight: -1 }, price: {}, wrong: { slight: 1 } },
+    // a promise broken is worse than an honest no (it was the same, so refusing was no choice)
+    { id: 'promise', reads: 'presence', clean: { slight: -1 }, price: {}, wrong: { slight: 2 } },
     { id: 'refuse', reads: 'none', clean: { slight: 1 }, price: { slight: 1 }, wrong: { slight: 1 } },
   ] },
   { id: 'woman_test', kind: 'woman', stage: 'test', answers: [
-    { id: 'go', reads: 'none', clean: { favour: 1, slight: 2 }, price: { favour: 1, slight: 2 }, wrong: { favour: 1, slight: 2 } },
-    { id: 'stay', reads: 'none', clean: { favour: -1, slight: -1 }, price: { favour: -1, slight: -1 }, wrong: { favour: -1, slight: -1 } },
+    // the favour swing was 2 (go +1, stay -1): go was the best grade for six policies of seven
+    // (KILLGATE round 8); halved
+    { id: 'go', reads: 'none', clean: { favour: 0.5, slight: 2 }, price: { favour: 0.5, slight: 2 }, wrong: { favour: 0.5, slight: 2 } },
+    { id: 'stay', reads: 'none', clean: { favour: -0.5, slight: -1 }, price: { favour: -0.5, slight: -1 }, wrong: { favour: -0.5, slight: -1 } },
     { id: 'send', reads: 'section', clean: { slight: -1 }, price: { favour: -0.5 }, wrong: { favour: -1, slight: 1 } },
   ] },
   { id: 'man_want', kind: 'man', stage: 'want', answers: [

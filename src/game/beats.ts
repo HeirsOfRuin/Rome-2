@@ -561,7 +561,7 @@ export function planTold(t: Extract<Told, { e: 'plan' }>): string {
 export const THREAD_WORDS: Record<string, { text: string | string[]; answers: Record<string, Lines> }> = {
   contact_want: { text: '{Who} has a favour to ask. His nephew wants a place with the army\'s suppliers, and a word from a soldier who is known would help.', answers: {
     pay: { label: 'Pay what it takes to get the boy the place.', clean: 'The boy has his place. {Who} will not forget it.', price: 'The boy has his place. {Who} will not forget it.', wrong: 'The boy has his place. {Who} will not forget it.' },
-    speak: { label: 'Put in a word yourself, with whoever will listen.', clean: 'Your word is enough, and {who} is grateful.', price: 'Nothing comes of it, but {who} knows you tried.', wrong: 'The wrong man hears it, and {who} is embarrassed.' },
+    speak: { label: 'Put in a word for the boy, on the patron\'s name.', clean: 'Your word is enough, and {who} is grateful. The patron hears his name was used.', price: 'Nothing comes of it, but {who} knows you tried. The patron hears his name was used.', wrong: 'The wrong man hears it, and {who} is embarrassed.' },
     refuse: { label: 'Tell him you cannot.', clean: '{Who} says he understands. You do not hear from him again.', price: '{Who} says he understands. You do not hear from him again.', wrong: '{Who} says he understands. You do not hear from him again.' },
   } },
   contact_test: { text: '{Who} asks you, as a friend, where the cohort marches in the spring. It would help his trade. It is the section\'s business, and the centurion\'s.', answers: {
@@ -571,7 +571,7 @@ export const THREAD_WORDS: Record<string, { text: string | string[]; answers: Re
   } },
   woman_want: { text: 'She wants money sent to her family, who are going hungry this winter.', answers: {
     pay: { label: 'Send it.', clean: 'Her family eats this winter.', price: 'Her family eats this winter.', wrong: 'Her family eats this winter.' },
-    promise: { label: 'Promise her you will see to it, and find a way.', clean: 'You find a way, and she knows you kept your word.', price: 'You find some of it. She says nothing.', wrong: 'You cannot find it, and she knows you promised.' },
+    promise: { label: 'Promise her you will see to it, and find a way.', clean: 'You find a way, and she knows you kept your word.', price: 'You find some of it. She says nothing.', wrong: 'You cannot find it. She would rather you had said no.' },
     refuse: { label: 'Tell her you have nothing to spare.', clean: 'She says nothing.', price: 'She says nothing.', wrong: 'She says nothing.' },
   } },
   woman_test: { text: 'The night the child is born, the patron sends for you: an errand, tonight, and he does not ask twice.', answers: {

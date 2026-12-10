@@ -34,6 +34,11 @@ export interface Policy {
    *  credit after */
   climax: (s: Run, q: Extract<Query, { q: 'climax' }>) => string;
   credit: (s: Run, id: string) => string;
+  /** the threads' wants and tests (FRAME-decisions-and-prose 7): the answer his character gives
+   *  to a beat, by its id; a beat not named is answered by the best expected outcome. The test
+   *  is "where the player decides who he is": without this every policy gave the same answer in
+   *  five beats of seven, and eleven answers were never reached (KILLGATE round 8). */
+  threads: Partial<Record<string, string>>;
 }
 
 // The written rule for most men: cover a mate who does not yet owe him, or one of the named men
@@ -54,6 +59,7 @@ const base: Omit<Policy, 'train'> = {
   climax: (_s, q) => (q.chances.all! >= 0.8 ? 'all' : 'sure'),
   // credit to the friend there until he would count in 69, then the patron
   credit: (s, id) => ((s.warmth[MISSIONS[id]!.contact] ?? 0) < CONTACT.impactFrom ? 'friend' : 'patron'),
+  threads: {},
 };
 
 export const POLICIES: Record<string, Policy> = {
@@ -77,6 +83,8 @@ export const POLICIES: Record<string, Policy> = {
   // The lads first: always covers, learns medicine, tends to them.
   mates: {
     ...base, cover: () => true, tend: true, lean: 'people', leans: ['section', 'medicine'], coverHow: () => 'cover', rout: () => 'tend', credit: () => 'section',
+    // the section first: its secret is not told, a man owed is lied for
+    threads: { contact_test: 'refuse', man_test: 'lie' },
     train: () => [['medicine', 2], ['drill', 2], ['letters', 1], ['medicine', 3], ['drill', 3], ['command', 2], ['letters', 2], ['knife', 2], ['command', 3], ['drill', 4], ['presence', 2], ['command', 4]],
     candidate: 'otho', switch: lowEstimate,
   },
@@ -84,6 +92,9 @@ export const POLICIES: Record<string, Policy> = {
   loneblade: {
     ...base, langFirst: false, cover: () => false, household: null, goToFamily: false, write: false, lean: 'force',
     leans: ['style', 'knife', 'drill'], rout: (s) => (s.hurt ? 'best' : 'pursue'),
+    // owes no one and keeps no one: a friend's want refused, a man's put off, his own word to
+    // both patrons
+    threads: { contact_want: 'refuse', contact_test: 'tell', man_want: 'later', man_test: 'report', rival_test: 'both' },
     train: () => [['drill', 2], ['knife', 2], ['fieldcraft', 1], ['drill', 3], ['knife', 3], ['letters', 1], ['command', 1], ['drill', 4], ['knife', 4], ['command', 2], ['fieldcraft', 3], ['drill', 5], ['command', 4]],
     candidate: 'patron', switch: lowEstimate,
   },
@@ -92,6 +103,8 @@ export const POLICIES: Record<string, Policy> = {
     ...base, cover: (_s, _mate, kind) => kind === 'line', extras: () => true, household: 50, goToFamily: false,
     leans: ['presence', 'command'], coverHow: (_s, q) => (q.kind === 'line' ? 'cover' : 'shout'), rout: () => 'pursue',
     climax: (_s, q) => (q.chances.all! >= 0.5 ? 'all' : 'hand'), credit: () => 'patron',
+    // the patron first: he pays rather than spend his name, goes on the errand, gives up the man
+    threads: { contact_want: 'pay', contact_test: 'tell', woman_test: 'go', man_want: 'give', man_test: 'report', rival_test: 'give' },
     train: () => [['letters', 2], ['drill', 2], ['command', 2], ['presence', 2], ['drill', 3], ['command', 3], ['letters', 3], ['presence', 3], ['command', 4], ['drill', 4], ['command', 5]],
     mission: (_s, ids) => {
       const w = (id: string) => MISSIONS[id]!.fame * MISSIONS[id]!.danger;
@@ -102,6 +115,9 @@ export const POLICIES: Record<string, Policy> = {
   // Declines the extras; takes the safer posting; saves.
   quiet: {
     ...base, extras: () => false, leans: ['drill', 'fieldcraft', 'section'], rout: () => 'tend', climax: () => 'sure',
+    // keeps out of it: something true and useless, money where money ends a matter, none for
+    // her family's (he saves)
+    threads: { contact_test: 'half', woman_want: 'refuse', man_test: 'pay' },
     train: () => [['engineering', 2], ['letters', 2], ['drill', 2], ['medicine', 1], ['command', 1], ['drill', 3], ['engineering', 3], ['command', 2], ['letters', 3], ['command', 3]],
     mission: (_s, ids) => (MISSIONS[ids[0]]!.danger <= MISSIONS[ids[1]]!.danger ? ids[0] : ids[1]),
     candidate: 'vespasian',
@@ -109,6 +125,8 @@ export const POLICIES: Record<string, Policy> = {
   // Takes the paying postings; trades; buys into the equestrian order if he can.
   moneymaker: {
     ...base, extras: (s) => s.fameTier < 3 && careful(s), trade: true, buyIn: true, rout: () => 'strip',
+    // pays: what money settles he settles with money
+    threads: { contact_want: 'pay', woman_want: 'pay', man_want: 'give', man_test: 'pay' },
     train: () => [['letters', 2], ['drill', 2], ['presence', 2], ['command', 1], ['drill', 3], ['letters', 3], ['presence', 3], ['command', 2], ['knife', 2], ['command', 3]],
     mission: (_s, ids) => (MISSIONS[ids[0]]!.money >= MISSIONS[ids[1]]!.money ? ids[0] : ids[1]),
     candidate: 'vespasian',
@@ -157,6 +175,8 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'step': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, stepList(s, q.way, q.n), q.options);
     case 'thread': {
       const b = beatOf(q.id), man = b.kind === 'man' ? s.lads.find((l) => l.alive && l.name === q.who) : undefined;
+      const own = p.threads[q.id];
+      if (own && q.options.includes(own)) return own;
       return bestApproach(p, s, 'line', bestStyle(s, 'line'), 1, b.answers, q.options, 0, false, man);
     }
     case 'climax': return p.climax(s, q);

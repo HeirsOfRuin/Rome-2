@@ -633,7 +633,7 @@ deep (DESIGN, as built, "Rules 7"). The target: decisions in the threads without
 career's numbers, and the household inside its band (the first woman still his at 69 in 35-55%
 of the careers that took one and lived).
 
-**Threads on against off** (scratch, the gate's seeds, 1,680 careers an arm): a career meets 11
+**Threads on against off, as first built** (scratch, the gate's seeds, 1,680 careers an arm): a career meets 11
 thread beats. Alive 64.4% against 64.1%; grade 64.1 against 64.5; the first woman kept 42.8%
 against 46.7%; warm contacts at 69, 2.18 against 2.30; the patron's favour at the end 6.30
 against 6.95; chapter 7 changed 24.7% against 26.8%.
@@ -646,27 +646,58 @@ against 6.95; chapter 7 changed 24.7% against 26.8%.
 - **The same test for every man.** Five men of one career met the same words; the beats are the
   named men's (the author, 2026-12-09), each with one of three situations.
 
-`out/gate9.txt` (800 careers a policy, 5,600 in all):
+**Found by `reach`: eleven answers no one gave.** As first built, the bots answered every
+thread by the best expected outcome with the same weights, and in five beats of seven every
+policy gave the same answer: eleven of 21 answers were reached in no career, and no friend was
+ever lost. Forcing each answer in turn (scratch, the gate's seeds, 240 careers a cell) showed
+the rules were not the fault: no answer was best by grade for every policy, and the tests' trades
+were real (the patron's errand on the child's night cost the first woman 8-16 points of "still
+his at 69"; giving up a named man raised favour and lost what he owed). Three fixes:
+- **The bots answer as their characters** (`Policy.threads`, DESIGN, as built, "Rules 7"): the
+  test is where a man decides who he is. The mates keep the section's secret and lie for a man;
+  the climber serves the patron; the loneblade owes no one; the quiet man saves; the moneymaker
+  pays. The specialist and generalist take the best expected outcome.
+- **Two refusals were no choice.** Speaking for a friend's nephew and promising her family
+  cost nothing, so neither was ever worse than refusing. Speaking now spends the patron's name
+  (favour −0.5); a promise broken is worse than an honest no (slight +2).
+- **The errand paid too well.** Going was the best grade for six policies of seven; its favour
+  swing against staying is halved (go +0.5, stay −0.5).
+
+`npm run reach` after: every answer reached by some policy, none by all, every friend's
+estrangement reached (the loneblade, 97%).
+
+**The household** (first woman still his at 69, of those who took one and lived; target
+35-55%): specialist 38.1, generalist 47.8, mates 42.2, climber **14.3**, quiet **33.5**,
+moneymaker 47.1 (±1.6-2.1). The climber goes on the patron's errand on the child's night (74%
+of his careers) and loses her for it; the quiet man will not send her family money. Both are the
+trade the frame asks for ("the household against the patron"); not tuned. For the author.
+
+`out/gate10.txt` (800 careers a policy, 5,600 in all):
 
 | Policy | Alive, round 7 | Round 8 | Ch. 7 changed, round 7 | Round 8 | Household | Missions won |
 |---|---|---|---|---|---|---|
-| specialist | 66.8±1.7 | 66.6±1.7 | 39.0 | 38.6 | 90.3 | 3.00 |
-| generalist | 65.5±1.7 | 64.1±1.7 | 33.9 | 28.8 | 86.9 | 2.00 |
-| mates | 68.8±1.6 | 67.3±1.7 | 25.8 | 24.9 | 87.5 | 2.03 |
-| loneblade | 68.1±1.6 | 68.1±1.6 | 44.0 | 40.0 | 0.0 | 2.94 |
-| climber | 50.9±1.8 | 51.3±1.8 | 38.3 | 36.8 | 82.1 | 1.32 |
-| quiet | 67.4±1.7 | 68.4±1.6 | 0.0 | 0.0 | 85.9 | 1.94 |
-| moneymaker | 62.6±1.7 | 63.3±1.7 | 0.0 | 0.0 | 87.9 | 1.73 |
+| specialist | 66.8±1.7 | 66.9±1.7 | 39.0 | 38.6 | 90.4 | 2.98 |
+| generalist | 65.5±1.7 | 64.5±1.7 | 33.9 | 22.8 | 87.6 | 1.96 |
+| mates | 68.8±1.6 | 68.5±1.6 | 25.8 | 22.9 | 87.5 | 2.00 |
+| loneblade | 68.1±1.6 | 64.8±1.7 | 44.0 | 35.5 | 0.0 | 2.94 |
+| climber | 50.9±1.8 | 51.1±1.8 | 38.3 | 41.4 | 79.8 | 1.36 |
+| quiet | 67.4±1.7 | 68.1±1.6 | 0.0 | 0.0 | 85.0 | 1.93 |
+| moneymaker | 62.6±1.7 | 63.8±1.7 | 0.0 | 0.0 | 88.4 | 1.82 |
 
-The mean alive is 64.2 against 65.0 (round 7: 64.3). Every posting's met rate within 2 points of
-round 7. The fame curve is unchanged within noise (tier 4 by 58: 92.4, 47.1, 41.4, 92.4, 38.6,
-10.1, 18.9). **Chapter 7 fell for the generalist (−5.1) and the loneblade (−4.0)**, ±1.7 each:
-the threads spend the patron's favour on the section and the household (a man's lie, a night
-with the child), as a player who keeps faith with them would. A trade the player makes, not
-tuned.
+The mean alive is 64.0 against 65.0 (round 7: 64.3). Every posting's met rate within 2 points of
+round 7. The fame curve is unchanged within noise (tier 4 by 58: 92.3, 47.5, 41.0, 92.5, 41.0,
+9.9, 21.5).
+- **The loneblade lost 3.3 points alive** (±2.3): no man owes him a blow taken, no friend
+  stands for him. His character's price.
+- **Chapter 7 fell for the generalist (−11.1 from round 7), the loneblade (−8.5) and the mates
+  (−2.9)**, ±1.6 each. The generalist backs the patron in chapter 7 and spends the patron's
+  favour on his friends' nephews and the section; the loneblade estranges the friends who would
+  count in 69. The climber, who serves the patron, rose 3.1. The chapter 7 threshold is the
+  chapter 7 frame's to set (SPEC section 14); the drop is reported, not tuned.
 
-**Determinism.** `npm run gate:check`: 3,960 runs played twice, identical; invariants hold.
-`inert`, `reach`, `choices` and `career-bot`: in the following commit. Golden set rewritten
+**Determinism.** `npm run gate:check` (`out/gatecheck10.txt`): 3,960 runs played twice,
+identical; invariants hold. `npm run inert`: turning the threads off changes 504 of 560 end
+states. `choices`, `best` and `career-bot`: in the following commit. Golden set rewritten
 (`npm run golden`).
 
 ## Still open, for Phase 1

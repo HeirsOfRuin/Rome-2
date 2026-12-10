@@ -1257,8 +1257,8 @@ approaches graded clean, at a price or wrong (`data.ts` `THREADS`, `src/game/car
 
 | Thread | The want | The test: what it costs |
 |---|---|---|
-| A contact (warmth 2+) | His nephew wants a place: pay, speak for him (presence), or refuse (the friendship ends) | A winter later: he asks where the cohort marches. Tell him (the section's trust falls), refuse (he cools), or tell him something true and useless (presence) |
-| The woman (a year after he takes her) | Money for her hungry family: send it, promise and find a way (presence), or refuse | When a child is born and the patron has favour to call on: the patron's errand that night. Go (favour, she holds it against him), stay (favour falls), or send a man of the section |
+| A contact (warmth 2+) | His nephew wants a place: pay, speak for him on the patron's name (presence; the patron's favour falls), or refuse (the friendship ends) | A winter later: he asks where the cohort marches. Tell him (the section's trust falls), refuse (he cools), or tell him something true and useless (presence) |
+| The woman (a year after he takes her) | Money for her hungry family: send it, promise and find a way (presence; a promise broken is worse than a no), or refuse | When a child is born and the patron has favour to call on: the patron's errand that night. Go (favour, she holds it against him), stay (favour falls), or send a man of the section |
 | A named man (his want open) | Money and a letter home: send the money, write it (letters), or later (sitting with him in winter can still meet it) | Once he is owed or close: he asks him to swear to a lie. Swear it (the patron thinks less of him), tell the truth (the man's trust falls to a grudge), or pay to make it go away |
 | The rival patron (a winter after he appears) | (none: his want is the test) | His freedman asks what the patron writes. Show him (the rival's favour, the patron's falls), refuse, or please both (presence) |
 
@@ -1277,6 +1277,21 @@ threads already did (a door opened, a blow taken, a rescue from disgrace, impact
 beats built are the two between them, the want and the test: the frame's "important one" is the
 test. The men's beats are the named men's only (the author, 2026-12-09: the named men are the
 ones with stories); an unnamed man's want is still met by sitting with him.
+
+**Who answers how.** The test is "where the player decides who he is", so each bot answers the
+threads as its character would (`Policy.threads`, like `climax` and `credit`), and any beat it
+does not name by the best expected outcome. Built first with the best expected outcome alone,
+every policy gave the same answer in five beats of seven and eleven answers were never reached
+(KILLGATE round 8):
+
+| Policy | Its own answers |
+|---|---|
+| mates | the section first: the contact is not told where the cohort marches; a man owed is lied for |
+| loneblade | owes no one: a friend's want refused, a man's put off, the truth told on a man, his word to both patrons |
+| climber | the patron first: pays rather than spend his name, goes on the errand, sends a man's money, gives the man up, shows the rival's freedman the letters |
+| quiet | keeps out of it: something true and useless, no money for her family (he saves), money where money ends it |
+| moneymaker | pays: the nephew's place, her family, a man's money, a man's trouble |
+| specialist, generalist | the best expected outcome throughout |
 
 **Words.** `beats.ts` `THREAD_WORDS`: each beat's situation and answers, placeholder prose,
 fiction. Told without numbers ("Rufus owes you", "she holds it against you", "the freedman in
