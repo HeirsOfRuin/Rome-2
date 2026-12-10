@@ -5,8 +5,8 @@
 // One rule for the player and the bots (game-building rule 7): a bot answers the same questions
 // the player is asked, through the same ask(), and the career is the same code for both.
 
-import { MISSIONS, MONEY, CONTACT, type Key, type Cand, type Style, type Kind, type Way } from './data';
-import { counter, rpsOf, turnStyle, BEATS } from './fight';
+import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
+import { counter, rpsOf, turnStyle, beatChance, BEATS } from './fight';
 import { fitOf } from './postings';
 import type { Run, Lad, Query, Source, Move } from './state';
 
@@ -24,6 +24,11 @@ export interface Policy {
   write: boolean; courtRival: boolean;
   /** the way he leans to, when two are close (FRAME 1): every policy takes the best chance */
   lean: Way;
+  /** in a fight's beats (FRAME-decisions-and-prose 6): what he leans on when two approaches are
+   *  close; how he covers a mate he chooses to cover; what he does when the enemy breaks */
+  leans: Reads[];
+  coverHow: (s: Run, q: Extract<Query, { q: 'cover' }>) => 'cover' | 'strike' | 'shout';
+  rout: (s: Run) => 'pursue' | 'tend' | 'strip' | 'best';
 }
 
 // The written rule for most men: cover a mate who does not yet owe him, or one of the named men
@@ -39,12 +44,13 @@ const base: Omit<Policy, 'train'> = {
   candidate: 'vespasian', switch: () => false,
   buyIn: false, trade: false, court: false, bribe: false, tend: false,
   write: true, courtRival: false, lean: 'craft',
+  leans: [], coverHow: (_s, q) => (q.strike >= 0.75 ? 'strike' : 'cover'), rout: () => 'best',
 };
 
 export const POLICIES: Record<string, Policy> = {
   // One style, all the way. Which style is opts.focus (default drill).
   specialist: {
-    ...base, langFirst: false, lean: 'force',
+    ...base, langFirst: false, lean: 'force', leans: ['style'], rout: (s) => (s.hurt ? 'tend' : 'pursue'),
     train: (s) => [[s.focus, 2], ['letters', 1], [s.focus, 3], ['command', 1], [s.focus, 4], ['command', 2], [s.focus, 5], ['letters', 2], ['command', 3], ['presence', 2], ['command', 5]],
     mission: (s, ids, fit) => {
       const lean = (id: string) => MISSIONS[id]!.kinds[s.focus as Kind] ?? 0;
@@ -61,19 +67,21 @@ export const POLICIES: Record<string, Policy> = {
   },
   // The lads first: always covers, learns medicine, tends to them.
   mates: {
-    ...base, cover: () => true, tend: true, lean: 'people',
+    ...base, cover: () => true, tend: true, lean: 'people', leans: ['section', 'medicine'], coverHow: () => 'cover', rout: () => 'tend',
     train: () => [['medicine', 2], ['drill', 2], ['letters', 1], ['medicine', 3], ['drill', 3], ['command', 2], ['letters', 2], ['knife', 2], ['command', 3], ['drill', 4], ['presence', 2], ['command', 4]],
     candidate: 'otho', switch: lowEstimate,
   },
   // Never covers; trains to win his own fights.
   loneblade: {
     ...base, langFirst: false, cover: () => false, household: null, goToFamily: false, write: false, lean: 'force',
+    leans: ['style', 'knife', 'drill'], rout: (s) => (s.hurt ? 'best' : 'pursue'),
     train: () => [['drill', 2], ['knife', 2], ['fieldcraft', 1], ['drill', 3], ['knife', 3], ['letters', 1], ['command', 1], ['drill', 4], ['knife', 4], ['command', 2], ['fieldcraft', 3], ['drill', 5], ['command', 4]],
     candidate: 'patron', switch: lowEstimate,
   },
   // Covers where officers can see it; seeks the most dangerous posting; bribes and courts.
   climber: {
     ...base, cover: (_s, _mate, kind) => kind === 'line', extras: () => true, household: 50, goToFamily: false,
+    leans: ['presence', 'command'], coverHow: (_s, q) => (q.kind === 'line' ? 'cover' : 'shout'), rout: () => 'pursue',
     train: () => [['letters', 2], ['drill', 2], ['command', 2], ['presence', 2], ['drill', 3], ['command', 3], ['letters', 3], ['presence', 3], ['command', 4], ['drill', 4], ['command', 5]],
     mission: (_s, ids) => {
       const w = (id: string) => MISSIONS[id]!.fame * MISSIONS[id]!.danger;
@@ -83,14 +91,14 @@ export const POLICIES: Record<string, Policy> = {
   },
   // Declines the extras; takes the safer posting; saves.
   quiet: {
-    ...base, extras: () => false,
+    ...base, extras: () => false, leans: ['drill', 'fieldcraft', 'section'], rout: () => 'tend',
     train: () => [['engineering', 2], ['letters', 2], ['drill', 2], ['medicine', 1], ['command', 1], ['drill', 3], ['engineering', 3], ['command', 2], ['letters', 3], ['command', 3]],
     mission: (_s, ids) => (MISSIONS[ids[0]]!.danger <= MISSIONS[ids[1]]!.danger ? ids[0] : ids[1]),
     candidate: 'vespasian',
   },
   // Takes the paying postings; trades; buys into the equestrian order if he can.
   moneymaker: {
-    ...base, extras: (s) => s.fameTier < 3 && careful(s), trade: true, buyIn: true,
+    ...base, extras: (s) => s.fameTier < 3 && careful(s), trade: true, buyIn: true, rout: () => 'strip',
     train: () => [['letters', 2], ['drill', 2], ['presence', 2], ['command', 1], ['drill', 3], ['letters', 3], ['presence', 3], ['command', 2], ['knife', 2], ['command', 3]],
     mission: (_s, ids) => (MISSIONS[ids[0]]!.money >= MISSIONS[ids[1]]!.money ? ids[0] : ids[1]),
     candidate: 'vespasian',
@@ -124,7 +132,14 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'style': return p.style(s, q.kind, q.best);
     case 'move': return reader ? readerMove(q) : 'auto';
     case 'turn': { const t = turnStyle(s, q.style, q.to); return t === q.style ? 'keep' : t; }
-    case 'cover': return p.cover(s, s.lads[q.lad]!, q.kind) ? 'cover' : 'hold';
+    case 'cover': {
+      if (p.cover(s, s.lads[q.lad]!, q.kind)) { const h = p.coverHow(s, q); return q.options.includes(h) ? h : 'cover'; }
+      // not covering: a shout costs him nothing, if it has a fair chance (the loneblade never helps)
+      return p.leans.includes('knife') || !q.options.includes('shout') || q.shout < 0.5 ? 'hold' : 'shout';
+    }
+    case 'open': return bestApproach(p, s, q.kind, q.style, q.danger, OPENINGS[q.kind], q.options);
+    case 'event': return bestApproach(p, s, q.kind, q.style, q.danger, EVENTS.find((e) => e.id === q.id)!.answers, q.options, q.ex.footing);
+    case 'end': { const r = p.rout(s); return r === 'best' ? bestApproach(p, s, q.kind, s.lastFight?.style ?? 'drill', q.danger, ENDINGS, q.options) : r; }
     case 'extras': return p.extras(s) ? 'go' : 'stay';
     case 'posting': return p.mission(s, q.ids, (id) => fitOf(s, id)) === q.ids[0] ? 'A' : 'B';
     case 'family': return p.goToFamily ? 'go' : 'stay';
@@ -139,6 +154,27 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
       return [...q.options].sort((a, b) => score(b) - score(a))[0]!;
     }
   }
+}
+
+/** What an outcome is worth to a careful player, roughly in steps of ground (the bots' rule; the
+ *  rules never read it). */
+function fxValue(fx: FightFx, s: Run, footing = 0): number {
+  return (fx.footing ?? 0) + 0.8 * (fx.edge1 ?? 0) + 0.3 * (fx.breath ?? 0) + 1.2 * (fx.blood ?? 0) + 0.8 * (fx.readNext ?? 0)
+    + 1.5 * (fx.guard ?? 0) + 1.2 * (fx.press ?? 0) + 10 * (1 - (fx.enemy ?? 1)) + (fx.second === true ? -1 : fx.second === false ? 1 : 0)
+    + 0.5 * (1 - (fx.mates ?? 1)) + (fx.end === 'won' ? 3 - footing : fx.end === 'quiet' ? 2.5 : 0)
+    + 0.3 * (fx.fame ?? 0) + (fx.money ?? 0) / 200 + 3 * (fx.bond ?? 0) + 0.5 * (fx.favour ?? 0) - (fx.hurt ?? 0) * (s.hurt ? 1.5 : 1) - (fx.mateHurt ?? 0);
+}
+/** The approach with the best expected outcome, leaning a little to what the policy leans on. */
+export function bestApproach(p: Policy, s: Run, kind: Kind, st: Style, danger: number, list: Approach[], options: string[], footing = 0, worst = false): string {
+  let best = options[0]!, bv = -Infinity;
+  for (const id of options) {
+    const a = list.find((x) => x.id === id)!;
+    const c = beatChance(s, a, kind, st, danger), w = (1 - c) * BEAT.wrong;
+    const v = c * fxValue(a.clean, s, footing) + w * fxValue(a.wrong, s, footing) + (1 - c - w) * fxValue(a.price, s, footing) + (p.leans.includes(a.reads) ? 0.3 : 0);
+    const vv = worst ? -v : v;
+    if (vv > bv) { bv = vv; best = id; }
+  }
+  return best;
 }
 
 type Basic = 'press' | 'guard' | 'feint';

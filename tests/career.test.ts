@@ -28,7 +28,7 @@ describe('the replay', () => {
       const src = policySource(policy);
       playPolicy(seed, { policy, background: 'camp' }, (q, s) => { kinds.add(q.q); return src(q, s); });
     }
-    expect([...kinds].sort()).toEqual(['bribe', 'buyin', 'candidate', 'cover', 'extras', 'family', 'household', 'move', 'posting', 'style', 'switch', 'turn', 'way', 'winter']);
+    expect([...kinds].sort()).toEqual(['bribe', 'buyin', 'candidate', 'cover', 'end', 'event', 'extras', 'family', 'household', 'move', 'open', 'posting', 'style', 'switch', 'turn', 'way', 'winter']);
   });
 
   it('refuses an answer that is not on offer', () => {

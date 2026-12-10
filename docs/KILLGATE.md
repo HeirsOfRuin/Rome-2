@@ -431,6 +431,61 @@ seeds). `out/gate4.txt`:
 The climber's fall (8.8) is larger than on the second seed set (3.8 from the costs, 0.5 from
 experience). Read it as about 4 to 9 and re-measure with the reader bot at calibration.
 
+## Round 5: the fight's beats (rules 4, 2026-12-10)
+
+After the author's second playtest ("fights ... too boring and too straight forward. Nothing
+changes really"). The design is `FRAME-decisions-and-prose.md` §6, approved with "Go with
+recommendations". Every fight now has an opening (three approaches by kind), one turn of events
+between exchanges, a new man when one is driven back two steps, covering a mate three ways
+(step across, strike his man from the side, shout), and, after four routs in ten, what to do
+when the enemy breaks. Each approach reads a skill, a style, experience of the kind, the section
+or the place's tongue, and lands clean, at a price, or wrong (`data.ts` `BEAT`).
+
+**The target was "harder to play well, not easier."** The first build made fights easier: every
+opening was a free gain (+8 points of survival on a scratch sweep, 160 careers a policy). What
+was re-priced to get back:
+- Every opening's clean result costs breath or gives up something; every wrong one loses a step.
+- The ending came 37 times a career and its trust gains stacked: now 40% of decisive wins, and
+  "see to the lads" gives a third of what it did (it was best on every count).
+- Talking down a close fight ended about 15 fights a career: it now needs the tongue at a
+  stretch (`hard` 1.5), and a fight that ends without a blow teaches nothing of the style.
+- "Keep the man beside you close" cut the mates' danger by half: now by 0.7.
+
+`out/gate6.txt` (200 seeds a background, 800 careers a policy, 5,600 in all). Alive in 69:
+
+| Policy | Round 4 | Round 5 | Grade, round 4 | Round 5 |
+|---|---|---|---|---|
+| specialist | 69.8±1.6 | 68.9±1.6 | 69.5 | 72.0 |
+| generalist | 65.6±1.7 | 62.9±1.7 | 63.3 | 62.4 |
+| mates | 70.0±1.6 | 72.4±1.6 | 63.2 | 64.3 |
+| loneblade | 69.3±1.6 | 62.5±1.7 | 57.8 | 55.3 |
+| climber | 52.1±1.8 | 53.4±1.8 | 57.4 | 59.1 |
+| quiet | 66.5±1.7 | 71.6±1.6 | 63.2 | 66.5 |
+| moneymaker | 68.0±1.6 | 63.5±1.7 | 70.8 | 66.9 |
+
+The mean is about the same (65.0 against 65.9). The spread moved: the policies that keep the
+section close (mates, quiet) gained, the loneblade and moneymaker lost. That is what the frame
+asked for: the lone blade now has more ways to leave a mate to it and pays for them.
+
+**The trained man in his own kind** wins 85.5 to 95.8% of his fights (round 4: 81.5 to 93.7),
+above the 75–80% story-mode target as before. The openings that read his style are most of the
+rise. Left for calibration, with the reader bot: a human reads the odds in words, the bots read
+them exactly.
+
+**Every answer counts.** `npm run inert` (560 careers): turning off the opening changes 559 end
+states, the turn of events 557, the new man 528, the ending 540, the three ways of covering 314.
+`npm run choices` (5,600 careers, `out/beats5b.txt`): always taking the worst approach the
+bot can see costs 4.6 points of survival at the opening and 3.1 at a turn of events (±0.6),
+and about 4 and 3 points of grade. No ending answer is best on every count: pursuing raises the
+fame curve (tier 4 by 58, +8.6) at a cost in survival; seeing to the lads keeps them alive. The
+three ways of covering are within noise of each other pooled, and never covering still costs
+10.6 points of survival.
+
+**Determinism.** `npm run gate:check`: 3,960 runs played twice, identical; invariants hold.
+`npm run career-bot`: 280 careers through the story engine, none differed from the career
+layer. The golden set was rewritten (`npm run golden`): this change was meant to move the
+numbers.
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

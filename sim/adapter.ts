@@ -8,6 +8,8 @@
 // pick and ban act on the bot's answers, never on the rules: the player could make the same
 // choices. The kill gate's own forced choices (cover, extras, posting, candidate) stay in `force`.
 
+import { bestApproach } from '../src/game/career/policies';
+import { OPENINGS, EVENTS } from '../src/game/career/data';
 import { playPolicy, policySource, grade, writtenAlive, veterans, POLICIES, BACKGROUNDS, STYLES, KINDS, type Run, type CareerOptions, type Query, type Source } from '../src/game/career/index';
 
 export const axes = {
@@ -15,7 +17,7 @@ export const axes = {
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
-const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 
 /** a question kind, or `posting2`..`posting5` for one chapter's posting */
 type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}`, string>>;
@@ -30,6 +32,11 @@ function chooser(src: Source, pick: Pick, ban: Ban): Source {
       if (q.q === 'turn' && forced === 'change') { const o = opts.find((x) => x !== 'keep'); if (o) return o; }
       else if (q.q === 'style' && forced === 'best') return q.best;
       else if (q.q === 'winter') { const own = src(q, s)!; if (own.split(':')[0] === forced) return own; const o = opts.find((x) => x.split(':')[0] === forced); if (o) return o; }
+      else if (forced === 'worst' && (q.q === 'open' || q.q === 'event')) { // the approach a careful player would rank last
+        const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
+        return bestApproach(POLICIES[s.policy ?? 'generalist']!, s, q.kind, q.style, q.danger, list, opts, q.q === 'event' ? q.ex.footing : 0, true);
+      }
+      else if (forced.startsWith('#')) { const o = opts[Number(forced.slice(1))]; if (o) return o; } // the nth approach open
       else if (opts.includes(forced)) return forced;
     }
     const a = src(q, s)!;
@@ -80,7 +87,8 @@ export function metrics(s: Run) {
     impact: Math.round(s.finale.impact * 10) / 10,
     missionsWon: s.stats.missionsWon, decorations: s.decorations, money: s.money, fame: Math.round(s.fame),
     trainedFought: s.stats.trainedFought, trainedWon: s.stats.trainedWon, turned: s.stats.turned,
-    downs: s.stats.downs, covers: s.stats.covers, matesLost: s.stats.matesLost, lasting: s.lasting,
+    downs: s.stats.downs, covers: s.stats.covers, late: s.stats.late, strikes: s.stats.strikes, shouts: s.stats.shouts,
+    quietFights: s.stats.quiet, newMen: s.stats.newMen, endings: s.stats.endings, clean: s.stats.beats.clean, wrong: s.stats.beats.wrong, matesLost: s.stats.matesLost, lasting: s.lasting,
   };
   for (const k of KINDS) {
     m[`f_${k}`] = s.stats.fought[k]; m[`w_${k}`] = s.stats.won[k];

@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { validate } from '../tools/validate';
 import { playThrough } from '../tools/career-bot';
-import { newGame, view, choose, playedOf, answerId, career as C, type GameState } from '../src/game/index';
+import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import { sheet } from '../src/game/sheet';
 import { toSave, fromSave, makeSlot, loadSlot, autosaveDue } from '../src/game/save';
 
@@ -19,7 +19,7 @@ function until(seed: number, stop: (s: GameState) => boolean, policy = 'climber'
     const v = view(content, s);
     const { run, pending } = playedOf(s.career);
     const id = s.scene.startsWith('q_') && pending
-      ? answerId(C.answerFor(p, pending, run, true))
+      ? choiceIdFor(pending, C.answerFor(p, pending, run, true))
       : v.choices.find((c) => c.available)!.id;
     s = choose(content, s, id).state;
   }

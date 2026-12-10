@@ -16,6 +16,11 @@ export default {
     ...Object.fromEntries([2, 3, 4, 5].flatMap((ch) => [[`posting${ch}_first`, { pick: { [`posting${ch}`]: 'A' } }], [`posting${ch}_second`, { pick: { [`posting${ch}`]: 'B' } }]])),
     ...Object.fromEntries(['force', 'craft', 'people'].map((w) => [`way_${w}`, { pick: { way: w } }])),
     style_drill: { pick: { style: 'drill' } },
+    // the fight's beats (FRAME-decisions-and-prose 6): each approach by its place in the list
+    ...Object.fromEntries([0, 1, 2].flatMap((n) => [[`open_${n + 1}`, { pick: { open: `#${n}` } }], [`event_${n + 1}`, { pick: { event: `#${n}` } }]])),
+    open_worst: { pick: { open: 'worst' } }, event_worst: { pick: { event: 'worst' } },
+    ...Object.fromEntries(['pursue', 'tend', 'strip'].map((e) => [`end_${e}`, { pick: { end: e } }])),
+    ...Object.fromEntries(['cover', 'strike', 'shout'].map((c) => [`cover_${c}`, { pick: { cover: c } }])),
     turn_keep: { pick: { turn: 'keep' } }, turn_change: { pick: { turn: 'change' } },
     family_go: { pick: { family: 'go' } }, family_stay: { pick: { family: 'stay' } },
     household_take: { pick: { household: 'take' } }, household_not: { pick: { household: 'not' } },
@@ -24,5 +29,5 @@ export default {
     ...Object.fromEntries(MOVES.map((m) => [`move_no${m}`, { ban: { move: m } }])),
     ...Object.fromEntries(WINTER.map((w) => [`winter_no${w}`, { ban: { winter: w } }])),
   },
-  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_turn', 'q_way', 'q_family', 'q_bribe', 'q_buyin'],
+  metrics: ['alive69', 'grade', 'writtenHalf', 'centurion', 'household', 'q_open', 'q_event', 'q_end', 'q_turn', 'q_way', 'q_family', 'q_bribe', 'q_buyin'],
 };

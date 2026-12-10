@@ -9,13 +9,13 @@
 
 import { makeRng, hashString, type Rng } from './rng';
 import { NAMED, NAME_POOL, VOICES } from './names';
-import { LADS, CONTACT, RIVAL, type Lang, type Way, type LossCost } from './data';
+import { LADS, CONTACT, RIVAL, type Lang, type Way, type LossCost, type Grade } from './data';
 import {
   STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS,
   type Key, type Kind, type Cand, type Style,
 } from './data';
 
-export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss'] as const;
+export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat'] as const;
 /** The model's seven streams; `read`: what the player is shown of a read that is not sure;
  *  `names`: each new man's name and voice. No rule draws from `read` or `names`. */
 export type StreamName = (typeof STREAMS)[number] | 'read' | 'names';
@@ -51,6 +51,9 @@ export interface Stats {
   ignored: number; matesLost: number; missions: number; missionsWon: number; deeds: number; extras: number;
   /** lost fights' costs, by kind of cost (data.ts LOSS) */
   losses: Record<LossCost, number>;
+  /** the fight's beats (FRAME-decisions-and-prose 6): grades drawn, fights ended without a blow,
+   *  covers by strike and shout and how many came too late, new men in front, routs followed up */
+  beats: Record<Grade, number>; quiet: number; strikes: number; shouts: number; late: number; newMen: number; endings: number;
   tierYear: (number | null)[]; centurionYear: number | null; householdLost: boolean;
 }
 
@@ -83,7 +86,7 @@ export interface Career {
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
 /** Why money moved: every change to the purse goes through purse() with one of these. */
-export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit';
+export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils';
 /** What the player is told beside the rules' log (DESIGN 10): each exchange's result, every
  *  sesterce in or out, every man lost by name. The rules never read it, and the golden set leaves
  *  it out of its hash, so nothing written here can move a number (the author's playtest,
@@ -94,14 +97,21 @@ export type Told =
       /** a lad took the blow for him: his name, or 'a mate' */
       saved: string | null; footing: number; blood: number; breath: number; i: number; n: number }
   /** `kind` and `i` (the exchange) only vary the telling (words.ts) */
-  | { e: 'cover'; name: string; wounded: number; kind?: Kind; i?: number; year?: number; fight?: number }
+  /** `how` the cover (step across, strike, shout) and its `grade`; `late` the blow landed on him */
+  | { e: 'cover'; name: string; wounded: number; kind?: Kind; i?: number; year?: number; fight?: number; how?: 'cover' | 'strike' | 'shout'; grade?: Grade; late?: boolean; died?: boolean }
+  /** a beat of the fight answered (FRAME-decisions-and-prose 6): `q` which, `id` the event, `a` the answer */
+  | { e: 'beat'; q: 'open' | 'event' | 'end'; kind: Kind; id: string; a: string; grade: Grade }
+  /** the man in front was driven off; a new one with his own temper */
+  | { e: 'newman'; temper: string }
   | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
   /** `place` (where the season was) and `year` only vary the telling of how he died (words.ts) */
-  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign'; kind?: Kind; place?: string | null; year?: number }
+  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign' | 'late'; kind?: Kind; place?: string | null; year?: number }
   /** what a lost fight cost him (data.ts LOSS); `n` the amount: bond, fame, blood or sesterces */
   | { e: 'loss'; cost: LossCost; n: number };
 export interface ReadShown { how: 'sure' | 'likely' | 'two'; moves: Move[] }
-export interface ExchangeState { blood: number; breath: number; footing: number; i: number; n: number }
+/** Where a fight stands, as the screens show it. `marks` are the beats' lasting effects (FightFx). */
+export interface ExchangeState { blood: number; breath: number; footing: number; i: number; n: number; marks?: FightMarks }
+export interface FightMarks { guard: number; press: number; enemy: number; second: boolean; mates: number }
 
 /** A question the rules ask. `options` is every answer allowed; a move also takes 'auto' (the
  *  model's own rule: counter a sure read, else the special move, else blind). */
@@ -110,7 +120,15 @@ export type Query =
   | { q: 'move'; kind: Kind; style: Style; temper: string; read: ReadShown; ex: ExchangeState; options: Move[] }
   /** 'keep' fights on in the style he is in */
   | { q: 'turn'; from: Kind; to: Kind; style: Style; options: ('keep' | Style)[] }
-  | { q: 'cover'; kind: Kind; lad: number; options: ['cover', 'hold'] }
+  /** cover: step across; strike his man; shout a warning; hold your own ground */
+  | { q: 'cover'; kind: Kind; lad: number; strike: number; shout: number; options: ('cover' | 'strike' | 'shout' | 'hold')[] }
+  /** how he goes into the fight (data.ts OPENINGS): the approach ids open to him; `shut` those
+   *  that are not, with why */
+  | { q: 'open'; kind: Kind; style: Style; danger: number; options: string[]; shut: Record<string, string> }
+  /** a turn of events (data.ts EVENTS) */
+  | { q: 'event'; kind: Kind; style: Style; danger: number; id: string; ex: ExchangeState; options: string[]; shut: Record<string, string> }
+  /** the enemy broke: what next (data.ts ENDINGS) */
+  | { q: 'end'; kind: Kind; danger: number; options: string[] }
   | { q: 'extras'; options: ['go', 'stay'] }
   /** A the first posting of the chapter's pair, B the second (`ids`) */
   | { q: 'posting'; ch: number; ids: [string, string]; options: ['A', 'B'] }
@@ -207,6 +225,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
       fought: zero(), won: zero(),
       downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, deeds: 0, extras: 0,
       losses: { trust: 0, fame: 0, wound: 0, kit: 0 },
+      beats: { clean: 0, price: 0, wrong: 0 }, quiet: 0, strikes: 0, shouts: 0, late: 0, newMen: 0, endings: 0,
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], told: [], rng: seedStreams(seed),

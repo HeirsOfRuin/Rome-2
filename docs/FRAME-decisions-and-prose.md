@@ -164,6 +164,11 @@ A beat needs a situation, approaches and three outcomes. The deck is by place, s
 
 ## 6. The fight: an opening, a turn of events, and an ending
 
+**Built as rules 4 (2026-12-10).** What was built and measured: DESIGN, as built, "Rules 4:
+the fight's beats"; KILLGATE, round 5. Two changes from this section: the ending is asked
+after four routs in ten (not one fight in three: it came 37 times a career), and "let him run"
+is not built for the begging man (two answers).
+
 Today a fight is the style, then three to five moves, sometimes a change of kind, and
 sometimes a mate in danger. The new shape keeps the exchanges, which the playtest says now
 read well, and adds three kinds of beat that change the fight.

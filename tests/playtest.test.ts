@@ -4,8 +4,9 @@
 // ("posted to gannascus"), and a mate's death had no name.
 import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
-import { newGame, view, choose, playedOf, answerId, career as C, type GameState } from '../src/game/index';
-import { newsWord, toldLine } from '../src/game/words';
+import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
+import { newsWord } from '../src/game/words';
+import { told as toldLine } from '../src/game/beats';
 
 const content = loadContent();
 
@@ -16,7 +17,7 @@ function play(seed: number, policy: string, bg: string, look: (s: GameState, ans
   for (let i = 0; i < 6000 && !s.ended; i++) {
     const { run, pending } = playedOf(s.career);
     const asked = s.scene.startsWith('q_') && pending ? pending.q : '';
-    const id = asked ? answerId(C.answerFor(p, pending!, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
+    const id = asked ? choiceIdFor(pending!, C.answerFor(p, pending!, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
     s = choose(content, s, id).state;
     look(s, asked);
   }
@@ -88,7 +89,7 @@ describe("the author's playtest", () => {
         expect(w, l).toMatch(/^[A-Z]/);
         expect(w, l).not.toMatch(/Tyou|undefined|NaN/);
       }
-      for (const t of run.told) expect(toldLine(t)).not.toMatch(/undefined|NaN|: [^.]*: [^.]*: /);
+      for (const t of run.told) { const w = toldLine(t); expect(w, JSON.stringify(t)).not.toMatch(/undefined|NaN|: [^.]*: [^.]*: /); expect(w.length, JSON.stringify(t)).toBeGreaterThan(10); }
     }
     expect(n).toBeGreaterThan(500);
   });
@@ -116,5 +117,22 @@ describe("the author's playtest", () => {
     expect(promos).toBeGreaterThan(20);
     expect(deaths.size).toBeGreaterThan(15);
     expect(covers.size).toBeGreaterThan(6);
+  });
+
+  // The author's second playtest: fights "too boring and too straight forward. Nothing changes
+  // really." Rules 4 gave every fight an opening, a turn of events and, after a rout, what next;
+  // every beat must be told, and the numbers kept off the player's words ("Don't add numbers").
+  it('every beat of a fight is told in words, without numbers', () => {
+    const seen = new Set<string>();
+    for (const policy of Object.keys(C.POLICIES)) for (let seed = 1; seed <= 6; seed++) {
+      const run = C.playPolicy(seed, { policy, background: 'farmer' }, C.policySource(policy, true));
+      for (const t of run.told) if (t.e === 'beat' || t.e === 'newman' || (t.e === 'cover' && t.how !== 'cover')) {
+        const w = toldLine(t);
+        expect(w, JSON.stringify(t)).not.toMatch(/\d|undefined/);
+        seen.add(t.e === 'beat' ? `${t.q}:${t.id}` : t.e === 'cover' ? `cover:${t.how}` : t.e);
+      }
+    }
+    for (const k of ['open:line', 'open:single', 'open:close', 'open:skirmish', 'end:end', 'newman', 'cover:strike', 'cover:shout']) expect(seen, k).toContain(k);
+    expect([...seen].filter((k) => k.startsWith('event:')).length).toBeGreaterThan(8);
   });
 });

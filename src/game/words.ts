@@ -3,7 +3,7 @@
 import {
   MISSIONS, SEGMENTS, RANKS, FINALE, ENEMY, SECTION, CAP, STYLES, SKILLS, LANGS, WAY, MONEY, FIGHT,
   power, bestStyle, impactOf, needOf, objectiveChance, wayOpen, lvl, rpsOf,
-  type Run, type Way, type Kind, type Key, type Style, type Cand, type Query, type Told, type MoneyWhy,
+  type Run, type Way, type Kind, type Key, type Style, type Cand, type Query, type Told, type MoneyWhy, type ExchangeState, type FightMarks,
 } from './career/index';
 
 export const KIND_NAMES: Record<Kind, string> = { line: 'the line', single: 'single combat', close: 'close work', skirmish: 'a skirmish', mounted: 'a mounted fight' };
@@ -84,10 +84,21 @@ const breathWord = (b: number) => (b > 0 ? `breath ${half(b)}` : b === 0 ? 'brea
 const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
 
 /** Where the fight stands (DESIGN 6.1): footing first, because it decides the fight. */
-export function exchangeLine(q: Extract<Query, { q: 'move' }>) {
+export function exchangeLine(q: { ex: ExchangeState }) {
   const e = q.ex;
   const winded = e.breath <= 0 ? ' Out of breath: you fight weaker until a guard gives some back.' : '';
-  return `Exchange ${e.i + 1} of ${e.n}. Footing ${signed(e.footing)}: at +${FIGHT.footingToWin} he breaks; not ahead after the last exchange, the fight is lost. Blood ${e.blood}, ${e.breath > 0 ? `breath ${half(e.breath)} of ${FIGHT.breath}` : breathWord(e.breath)}.${winded}`;
+  return `Exchange ${e.i + 1} of ${e.n}. Footing ${signed(e.footing)}: at +${FIGHT.footingToWin} he breaks; not ahead after the last exchange, the fight is lost. Blood ${e.blood}, ${e.breath > 0 ? `breath ${half(e.breath)} of ${FIGHT.breath}` : breathWord(e.breath)}.${winded}${marksLine(e.marks)}`;
+}
+/** What the fight's turns have left on it until it ends (fight.ts F), in words. */
+export function marksLine(m: FightMarks | undefined) {
+  if (!m) return '';
+  const w: string[] = [];
+  if (m.guard) w.push(m.guard > 0 ? 'your guard counts for more' : 'your guard counts for less');
+  if (m.press) w.push('your press counts for more');
+  if (m.enemy < 0.999) w.push('the enemy is shaken');
+  if (m.enemy > 1.001) w.push('the enemy is fired up');
+  if (m.second) w.push('a second man is on you: every exchange you lose costs an extra wound');
+  return w.length ? ` For the rest of this fight: ${w.join('; ')}.` : '';
 }
 
 // ---- what the player is told (state.ts Told): each exchange, the purse, the fallen --------------
@@ -143,7 +154,7 @@ const MONEY_WHY: Record<MoneyWhy, string> = {
   pay: "a year's pay, put by", plunder: 'your share of the plunder', mission: "the posting's reward and the patron's gift",
   missionFailed: 'a little from a posting that failed', upkeep: "the household's keep for the year", court: 'a gift for the patron',
   courtRival: "a gift for the patron's rival", trade: '', bribe: 'the price of a word in the right ear',
-  kit: 'kit lost in the fight, stopped from your pay',
+  kit: 'kit lost in the fight, stopped from your pay', spoils: 'what you took from the beaten enemy',
 };
 export const money = (v: number) => `${Math.round(v).toLocaleString('en-GB')} sesterces`;
 /** Every sesterce in or out, with why and what is left (the author's playtest: "Money was hard to follow"). */
@@ -178,6 +189,7 @@ export function fallenTold(t: Extract<Told, { e: 'fallen' }>) {
   const key = `${t.name}:${t.year ?? 0}`;
   const how = t.how === 'uncovered'
     ? `${pickBy(key, UNCOVERED_DEATH[t.kind ?? 'line'] ?? UNCOVERED_DEATH.line!)}: you did not step across for him`
+    : t.how === 'late' ? 'killed by the blow you were too late to stop'
     : pickBy(key, CAMPAIGN_DEATH[t.place ?? ''] ?? ['lost on campaign']);
   return `${DEAD_MARK} ${t.name} is dead, ${how}.${t.named ? ' His story ends here.' : ''}`;
 }
@@ -197,6 +209,7 @@ export function toldLine(t: Told) {
     case 'cover': return coverTold(t);
     case 'money': return moneyTold(t);
     case 'fallen': return fallenTold(t);
+    default: return ''; // the fight's beats: beats.ts told
   }
 }
 /** A fight's end, and what winning or losing it is worth (fight.ts: fame and learning). */
@@ -204,6 +217,7 @@ export function fightEndLine(kind: Kind, res: string) {
   const k = cap(KIND_NAMES[kind]);
   if (res === 'decisive') return `${k}, won: he broke. The section's name grows, half again for a rout.`;
   if (res === 'won') return `${k}, won: you ended it ahead on footing. The section's name grows.`;
+  if (res === 'quiet') return `${k}: it ended without a blow. Nothing for the section's name, and nothing learned of your style, but no one hurt.`;
   if (res === 'lost') return `${k}, lost: you ended it giving ground. No credit to the section's name, and less learned from it.`;
   return `${k}: you went down.`;
 }

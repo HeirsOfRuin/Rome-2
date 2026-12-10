@@ -6,7 +6,7 @@
 // does not measure and take nothing away.
 //   npm run career-bot -- [--runs 20]
 import { loadContent } from './content-loader';
-import { newGame, view, choose, playedOf, answerId, career as C, type GameState } from '../src/game/index';
+import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import type { ContentBundle } from '../src/content/schema';
 
 export interface BotEnd { state: GameState; steps: number; ending: string | null; error?: string }
@@ -23,7 +23,7 @@ export function playThrough(content: ContentBundle, background: string, policy: 
     if (state.scene.startsWith('q_')) { // a question scene: the policy's answer (the reader's moves: no 'auto' button exists)
       const { run, pending } = playedOf(state.career);
       if (!pending) return { state, steps, ending: null, error: `${state.scene}: a question scene with no question` };
-      id = answerId(C.answerFor(p, pending, run, true));
+      id = choiceIdFor(pending, C.answerFor(p, pending, run, true));
     }
     if (!id || !avail.some((c) => c.id === id)) return { state, steps, ending: null, error: `${state.scene}: no choice ${id} (${avail.map((c) => c.id).join(', ')})` };
     state = choose(content, state, id).state;

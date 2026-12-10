@@ -105,15 +105,93 @@
   chapter: career
   title: A mate in trouble
   text: |
-    Beside you, {cover_lad} is in trouble. He {cover_bond}. If you step across, you take what was meant for him, and you give ground.
+    Beside you, {cover_lad} is in trouble: a man is coming at him from his open side. He {cover_bond}.
   choices:
     - id: cover
-      text: "Step across and take it for him."
+      text: "Step across and take the blow for him. Sure for him; you give ground, and the blow may find you."
       effects: [ { career: "cover" } ]
+      next: "@career"
+    - id: strike
+      text: "{cover_strike}"
+      visible_if: career.can.strike
+      effects: [ { career: "strike" } ]
+      next: "@career"
+    - id: shout
+      text: "{cover_shout}"
+      visible_if: career.can.shout
+      effects: [ { career: "shout" } ]
       next: "@career"
     - id: hold
       text: "Hold your own ground."
       effects: [ { career: "hold" } ]
+      next: "@career"
+
+
+- id: q_open
+  chapter: career
+  title: Before the first blow
+  text: |
+    The fight: {kind_name}. Before it begins, how do you go into it?
+
+    {shut_line}
+  choices:
+    - id: n1
+      text: "{opt_1}"
+      effects: [ { career: "#1" } ]
+      next: "@career"
+    - id: n2
+      text: "{opt_2}"
+      visible_if: career.n >= 2
+      effects: [ { career: "#2" } ]
+      next: "@career"
+    - id: n3
+      text: "{opt_3}"
+      visible_if: career.n >= 3
+      effects: [ { career: "#3" } ]
+      next: "@career"
+
+- id: q_event
+  chapter: career
+  title: The fight turns
+  text: |
+    {event_line}
+
+    {ex_line}
+
+    {shut_line}
+  choices:
+    - id: n1
+      text: "{opt_1}"
+      effects: [ { career: "#1" } ]
+      next: "@career"
+    - id: n2
+      text: "{opt_2}"
+      visible_if: career.n >= 2
+      effects: [ { career: "#2" } ]
+      next: "@career"
+    - id: n3
+      text: "{opt_3}"
+      visible_if: career.n >= 3
+      effects: [ { career: "#3" } ]
+      next: "@career"
+
+- id: q_end
+  chapter: career
+  title: They break
+  text: |
+    The enemy breaks and runs. What now?
+  choices:
+    - id: pursue
+      text: "{rout_pursue}"
+      effects: [ { career: "pursue" } ]
+      next: "@career"
+    - id: tend
+      text: "{rout_tend}"
+      effects: [ { career: "tend" } ]
+      next: "@career"
+    - id: strip
+      text: "{rout_strip}"
+      effects: [ { career: "strip" } ]
       next: "@career"
 
 - id: q_extras

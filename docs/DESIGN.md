@@ -1083,3 +1083,45 @@ The telling is picked by a hash of the man's name, the year and the exchange (`w
 `pickBy`), so the same event is always told the same way and no stream is drawn.
 `tests/playtest.test.ts` holds it: across 112 careers, more than 15 different deaths and 6
 different covers, every named man's death marked, and every promotion in words.
+
+### Rules 4: the fight's beats (2026-12-10)
+
+Frame step 1 of `FRAME-decisions-and-prose.md` (approved: "Go with recommendations"): the fight
+first, then the season, then the postings, then the threads.
+
+**What a fight is now.** The style, then an **opening** (three approaches by kind: `data.ts`
+`OPENINGS`), then the exchanges with **one turn of events** between two of them (twelve, drawn by
+kind and footing: `EVENTS`), a **new man** with his own temper when the one in front is driven
+back two steps, a mate in trouble answered **four ways** (step across, strike his man from the
+side, shout, hold), and after four routs in ten, **what next** (`ENDINGS`: pursue, see to the
+lads, strip the dead). About eight decisions a fight, against five and a half.
+
+**One beat, one rule.** An approach reads one thing (a skill, his style, his experience of the
+kind, the section, the tongue of the place) and lands clean, at a price or wrong, by
+`fight.ts` `beatChance` (`BEAT`: a logistic on the level read, less the approach's difficulty
+and the fight's danger). Its effects (`FightFx`) move footing, breath and blood at once, or mark
+the rest of the fight: the next exchange, the next read, the guard, the press, the enemy shaken
+or fired up, a second man, the danger to the mates. The marks show under the exchange line ("For
+the rest of this fight: ..."). An approach the player cannot take is not hidden in silence: the
+scene says why ("you have no word of the tongue they speak here").
+
+**Covering.** Stepping across stays sure for him at a price to you, as before. Striking his man
+from the side reads your strength against the enemy's: in time, no ground given; too late, the
+blow lands on him. Shouting reads your command and his own skill, and costs you nothing. A man
+the blow lands on is wounded, and sometimes killed ("killed by the blow you were too late to
+stop").
+
+**The words.** `src/game/beats.ts` holds every button, situation and outcome, and turns the
+effects into words without numbers (the author: "Don't add numbers"): odds as "you are strong
+here", "you could do this", "a stretch for you", "a long shot"; outcomes as "a step gained",
+"your guard weaker for the rest of the fight". Placeholder prose until calibration. The opening
+and turn-of-events scenes list approaches by place (`n1` to `n3`, in the order the career offers
+them), because the approaches differ by kind and the validator requires one choice always open;
+`module.ts` `choiceIdFor` maps an answer to its choice and the `career` effect maps `#2` back.
+
+**State.** `RULES` 4: careers begun under rules 3 are refused with their reason. A new stream,
+`beat`, so the fight's own draws hold where the rules did not change. New fixture
+`v1-rules4-save.json` (157 answers in, at a turn of events). Measured in KILLGATE round 5.
+
+**Next.** Frame step 2: the season's duties and the night in camp.
+

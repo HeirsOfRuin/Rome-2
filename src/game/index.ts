@@ -17,7 +17,7 @@ export type { ChoiceView, SceneView, ChooseResult } from '@engine/index';
 export { describeDate } from '@engine/calendar';
 export { heroOf } from '@engine/character';
 export type { GameState } from './state';
-export { playedOf, answerId } from './module';
+export { playedOf, answerId, choiceIdFor } from './module';
 export * as career from './career/index';
 
 export interface NewGameOptions { start: string; seed: number; name: string; sex?: Sex }

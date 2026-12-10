@@ -5,11 +5,12 @@
 
 import {
   STYLES, FIT, FIGHT, DOWN, ENEMY, TURNS, FAME_WIN, FAME, SECTION, TRAIN, BACKGROUNDS, READ, KINDX, LOSS,
-  type Kind, type Style, type LossCost,
+  BEAT, OPENINGS, EVENTS, ENDINGS, END, COVER, NEWMAN,
+  type Kind, type Style, type LossCost, type Key, type Reads, type Grade, type Approach, type FightFx,
 } from './data';
 import {
-  ask, lvl, off, say, tell, purse, alive, age, sectionStrength, usable, end, addFame, grow, thread,
-  type Run, type Move, type ReadShown,
+  ask, lvl, off, say, tell, purse, alive, age, sectionStrength, usable, end, addFame, grow, thread, logistic, patronFavour,
+  type Run, type Move, type ReadShown, type Lad,
 } from './state';
 
 export const TEMPERS: { name: string; w: Record<'press' | 'guard' | 'feint', number> }[] = [
@@ -82,6 +83,54 @@ function shownRead(s: Run, em: Basic, isRead: boolean): ReadShown {
   return { how: 'two', moves: (['press', 'guard', 'feint'] as Basic[]).filter((m) => m === em || m === other) };
 }
 
+/** The level an approach reads, on a style's 0-5 scale (data.ts Reads). */
+export function readsLevel(s: Run, reads: Reads, kind: Kind, st: Style): number {
+  switch (reads) {
+    case 'none': return Infinity;
+    case 'style': return lvl(s, st);
+    case 'exp': return kindExp(s, kind);
+    case 'section': return BEAT.sectionScale * sectionStrength(s);
+    case 'lang': return s.lang ? BEAT.langScale * lvl(s, s.lang as Key) : 0;
+    default: return lvl(s, reads);
+  }
+}
+/** The chance an approach comes out clean (data.ts BEAT). */
+export function beatChance(s: Run, a: Pick<Approach, 'reads' | 'hard'>, kind: Kind, st: Style, danger: number) {
+  if (a.reads === 'none') return 1;
+  return logistic(BEAT.slope * (readsLevel(s, a.reads, kind, st) - BEAT.mid - (a.hard ?? 0) - BEAT.danger * (danger - 1)));
+}
+/** Clean, done at a price, or gone wrong: drawn from the `beat` stream. */
+function gradeOf(s: Run, p: number): Grade {
+  const u = s.rng.beat.float(0, 1);
+  const g: Grade = u < p ? 'clean' : u < p + (1 - p) * BEAT.wrong ? 'wrong' : 'price';
+  s.stats.beats[g]++;
+  return g;
+}
+/** Why an approach is shut, or null (rule 6: a shut way says why). Only talk needs a thing he
+ *  may not have at all: some of the tongue spoken where he is. */
+export function shutWhy(s: Run, a: Approach): string | null {
+  if (a.reads === 'lang' && (!s.lang || lvl(s, s.lang as Key) < 1)) return 'you have no word of the tongue they speak here';
+  return null;
+}
+const openOf = (s: Run, list: Approach[]) => {
+  const options: string[] = [], shut: Record<string, string> = {};
+  for (const a of list) { const w = shutWhy(s, a); if (w) shut[a.id] = w; else options.push(a.id); }
+  return { options, shut };
+};
+/** The cover's two new ways (data.ts COVER): the chance his strike is in time, and his shout. */
+export const strikeChance = (pw: number, e: number) => logistic(COVER.strikeSlope * (pw - e) + COVER.strikeBase);
+export const shoutChance = (s: Run, mate: Lad) => logistic(COVER.shoutSlope * (lvl(s, 'command') + mate.skill) - COVER.shoutMid);
+
+/** A beat's outcome on the run itself (fame, money, the men, the patron, a wound for the season). */
+function onRun(s: Run, fx: FightFx) {
+  if (fx.fame) addFame(s, fx.fame);
+  if (fx.money) purse(s, Math.round(fx.money), 'spoils');
+  if (fx.bond) for (const l of alive(s)) l.bond = Math.min(SECTION.bondMax, l.bond + fx.bond);
+  if (fx.favour) patronFavour(s, fx.favour);
+  if (fx.hurt) s.hurt = Math.min(LOSS.woundMax, s.hurt + fx.hurt);
+  if (fx.mateHurt) { const l = alive(s); if (l.length) { const m = l[s.rng.beat.int(l.length)]!; m.skill = Math.max(0, m.skill - fx.mateHurt); } }
+}
+
 export type Result = 'decisive' | 'won' | 'lost' | 'down';
 
 export function fight(s: Run, kind: Kind, danger: number): Result {
@@ -93,12 +142,11 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
   let pw = power(s, st, k);
   const E = enemy(s, danger, r, pw);
   let mv = moves(s, st);
-  const temper = r.pick(TEMPERS);
+  let temper = r.pick(TEMPERS);
   let read = readChance(s, st, k);
-  const N = 3 + r.int(3);
+  let N = 3 + r.int(3);
   const turnAt = !off(s, 'turns') && r.chance(ENEMY.turn) ? 1 + r.int(N - 1) : -1;
   const lads = alive(s);
-  const mateAt = (kind === 'line' || kind === 'close') && lads.length && r.chance(FIGHT.mateDanger) ? r.int(N) : -1;
   const endurance = BACKGROUNDS[s.background]!.endurance || 0;
   // a lost fight's wound stays the season (LOSS), never below the floor
   let blood = Math.max(LOSS.bloodFloor, FIGHT.blood + (endurance && r.chance(endurance) ? 1 : 0) - s.hurt), breath = FIGHT.breath, footing = 0, usedSpecial = false;
@@ -107,7 +155,48 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
   const trained = FIT[kind][st] === 1 && lvl(s, st) >= 3;
   if (trained) s.stats.trainedFought++;
 
-  for (let i = 0; i < N && !result; i++) {
+  // the beats' marks on this fight (data.ts FightFx): they last until it ends
+  const F = { edge1: 0, readNext: 0, guard: 0, press: 0, enemy: 1, second: false, mates: 1 };
+  const markNow = () => ({ guard: F.guard, press: F.press, enemy: F.enemy, second: F.second, mates: F.mates });
+  let endNow: 'won' | 'quiet' | null = null;
+  let i = 0;
+  const apply = (fx: FightFx | undefined) => {
+    if (!fx) return;
+    if (fx.footing) footing += fx.footing;
+    if (fx.breath) breath = Math.min(FIGHT.breath, breath + fx.breath);
+    if (fx.blood) blood += fx.blood;
+    if (fx.edge1) F.edge1 += fx.edge1;
+    if (fx.readNext) F.readNext += fx.readNext;
+    if (fx.guard) F.guard += fx.guard;
+    if (fx.press) F.press += fx.press;
+    if (fx.enemy) F.enemy *= fx.enemy;
+    if (fx.second !== undefined) F.second = fx.second;
+    if (fx.mates) F.mates *= fx.mates;
+    if (fx.exchanges) N = Math.max(i + 1, N + fx.exchanges);
+    if (fx.end) endNow = fx.end;
+    onRun(s, fx);
+  };
+  /** One beat: the approaches of `list` open to him, asked, graded, applied. */
+  const beat = (q: 'open' | 'event', list: Approach[], id: string) => {
+    const { options, shut } = openOf(s, list);
+    const a = q === 'open'
+      ? ask(s, { q, kind: k, style: st, danger, options, shut })
+      : ask(s, { q, kind: k, style: st, danger, id, ex: { blood, breath, footing, i, n: N, marks: markNow() }, options, shut });
+    const ap = list.find((x) => x.id === a)!;
+    const g = gradeOf(s, beatChance(s, ap, k, st, danger));
+    tell(s, { e: 'beat', q, kind: k, id, a, grade: g });
+    apply(ap[g]);
+  };
+
+  // the opening (FRAME-decisions-and-prose 6.1), before the mate's danger is drawn: keeping the
+  // man beside you close lowers it
+  if (!off(s, 'open')) beat('open', OPENINGS[kind], kind);
+  const mateAt = (kind === 'line' || kind === 'close') && lads.length && r.chance(Math.min(1, FIGHT.mateDanger * F.mates)) ? r.int(N) : -1;
+  const eventAt = !off(s, 'event') ? 1 + s.rng.beat.int(N - 1) : -1;
+  if (endNow) result = 'won';
+  if (blood <= 0) result = 'down';
+
+  for (i = 0; i < N && !result; i++) {
     if (i === turnAt) {
       k = TURNS[kind];
       const turn = ask(s, { q: 'turn', from: kind, to: k, style: st, options: turnOptions(s, st) }) as 'keep' | Style;
@@ -117,34 +206,70 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
     }
     if (i === mateAt) {
       const mate = lads[s.rng.section.int(lads.length)]!;
-      const f = s.force.cover;
-      const cover = !off(s, 'cover') && (f === 'always' ? true : f === 'never' ? false
-        : ask(s, { q: 'cover', kind, lad: s.lads.indexOf(mate), options: ['cover', 'hold'] }) === 'cover');
-      if (cover) {
-        s.stats.covers++;
-        const was = blood;
-        if (r.chance(FIGHT.coverHit)) blood -= k === 'close' ? 2 : 1;
-        tell(s, { e: 'cover', name: mate.name, wounded: was - blood, kind: k, i, year: s.year, fight: s.fights });
-        footing -= FIGHT.coverFooting;
-        mate.bond = Math.min(SECTION.bondMax, mate.bond + SECTION.bondCover); addFame(s, FAME.cover);
-        if (r.chance(0.06)) { s.decorations++; say(s, 'the civic crown: he saved a citizen'); }
+      if (mate.alive) {
+        const f = s.force.cover;
+        const ways = off(s, 'coverways') ? ['cover', 'hold'] as const : ['cover', 'strike', 'shout', 'hold'] as const;
+        const how = off(s, 'cover') ? 'hold' : f === 'always' ? 'cover' : f === 'never' ? 'hold'
+          : ask(s, { q: 'cover', kind, lad: s.lads.indexOf(mate), strike: strikeChance(pw, E * F.enemy), shout: shoutChance(s, mate), options: [...ways] }) as 'cover' | 'strike' | 'shout' | 'hold';
+        if (how === 'hold') {
+          s.stats.ignored++;
+          mate.bond += SECTION.bondIgnored;
+          const pd = FIGHT.mateDeath * danger * (1 - FIGHT.mateMedicine * lvl(s, 'medicine'));
+          const sr = s.rng.section;
+          if (sr.chance(pd)) { mate.alive = false; s.stats.matesLost++; say(s, `a mate killed beside him (${kind}), uncovered`); tell(s, { e: 'fallen', name: mate.name, named: mate.named !== null, how: 'uncovered', kind, place: s.where.mission ?? s.where.seg, year: s.year }); }
+          else if (sr.chance(FIGHT.mateWound)) mate.skill = Math.max(0, mate.skill - 0.3);
+        } else {
+          s.stats.covers++;
+          const was = blood;
+          let g: Grade = 'clean', late = false;
+          if (how === 'cover') { // step across: sure for him, at a price to you
+            if (r.chance(FIGHT.coverHit)) blood -= k === 'close' ? 2 : 1;
+            footing -= FIGHT.coverFooting;
+            g = was - blood === 0 ? 'clean' : was - blood === 1 ? 'price' : 'wrong';
+          } else {
+            const p = how === 'strike' ? strikeChance(pw, E * F.enemy) : shoutChance(s, mate);
+            const u = s.rng.beat.float(0, 1);
+            if (how === 'strike') { s.stats.strikes++; g = u < p * COVER.strikeClean ? 'clean' : u < p ? 'price' : 'wrong'; if (g === 'price') footing -= FIGHT.coverFooting; }
+            else { s.stats.shouts++; g = u < p ? 'clean' : u < p + (1 - p) * BEAT.wrong ? 'wrong' : 'price'; if (g === 'price') mate.skill = Math.max(0, mate.skill - COVER.lightWound); }
+            late = g === 'wrong';
+          }
+          let died = false;
+          if (late) { // too late: the blow lands on him
+            s.stats.late++;
+            mate.bond = Math.min(SECTION.bondMax, mate.bond + COVER.lateBond);
+            const pd = FIGHT.mateDeath * danger * COVER.lateDeath * (1 - FIGHT.mateMedicine * lvl(s, 'medicine'));
+            if (s.rng.beat.chance(pd)) { died = true; mate.alive = false; s.stats.matesLost++; say(s, `a mate killed beside him (${kind}), too late`); }
+            else mate.skill = Math.max(0, mate.skill - COVER.lateWound);
+          } else {
+            mate.bond = Math.min(SECTION.bondMax, mate.bond + SECTION.bondCover * (how === 'shout' ? COVER.shoutBond : 1));
+            if (how !== 'shout') addFame(s, FAME.cover);
+            if (how !== 'shout' && g === 'clean' && r.chance(0.06)) { s.decorations++; say(s, 'the civic crown: he saved a citizen'); }
+          }
+          tell(s, { e: 'cover', name: mate.name, wounded: was - blood, kind: k, i, year: s.year, fight: s.fights, how, grade: g, late, died });
+          if (died) tell(s, { e: 'fallen', name: mate.name, named: mate.named !== null, how: 'late', kind, place: s.where.mission ?? s.where.seg, year: s.year });
+          if (blood <= 0) { result = 'down'; break; }
+        }
+      }
+    }
+    if (i === eventAt) {
+      const deck = EVENTS.filter((e) => e.kinds.includes(k) && (e.when?.footingAtLeast === undefined || footing >= e.when.footingAtLeast));
+      if (deck.length) {
+        const ev = deck[s.rng.beat.int(deck.length)]!;
+        apply(ev.fx);
+        beat('event', ev.answers, ev.id);
+        if (endNow) { result = 'won'; break; }
         if (blood <= 0) { result = 'down'; break; }
-      } else {
-        s.stats.ignored++;
-        mate.bond += SECTION.bondIgnored;
-        const pd = FIGHT.mateDeath * danger * (1 - FIGHT.mateMedicine * lvl(s, 'medicine'));
-        const sr = s.rng.section;
-        if (sr.chance(pd)) { mate.alive = false; s.stats.matesLost++; say(s, `a mate killed beside him (${kind}), uncovered`); tell(s, { e: 'fallen', name: mate.name, named: mate.named !== null, how: 'uncovered', kind, place: s.where.mission ?? s.where.seg, year: s.year }); }
-        else if (sr.chance(FIGHT.mateWound)) mate.skill = Math.max(0, mate.skill - 0.3);
+        if (footing >= FIGHT.footingToWin) { result = 'decisive'; break; }
       }
     }
     const em = r.weighted(Object.entries(temper.w).map(([m, weight]) => ({ m: m as Basic, weight }))).m;
     let m: Move, bonus = 0;
-    const isRead = r.chance(read);
+    const isRead = r.chance(Math.min(1, read + F.readNext));
+    F.readNext = 0;
     const canSpecial = mv.special && !usedSpecial && breath >= 2;
     const answer = ask(s, {
       q: 'move', kind: k, style: st, temper: temper.name, read: shownRead(s, em, isRead),
-      ex: { blood, breath, footing, i, n: N },
+      ex: { blood, breath, footing, i, n: N, marks: markNow() },
       options: canSpecial ? [...mv.list, 'special'] : [...mv.list],
     }) as Move | 'auto';
     if (answer === 'auto') { // the model's own rule
@@ -157,10 +282,12 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
     }
     const rps = rpsOf(m === 'special' ? 'press' : m, em);
     const mine = (pw - (breath <= 0 ? FIGHT.breathPenalty : 0)) * (1 + r.float(-FIGHT.noise, FIGHT.noise));
-    const theirs = E * (1 + r.float(-FIGHT.noise, FIGHT.noise));
+    const theirs = E * F.enemy * (1 + r.float(-FIGHT.noise, FIGHT.noise));
     // the pilum volley before contact: the first exchange of a line fight, whatever his style (FRAME 4)
     const volley = kind === 'line' && i === 0 ? FIGHT.pilum * lvl(s, 'spear') : 0;
-    const edge = mine - theirs + rps * FIGHT.rps + bonus + volley;
+    const marks = F.edge1 + (m === 'guard' ? F.guard : 0) + (m === 'press' || m === 'special' ? F.press : 0);
+    F.edge1 = 0;
+    const edge = mine - theirs + rps * FIGHT.rps + bonus + volley + marks;
     let saved: string | null = null;
     if (edge > 0) footing += edge > FIGHT.bigEdge ? 2 : 1;
     else {
@@ -170,26 +297,42 @@ export function fight(s: Run, kind: Kind, danger: number): Result {
       const debtor = (k === 'line' || k === 'close') ? alive(s).find((l) => l.owed) : undefined;
       if (owed && s.rng.section.chance(owed)) { s.stats.coveredBack++; saved = 'a mate'; }
       else if (debtor) { debtor.owed = false; saved = debtor.name; s.stats.coveredBack++; thread(s, 'lad:paid'); say(s, `${debtor.name} takes a blow meant for him: the debt paid`); }
-      else blood -= edge < -FIGHT.bigEdge ? 2 : 1;
+      else blood -= (edge < -FIGHT.bigEdge ? 2 : 1) + (F.second ? 1 : 0);
     }
     breath = Math.min(FIGHT.breath, breath + ({ press: -1, feint: -0.5, guard: 0.5, special: -1.5 })[m]);
     tell(s, { e: 'ex', mine: m, theirs: em, won: edge > 0, big: Math.abs(edge) > FIGHT.bigEdge, saved, footing, blood, breath, i, n: N });
     if (footing >= FIGHT.footingToWin) result = 'decisive';
     else if (blood <= 0) result = 'down';
+    // the man in front driven off two steps: a new man comes, with his own temper (FRAME 6.2)
+    else if (edge > FIGHT.bigEdge && footing >= NEWMAN.from && i < N - 1 && !off(s, 'newman')) {
+      temper = s.rng.beat.pick(TEMPERS); s.stats.newMen++;
+      tell(s, { e: 'newman', temper: temper.name });
+    }
   }
   if (!result) result = footing > 0 ? 'won' : 'lost';
+  const quiet = endNow === 'quiet';
+  if (quiet) s.stats.quiet++;
 
-  grow(s, st, TRAIN.fightXp + (result === 'won' || result === 'decisive' ? TRAIN.winXp : 0));
+  if (!quiet) grow(s, st, TRAIN.fightXp + (result === 'won' || result === 'decisive' ? TRAIN.winXp : 0)); // talked down: nothing learned of the style
   if (kind === 'skirmish') grow(s, 'fieldcraft', TRAIN.fieldcraftSkirmish);
   if (result === 'won' || result === 'decisive') {
     s.stats.won[kind]++;
     if (trained) s.stats.trainedWon++;
-    addFame(s, FAME_WIN[kind] * (result === 'decisive' ? FAME.decisive : 1));
+    if (!quiet) addFame(s, FAME_WIN[kind] * (result === 'decisive' ? FAME.decisive : 1));
     if (kind === 'single' && result === 'decisive' && r.chance(0.25)) { s.decorations++; say(s, 'decorated for a single combat'); }
   }
-  s.lastFight = { kind, result, style: st }; s.results.push(`${kind}:${result}`);
+  s.lastFight = { kind, result, style: st }; s.results.push(`${kind}:${quiet ? 'quiet' : result}`);
   if (result === 'down') down(s, kind, danger);
   if (result === 'lost') lose(s, kind);
+  // the enemy broke: what next (FRAME 6.4)
+  if (result === 'decisive' && !off(s, 'end') && s.rng.beat.chance(END.chance)) {
+    const a = ask(s, { q: 'end', kind, danger, options: ENDINGS.map((x) => x.id) });
+    const ap = ENDINGS.find((x) => x.id === a)!;
+    const g = gradeOf(s, beatChance(s, ap, kind, st, danger));
+    s.stats.endings++;
+    tell(s, { e: 'beat', q: 'end', kind, id: 'end', a, grade: g });
+    onRun(s, ap[g]);
+  }
   return result;
 }
 

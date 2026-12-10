@@ -6,8 +6,9 @@
 
 /** The rules a career was begun under. A save is its answers, replayed: under other rules they
  *  answer other questions, so a career is only continued under the rules it began with
- *  (src/game/save.ts). 1: the kill gate's (Phase 1); 2: the frame of 2026-12-09. */
-export const RULES = 3;
+ *  (src/game/save.ts). 1: the kill gate's (Phase 1); 2: the frame of 2026-12-09; 3: experience by kind and the
+ *  lost fight's cost (2026-12-09); 4: the fight's beats (2026-12-10). */
+export const RULES = 4;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -100,6 +101,148 @@ export const LOSS = {
   trust: 0.2, woundMax: 2, bloodFloor: 2, kit: 150, kitHigh: 225,
 };
 export type LossCost = keyof typeof LOSS.weights;
+
+// ---- The fight's beats (FRAME-decisions-and-prose §6, approved 2026-12-10) ----------------------
+// "I also want fights to have more story and choices in it. Right now it feels too boring and too
+// straight forward. Nothing changes really" (the author). Every fight now opens with a choice of
+// approach and has a turn of events; a rout asks what to do next; covering a mate has three ways.
+// Each approach reads one thing he has and ends clean, done at a price, or gone wrong (BEAT).
+
+/** What an approach reads: a style, skill or language; `style` the style he is fighting in;
+ *  `exp` his experience of this kind of fight; `section` the section's strength; `lang` the
+ *  language spoken where he is; `none` always clean. */
+export type Reads = Key | 'style' | 'exp' | 'section' | 'lang' | 'none';
+export type Grade = 'clean' | 'price' | 'wrong';
+/** What one outcome of a fight beat does. Now: footing, breath, blood; the next exchange only:
+ *  edge1, readNext; the rest of the fight (shown as marks): guard, press, enemy, second, mates;
+ *  exchanges: the fight lengthened or shortened; end: the fight ends now ('won': normal fame,
+ *  'quiet': won with no fame, no blow struck); and on the run: fame, money, bond (every man),
+ *  favour (the patron), hurt (a wound for the season), mateHurt (one man's skill). */
+export interface FightFx {
+  footing?: number; breath?: number; blood?: number; edge1?: number; readNext?: number;
+  guard?: number; press?: number; enemy?: number; second?: boolean; mates?: number; exchanges?: number;
+  end?: 'won' | 'quiet'; fame?: number; money?: number; bond?: number; favour?: number; hurt?: number; mateHurt?: number;
+}
+/** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first). */
+export interface Approach { id: string; reads: Reads; hard?: number; clean: FightFx; price: FightFx; wrong: FightFx }
+/** A turn of events: `when` the footing it needs (a man begs only when he is losing); `fx`
+ *  applied whatever he answers (a second man arrives). */
+export interface FightEvent { id: string; kinds: Kind[]; when?: { footingAtLeast?: number }; fx?: FightFx; answers: Approach[] }
+
+/** The chance of a clean outcome: logistic(slope x (level - mid - danger x (danger - 1))). Of the
+ *  rest, `wrong` goes wrong and the remainder is done at a price. A level 2 man is clean about
+ *  two times in three in an ordinary fight; level 0 about one time in seven. */
+export const BEAT = { slope: 1.2, mid: 1.5, danger: 1.0, wrong: 0.5, sectionScale: 1.5, langScale: 1.0 };
+
+/** How he goes into a fight, three ways for each kind (FRAME 6.1). */
+export const OPENINGS: Record<Kind, Approach[]> = {
+  line: [
+    { id: 'shields', reads: 'drill', clean: { edge1: 0.5 }, price: { breath: -0.5 }, wrong: { footing: -1 } },
+    { id: 'volley', reads: 'spear', clean: { footing: 1, breath: -1 }, price: { breath: -1 }, wrong: { breath: -1, footing: -1 } },
+    { id: 'shoulder', reads: 'section', clean: { mates: 0.7, edge1: 0.2 }, price: { mates: 0.9, edge1: -0.3 }, wrong: { footing: -1 } },
+  ],
+  single: [
+    { id: 'measure', reads: 'exp', clean: { readNext: 1 }, price: { readNext: 0.3, breath: -0.5 }, wrong: { footing: -1 } },
+    { id: 'boast', reads: 'presence', clean: { fame: 0.5, enemy: 0.96 }, price: {}, wrong: { enemy: 1.06 } },
+    { id: 'straight', reads: 'style', clean: { footing: 1, breath: -1 }, price: { breath: -1 }, wrong: { breath: -1, blood: -1 } },
+  ],
+  close: [
+    { id: 'talk', reads: 'lang', hard: 1.5, clean: { end: 'quiet' }, price: { edge1: 0.3 }, wrong: { footing: -1, edge1: -0.3 } },
+    { id: 'first', reads: 'knife', clean: { footing: 1, breath: -0.5 }, price: { footing: 1, blood: -1 }, wrong: { blood: -1 } },
+    { id: 'wall', reads: 'fieldcraft', clean: { guard: 0.3, exchanges: -1 }, price: { exchanges: -1 }, wrong: { footing: -1 } },
+  ],
+  skirmish: [
+    { id: 'ground', reads: 'fieldcraft', clean: { readNext: 0.4 }, price: { breath: -0.5 }, wrong: { footing: -1 } },
+    { id: 'high', reads: 'sling', clean: { edge1: 0.6 }, price: { breath: -1 }, wrong: { breath: -1, footing: -1 } },
+    { id: 'rush', reads: 'style', clean: { footing: 1, breath: -1 }, price: { footing: 1, blood: -1 }, wrong: { blood: -1, breath: -1 } },
+  ],
+  mounted: [
+    { id: 'flank', reads: 'horse', clean: { footing: 1, breath: -1 }, price: { breath: -1 }, wrong: { footing: -1 } },
+    { id: 'wing', reads: 'command', clean: { enemy: 0.95, mates: 0.85 }, price: {}, wrong: { enemy: 1.04 } },
+    { id: 'standard', reads: 'section', clean: { mates: 0.7, edge1: 0.2 }, price: { breath: -0.5 }, wrong: { footing: -1 } },
+  ],
+};
+
+/** The turns of events, once a fight between exchanges (FRAME 6.2). Their marks stay until the
+ *  fight ends. Drawn from those of the fight's kind as it now is. */
+export const EVENTS: FightEvent[] = [
+  { id: 'gap', kinds: ['line'], answers: [
+    { id: 'push', reads: 'style', clean: { footing: 2 }, price: { footing: 1, blood: -1 }, wrong: { blood: -1, second: true } },
+    { id: 'close', reads: 'drill', clean: { guard: 0.3 }, price: {}, wrong: { footing: -1 } },
+    { id: 'call', reads: 'command', clean: { footing: 1, fame: 1, bond: 0.1 }, price: { footing: 1 }, wrong: { mates: 1.5 } },
+  ] },
+  { id: 'shield', kinds: ['line', 'close'], answers: [
+    { id: 'take', reads: 'exp', clean: { breath: -0.5 }, price: { footing: -1 }, wrong: { footing: -1, guard: -0.3 } },
+    { id: 'half', reads: 'drill', clean: { guard: -0.2 }, price: { guard: -0.4 }, wrong: { guard: -0.4, blood: -1 } },
+    { id: 'back', reads: 'section', clean: { breath: 1, footing: -1 }, price: { footing: -1 }, wrong: { footing: -2 } },
+  ] },
+  { id: 'centurion', kinds: ['line'], answers: [
+    { id: 'place', reads: 'command', clean: { fame: 2, favour: 0.5, enemy: 1.05 }, price: { fame: 1, enemy: 1.1 }, wrong: { enemy: 1.1, blood: -1 } },
+    { id: 'drag', reads: 'section', clean: { favour: 1, footing: -1 }, price: { favour: 0.5, footing: -1 }, wrong: { footing: -1, blood: -1 } },
+    { id: 'on', reads: 'none', clean: {}, price: {}, wrong: {} },
+  ] },
+  { id: 'second', kinds: ['close', 'skirmish'], fx: { second: true }, answers: [
+    { id: 'turn', reads: 'style', clean: { second: false }, price: { second: false, blood: -1 }, wrong: { blood: -1 } },
+    { id: 'wall', reads: 'fieldcraft', clean: { second: false, exchanges: -1 }, price: { exchanges: -1 }, wrong: {} },
+    { id: 'shout', reads: 'section', clean: { second: false, bond: 0.1 }, price: { second: false, mateHurt: 0.3 }, wrong: {} },
+  ] },
+  { id: 'begs', kinds: ['close', 'single', 'skirmish'], when: { footingAtLeast: 1 }, answers: [
+    { id: 'spare', reads: 'presence', clean: { end: 'won', favour: 0.5 }, price: { end: 'won' }, wrong: { footing: -1, blood: -1 } },
+    { id: 'kill', reads: 'none', clean: { end: 'won', bond: -0.05 }, price: { end: 'won', bond: -0.05 }, wrong: { end: 'won', bond: -0.05 } },
+  ] },
+  { id: 'crowd', kinds: ['close'], answers: [
+    { id: 'calm', reads: 'lang', clean: { enemy: 0.9 }, price: {}, wrong: { enemy: 1.05 } },
+    { id: 'force', reads: 'style', clean: { footing: 1 }, price: { footing: 1, blood: -1 }, wrong: { blood: -1 } },
+    { id: 'wait', reads: 'section', clean: { guard: 0.3 }, price: { exchanges: 1 }, wrong: { footing: -1 } },
+  ] },
+  { id: 'slinger', kinds: ['skirmish', 'line'], answers: [
+    { id: 'after', reads: 'fieldcraft', clean: { footing: 1, enemy: 0.95 }, price: { breath: -1 }, wrong: { blood: -1 } },
+    { id: 'shoot', reads: 'sling', clean: { enemy: 0.9 }, price: { enemy: 0.95 }, wrong: {} },
+    { id: 'cover', reads: 'drill', clean: { breath: 1 }, price: {}, wrong: { footing: -1 } },
+  ] },
+  { id: 'trees', kinds: ['skirmish'], when: { footingAtLeast: 0 }, answers: [
+    { id: 'pursue', reads: 'fieldcraft', clean: { footing: 2 }, price: { footing: 1, blood: -1 }, wrong: { blood: -1, second: true } },
+    { id: 'hold', reads: 'none', clean: { breath: 1 }, price: {}, wrong: {} },
+  ] },
+  { id: 'slips', kinds: ['single'], when: { footingAtLeast: 0 }, answers: [
+    { id: 'finish', reads: 'style', clean: { footing: 2 }, price: { footing: 1 }, wrong: {} },
+    { id: 'up', reads: 'presence', clean: { fame: 2 }, price: { fame: 1 }, wrong: { fame: 1, enemy: 1.05 } },
+  ] },
+  { id: 'army', kinds: ['single'], answers: [
+    { id: 'answer', reads: 'presence', clean: { enemy: 0.95, fame: 1 }, price: {}, wrong: { enemy: 1.05 } },
+    { id: 'ignore', reads: 'exp', clean: { readNext: 0.3 }, price: {}, wrong: {} },
+  ] },
+  { id: 'horse', kinds: ['mounted'], answers: [
+    { id: 'jump', reads: 'exp', clean: { footing: -1 }, price: { footing: -1, breath: -1 }, wrong: { footing: -1, blood: -1 } },
+    { id: 'hold', reads: 'horse', clean: {}, price: { blood: -1 }, wrong: { blood: -2 } },
+  ] },
+  { id: 'scatter', kinds: ['mounted'], when: { footingAtLeast: 0 }, answers: [
+    { id: 'ride', reads: 'horse', clean: { footing: 2 }, price: { footing: 1 }, wrong: { blood: -1 } },
+    { id: 'rally', reads: 'command', clean: { mates: 0.5, fame: 1 }, price: {}, wrong: {} },
+  ] },
+];
+
+/** When the enemy breaks (a decisive win): what next (FRAME 6.4). Asked after `END.chance` of
+ *  decisive wins: at every one it came 37 times a career, and its small bonds added up to a
+ *  whole point of trust (2026-12-10, 160 careers). */
+export const ENDINGS: Approach[] = [
+  { id: 'pursue', reads: 'fieldcraft', clean: { fame: 1, money: 60 }, price: { fame: 0.6 }, wrong: { hurt: 1 } },
+  { id: 'tend', reads: 'medicine', clean: { bond: 0.03 }, price: { bond: 0.02 }, wrong: { bond: 0.01 } },
+  { id: 'strip', reads: 'exp', clean: { money: 120, bond: -0.03 }, price: { money: 60, bond: -0.03 }, wrong: { money: 30, bond: -0.03 } },
+];
+export const END = { chance: 0.4 };
+
+/** Covering a mate three ways (FRAME 6.3; the author: "block the blow, or kill his man from the
+ *  side, or are too late"). Step across is as before. Strike: clean his man is down and no ground
+ *  given; at a price he backs off and a step is given; gone wrong he is too late, and the blow
+ *  lands on the mate (lateDeath x the uncovered death chance). Shout: no ground given ever; clean
+ *  the mate turns it himself; at a price a light wound; gone wrong too late. */
+export const COVER = {
+  strikeSlope: 1.6, strikeBase: 0.4, strikeClean: 0.7,
+  shoutMid: 2.0, shoutSlope: 1.0, shoutBond: 0.5, lightWound: 0.15, lateWound: 0.3, lateDeath: 0.5, lateBond: 0.1,
+};
+/** When a man is driven back two steps, a new man takes his place, with his own temper. */
+export const NEWMAN = { from: 2 };
 
 export const ENEMY = { base: 1.2, perYear: 0.06, fameBurden: 190, spread: 0.3, match: 0.7, turn: 0.25, breadthLevel: 2 };
 export const TURNS: Record<Kind, Kind> = { line: 'close', single: 'close', close: 'single', skirmish: 'close', mounted: 'skirmish' };

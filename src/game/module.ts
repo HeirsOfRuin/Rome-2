@@ -13,13 +13,14 @@ import { GAME_ID, type ContentBundle } from '../content/schema';
 import type { GameState } from './state';
 import {
   play, answer, grade, writtenAlive, alive, STYLES, KINDS, RANKS,
-  type Played, type Career, type Style, type Cand, type Key, type Way,
+  type Played, type Career, type Style, type Cand, type Key, type Way, type Query,
 } from './career/index';
 import {
   KIND_NAMES, KEY_NAMES, CAND_NAMES, ladName, namedAlive, bondWord, keyLevel, fitWord, readLine, exchangeLine, burdenLine,
   postingLine, bandWord, rankName, placeLine, newsWord, ALL_KEYS, PLACE_NAMES, wayLine, CONTACT_NAMES, warmthWord,
-  toldLine, fightEndLine, temperLine, tradeLine, courtCost, money,
+  fightEndLine, temperLine, tradeLine, courtCost, money,
 } from './words';
+import { beatVar, BEAT_VARS, told as toldOf } from './beats';
 
 const st = (s: CoreState) => s as GameState;
 const ct = (c: CoreContent) => c as ContentBundle;
@@ -42,6 +43,11 @@ const runOf = (s: CoreState) => playedOf(st(s).career);
 
 /** An answer as a choice id and a path name: `train:drill` is `train_drill`. */
 export const answerId = (a: string) => (a === 'A' ? 'first' : a === 'B' ? 'second' : a.replace(':', '_'));
+/** The scene choice that gives an answer. The fight's opening and turns of events offer different
+ *  approaches by kind of fight, so their scenes list them by place (n1, n2, n3: the order the career
+ *  offers them), and the `career` effect turns `#2` back into the approach. */
+export const choiceIdFor = (q: Query | null, a: string) =>
+  (q?.q === 'open' || q?.q === 'event' ? `n${q.options.indexOf(a) + 1}` : answerId(a));
 
 // ---- the date (DESIGN 4): the turn is a season; campaign in summer, quarters in winter ----------
 
@@ -54,8 +60,8 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 
 // ---- paths -----------------------------------------------------------------------------------------
 
-const FIELDS = ['q', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
-const QS = ['none', 'style', 'move', 'turn', 'cover', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const FIELDS = ['q', 'n', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
+const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'extras', 'posting', 'way', 'family', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
 function value(s: CoreState, path: string): string | number | boolean | undefined {
@@ -63,6 +69,7 @@ function value(s: CoreState, path: string): string | number | boolean | undefine
   const [, field, sub] = path.split('.');
   switch (field) {
     case 'q': return pending?.q ?? 'none';
+    case 'n': return pending ? pending.options.length : 0;
     case 'ending': return run.ending && !pending ? run.ending : 'none';
     case 'phase': return run.phase;
     case 'year': return run.year;
@@ -104,6 +111,12 @@ function textVar(name: string, s: CoreState): string | undefined {
     if (name === 'temper') return q.temper;
     if (name === 'temper_line') return temperLine(q.temper);
   }
+  if (q?.q === 'event') {
+    if (name === 'ex_line') return exchangeLine(q);
+    if (name === 'temper_line' || name === 'read_line' || name === 'temper') return '';
+  }
+  const bv = beatVar(run, q, name);
+  if (bv !== undefined) return bv;
   if (q?.q === 'style' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.kind);
   if (q?.q === 'turn' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.to);
   if (name === 'cover_lad') return q?.q === 'cover' ? ladName(run, q.lad) : '';
@@ -129,7 +142,7 @@ const VARS = [
   'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'bribe_cost', 'switch_line', 'fight_last',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
-  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now',
+  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS,
   'way_force', 'way_craft', 'way_people', 'way_place', 'rival_line', ...Object.keys(CONTACT_NAMES).map((c) => `write_${c}`),
 ];
 
@@ -141,15 +154,15 @@ const VARS = [
 // news, then the purse.
 function changesOf(before: Played, after: Played, out: string[]) {
   const told = after.run.told.slice(before.run.told.length);
-  for (const t of told) if (t.e !== 'money' && t.e !== 'loss') out.push(toldLine(t));
+  for (const t of told) if (t.e !== 'money' && t.e !== 'loss') out.push(toldOf(t));
   for (const r of after.run.results.slice(before.run.results.length)) {
     const [k, res] = r.split(':');
     out.push(fightEndLine(k as keyof typeof KIND_NAMES, res!));
   }
-  for (const t of told) if (t.e === 'loss') out.push(toldLine(t));
+  for (const t of told) if (t.e === 'loss') out.push(toldOf(t));
   for (const l of after.run.log.slice(before.run.log.length)) if (!l.includes('ENDING')) { const n = newsWord(l); if (n) out.push(n); }
   if (after.run.fameTier > before.run.fameTier) out.push(`The section's name: tier ${after.run.fameTier}.`);
-  for (const t of told) if (t.e === 'money') out.push(toldLine(t));
+  for (const t of told) if (t.e === 'money') out.push(toldOf(t));
 }
 
 export const module: GameModule = {
@@ -173,10 +186,11 @@ export const module: GameModule = {
   effects: {
     /** the player's answer to the question the career is asking */
     career(s, c, e, ctx) {
-      const a = (e as { career: string }).career;
+      let a = (e as { career: string }).career;
       const g = st(s);
       const before = playedOf(g.career);
       if (!before.pending) throw new Error(`career: "${a}" with no question pending`);
+      if (/^#\d$/.test(a)) a = (before.pending.options as string[])[Number(a.slice(1)) - 1] ?? a; // a fight beat, by place
       g.career = answer(g.career, a);
       changesOf(before, playedOf(g.career), ctx.changes);
       syncClock(s, c, ctx.changes);
@@ -186,6 +200,7 @@ export const module: GameModule = {
     if (!('career' in e)) return;
     const a = (e as { career: string }).career, q = runOf(s).pending;
     if (q?.q === 'cover' && a === 'cover') put('lad', `Covers ${ladName(runOf(s).run, q.lad)}`, STAKES_RANK.rel, 1);
+    if (q?.q === 'cover' && (a === 'strike' || a === 'shout')) put('lad', `Tries to save ${ladName(runOf(s).run, q.lad)}`, STAKES_RANK.rel, 1);
     if (q?.q === 'cover' && a === 'hold') put('lad', `Leaves ${ladName(runOf(s).run, q.lad)} to it`, STAKES_RANK.rel, -1);
     if (q?.q === 'extras' && a === 'go') put('life', 'Another fight', STAKES_RANK.life, -1);
     if (q?.q === 'buyin' && a === 'buy') put('lads', 'The lads see a man leaving them', STAKES_RANK.rel, -1);

@@ -3,7 +3,7 @@ export * from './data';
 export * from './state';
 export { play, answer, reseed, newCareer, playPolicy, type Played } from './machine';
 export { POLICIES, answerFor, policySource, type Policy } from './policies';
-export { power, bestStyle, moves, readChance, turnStyle, turnOptions, TEMPERS, BEATS, rpsOf, counter, kindExp } from './fight';
+export { power, bestStyle, moves, readChance, turnStyle, turnOptions, TEMPERS, BEATS, rpsOf, counter, kindExp, beatChance, shutWhy, strikeChance, shoutChance, readsLevel } from './fight';
 export { objectiveScore, objectiveChance, fitOf, wayOpen, bestWay } from './postings';
 export { impactOf, needOf } from './sixtynine';
 export { winterOptions } from './winter';
