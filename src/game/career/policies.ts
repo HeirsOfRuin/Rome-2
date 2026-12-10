@@ -7,7 +7,7 @@
 
 import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
 import { counter, rpsOf, turnStyle, beatChance, bestStyle, BEATS } from './fight';
-import { fitOf, postingKind } from './postings';
+import { fitOf, postingKind, stepList } from './postings';
 import type { Run, Lad, Query, Source, Move } from './state';
 
 export interface Policy {
@@ -153,7 +153,7 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'camp': return bestApproach(p, s, 'line', bestStyle(s, 'line'), 1, NIGHTS.find((d) => d.id === q.id)!.answers, q.options, 0, false, s.lads[q.lad]);
     case 'brief': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, BRIEF, q.options);
     case 'into': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, INTO, q.options);
-    case 'step': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, STEPS[q.way][q.n - 1]!, q.options);
+    case 'step': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, stepList(s, q.way, q.n), q.options);
     case 'climax': return p.climax(s, q);
     case 'after': return p.credit(s, q.id);
     case 'extras': return p.extras(s) ? 'go' : 'stay';

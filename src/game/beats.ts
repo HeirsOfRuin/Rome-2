@@ -3,7 +3,7 @@
 // the voice; the rules are data.ts OPENINGS, EVENTS, ENDINGS and COVER, and nothing here is read
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import {
-  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, MISSIONS, beatChance, shutWhy, bestStyle,
+  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, EDGE, MISSIONS, beatChance, shutWhy, bestStyle,
   type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way,
 } from './career/index';
 import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, pickBy, toldLine, chanceWord } from './words';
@@ -462,6 +462,12 @@ export const AFTER_WORDS: Record<string, { label: string; told: string }> = {
 const COMP_HINT: Record<Way | 'none', string> = {
   none: 'a man of the section may be hurt', force: 'it may come to a fight', craft: 'they will start watching you', people: 'it may cost silver to put right',
 };
+/** The briefing's edge in the steps (data.ts EDGE), keyed by its approach id. */
+export const EDGE_WORDS: Record<string, { label: string; clean: string; price: string; wrong: string; opened: string }> = {
+  scouted: { label: 'Use what you scouted before you came: the way in no one watches.', clean: 'The ground is as you learned it, and it serves you.', price: 'Some of it has changed, but enough is as you learned it.', wrong: 'It has all changed since the briefing. Nothing lost but time.', opened: 'What you learned of the ground will serve you later in the work.' },
+  guided: { label: 'Ask the man you found before you came: he knows who and where.', clean: 'He knows exactly who and where, and takes you there.', price: 'He knows some of it.', wrong: 'He does not know this part. Nothing lost but time.', opened: 'The man you found will be useful later in the work.' },
+  drilled: { label: 'Use the drill you put the section through before you came.', clean: 'The section does it as drilled, without a word from you.', price: 'Most of them remember the drill.', wrong: 'The drill does not fit what you find. Nothing lost but time.', opened: 'The drill will serve you later in the work.' },
+};
 const COMP_WORDS: Record<string, string> = {
   hurt: 'A man of the section is hurt in it.',
   suspicion: 'Now they are watching you: the plan suffers again.',
@@ -470,8 +476,11 @@ const COMP_WORDS: Record<string, string> = {
 };
 const planWords = (q: 'brief' | 'into' | 'step', way?: Way, n?: number) =>
   (q === 'brief' ? BRIEF_WORDS : q === 'into' ? INTO_WORDS : STEP_WORDS[way!][(n ?? 1) - 1]!);
-const planList = (q: 'brief' | 'into' | 'step', way?: Way, n?: number) =>
-  (q === 'brief' ? BRIEF : q === 'into' ? INTO : STEPS[way!][(n ?? 1) - 1]!);
+const planList = (q: 'brief' | 'into' | 'step', way?: Way, n?: number): Approach[] =>
+  (q === 'brief' ? BRIEF : q === 'into' ? INTO : [...STEPS[way!][(n ?? 1) - 1]!, ...Object.values(EDGE)]);
+/** An approach's words, the briefing's edge included. */
+const planAnswer = (q: 'brief' | 'into' | 'step', id: string, way?: Way, n?: number): Lines =>
+  EDGE_WORDS[id] ?? planWords(q, way, n).answers[id]!;
 /** What the plan's standing does, in words. */
 function planFxWords(fx: FightFx): string[] {
   const w = seasonFxWords({ ...fx, standing: undefined, complication: undefined } as FightFx);
@@ -498,9 +507,8 @@ export function planVar(s: Run, q: Query | null, name: string): string | undefin
   }
   if (name === 'plan_shut') {
     if (!pq) return '';
-    const list = planList(pq.q, pq.q === 'step' ? pq.way : undefined, pq.q === 'step' ? pq.n : undefined);
-    const words = planWords(pq.q, pq.q === 'step' ? pq.way : undefined, pq.q === 'step' ? pq.n : undefined);
-    return list.filter((a) => shutWhy(s, a)).map((a) => `Shut to you: "${words.answers[a.id]!.label}" (${shutWhy(s, a)}).`).join(' ');
+    const way = pq.q === 'step' ? pq.way : undefined, n = pq.q === 'step' ? pq.n : undefined;
+    return Object.entries(pq.shut).map(([id, why]) => `Shut to you: "${planAnswer(pq.q, id, way, n).label}" (${why}).`).join(' ');
   }
   if (/^pl_\d$/.test(name)) {
     if (!pq) return '';
@@ -510,9 +518,10 @@ export function planVar(s: Run, q: Query | null, name: string): string | undefin
     const a = planList(pq.q, way, n).find((x) => x.id === id)!;
     const kind = postingKind(pq.id), st = bestStyle(s, kind);
     const p = beatChance(s, a, kind, st, MISSIONS[pq.id]!.danger);
-    const words = planWords(pq.q, way, n).answers[id]!;
+    const words = planAnswer(pq.q, id, way, n);
     const lean = a.reads === 'none' ? '' : ` Leans on ${planReads(s, a.reads, kind, st, pq.id)}: ${oddsWord(p)}.`;
     const good = planFxWords(a.clean), bad = planFxWords(a.wrong);
+    if (pq.q === 'brief' && EDGE[id]) good.push('a way in for later in the work');
     const risk = a.reads === 'none' ? ` ${sentence(good)}` : ` If it goes well: ${good.join(', ') || 'nothing more'}. If not: ${bad.length ? bad.join(', ') : 'nothing gained'}${a.wrong.complication ? `, and ${COMP_HINT[way ?? 'none']}` : ''}.`;
     return `${words.label}${lean}${risk}${a.cost ? ` It costs ${a.cost} sesterces.` : ''}`;
   }
@@ -531,14 +540,15 @@ function planReads(s: Run, r: Reads, kind: Kind, st: Style, id: string) {
   if (r === 'favour') return "the patron's favour";
   return readsWord(r, kind, st);
 }
-export const PLAN_VARS = ['plan_line', 'plan_standing', 'plan_shut', 'pl_1', 'pl_2', 'pl_3', 'real_line', 'climax_sure', 'climax_all', 'climax_hand', 'after_patron', 'after_friend', 'after_section'];
+export const PLAN_VARS = ['plan_line', 'plan_standing', 'plan_shut', 'pl_1', 'pl_2', 'pl_3', 'pl_4', 'real_line', 'climax_sure', 'climax_all', 'climax_hand', 'after_patron', 'after_friend', 'after_section'];
 
 /** A beat of the plan, told as it fell. */
 export function planTold(t: Extract<Told, { e: 'plan' }>): string {
   if (t.q === 'climax') return `${t.a === 'sure' ? 'You go for what you can be sure of.' : t.a === 'all' ? 'You go for all of it.' : 'You hand it on, and let others finish it.'}`;
   if (t.q === 'after') return AFTER_WORDS[t.a]?.told ?? '';
-  const w = planWords(t.q, t.way, t.n), a = planList(t.q, t.way, t.n).find((x) => x.id === t.a);
+  const a = planList(t.q, t.way, t.n).find((x) => x.id === t.a);
   if (!a || !t.grade) return '';
   const what = planFxWords(a[t.grade]).filter((x) => x !== 'some silver');
-  return `${w.answers[t.a]![t.grade]}${what.length ? ` ${sentence(what)}` : ''}${t.comp ? ` ${COMP_WORDS[t.comp]}` : ''}`;
+  const opened = t.q === 'brief' && t.grade === 'clean' && EDGE[t.a] ? ` ${EDGE_WORDS[EDGE[t.a]!.id]!.opened}` : '';
+  return `${planAnswer(t.q, t.a, t.way, t.n)[t.grade]}${what.length ? ` ${sentence(what)}` : ''}${t.comp ? ` ${COMP_WORDS[t.comp]}` : ''}${opened}`;
 }

@@ -568,21 +568,21 @@ planning well is what moves it. Survival and fights stay where they were.
 
 | Policy | Alive, round 6 | Round 7 | Missions won a career, round 6 | Round 7 | Ch. 7 changed, round 6 | Round 7 |
 |---|---|---|---|---|---|---|
-| specialist | 69.9±1.6 | 66.9±1.7 | 2.87 | 2.99 | 43.1 | 39.0 |
-| generalist | 64.3±1.7 | 65.1±1.7 | 1.98 | 1.99 | 29.8 | 32.5 |
-| mates | 70.0±1.6 | 69.0±1.6 | 2.06 | 2.01 | 25.5 | 26.0 |
-| loneblade | 65.5±1.7 | 68.1±1.6 | 2.84 | 2.94 | 29.0 | 43.9 |
-| climber | 54.1±1.8 | 51.3±1.8 | 1.76 | 1.29 | 42.9 | 38.1 |
-| quiet | 65.9±1.7 | 67.5±1.7 | 2.02 | 1.91 | 0.0 | 0.0 |
-| moneymaker | 66.3±1.7 | 63.5±1.7 | 1.49 | 1.73 | 0.0 | 0.0 |
+| specialist | 69.9±1.6 | 66.8±1.7 | 2.87 | 3.02 | 43.1 | 39.0 |
+| generalist | 64.3±1.7 | 65.5±1.7 | 1.98 | 2.05 | 29.8 | 33.9 |
+| mates | 70.0±1.6 | 68.8±1.6 | 2.06 | 2.04 | 25.5 | 25.8 |
+| loneblade | 65.5±1.7 | 68.1±1.6 | 2.84 | 2.95 | 29.0 | 44.0 |
+| climber | 54.1±1.8 | 50.9±1.8 | 1.76 | 1.31 | 42.9 | 38.3 |
+| quiet | 65.9±1.7 | 67.4±1.7 | 2.02 | 1.96 | 0.0 | 0.0 |
+| moneymaker | 66.3±1.7 | 62.6±1.7 | 1.49 | 1.79 | 0.0 | 0.0 |
 
-The mean alive is 64.5 against 65.0 (±0.6 pooled; round 6: 65.1). Every posting's met rate is
-within 3 points of round 6 but one (gannascus 69.3 to 67.7±0.8, messalina 44.4 to 45.2±1.2,
-chatti 63.6 to 66.6±0.8, gorneae 40.4 to 39.2±1.2, cumanus 70.4 to 69.4±0.8, felix 69.1 to
-68.9±1.0, artaxata 72.0 to 71.7±1.0); **bosporus 47.5 to 41.8±1.2**, the climber's usual
-choice in chapter 3. Missions won a career, all policies summed: 14.9 against 15.0. Planning
-moves it by policy: the moneymaker +0.24 (he pays his way in); the climber −0.47, alive −2.8
-(he hands the finish on for the patron's favour, which is now less sure and no safer).
+The mean alive is 64.3 against 65.0 (±0.6 pooled; round 6: 65.1). Every posting's met rate is
+within 3 points of round 6 but one (gannascus 69.3 to 68.3±0.8, messalina 44.4 to 46.3±1.2,
+bosporus 47.5 to 44.7±1.2, gorneae 40.4 to 41.0±1.3, cumanus 70.4 to 70.0±0.8, felix 69.1 to
+70.7±1.0, artaxata 72.0 to 72.6±1.0); chatti 63.6 to 67.2±0.8. Missions won a career, all
+policies summed: 15.1 against 15.0. Planning moves it by policy: the moneymaker +0.30 (he pays
+his way in); the climber −0.45, alive −3.2 (he hands the finish on for the patron's favour,
+which is less sure and no safer).
 
 **Handing it on was the best answer everywhere**, found by `npm run choices` on the first gate
 of this round: at 0.4 of the fame and +0.2, forced every time it gave the careful reader alive
@@ -591,33 +591,35 @@ dangerous jobs, for nothing given up. Lowering its margin alone did not help (�
 +2.9). At the full fame and −0.2 it is a trade: alive +0.6, grade −0.3, postings won −0.39
 (scratch, 1,120 careers paired, the reader).
 
+**The briefing's edge** (the author: "Now is good"). A clean briefing opens one more approach in
+the steps, usable once (DESIGN, as built, "Rules 6"). It opens on 51% of briefings and is used in
+69% of those (scratch, about 2,000 briefings). It moved nothing outside noise: the table above
+is with it; before it, alive 64.5, missions won 14.9 a career.
+
 **Two shifts, not tuned:**
-- **The fame curve rose.** Tier 4 by 58: generalist 43.5 to 48.8, mates 36.8 to 40.9, quiet 6.9
-  to 9.3, moneymaker 11.4 to 18.9 (±1.4 to 1.8); the specialist and loneblade unchanged. The
+- **The fame curve rose.** Tier 4 by 58: generalist 43.5 to 49.6, mates 36.8 to 40.5, quiet 6.9
+  to 9.5, moneymaker 11.4 to 19.3 (±1.4 to 1.8); the specialist and loneblade unchanged. The
   plan's beats carry a little fame ("the section's name grows"), and "all of it" pays half as
   much again. Survival is on target with it.
-- **Chapter 7 for the loneblade: 29.0 to 43.9.** He gives the credit to the patron (+0.5
+- **Chapter 7 for the loneblade: 29.0 to 44.0.** He gives the credit to the patron (+0.5
   favour) when the contact is warm, and the patron's favour carries him in chapter 7. Unlike
   round 6's duties, this favour is a choice the player makes against the contact's warmth or the
-  section's trust. A question for the author, not a fault to tune away.
+  section's trust. Kept by the author ("That's fine", 2026-12-10).
 
 Standing at the climax averages 5.7; 1.1 complications a career (scratch sweep, 840 careers).
 The trained man in his own kind: 86.0 to 96.3% (round 6: 85.7 to 96.3).
 
 **Do the answers matter?** `npm run choices` (5,600 careers an arm, the careful reader; alive
-±0.6; `out/choices8.txt`). Postings won a career, base 2.28:
-- **The steps and the footing, yes.** The worst step answer every time: 1.89, grade −1.4 (mean);
-  the worst footing 1.95. Each fixed place costs 0.17 to 0.30.
+±0.6; `out/choices8.txt`). Postings won a career, base 2.32:
+- **The steps and the footing, yes.** The worst step answer every time: 1.89, grade −1.5 (mean);
+  the worst footing 2.00.
 - **The climax, yes, and no answer best everywhere** (`npm run best`: within noise in every
-  cell). Make sure 2.38, grade +0.4; all of it 1.72, grade −1.5 but more fame; hand it on 1.91,
-  grade 0, the patron's favour.
-- **The briefing, barely** (2.17 to 2.26). It is one beat of four; its clean answer is worth one
-  or two standing, about one point of the objective's chance. A question for the posting's
-  content stage: the frame wanted its answer to open an extra approach in the steps, which is
-  not built.
-- **The credit, barely** on these measures (2.26 to 2.28; grade within 0.6). It moves the
-  patron, the contact or the section, which pay later and elsewhere: chapter 7 for the section
-  −15.9 in its largest cell.
+  cell). Make sure 2.42, grade +0.5; all of it 1.76, grade −1.6 but more fame; hand it on 1.96,
+  grade +0.1, the patron's favour.
+- **The briefing, a little** (2.19 to 2.30; the worst 2.22). It is one beat of four, and its
+  edge is one more approach in a step that already has three.
+- **The credit, barely** on these measures (2.30 to 2.33; grade within 0.7). It moves the
+  patron, the contact or the section, which pay later and elsewhere.
 
 **Determinism.** `npm run gate:check`: 3,960 runs played twice, identical; invariants hold.
 `npm run inert` (560 careers): turning off the plan changes 502 end states. `npm run

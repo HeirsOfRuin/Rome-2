@@ -4,7 +4,7 @@
 
 import {
   MISSIONS, MISSION_PAIRS, OBJECTIVE, MONEY, FAME, BACKGROUNDS, STYLES, FIT, WAY, WAY_SHIFT, WAYS,
-  PLAN, BRIEF, INTO, STEPS, CLIMAX, AFTER, SECTION,
+  PLAN, BRIEF, INTO, STEPS, EDGE, CLIMAX, AFTER, SECTION,
   type Key, type Kind, type Style, type Way, type Approach, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, sectionStrength, addFame, logistic, disgrace, patronFavour, warm, thread, alive, runFx, type Run, type Lad, type Query } from './state';
@@ -137,6 +137,8 @@ function planBeat(s: Run, q: 'brief' | 'into' | 'step', id: string, list: Approa
   const fx = ap[g];
   s.plan!.standing += fx.standing ?? 0;
   s.plan!.beats++;
+  if (q === 'brief' && g === 'clean' && EDGE[a]) s.plan!.edge = a; // a clean briefing opens its edge
+  if (q === 'step' && s.plan!.edge && EDGE[s.plan!.edge]!.id === a) s.plan!.edge = null; // used once
   runFx(s, fx, 'plan', undefined, 'plan');
   const comp = fx.complication ? complicate(s, id, way) : undefined;
   s.stats.planBeats++;
@@ -145,14 +147,20 @@ function planBeat(s: Run, q: 'brief' | 'into' | 'step', id: string, list: Approa
 }
 /** Beat 1, before the first season: returns the footing the first fight starts at. */
 export function brief(s: Run, id: string): number {
-  s.plan = { id, standing: 0, beats: 0, climax: null };
+  s.plan = { id, standing: 0, beats: 0, climax: null, edge: null };
   if (off(s, 'plan')) return 0;
   return planBeat(s, 'brief', id, BRIEF).next ?? 0;
 }
 /** Beat 2, in each season before the last. */
 export function into(s: Run, id: string) { if (!off(s, 'plan')) planBeat(s, 'into', id, INTO); }
 /** Beats 4 and 5, inside the way. */
-export function step(s: Run, id: string, way: Way, n: 1 | 2) { if (!off(s, 'plan')) planBeat(s, 'step', id, STEPS[way][n - 1]!, way, n); }
+export function step(s: Run, id: string, way: Way, n: 1 | 2) {
+  if (off(s, 'plan')) return;
+  planBeat(s, 'step', id, stepList(s, way, n), way, n);
+}
+/** A step's approaches: the way's, and the briefing's edge while it is unused. */
+export const stepList = (s: Run, way: Way, n: number) =>
+  (s.plan?.edge && !off(s, 'plan') ? [...STEPS[way][n - 1]!, EDGE[s.plan.edge]!] : STEPS[way][n - 1]!);
 /** Beat 6: how to finish it. */
 export function climax(s: Run, id: string, way: Way) {
   if (off(s, 'plan')) return;

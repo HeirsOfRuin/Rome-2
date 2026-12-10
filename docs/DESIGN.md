@@ -1172,7 +1172,7 @@ undoing a chapter of good play.
 
 | Beat | When | Screen | What it sets |
 |---|---|---|---|
-| The briefing | Before the first season, with the official objective | `q_brief` | Standing; done well by drilling the section, the first fight begins a step up |
+| The briefing | Before the first season, with the official objective | `q_brief` | Standing; done well by drilling the section, the first fight begins a step up; done cleanly, an extra approach in the steps (below) |
 | A footing | The first season | `q_into` | Standing |
 | The way | After the first fight (as before), with the real objective | `q_way` | Which steps follow |
 | Two steps | Around the last season's fights, inside the way | `q_step` | Standing; complications |
@@ -1216,12 +1216,22 @@ each way) with new reads: his first and second craft key, the posting's contact 
 cold), the patron's favour (shut under the people way's threshold), and money (pay your way in,
 600 sesterces; the bribe, 1,000: sure, small, never wrong).
 
+**The briefing's edge** (the author, 2026-12-10: "Now is good"). A clean briefing opens one more
+approach in the steps, usable once in either (`data.ts` `EDGE`): learning the ground opens "use
+what you scouted", finding a guide "ask the man you found", making the section ready "the drilled
+section". It reads what the briefing read, easier by what was prepared (`hard` −1.5), and never
+brings a complication. It opens on 51% of briefings and is used in 69% of those (the rest of the
+time a better approach is on offer), for the model rule and the careful reader alike (1,960 to
+2,080 briefings, scratch). The met rate held without re-tuning: 63.4% against 62.7% plan-off,
+every chapter within 2.1 points (2,800 careers an arm).
+
 **Words.** `beats.ts`: the official and the real objective of each posting (placeholders from
 memory, marked so, until the postings are framed and the history checked), the briefing, the
 footing, each way's two steps, the climax and the credit. The steps are written once per way,
 not per posting: the frame's 15,700 words a posting are the content stage, not this one. The
 frame's aftermath asked three questions (credit, the man who helped, the truth to the patron);
-one is built (the credit).
+one is built (the credit). The briefing's edge has words of its own (`EDGE_WORDS`), shown as a
+fourth answer in the step (`q_step` `n4`).
 
 **Screens.** The step and the climax show the real objective; "The plan so far" in words
 (barely begun to as far forward as it can be: the chance itself shows at the climax, where it

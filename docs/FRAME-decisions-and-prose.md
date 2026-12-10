@@ -68,7 +68,9 @@ beat where one approach is always best is rewritten or cut.
 **Built as rules 6 (2026-12-10).** DESIGN, as built, "Rules 6"; KILLGATE, round 7. Changes from
 the frame: the steps written
 once for each way, not for each posting (the posting's own words are the content stage); the
-aftermath is one question (who gets the credit), asked only when the objective is met.
+aftermath is one question (who gets the credit), asked only when the objective is met. Of the
+briefing's three starts, two are built: the section steadier (a better first fight) and, when it
+goes cleanly, an extra approach in the steps.
 
 A posting takes two seasons (three in chapter 5). Today the player makes two decisions in it;
 this makes eight to ten, and replaces the one roll with a plan that builds up.

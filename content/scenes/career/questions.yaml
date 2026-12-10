@@ -316,6 +316,11 @@
       visible_if: career.n >= 3
       effects: [ { career: "#3" } ]
       next: "@career"
+    - id: n4
+      text: "{pl_4}"
+      visible_if: career.n >= 4
+      effects: [ { career: "#4" } ]
+      next: "@career"
 
 - id: q_climax
   chapter: career

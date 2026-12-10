@@ -9,8 +9,8 @@
 // choices. The kill gate's own forced choices (cover, extras, posting, candidate) stay in `force`.
 
 import { bestApproach } from '../src/game/career/policies';
-import { OPENINGS, EVENTS, DUTIES, NIGHTS, BRIEF, INTO, STEPS } from '../src/game/career/data';
-import { postingKind } from '../src/game/career/postings';
+import { OPENINGS, EVENTS, DUTIES, NIGHTS, BRIEF, INTO } from '../src/game/career/data';
+import { postingKind, stepList } from '../src/game/career/postings';
 import { playPolicy, policySource, bestStyle, grade, writtenAlive, veterans, POLICIES, BACKGROUNDS, STYLES, KINDS, type Run, type CareerOptions, type Query, type Source } from '../src/game/career/index';
 
 export const axes = {
@@ -38,7 +38,7 @@ function chooser(src: Source, pick: Pick, ban: Ban): Source {
         return bestApproach(POLICIES[s.policy ?? 'generalist']!, s, q.kind, q.style, q.danger, list, opts, q.q === 'event' ? q.ex.footing : 0, true);
       }
       else if (forced === 'worst' && (q.q === 'brief' || q.q === 'into' || q.q === 'step')) {
-        const list = q.q === 'brief' ? BRIEF : q.q === 'into' ? INTO : STEPS[q.way][q.n - 1]!;
+        const list = q.q === 'brief' ? BRIEF : q.q === 'into' ? INTO : stepList(s, q.way, q.n);
         const k = postingKind(q.id);
         return bestApproach(POLICIES[s.policy ?? 'generalist']!, s, k, bestStyle(s, k), 1, list, opts, 0, true);
       }

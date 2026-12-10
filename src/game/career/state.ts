@@ -185,7 +185,7 @@ export interface Run {
   /** the duties done at each place since its deck was last spent (data.ts DUTIES) */
   dutiesDone: Record<string, string[]>;
   /** the posting under way: its plan's standing and the climax chosen (FRAME 4) */
-  plan: { id: string; standing: number; beats: number; climax: string | null } | null;
+  plan: { id: string; standing: number; beats: number; climax: string | null; edge: string | null } | null;
   /** fights fought in each kind: his experience of it (data.ts KINDX) */
   kx: Record<Kind, number>;
   /** blood off each fight for the rest of the season: a lost fight's wound (data.ts LOSS) */

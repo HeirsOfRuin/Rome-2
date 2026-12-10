@@ -1,10 +1,10 @@
 {
  "format": "martial-victorious-save",
  "saveVersion": 1,
- "contentHash": "850bc926148b",
+ "contentHash": "de14e38c504e",
  "state": {
   "version": 1,
-  "contentHash": "850bc926148b",
+  "contentHash": "de14e38c504e",
   "seed": 6,
   "rng": [
    578129819,
@@ -949,7 +949,7 @@
     "at": 21,
     "scene": "q_brief",
     "sceneTitle": "The briefing",
-    "choice": "Prepare in what the work will need most. Leans on your presence: a long shot. If it goes well: the plan goes forward. If not: nothing gained.",
+    "choice": "Prepare in what the work will need most. Leans on your presence: a long shot. If it goes well: the plan goes forward, a way in for later in the work. If not: nothing gained.",
     "changes": [
      "You know a little more than you did. The plan goes forward a little."
     ]

@@ -604,6 +604,14 @@ export const BRIEF: Approach[] = [
   { id: 'guide', reads: 'lang', clean: { standing: 2, fame: 0.3 }, price: ok1, wrong: { complication: true } },
   { id: 'ready', reads: 'command', clean: { standing: 1, next: 1 }, price: { next: 1 }, wrong: {} },
 ];
+/** What a clean briefing opens: one more approach in the plan's steps, usable once (the frame's
+ *  "an extra approach in the steps"). It reads what the briefing read, made easier by what was
+ *  prepared (`hard` -1.5), and never brings a complication. Keyed by the briefing's answer. */
+export const EDGE: Record<string, Approach> = {
+  ground: { id: 'scouted', reads: 'craft1', hard: -1.5, clean: ok2, price: ok1, wrong: {} },
+  guide: { id: 'guided', reads: 'lang', hard: -1.5, clean: ok2, price: ok1, wrong: {} },
+  ready: { id: 'drilled', reads: 'command', hard: -1.5, clean: ok2, price: ok1, wrong: {} },
+};
 /** Beat 2, into the place: one approach each of force, skill and people. */
 export const INTO: Approach[] = [
   { id: 'force', reads: 'style', clean: { standing: 2, fame: 0.5 }, price: { standing: 1, mateHurt: 0.2 }, wrong: bad },
