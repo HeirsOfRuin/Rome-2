@@ -25,7 +25,8 @@ describe('save contract', () => {
   // answers in, at a step of a posting's plan, past its briefing and footing (refused since rules 7);
   // v1-rules7: 280 answers in, at a thread's beat, past a posting's climax (refused since rules 8);
   // v1-rules8: 165 answers in, at a change of posting with a woman, past her meeting and the
-  // winter he took her.
+  // winter he took her (refused since rules 9); v1-rules9: 78 answers in, at a change of posting
+  // with a woman.
   for (const f of [...fixtures, ...readdirSync(dir).filter((x) => /^v\d+-rules\d+-save\.json$/.test(x)).sort()]) {
     const raw = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
     if ((raw.state?.career?.rules ?? 1) < RULES) {

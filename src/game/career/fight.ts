@@ -369,7 +369,12 @@ export function down(s: Run, kind: Kind, danger: number) {
   s.stats.downs++;
   const rescuers = alive(s).filter((l) => l.bond >= DOWN.rescueBond).length;
   const rescue = off(s, 'rescue') ? 0 : Math.min(DOWN.rescueCap, DOWN.rescuePerLad * rescuers);
-  if (r.chance(DOWN.death[kind] * danger * (1 - rescue))) return end(s, 'killed', `down in a ${kind} fight, ${rescuers} lads near enough to drag him out`);
+  if (r.chance(DOWN.death[kind] * danger * (1 - rescue))) {
+    const who = rescuers === 0 ? 'no man of the section trusted him enough to come for him'
+      : rescuers === 1 ? 'the one man of the section who would have come for him was not near enough'
+        : 'the men of the section who would have come for him were not near enough';
+    return end(s, 'killed', `down in a ${kind} fight; ${who}`);
+  }
   if (r.chance(DOWN.lasting)) { s.lasting++; say(s, `a lasting wound (${s.lasting})`); }
   if (s.lasting >= DOWN.lastingMax || r.chance(DOWN.crippling)) return end(s, 'broken', 'discharged unfit');
   s.outNow = true;

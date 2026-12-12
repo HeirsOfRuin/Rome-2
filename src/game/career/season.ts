@@ -94,8 +94,12 @@ function night(s: Run) {
   runFx(s, ap[g], 'camp', man);
 }
 
-function weightedKind(r: Run['rng']['fight'], kinds: Segment['kinds']): Kind {
-  return r.weighted(Object.entries(kinds).map(([k, weight]) => ({ k: k as Kind, weight: weight! }))).k;
+/** A season's fight, by its kinds. A mounted fight is one he fights attached to a cavalry wing
+ *  (SPEC section 6); a man not yet attached meets the riders on foot, as a skirmish (rules 9: a
+ *  foot soldier in Britain in 43 fought "mounted" fights, with a horse he did not have). */
+function weightedKind(s: Run, r: Run['rng']['fight'], kinds: Segment['kinds']): Kind {
+  const k = r.weighted(Object.entries(kinds).map(([k, weight]) => ({ k: k as Kind, weight: weight! }))).k;
+  return k === 'mounted' && !s.ala ? 'skirmish' : k;
 }
 
 function fieldPromotion(s: Run) {
@@ -188,7 +192,7 @@ export function campaign(s: Run, t: Step) {
     if (i === dutyAt && i > 0) { onDuty(); if (s.ending || s.outNow || i >= n) break; }
     if (i === dutyAt && i > 0) onInto();
     if (i === n - 1 && i >= 2) onStep();
-    const res = fight(s, weightedKind(r, seg.kinds), danger, next);
+    const res = fight(s, weightedKind(s, r, seg.kinds), danger, next);
     next = 0; fought++;
     // an extra job done well pays in favour and a friend, not only in fame (FRAME 4)
     if (i === extraAt && (res === 'won' || res === 'decisive')) {

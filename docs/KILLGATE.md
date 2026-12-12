@@ -769,6 +769,20 @@ identical; invariants hold. `npm run inert`: the household off changes 423 of 56
   round 8: the grade counts a household). For the author: whether a household should weigh on
   the grade, or only on the story.
 
+## Round 10: a mounted fight only with a cavalry wing (rules 9, 2026-12-12)
+
+From the author's save (DESIGN, as built, "Rules 9"): a foot soldier in Britain fought one fight in
+ten as a mounted fight, against the SPEC. He now meets the riders on foot, as a skirmish.
+
+`out/gate12.txt` (800 careers a policy, 5,600 in all), alive in 69, round 9 then round 10:
+specialist 66.1 to 67.1, generalist 60.6 to 63.1, mates 66.6 to 66.9, loneblade 65.4 to 65.8,
+climber 52.3 to 54.3, quiet 68.3 to 69.0, moneymaker 65.0 to **61.1** (±1.6-1.8 each). Mean 63.9
+(round 9: 63.5). The moneymaker takes the best-paid postings, the Bosporus and Artaxata, both
+with a cavalry wing, and comes to them without the mounted fights Britain had given him: his
+first mounted fights are now there. Not tuned. `npm run gate:check`: 3,960 runs twice, identical.
+`npm run reach`: every step reached by some policy, none by all. `npm run career-bot`: 280
+careers, none differs. Golden set rewritten.
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

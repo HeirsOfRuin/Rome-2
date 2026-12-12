@@ -1358,3 +1358,14 @@ climber and the moneymaker leave her to make a home; the rest bring her. Choices
 `woman` and `follow`; the household question carries her place and whether she waits again. New
 fixture `v1-rules8-save.json`. Measured in KILLGATE round 9.
 
+### Rules 9: a mounted fight only with a cavalry wing (2026-12-12)
+
+The author's save of 2026-12-12 (a freedman, killed in 49): he fought "mounted" fights in Britain
+in 43 and 45, as a foot soldier, told "your horse is hit and going down". The SPEC (section 6)
+has a mounted fight as one he fights attached to an auxiliary cavalry wing; Britain's seasons
+gave one fight in ten that kind to every man. A man not yet attached to a wing now meets the
+riders on foot, as a skirmish (`season.ts` `weightedKind`). Two words fixed with it: "leans on
+your the spatha from horseback" reads "your spatha from horseback"; a death told "0 lads near
+enough to drag him out" now says, in words, that no man of the section trusted him enough to come
+for him. `RULES` 9; fixture `v1-rules9-save.json`. Measured in KILLGATE round 10.
+

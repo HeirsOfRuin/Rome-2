@@ -96,14 +96,16 @@ export const END_WORDS: Record<string, Lines> = {
   strip: { label: 'Strip the dead.', clean: 'Good iron and a purse. Some of the lads do not like it.', price: 'A little silver. Some of the lads do not like it.', wrong: 'Little worth taking, and some of the lads do not like it.' },
 };
 
+/** "your legion drill", "your spatha from horseback" (not "your the spatha"). */
+const yours = (k: Key) => `your ${KEY_NAMES[k].replace(/^the /, '')}`;
 /** What an approach leans on, in words. */
 export function readsWord(r: Reads, kind: Kind, st: Style): string {
-  if (r === 'style') return `your ${KEY_NAMES[st]}`;
+  if (r === 'style') return yours(st);
   if (r === 'exp') return `your experience of ${KIND_NAMES[kind]}`;
   if (r === 'section') return 'the section';
   if (r === 'lang') return 'the tongue spoken here';
   if (r === 'none') return 'nothing';
-  return `your ${KEY_NAMES[r as Key]}`;
+  return yours(r as Key);
 }
 /** The chance as a soldier says it. */
 export const oddsWord = (p: number) => (p >= 0.999 ? 'no risk in it' : p >= 0.75 ? 'you are strong here' : p >= 0.5 ? 'you could do this' : p >= 0.25 ? 'a stretch for you' : 'a long shot');
@@ -538,7 +540,7 @@ export function planVar(s: Run, q: Query | null, name: string): string | undefin
   return undefined;
 }
 function planReads(s: Run, r: Reads, kind: Kind, st: Style, id: string) {
-  if (r === 'craft1' || r === 'craft2') { const k = craftKeys(s)[r === 'craft1' ? 0 : 1] ?? craftKeys(s)[0]; return k ? `your ${KEY_NAMES[k]}` : 'nothing you have'; }
+  if (r === 'craft1' || r === 'craft2') { const k = craftKeys(s)[r === 'craft1' ? 0 : 1] ?? craftKeys(s)[0]; return k ? yours(k) : 'nothing you have'; }
   if (r === 'contact') return CONTACT_NAMES[MISSIONS[id]!.contact] ?? 'your friend here';
   if (r === 'favour') return "the patron's favour";
   return readsWord(r, kind, st);

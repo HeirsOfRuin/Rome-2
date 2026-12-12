@@ -10,8 +10,9 @@
  *  lost fight's cost (2026-12-09); 4: the fight's beats (2026-12-10); 5: the season's duties and the
  *  night in camp (2026-12-10); 6: the posting's plan in beats (2026-12-10); 7: the threads in
  *  beats (2026-12-10); 8: a posting's result in the patron's favour, and the women met, tied and
- *  following (2026-12-10). */
-export const RULES = 8;
+ *  following (2026-12-10); 9: a mounted fight only for a man attached to a cavalry wing
+ *  (2026-12-12). */
+export const RULES = 9;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
