@@ -1,7 +1,7 @@
 // The career in words: every number the screens show comes from the career layer, and these
 // functions only name it. Placeholder wording for Phase 1; calibration (Phase 2) sets the voice.
 import {
-  MISSIONS, SEGMENTS, RANKS, FINALE, ENEMY, SECTION, CAP, STYLES, SKILLS, LANGS, WAY, MONEY, FIGHT,
+  MISSIONS, SEGMENTS, RANKS, FINALE, ENEMY, SECTION, CAP, DOWN, STYLES, SKILLS, LANGS, WAY, MONEY, FIGHT,
   power, bestStyle, impactOf, needOf, objectiveChance, wayOpen, lvl, rpsOf,
   type Run, type Way, type Kind, type Key, type Style, type Cand, type Query, type Told, type MoneyWhy, type ExchangeState, type FightMarks,
 } from './career/index';
@@ -55,6 +55,10 @@ export function bondWord(b: number) {
   if (b >= 0) return 'barely knows you';
   return 'holds a grudge';
 }
+/** The warning a man needs before a fall (his save, 2026-12-14: killed with no one at "would drag
+ *  you out", and nothing had said what that cost). Words only, and only when it is true. */
+export const rescueLine = (s: Run) =>
+  s.lads.some((l) => l.alive && l.bond >= DOWN.rescueBond) ? '' : 'If you fell tomorrow, no man of the section would come for you.';
 export const levelWord = (v: number, cap: number) => (v <= 0 ? 'untried' : `${v.toFixed(1)} of ${cap}`);
 export const keyLevel = (s: Run, k: Key) => levelWord(s.lv[k], CAP[(STYLES as string[]).includes(k) ? 'style' : (SKILLS as string[]).includes(k) ? 'skill' : 'lang']);
 

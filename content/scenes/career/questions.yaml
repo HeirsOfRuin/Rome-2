@@ -512,7 +512,7 @@
   chapter: career
   title: Winter quarters
   text: |
-    {winter_line} This year's posting: {place}. You are a {rank_name}. Savings: {savings}.
+    {winter_line} This year's posting: {place}. You are a {rank_name}. Savings: {savings}. {rescue_line}
   choices:
     - id: tend_0
       text: "Sit with {lad_0}, who {bond_0}."

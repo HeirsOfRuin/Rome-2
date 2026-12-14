@@ -5,7 +5,7 @@ import type { GameState } from './state';
 import { playedOf } from './module';
 import {
   grade, alive, STYLES, SKILLS, LANGS, RANKS, PROMOTION, MONEY, FAME, KINDS, KINDX, kindExp, SAFE_CITY,
-  type Run, type Key, type Need,
+  type Run, type Key, type Need, type MoneyWhy,
 } from './career/index';
 import { KEY_NAMES, CAND_NAMES, CONTACT_NAMES, PLACE_NAMES, WAY_NAMES, warmthWord, namedAlive, bondWord, keyLevel, rankName, burdenLine, bandWord, placeLine, DEAD_MARK, KIND_NAMES } from './words';
 
@@ -74,9 +74,12 @@ function soldierOf(s: Run): Block[] {
   ];
 }
 
-const MONEY_SHORT: Record<string, string> = {
+// Typed on every reason, so a new one cannot reach the screen unnamed (the smoke found "+20
+// undefined" on 2026-12-14: spoils, duty, camp, plan and thread had no short label).
+const MONEY_SHORT: Record<Exclude<MoneyWhy, 'trade'> | 'tradeUp' | 'tradeDown', string> = {
   pay: 'pay put by', plunder: 'plunder', mission: 'a posting met', missionPart: 'a posting met in part', move: 'her journey after you', missionFailed: "part-pay from a failed posting", upkeep: "the household's keep",
   court: 'gift to the patron', courtRival: "gift to the patron's rival", tradeUp: 'a venture came back', tradeDown: 'a venture lost', bribe: 'a word bought', kit: 'kit lost in a fight',
+  spoils: 'spoils of the beaten', duty: 'a duty', camp: 'the peace of the section', plan: "the posting's plan", thread: 'keeping faith',
 };
 function homeOf(s: Run): Block[] {
   const h = s.household;

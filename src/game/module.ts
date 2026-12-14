@@ -18,7 +18,7 @@ import {
 import {
   KIND_NAMES, KEY_NAMES, CAND_NAMES, ladName, namedAlive, bondWord, keyLevel, fitWord, readLine, exchangeLine, burdenLine,
   postingLine, bandWord, rankName, placeLine, newsWord, ALL_KEYS, PLACE_NAMES, wayLine, CONTACT_NAMES, warmthWord,
-  fightEndLine, temperLine, tradeLine, courtCost, money,
+  fightEndLine, temperLine, tradeLine, courtCost, money, rescueLine,
 } from './words';
 import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, planVar, PLAN_VARS, threadVar, THREAD_VARS, womanVar, WOMAN_VARS, told as toldOf } from './beats';
 
@@ -122,6 +122,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (q?.q === 'turn' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.to);
   if (name === 'cover_lad') return q?.q === 'cover' ? ladName(run, q.lad) : '';
   if (name === 'cover_bond') return q?.q === 'cover' ? bondWord(run.lads[q.lad]!.bond) : '';
+  if (name === 'rescue_line') return q?.q === 'winter' ? rescueLine(run) : '';
   if (name === 'winter_line') return q?.q === 'winter' ? `Winter quarters. Action ${q.a + 1} of ${q.of}${run.rank >= 1 ? ' (an immunis is excused fatigues: three actions)' : ' (a miles has two; an immunis is excused fatigues and has three)'}.` : '';
   if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';
   if (name === 'posting_a_name' || name === 'posting_b_name') return q?.q === 'posting' ? PLACE_NAMES[q.ids[name === 'posting_a_name' ? 0 : 1]]! : '';
@@ -140,7 +141,7 @@ function textVar(name: string, s: CoreState): string | undefined {
 }
 const VARS = [
   'place', 'rank_name', 'burden_line', 'kind_name', 'record_line', 'grade_line', 'ending_line', 'household_line',
-  'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'bribe_cost', 'switch_line', 'fight_last',
+  'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'rescue_line', 'bribe_cost', 'switch_line', 'fight_last',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
   'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS,
