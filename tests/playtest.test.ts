@@ -7,6 +7,9 @@ import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import { newsWord } from '../src/game/words';
 import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS, WOMAN_MET } from '../src/game/beats';
+import { exTold } from '../src/game/words';
+import { THEIRS, MINE } from '../src/game/fragments';
+import { OPEN_WORDS, EVENT_WORDS, END_WORDS, OPEN_LINE } from '../src/game/beats';
 
 const content = loadContent();
 
@@ -31,7 +34,8 @@ describe("the author's playtest", () => {
       if (asked !== 'move') return;
       moves++;
       const changes = view(content, s).outcome?.changes ?? [];
-      expect(changes.some((c) => /^Exchange \d+: /.test(c))).toBe(true);
+      // the image comes first where written (fragments.ts: the line, drill and spear), then the state line
+      expect(changes.some((c) => /(^|[.!?] )Exchange \d+: (your|his) /.test(c))).toBe(true);
     });
     expect(moves).toBeGreaterThan(50);
   });
@@ -241,5 +245,28 @@ describe("the author's playtest", () => {
       expect(all, s.scene).not.toMatch(/undefined|\{|NaN/);
     });
     expect(screens.size).toBeGreaterThanOrEqual(2);
+  });
+});
+
+// Calibration prose, first batch (2026-12-14): the exchange image agrees with the state line, and
+// the line's words name no people or ground (they are dealt in Britain, the East and Italy in 69).
+describe('calibration prose, first batch', () => {
+  it('an exchange in the line shows an image for drill and spear, and none when a mate took the blow', () => {
+    const base = { e: 'ex', mine: 'guard', theirs: 'feint', won: true, big: false, saved: null, footing: 1, blood: 3, breath: 2, i: 0, n: 4 } as const;
+    const line = exTold({ ...base, kind: 'line', style: 'drill' });
+    expect(THEIRS.feint.some((x) => line.startsWith(x))).toBe(true);
+    expect(line).toContain(MINE.line!.drill!.guard.won);
+    expect(line).toContain('Exchange 1: his feint beat your guard, but you were the stronger');
+    expect(exTold({ ...base, kind: 'line', style: 'knife' })).toMatch(/^Exchange 1: /);
+    expect(exTold({ ...base, won: false, saved: 'Varro', kind: 'line', style: 'drill' })).toMatch(/^Exchange 1: /);
+  });
+  it("the line's openings, turns and endings name no people and no ground", () => {
+    const words = [
+      OPEN_LINE.line!, ...['shields', 'volley', 'shoulder'].flatMap((id) => Object.values(OPEN_WORDS[id]!)),
+      ...['gap', 'shield', 'centurion'].flatMap((id) => [EVENT_WORDS[id]!.text, ...Object.values(EVENT_WORDS[id]!.answers).flatMap((l) => Object.values(l))]),
+      ...Object.values(END_WORDS).flatMap((l) => Object.values(l)),
+      ...Object.values(THEIRS).flat(), ...Object.values(MINE.line!).flatMap((st) => Object.values(st!).flatMap((m) => Object.values(m))),
+    ].join(' ');
+    expect(words).not.toMatch(/\b(Briton|British|Britain|torc|woad|oak|reeds?|alders?|grass|German|Parthian|Jew)/i);
   });
 });

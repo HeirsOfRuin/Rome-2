@@ -14,9 +14,26 @@ type Lines = { label: string; clean: string; price: string; wrong: string };
 
 /** The openings, by approach id (data.ts OPENINGS). */
 export const OPEN_WORDS: Record<string, Lines> = {
-  shields: { label: 'Lock shields and take their charge.', clean: 'Their rush breaks on the shield wall, and the first blow is yours.', price: 'You hold, but it takes the wind out of you.', wrong: 'The wall gives where you stand; you are a step back before you begin.' },
-  volley: { label: 'Throw your pilum and close at the run.', clean: 'Your pilum drags his shield down; you are on him before he can clear it.', price: 'The volley lands, but the run costs you breath.', wrong: 'Your throw goes wide and the run leaves you blown, a step behind.' },
-  shoulder: { label: 'Keep the man beside you close.', clean: 'You and the man at your shoulder move as one; neither of you will be caught alone.', price: 'You keep your file, but it slows your first blow.', wrong: 'You look to your file and the enemy is on you first.' },
+  // The line's three, calibration first batch (2026-12-14): the house voice for the author's
+  // verdict. Every outcome agrees with data.ts OPENINGS.line; the effect sentence follows it.
+  shields: {
+    label: 'Lock shields, and let them come to you.',
+    clean: 'You set your feet and bring the shield in hard against the man beside you, rim to rim, and the whole file does the same. They hit it at a run. The shock goes up your arm into your teeth. But the wall does not move, and the man in front of you has nowhere to go, and his chest is right there over the rim.',
+    price: 'They hit the wall at a run and it holds, just. You are pushing back with your whole weight, boots sliding, the boss jammed in your shoulder. When the pressure eases you are dragging air in through your mouth, and the real fighting has not started.',
+    wrong: 'They hit the wall where you stand. Your back foot slides, and for a moment the shield is all that keeps you up. When you get your feet again the line is a pace in front of you, and the man beside you is shouting at you to close up.',
+  },
+  volley: {
+    label: 'Throw your pilum, and close at the run.',
+    clean: 'You throw on the shout with the rest of the rank. Your pilum takes his shield high and the soft iron bends, and now he has a yard of shaft dragging his arm down. He tries to shake it loose. You are on him before he can, and he goes back a step with your boss in his face.',
+    price: 'The volley goes over in a dark rush and comes down among them, and you run in after it with your heart going like a hammer. They have closed up again by the time you get there. You arrive blowing like a horse, with nothing to show for the run.',
+    wrong: 'Your throw goes high and wide, into nobody. You run anyway, because the rank is running. You get there late and blown, and they come at you before you have your feet under you. You give ground.',
+  },
+  shoulder: {
+    label: 'Keep close to the man beside you, whatever happens.',
+    clean: 'You go in with your shoulder touching his, step for step, as if the two of you were one man with two swords. When a spear comes at his open side your shield is already there. When one comes at you, his is. The man in front of you sees no gap anywhere, and hesitates.',
+    price: 'You keep with him. It means watching his feet as much as the enemy, and holding your own blow until he is set. Nobody gets in between you. But the man in front of you has the first stroke, and he takes it.',
+    wrong: 'You look to your left to find him in the press, and when you look back the man in front of you is already on you. You take it on the shield, badly, and go back a step. The man beside you goes back with you.',
+  },
   measure: { label: 'Circle, and take his measure first.', clean: 'You see how he sets his feet. You will know his first move.', price: 'You learn a little, and circling costs you breath.', wrong: 'He does not wait to be measured; he comes in while you watch.' },
   boast: { label: 'Answer his boast, so the army hears.', clean: 'The army laughs with you; he comes on angry and careless.', price: 'Your words fall flat. Nobody will remember them.', wrong: 'He has the better of the words, and the watching men cheer him.' },
   straight: { label: 'Go straight in.', clean: 'You are on him before he is set.', price: 'He is ready for you; the rush costs breath and gains nothing.', wrong: 'You run onto his point.' },
@@ -33,20 +50,23 @@ export const OPEN_WORDS: Record<string, Lines> = {
 
 /** The turns of events (data.ts EVENTS): what happens, and each answer. */
 export const EVENT_WORDS: Record<string, { text: string; answers: Record<string, Lines> }> = {
-  gap: { text: 'A gap opens in their line, right in front of you.', answers: {
-    push: { label: 'Push into the gap.', clean: 'You drive into it and their line folds back.', price: 'You get in, and take a cut from the side for it.', wrong: 'The gap closes on you, and a second man is on you.' },
-    close: { label: 'Close up and hold the line.', clean: 'You lock shields and hold; your guard is the stronger for it.', price: 'You hold. Nothing gained, nothing lost.', wrong: 'In closing up you give a step.' },
-    call: { label: 'Call the lads through with you.', clean: 'They come through behind you, and the centurion sees who led.', price: 'They come, and you gain a step.', wrong: 'They do not hear you; the men beside you are left open.' },
+  // gap, shield and centurion: calibration first batch (2026-12-14). Dealt wherever the line is
+  // fought, so they name no people and no ground. `shield` comes in close work too: no ranks in it.
+  gap: { text: 'The man in front of you goes down, and the one behind him does not step up. For a breath there is a hole in their line as wide as a door. Through it you can see the ground behind them, their baggage, a boy holding horses.', answers: {
+    push: { label: 'Go into the gap.', clean: 'You are through it before it closes. Men on both sides turn to look at you, and their line folds back from the hole like cloth from a tear.', price: 'You get through, and somebody on the side you were not watching opens your arm for it.', wrong: 'It closes behind you. A blade finds you, and now there are two of them.' },
+    close: { label: 'Stay where you are, and close up the file.', clean: 'You let it go and lock shields with the men either side. The gap fills on their side too, but your file is tighter than it was, and you can feel it.', price: 'You hold your place and let the hole close. Nothing gained by it, and nothing lost.', wrong: 'While you are shuffling into line, the man who fills the gap comes straight at you, and you give a step.' },
+    call: { label: 'Shout for the lads to come through with you.', clean: 'You go in shouting, and they come behind you, the whole file. It is ragged and loud and it works. Later the optio asks who led it.', price: 'Some of them hear you. You get in a pace together before the gap shuts.', wrong: 'Nobody hears you over the noise. You have stepped out of the file, and the men either side of you are left with your place empty between them.' },
   } },
-  shield: { text: 'Your shield splits down the middle.', answers: {
-    take: { label: 'Snatch a shield from the dead.', clean: 'You have a new one before he can use it, though it costs you breath.', price: 'You get one, and give a step doing it.', wrong: 'You fumble it: a step back, and the new shield is a poor one.' },
-    half: { label: 'Fight on with what is left of it.', clean: 'Half a shield still turns most of his blows.', price: 'Half a shield is half a guard.', wrong: 'The half-shield fails you.' },
-    back: { label: 'Drop back a rank and let the man behind take your place.', clean: 'You step back, get your breath, and come again.', price: 'You give a step.', wrong: 'Dropping back, you give two steps.' },
+  shield: { text: 'A blow lands on the top of your shield, hard, and you feel it go. The board has split down the grain from the rim to the boss, and the two halves are flapping on the leather.', answers: {
+    take: { label: 'Grab a shield off the ground.', clean: 'There is one at your feet, its owner beyond needing it. You have it up before his next blow, though the stoop leaves you gasping.', price: 'You bend for one, and he drives you back a step while your hand is down.', wrong: 'You fumble the grip, and give ground. The shield you come up with is warped and too small.' },
+    half: { label: 'Fight on behind what is left of it.', clean: 'You turn the good half to him. It still takes most of what he sends.', price: 'Half a shield is half a shield. You feel every blow now.', wrong: 'The loose half swings into your face as you lift it, and his blade comes in behind it.' },
+    back: { label: 'Drop back, and let the man behind you take your place.', clean: 'You shout and step back, and the man behind you steps through without a word. You stand behind him with your hands on your knees until you can breathe again.', price: 'You drop back and he comes through. It costs you a pace.', wrong: 'You step back into the man behind you, and the two of you tangle. By the time it is sorted out you have given two paces.' },
   } },
-  centurion: { text: 'The centurion goes down beside you.', answers: {
-    place: { label: 'Take his place.', clean: 'You take his post and the men follow you. The enemy marks you as the man to kill.', price: 'You hold his post. The enemy marks you.', wrong: 'The enemy goes for the new officer at once.' },
-    drag: { label: 'Drag him back behind the line.', clean: 'You get him back alive. He will not forget it, and nor will the patron.', price: 'You get him back, and give ground doing it.', wrong: 'You get him back, at a step and a wound.' },
-    on: { label: 'Leave him to the others and fight on.', clean: 'You leave him and fight on.', price: 'You leave him and fight on.', wrong: 'You leave him and fight on.' },
+  // "A centurion", not "the": it holds at every rank, his own centurion's or the next century's.
+  centurion: { text: 'A centurion is down. One moment he is beside you, shouting, his crest above the rest. The next he is on his knees with a spear through his thigh, still shouting.', answers: {
+    place: { label: 'Take his place, and give the orders.', clean: 'You step into his place and start shouting the step, and they move to it. The enemy sees who is shouting. You have their attention now, all of them.', price: 'You take his place and the men hold. Across the line, a dozen of them have marked you as the one to kill.', wrong: 'They know an officer when they hear one. The first man at you is the best of them, and he cuts you before you have finished your first order.' },
+    drag: { label: 'Drag him back behind the line.', clean: 'You get him by the harness and haul. The lads close over the place where he was. He swears at you all the way back.', price: 'You get him back. It costs the file a pace while you do it, and he barely knows who has him.', wrong: 'You get him back. One of them comes after the two of you, and opens your leg before the lads drive him off.' },
+    on: { label: 'Leave him to the others, and fight on.', clean: 'You leave him. Someone behind will get to him, or no one will.', price: 'You leave him. Someone behind will get to him, or no one will.', wrong: 'You leave him. Someone behind will get to him, or no one will.' },
   } },
   second: { text: 'A second man comes at you from the side.', answers: {
     turn: { label: 'Turn to meet him.', clean: 'You put him down before he is set.', price: 'You put him down, but your first man gets a blow in.', wrong: 'You turn too late. He cuts you, and he is still there.' },
@@ -91,9 +111,18 @@ export const EVENT_WORDS: Record<string, { text: string; answers: Record<string,
 
 /** When the enemy breaks (data.ts ENDINGS). */
 export const END_WORDS: Record<string, Lines> = {
-  pursue: { label: 'Go after them.', clean: 'You run them down. There is plunder, and the army sees it.', price: 'You run them a long way, and the army sees it.', wrong: 'They turn on you in the wood.' },
-  tend: { label: 'Hold, and see to the lads.', clean: 'You see to the wounded, and the lads see you do it.', price: 'You do what you can for the wounded.', wrong: 'There is little you can do for them.' },
-  strip: { label: 'Strip the dead.', clean: 'Good iron and a purse. Some of the lads do not like it.', price: 'A little silver. Some of the lads do not like it.', wrong: 'Little worth taking, and some of the lads do not like it.' },
+  // Calibration first batch (2026-12-14). Asked after every kind of fight in every place, so they
+  // name no ground and no people: no torcs to strip from the dead at Bedriacum.
+  pursue: { label: 'Go after them.', clean: 'You run them down across the open ground, and they throw away shields and food and anything that slows them. You come back with a bronze bowl and a good knife, and the army watched you do it.', price: 'You chase them a long way and catch nobody worth catching. But the whole army saw the section run them off.', wrong: 'One of them has stopped where the ground drops away, with a spear, and it goes in above your knee before you see him.' },
+  tend: { label: 'Stay, and see to the lads.', clean: 'You go along the file with a waterskin and your spare tunic torn into strips. Men you have hardly spoken to hold still and let you.', price: 'You do what you can. It is not much, and you are not a surgeon, but you are there.', wrong: "There is not much anyone could do. You kneel with your hands full of a man's blood until the surgeon's boy comes." },
+  strip: { label: 'Strip the dead.', clean: 'A sword better than your own, a purse, a ring worked off a swollen finger. One of the lads who keeps a little altar in his pack watches you at it, and turns away.', price: 'A few coins and a brooch. One of the lads turns his back on you while you work.', wrong: 'Hardly anything: a handful of bronze, a bent pin. You go through every one of them for it, and the lads see you do it.' },
+};
+
+/** The paragraph that opens a fight, by kind (q_open's {open_line}). Only the line is written
+ *  (calibration first batch); the others show nothing yet. It names no officer, place or people:
+ *  the same words serve any year, any rank, and 69, when the men across the gap are Romans. */
+export const OPEN_LINE: Partial<Record<Kind, string>> = {
+  line: 'The two lines are a long throw apart and closing. Across the gap they are beating on their shields and shouting things you would understand in any language. Somewhere down the rank a voice is saying the same few words to every man, over and over. Your mouth has gone dry. The man at your shoulder shifts his feet, and you can smell him: wool fat, old sweat, the onion he ate at dawn. The cornu will sound soon.',
 };
 
 /** "your legion drill", "your spatha from horseback" (not "your the spatha"). */
@@ -163,6 +192,7 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
     return approachLine(s, a, END_WORDS[id]!, q.kind, s.lastFight?.style ?? 'drill', q.danger);
   }
   if (name === 'event_line') return q?.q === 'event' ? EVENT_WORDS[q.id]!.text : '';
+  if (name === 'open_line') return q?.q === 'open' ? OPEN_LINE[q.kind] ?? '' : '';
   if (name === 'shut_line') {
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
@@ -176,7 +206,7 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
 export const BEAT_VARS = [
   'opt_1', 'opt_2', 'opt_3',
   ...Object.keys(END_WORDS).map((id) => `rout_${id}`),
-  'event_line', 'shut_line', 'cover_strike', 'cover_shout',
+  'event_line', 'open_line', 'shut_line', 'cover_strike', 'cover_shout',
 ];
 
 /** A beat answered, told as it fell: the story line, then what it did. */
@@ -295,6 +325,18 @@ export const DUTY_WORDS: Record<string, { text: string; answers: Record<string, 
   } },
 };
 
+/** A duty's words for one place, where they are written: the same answers and effects as the
+ *  duty (data.ts DUTIES), told on that ground. Words only: the deck is unchanged. The ford in
+ *  Britain, calibration first batch (2026-12-14); the revolt is the same country. */
+const FORD_BRITAIN = { text: 'The column has come down to a river brown with three days of rain, too wide to throw a pilum across. It is carrying whole branches past, turning them over. On the far bank the alders grow down to the water, thick, and nothing moves in them. The tribune wants the column across before dark.', answers: {
+  rope: { label: 'Strip, take the rope in your teeth, and swim it.', clean: 'The cold knocks the breath out of you, and then you are swimming. You crawl out under the alders with the rope and make it fast, and the column crosses hand over hand with dry weapons.', price: 'The river carries you a long way down before you reach the far side. You get the rope across, and lie in the mud coughing.', wrong: 'The current takes the rope out of your hands. One of the lads goes in after it and comes out grey, with his leg torn open on a snag.' },
+  bridge: { label: 'Cut timber, and lash a bridge of rafts.', clean: 'Barrels from the baggage, timber off the bank, rope from everywhere. It holds. The prefect walks across it twice and asks who built it.', price: 'It sways and takes water, and it holds. The column crosses with wet feet.', wrong: 'It takes until dusk. When the first men step off at the far end, the alders are full of them.' },
+  upstream: { label: 'Go upstream, and look for a ford away from the trees.', clean: 'Two miles up, where cattle have trodden the bank to mud, the river spreads wide and shallow. Whoever was waiting in the alders waits all night for nothing.', price: 'You find a ford, late, and the column crosses in the last of the light.', wrong: 'There is a ford. The cattle tracks lead down to it, and so do the tracks of men. They are waiting for you.' },
+} };
+export const DUTY_PLACE_WORDS: Record<string, Record<string, { text: string; answers: Record<string, Lines> }>> = {
+  ford: { britannia: FORD_BRITAIN, revolt: FORD_BRITAIN },
+};
+
 /** The nights in camp (data.ts NIGHTS); `{man}` is the man it is about. */
 export const NIGHT_WORDS: Record<string, { text: string; answers: Record<string, Lines> }> = {
   dice: { text: '{man} has lost at dice to another of the section, and they are at each other\'s throats.', answers: {
@@ -302,9 +344,11 @@ export const NIGHT_WORDS: Record<string, { text: string; answers: Record<string,
     laugh: { label: 'Laugh it off and get the section laughing.', clean: 'The section laughs, and the quarrel goes out of it.', price: 'It goes quiet, for tonight.', wrong: '{man} thinks you are laughing at him.' },
     pay: { label: 'Pay his debt yourself.', clean: '{man} will not forget it.', price: '{man} will not forget it.', wrong: '{man} will not forget it.' },
   } },
-  letter: { text: '{man} cannot write, and wants a letter sent home to his mother.', answers: {
-    write: { label: 'Write it for him.', clean: 'You write it as he says it, and read it back. He is quiet a long time.', price: 'You write it, more or less.', wrong: 'You get it wrong, and he can tell.' },
-    listen: { label: 'Tell him to say it to you, and send word with a trader.', clean: 'He says it all. It does him good.', price: 'He says a little, and that is something.', wrong: 'He says nothing.' },
+  // The letter, calibration first batch (2026-12-14). The greeting keeps the form of soldiers'
+  // letters on papyrus ("before all else I pray that you are well"): from memory, unchecked (docs/HISTORY.md).
+  letter: { text: '{man} comes and sits beside you while you are oiling your boots. He turns a bit of wax tablet over and over in his hands. He has had it since spring. He cannot write, and his mother cannot read, but there is a man in her town who reads letters out for a copper coin, and he wants her to have one before the winter closes the roads.', answers: {
+    write: { label: 'Write it for him, as he says it.', clean: '"{man} to his mother, greeting. Before all else I pray that you are well, as I am." He goes on: the food, his feet, a dog that follows the section. Then a long stop. "Tell her I think about the fig tree," he says. You write it, and read it back, and he takes the tablet and holds it for a while without looking at it.', price: 'You write what he says. It comes out stiff, nothing like his voice, and he knows it. He thanks you anyway.', wrong: "Your hand is worse than you thought in the cold, and you spell his mother's name the way you would say it at home. He sees you get it wrong. He thanks you." },
+    listen: { label: 'Take him to the headquarters clerk, and talk the man into writing it.', clean: 'The clerk wants a sestertius and his supper first. You talk him out of the sestertius. {man} says it all to him, the fig tree and the dog, while you stand at the door so he does not have to look at you.', price: 'The clerk writes it, quick and bored, in the words clerks use. It is a letter. {man} is pleased with it.', wrong: "The clerk has no time for a soldier's mother, not tonight, not for you. {man} puts the tablet back inside his tunic." },
   } },
   fear: { text: '{man} is afraid of the coming season. He has not said so, but you can see it.', answers: {
     drill: { label: 'Drill with him until he stops shaking.', clean: 'An hour with the practice swords, and he is steadier, and better.', price: 'He is a little steadier.', wrong: 'He thinks you are mocking him.' },
@@ -327,7 +371,8 @@ export const NIGHT_WORDS: Record<string, { text: string; answers: Record<string,
   } },
 };
 
-const seasonWords = (q: 'duty' | 'camp', id: string) => (q === 'duty' ? DUTY_WORDS[id] : NIGHT_WORDS[id]);
+const seasonWords = (q: 'duty' | 'camp', id: string, place?: string | null) =>
+  (q === 'duty' ? (place ? DUTY_PLACE_WORDS[id]?.[place] : undefined) ?? DUTY_WORDS[id] : NIGHT_WORDS[id]);
 const seasonList = (q: 'duty' | 'camp', id: string) => (q === 'duty' ? DUTIES.find((d) => d.id === id)! : NIGHTS.find((d) => d.id === id)!).answers;
 
 /** What a season beat does, in words: the fight-side words, and the season's own. */
@@ -356,13 +401,13 @@ export function seasonLine(s: Run, a: Approach, words: Lines, danger: number, ma
 export function seasonVar(s: Run, q: Query | null, name: string): string | undefined {
   if (name === 'orders_line') return q?.q === 'duty' ? ORDERS[q.place] ?? '' : '';
   if (name === 'season_line') {
-    if (q?.q === 'duty') return DUTY_WORDS[q.id]!.text;
+    if (q?.q === 'duty') return seasonWords('duty', q.id, q.place)!.text;
     if (q?.q === 'camp') return NIGHT_WORDS[q.id]!.text.replace(/\{man\}/g, s.lads[q.lad]?.name ?? 'a man of the section');
     return '';
   }
   if (name === 'season_shut') {
     if (q?.q !== 'duty' && q?.q !== 'camp') return '';
-    const list = seasonList(q.q, q.id), words = seasonWords(q.q, q.id)!;
+    const list = seasonList(q.q, q.id), words = seasonWords(q.q, q.id, q.q === 'duty' ? q.place : null)!;
     return list.filter((a) => shutWhy(s, a)).map((a) => `Shut to you: "${words.answers[a.id]!.label}" (${shutWhy(s, a)}).`).join(' ');
   }
   if (/^sea_\d$/.test(name)) {
@@ -370,7 +415,7 @@ export function seasonVar(s: Run, q: Query | null, name: string): string | undef
     const id = q.options[Number(name.slice(4)) - 1];
     if (!id) return '';
     const a = seasonList(q.q, q.id).find((x) => x.id === id)!;
-    return seasonLine(s, a, seasonWords(q.q, q.id)!.answers[id]!, q.q === 'duty' ? q.danger : 1, q.q === 'camp' ? s.lads[q.lad]?.name : '');
+    return seasonLine(s, a, seasonWords(q.q, q.id, q.q === 'duty' ? q.place : null)!.answers[id]!, q.q === 'duty' ? q.danger : 1, q.q === 'camp' ? s.lads[q.lad]?.name : '');
   }
   return undefined;
 }
@@ -378,7 +423,7 @@ export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1'
 
 /** A duty or a night, told as it fell. */
 export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
-  const w = seasonWords(t.q, t.id), a = seasonList(t.q, t.id).find((x) => x.id === t.a);
+  const w = seasonWords(t.q, t.id, t.place), a = seasonList(t.q, t.id).find((x) => x.id === t.a);
   if (!w || !a) return '';
   const what = seasonFxWords(a[t.grade]).filter((x) => x !== 'some silver');
   const man = t.man ?? 'he';
@@ -390,7 +435,9 @@ export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
 /** Each posting's official objective and its real one, revealed with the way. Placeholders from
  *  memory until the postings are framed and the history checked (docs/HISTORY, SPEC 15). */
 export const OBJECTIVES: Record<string, { official: string; real: string }> = {
-  gannascus: { official: 'Clear the Chauci raiders from the coast of Lower Germany.', real: 'Find where Gannascus beaches his boats, and who among the Frisii hides him.' },
+  // Tacitus has Gannascus lead the Chauci, and die by a trap of Corbulo's (Annals 11.18-19); the
+  // Frisii were another campaign. The calibration draft's real objective (2026-12-14), for the author.
+  gannascus: { official: 'Clear the Chauci raiders from the coast of Lower Germany.', real: 'Find Gannascus among the Chauci, and make sure he does not come home from the talks Corbulo has offered him.' },
   messalina: { official: 'Guard duty at the palace while the Emperor is at Ostia.', real: 'Get word of what the Empress is doing to Narcissus before her friends can stop it.' },
   bosporus: { official: "Escort the allied king's column east.", real: "Keep the steppe horsemen from going over to the deposed king." },
   chatti: { official: 'Pursue the Chatti raiders back across the Rhine.', real: "Find the men of Varus's legions still held among the Chatti, forty years on, and bring them out." },
@@ -479,13 +526,40 @@ const COMP_WORDS: Record<string, string> = {
   money: 'It costs silver to put right.',
   fight: 'It ends in a fight.',
 };
-const planWords = (q: 'brief' | 'into' | 'step', way?: Way, n?: number) =>
-  (q === 'brief' ? BRIEF_WORDS : q === 'into' ? INTO_WORDS : STEP_WORDS[way!][(n ?? 1) - 1]!);
+/** A posting's own briefing and edges, where written: the same answers and effects as BRIEF and
+ *  EDGE (data.ts), told in that place. Words only. Lower Germany in 47, calibration first batch
+ *  (2026-12-14; Tacitus, Annals 11.18-20, from memory, unchecked: docs/HISTORY.md). A clean answer opens an
+ *  edge only it can name, so the edge may name what was found. Before a way is chosen a
+ *  complication is always a man hurt (PLAN.complication), and the screen says so after it: the
+ *  guide gone wrong is a knife drawn, not a spy. */
+export const BRIEF_POSTING: Record<string, PlanLines> = {
+  gannascus: { text: `Ara Ubiorum stinks of tar and river. The quay is crowded with warships brought up from the sea, and men are caulking hulls on the mud while the river is low. On the way in you pass a fresh grave by the road. The lads have it from the ferrymen: a soldier, put to death because the new legate found him digging at the rampart without his sword.
+
+You see Corbulo once, at the end of the quay: a head taller than anyone round him, talking with his hands, and every officer within reach of his voice standing straighter.
+
+It is the prefect of the fleet who briefs you, in a shed full of rope. He has the coast drawn on a board in charcoal, a wavering line, the estuaries smudged where his thumb has been. "Raiders," he says. "Chauci, mostly, and anyone else who wants a share. Led by a deserter who knows how we think." He looks at you. "You've got until the boats are ready. Make the most of it."
+
+Your orders: {official} How do you make ready?`, answers: {
+    ground: { label: 'Learn the coast: every report of every raid, and the men who saw them.', clean: 'You spend three days in the shed with the reports and two more on the river wall with the fishermen. By the end you know which creeks the raiders use and why: the ones where the mud is hard at low water, where a boat can be run up and hidden in the reeds. The prefect looks at what you have marked on his board and does not rub any of it out.', price: 'You learn what you can. Half the reports contradict the other half, and the fishermen tell you what they think you want to hear. Still, you know the shape of the coast now, and where not to put a boat.', wrong: 'You learn the coast as the reports describe it. On the first day out you find they were written by men who never left the ship. None of it is any use.' },
+    guide: { label: 'Find a man who knows the Chauci, and speaks their tongue.', clean: 'In a drinking hut by the ferry you find an old Canninefas with one ear, who served in the same auxiliary cohort as Gannascus, years back. He does not like him. He talks for a whole jug: how Gannascus thinks, who he trusts, how he likes to come in at dawn with the tide behind him. When you leave, the men at the next table are looking at you with a new kind of interest.', price: 'You find a Frisian trader who has sold salt to the Chauci, and who will talk for silver. He knows the names of two villages, and which headman is greedy. It is something.', wrong: 'You find a man who says he knows the Chauci. He knows the drinking huts better, and owes money in all of them. Before the night is out a knife comes out over who pays.' },
+    ready: { label: 'Drill the section for fighting from boats and on mud.', clean: 'You borrow a boat and a sand bar, and drill the section until they hate you: in and out over the side, shields up in water to the thigh, back to back on mud that sucks the boots off them. By the last day they are doing it without a word from you. The prefect comes down to watch, and asks how you thought of it.', price: 'You drill them on the sand bar. It is cold and miserable, and a good half of it sticks. They will be quicker over the side, at least, when it counts.', wrong: 'You drill them on the sand bar until somebody nearly drowns in a hole nobody saw. After that the lads go through the motions, and watch you sideways.' },
+  } },
+};
+const EDGE_POSTING: Record<string, typeof EDGE_WORDS> = {
+  gannascus: {
+    scouted: { label: "Use the creek you marked on the prefect's board: the one with hard mud at low water.", clean: 'It is just as you marked it. The boat runs up on hard mud, and you are in the reeds before anyone on the bank has looked round.', price: 'The creek has silted since the report was written, but the mud still holds, near enough.', wrong: 'The tide is wrong for it. You lose half a day waiting, and nothing else.', opened: 'What you learned of the coast will be useful later.' },
+    guided: { label: 'Ask the one-eared man: he knows where Gannascus sleeps.', clean: 'He takes you there himself, through the marsh, by paths only a man born here could find.', price: 'He knows where Gannascus slept last year. It is a start.', wrong: 'He shrugs. Gannascus has moved, and nobody has told him where. Nothing lost but time.', opened: 'The one-eared man will be useful later.' },
+    drilled: { label: 'Go in over the side, the way you drilled it on the sand bar.', clean: 'They do it as drilled, without a word, and you are a fighting line on the mud before the boat has stopped moving.', price: 'Most of them remember the drill. You are ashore and formed, if not quickly.', wrong: 'The mud here is nothing like the sand bar. Nothing lost but time.', opened: 'The drill on the sand bar will be useful later.' },
+  },
+};
+const planWords = (q: 'brief' | 'into' | 'step', way?: Way, n?: number, post?: string) =>
+  (q === 'brief' ? (post ? BRIEF_POSTING[post] : undefined) ?? BRIEF_WORDS : q === 'into' ? INTO_WORDS : STEP_WORDS[way!][(n ?? 1) - 1]!);
 const planList = (q: 'brief' | 'into' | 'step', way?: Way, n?: number): Approach[] =>
   (q === 'brief' ? BRIEF : q === 'into' ? INTO : [...STEPS[way!][(n ?? 1) - 1]!, ...Object.values(EDGE)]);
 /** An approach's words, the briefing's edge included. */
-const planAnswer = (q: 'brief' | 'into' | 'step', id: string, way?: Way, n?: number): Lines =>
-  EDGE_WORDS[id] ?? planWords(q, way, n).answers[id]!;
+const edgeWords = (id: string, post?: string) => (post ? EDGE_POSTING[post]?.[id] : undefined) ?? EDGE_WORDS[id];
+const planAnswer = (q: 'brief' | 'into' | 'step', id: string, way?: Way, n?: number, post?: string): Lines =>
+  edgeWords(id, post) ?? planWords(q, way, n, post).answers[id]!;
 /** What the plan's standing does, in words. */
 function planFxWords(fx: FightFx): string[] {
   const w = seasonFxWords({ ...fx, standing: undefined, complication: undefined } as FightFx);
@@ -504,7 +578,7 @@ export function planVar(s: Run, q: Query | null, name: string): string | undefin
   const pq = q?.q === 'brief' || q?.q === 'into' || q?.q === 'step' ? q : null;
   if (name === 'plan_line') {
     if (!pq) return '';
-    return planWords(pq.q, pq.q === 'step' ? pq.way : undefined, pq.q === 'step' ? pq.n : undefined).text.replace('{official}', OBJECTIVES[pq.id]!.official);
+    return planWords(pq.q, pq.q === 'step' ? pq.way : undefined, pq.q === 'step' ? pq.n : undefined, pq.id).text.replace('{official}', OBJECTIVES[pq.id]!.official);
   }
   if (name === 'plan_standing') {
     if (pq) return pq.q === 'brief' ? '' : standingLine(pq.standing);
@@ -513,7 +587,7 @@ export function planVar(s: Run, q: Query | null, name: string): string | undefin
   if (name === 'plan_shut') {
     if (!pq) return '';
     const way = pq.q === 'step' ? pq.way : undefined, n = pq.q === 'step' ? pq.n : undefined;
-    return Object.entries(pq.shut).map(([id, why]) => `Shut to you: "${planAnswer(pq.q, id, way, n).label}" (${why}).`).join(' ');
+    return Object.entries(pq.shut).map(([id, why]) => `Shut to you: "${planAnswer(pq.q, id, way, n, pq.id).label}" (${why}).`).join(' ');
   }
   if (/^pl_\d$/.test(name)) {
     if (!pq) return '';
@@ -523,7 +597,7 @@ export function planVar(s: Run, q: Query | null, name: string): string | undefin
     const a = planList(pq.q, way, n).find((x) => x.id === id)!;
     const kind = postingKind(pq.id), st = bestStyle(s, kind);
     const p = beatChance(s, a, kind, st, MISSIONS[pq.id]!.danger);
-    const words = planAnswer(pq.q, id, way, n);
+    const words = planAnswer(pq.q, id, way, n, pq.id);
     const lean = a.reads === 'none' ? '' : ` Leans on ${planReads(s, a.reads, kind, st, pq.id)}: ${oddsWord(p)}.`;
     const good = planFxWords(a.clean), bad = planFxWords(a.wrong);
     if (pq.q === 'brief' && EDGE[id]) good.push('a way in for later in the work');
@@ -554,8 +628,8 @@ export function planTold(t: Extract<Told, { e: 'plan' }>): string {
   const a = planList(t.q, t.way, t.n).find((x) => x.id === t.a);
   if (!a || !t.grade) return '';
   const what = planFxWords(a[t.grade]).filter((x) => x !== 'some silver');
-  const opened = t.q === 'brief' && t.grade === 'clean' && EDGE[t.a] ? ` ${EDGE_WORDS[EDGE[t.a]!.id]!.opened}` : '';
-  return `${planAnswer(t.q, t.a, t.way, t.n)[t.grade]}${what.length ? ` ${sentence(what)}` : ''}${t.comp ? ` ${COMP_WORDS[t.comp]}` : ''}${opened}`;
+  const opened = t.q === 'brief' && t.grade === 'clean' && EDGE[t.a] ? ` ${edgeWords(EDGE[t.a]!.id, t.id)!.opened}` : '';
+  return `${planAnswer(t.q, t.a, t.way, t.n, t.id)[t.grade]}${what.length ? ` ${sentence(what)}` : ''}${t.comp ? ` ${COMP_WORDS[t.comp]}` : ''}${opened}`;
 }
 
 // ---- the threads (FRAME-decisions-and-prose 7, rules 7) ---------------------------------------

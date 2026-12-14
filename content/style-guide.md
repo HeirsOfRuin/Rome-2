@@ -28,7 +28,16 @@ counts them as warnings; each is allowed rarely.
 ## Numbers, names and time
 - The hero's age is {age_words}, never typed: play speed varies. Years and dates come from {date} or the state.
 - A person's title, office or ruler only once it is true in the run: continuity.yaml holds the rules.
-- Period time and money: <the game's units, e.g. canonical hours and pence, or watches and silver by weight>.
+- Period time and money (calibration first batch, 2026-12-14; the facts are in `docs/HISTORY.md`, unchecked):
+  - Time by light and the army's day: dawn, the morning, midday, the last of the light; at night the
+    four watches, called by the horn. Hours only inside an order ("at the third hour"). No clock time.
+  - Money in sesterces, as the rules count it, with denarii and copper coins in a soldier's mouth.
+    Coins of the tribes are told as objects.
+  - Distance in miles, and in paces in a fight.
+- Words dealt in more than one place name no people and no ground. The line is fought in Britain,
+  the Bosporus, Armenia, Judaea and Italy in 69, where the men across the gap are Romans. The first
+  calibration draft stripped a torc from the dead and met "the Briton" in every one of them.
+  Words for one place go in a place's lookup (`DUTY_PLACE_WORDS`, `BRIEF_POSTING`).
 
 ## Lint lists
 Each line is one pattern. Plain lines match as whole words or phrases, case-insensitive. Lines
@@ -85,4 +94,7 @@ its own kind of
 /\bfor a long time\b/
 /\bIt is not [^.]*\. It is\b/
 /\byou will (think about|remember) (this|it|that)\b/
+# the closing beat the first calibration draft leaned on (2026-12-14)
+/\b(says|said) nothing\.\s*$/
+/\bnobody says anything\b/
 ```

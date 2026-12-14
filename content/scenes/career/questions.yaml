@@ -131,6 +131,8 @@
   chapter: career
   title: Before the first blow
   text: |
+    {open_line}
+
     The fight: {kind_name}. Before it begins, how do you go into it?
 
     {shut_line}

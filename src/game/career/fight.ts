@@ -313,7 +313,7 @@ export function fight(s: Run, kind: Kind, danger: number, start = 0): Result {
       else blood -= (edge < -FIGHT.bigEdge ? 2 : 1) + (F.second ? 1 : 0);
     }
     breath = Math.min(FIGHT.breath, breath + ({ press: -1, feint: -0.5, guard: 0.5, special: -1.5 })[m]);
-    tell(s, { e: 'ex', mine: m, theirs: em, won: edge > 0, big: Math.abs(edge) > FIGHT.bigEdge, saved, footing, blood, breath, i, n: N });
+    tell(s, { e: 'ex', mine: m, theirs: em, won: edge > 0, big: Math.abs(edge) > FIGHT.bigEdge, saved, footing, blood, breath, i, n: N, kind: k, style: st });
     if (footing >= FIGHT.footingToWin) result = 'decisive';
     else if (blood <= 0) result = 'down';
     // the man in front driven off two steps: a new man comes, with his own temper (FRAME 6.2)

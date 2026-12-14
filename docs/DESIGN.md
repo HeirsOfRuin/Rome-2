@@ -1369,3 +1369,39 @@ your the spatha from horseback" reads "your spatha from horseback"; a death told
 enough to drag him out" now says, in words, that no man of the section trusted him enough to come
 for him. `RULES` 9; fixture `v1-rules9-save.json`. Measured in KILLGATE round 10.
 
+
+### Calibration, first batch: words only (2026-12-14)
+
+The calibration round's first pieces are in the game for the author's verdict on the voice. They
+were drafted by the Claude Duet session (2026-12-13), reviewed here, and wired in with their
+faults fixed. The full account, with the author's four open decisions, is in
+`docs/calibration/README.md`. No rule changed, and the golden set is unchanged.
+
+- **In the game:**
+  - the paragraph before a line fight (`{open_line}`);
+  - the line's openings, its three turns (the gap, the split shield, a centurion down) and the
+    endings;
+  - exchange images for the line in drill and spear (`fragments.ts`);
+  - the ford in Britain;
+  - the letter home;
+  - Lower Germany's offer, briefing and edges.
+- **Words by place:**
+  - `DUTY_PLACE_WORDS` and `BRIEF_POSTING`/`EDGE_POSTING` give one place its own words without
+    changing a deck.
+  - The draft proposed a new duty for the ford. That would have changed the deck, and with it
+    the golden set and the gate.
+- **Words dealt everywhere name no people and no ground.** A test holds it. The draft stripped
+  torcs from the dead in every place the line is fought, Italy in 69 among them.
+- **The exchange image is two halves:**
+  - what the man in front did, by his move;
+  - what the hero did and how it went.
+
+  One image keyed on the hero's move contradicted the state line ("his feint beat your guard"
+  under "He comes in hard").
+- **The told exchange now carries its kind and style.** The told record is outside every hash,
+  so this moves no number.
+- **The Medway, the key fight, is parked** in `docs/calibration/`. It needs the key-fight
+  schema, a named fight in 43 (a rules change) and the named-man paths.
+- **`docs/HISTORY.md` is started.** Every claim the prose leans on is listed there, all unchecked.
+- **Checks:** `npm run check` passes (39 tests, bot 400 runs, smoke clean). The screens were
+  read at phone size.

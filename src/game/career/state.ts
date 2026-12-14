@@ -111,7 +111,9 @@ export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep
 export type Told =
   | { e: 'ex'; mine: Move; theirs: 'press' | 'guard' | 'feint'; won: boolean; big: boolean;
       /** a lad took the blow for him: his name, or 'a mate' */
-      saved: string | null; footing: number; blood: number; breath: number; i: number; n: number }
+      saved: string | null; footing: number; blood: number; breath: number; i: number; n: number;
+      /** the kind as it now is and his style: only the telling reads them (fragments.ts) */
+      kind?: Kind; style?: Style }
   /** `kind` and `i` (the exchange) only vary the telling (words.ts) */
   /** `how` the cover (step across, strike, shout) and its `grade`; `late` the blow landed on him */
   | { e: 'cover'; name: string; wounded: number; kind?: Kind; i?: number; year?: number; fight?: number; how?: 'cover' | 'strike' | 'shout'; grade?: Grade; late?: boolean; died?: boolean }

@@ -1,0 +1,142 @@
+# Parked, not loaded (docs/, not content/): the Medway, AD 43, the calibration round's key fight
+# (DESIGN Phase 2), in the key-fight shape of DESIGN 7.3. It cannot play until three things are
+# built, none of them words:
+#   1. the key-fight scene shape (`fight`, `exchanges`, `after`) in src/content/schema.ts;
+#   2. a slot in the career layer that runs the river as a named fight in 43 (a rules change:
+#      gate, gate:check and the golden set);
+#   3. the named-man paths {mentor.name}, {friend.name}, {rival.name} and {voice:...} (DESIGN 7.3),
+#      and `section.alive` / `section.rescuers` for the [if] lines.
+#
+# Drafted by the Claude Duet session (2026-12-13); revised here 2026-12-14 from the review:
+#   - "seven of you on the beach": the section is seven men and the hero, so eight.
+#   - The down: a man drags him out only if one trusts him at "would drag you out" (DOWN.rescueBond,
+#     rules 9). A recruit starts at bond 1, so most heroes at the river have no one. Two tellings now.
+#   - The neat closing lines cut ("He sounds surprised." "Each time the Briton is bigger."): end
+#     where the moment ends (style guide, narrator tics).
+#
+# Grounding (Cassius Dio 60.20; from memory, unchecked: docs/HISTORY.md): the Britons on the far bank,
+# sure the Romans could not cross without a bridge; "Celts" (read as Batavians) swim it armed and go
+# for the chariot horses; Vespasian and his brother cross; the Britons fight again the next day until
+# Hosidius Geta wins it. The Fourteenth's part is not recorded: the section's crossing on the second
+# morning is fiction inside history. Dio does not name the river, so the men call it "the river".
+
+- id: medway_crossing
+  chapter: c1_britannia
+  kind: spine
+  title: The river
+  checkpoint: true
+  art: medway_bank
+  fight: { kind: line, danger: 1.2, turns: close, name: "the river" }
+  text: |
+    The tide went out in the night and left the mud shining. The river smells of salt and rot and the mint that grows at its edge, crushed now under a thousand boots. On the far bank the smoke of their fires goes straight up into a white sky.
+
+    Yesterday the Batavians swam it in their mail, holding on to their horses' manes, and went in among the chariot ponies with knives. You heard the ponies all afternoon. A few are still out there in the reeds on the far side, and every so often one of them kicks.
+
+    The Britons did not run. So this morning it is your turn.
+
+    You stand to the knee in black mud with a pilum in your right hand and the shield grip cutting into your left. {mentor.name} is at your shoulder. He has done this before, on the Rhine. He spits into the water and does not look at you.
+
+    "When it's up to your chest, keep the shield up," he says. "They'll throw. Everybody wants to look over the rim to see it coming. Don't."
+
+    {voice:the joker} says, "If I drown, tell my mother a Briton did it. She'll want it to be somebody."
+
+    Nobody laughs, but a few men breathe out.
+
+    [if section.alive < 7]There were eight of you on the beach. You do not look along the file to count.
+
+    [/if]The cornu sounds, and you go in.
+
+    The cold takes your breath. It is at your knees, your thighs, your belly, then your chest. The mail hangs off your shoulders like a wet sack of grain. The bottom is soft, then stones, then soft again. Somebody behind you goes under and comes up choking. Spears come off the bank, black against the sky, and hit the water round you with a flat slap, like a hand on a table.
+
+    The shield is up. You do not look over it.
+
+    Then the bottom rises under your feet, and they come down the bank to meet you.
+  exchanges:
+    - at: 1
+      text: |
+        A big man comes down the bank at you in a slide of mud, a long sword up over his head in both hands. There is a twist of gold on his arm. His mouth is open. You cannot hear him over everything else.
+    - at: 2
+      text: |
+        Gravel under your feet now. The man on your right is shouting the step, the way the drill ground taught you, and you find you are moving to it. Something warm runs down your shin under the water. You do not know if it is yours.
+    - at: turn
+      text: |
+        The line reaches the reeds and comes apart in them. They stand higher than a man, and every gap in them is a different fight. You lose the man on your left. Somewhere close {friend.name} is swearing, and you cannot see him. In here it is the short blade and elbows and whoever sees the other first.
+    - at: 4
+      text: |
+        A boy comes out of the reeds, younger than you, all ribs, with a hunting spear. His eyes are wide. He is as frightened as you are, and he comes on anyway.
+    - at: last
+      text: |
+        Mud to the shins. No breath left. The sword is so heavy that you lift it from the shoulder, and your shield arm has stopped telling you anything at all.
+  after:
+    won: medway_far_bank
+    decisive: medway_far_bank_noticed
+    lost: medway_dragged_back
+    down: medway_down
+
+- id: medway_far_bank
+  chapter: c1_britannia
+  kind: spine
+  title: The far bank
+  text: |
+    You come out of the reeds onto firm grass, and nobody is in front of you.
+
+    Down the bank a trumpet you do not know is sounding. There are dead ponies everywhere, already swelling, already black with flies. {mentor.name} is sitting on one of them, pouring water out of his boots.
+
+    "Still here," he says.
+
+    Your hands shake so much you cannot work the chin strap. He gets up and does it for you, quick and rough, as if you were a mule.
+  choices:
+    - id: on
+      text: "Go and find the rest of the section."
+      next: "@career"
+
+- id: medway_far_bank_noticed
+  chapter: c1_britannia
+  kind: spine
+  title: The far bank
+  text: |
+    When it is over, the centurion walks along the bank with the optio behind him, and stops in front of you. He looks at the mud on you, and at the man in the reeds behind you, and says your name as though he is trying it for size.
+
+    The optio writes it on a wax tablet with the end of his stylus. You watch the letters go in.
+
+    "That's the one," somebody says in the file. {friend.name}, you think. Your ears are ringing too much to tell.
+
+    That night the section makes you tell it four times.
+  choices:
+    - id: on
+      text: "Tell it a fifth time."
+      next: "@career"
+
+- id: medway_dragged_back
+  chapter: c1_britannia
+  kind: spine
+  title: The river
+  text: |
+    You are back in the water before you know you have given ground: one step, then another, then the mud is gone from under you and the river has you by the belt.
+
+    Somebody hauls you out by the shield rim. Other men take the bank. You watch them do it from the shallows, coughing up river, with the shield lying on the mud beside you.
+
+    The centurion does not speak when he passes. He looks at you once, taps his vine stick on his leg, and goes on.
+  choices:
+    - id: on
+      text: "Get up and go after them."
+      next: "@career"
+
+# The down, in two tellings: a man of the section came for him (one at bond 1.5 or more, DOWN.rescueBond)
+# or none did. A death is the rules' and has its own ending.
+- id: medway_down
+  chapter: c1_britannia
+  kind: spine
+  title: The river
+  text: |
+    You do not remember falling. You remember the water: brown, then green, then a roaring in your ears.
+
+    [if section.rescuers > 0]Then a hand in your belt, and a voice close to your ear, swearing at you in a way you have heard every night since the Rhine. You are on your back in the reeds. The sky is white and a long way off. Someone is pressing a pad of wool into your side, and it hurts more than whatever put the hole there.
+
+    "Breathe," says the voice. "Go on. Breathe, you bastard."[/if][if section.rescuers == 0]Then mud under your back. The river has put you down in the reeds like driftwood, and nobody is near. The fighting has gone up the bank without you. You lie and listen to it go, and press your own hand into your side, hard, because there is no one else to do it.
+
+    The sky is white and a long way off. You breathe. You go on breathing.[/if]
+  choices:
+    - id: on
+      text: "Breathe."
+      next: "@career"

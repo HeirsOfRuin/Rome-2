@@ -5,6 +5,7 @@ import {
   power, bestStyle, impactOf, needOf, objectiveChance, wayOpen, lvl, rpsOf,
   type Run, type Way, type Kind, type Key, type Style, type Cand, type Query, type Told, type MoneyWhy, type ExchangeState, type FightMarks,
 } from './career/index';
+import { fragment } from './fragments';
 
 export const KIND_NAMES: Record<Kind, string> = { line: 'the line', single: 'single combat', close: 'close work', skirmish: 'a skirmish', mounted: 'a mounted fight' };
 export const KEY_NAMES: Record<Key, string> = {
@@ -118,7 +119,8 @@ export function exTold(t: Extract<Told, { e: 'ex' }>) {
   const how = t.won
     ? `${r < 0 ? ', but you were the stronger' : r === 0 ? ', and you were the stronger' : ''}: ${t.big ? 'you drove him back two steps' : 'you gained a step'}`
     : `${r > 0 ? ', but he was the stronger' : r === 0 ? ', and he was the stronger' : ''}: you lost a step${t.saved ? ` and ${t.saved} took the blow meant for you` : t.big ? ' and took two wounds' : ' and took a wound'}`;
-  return `Exchange ${t.i + 1}: ${met}${how}. Footing ${signed(t.footing)}, blood ${t.blood}, ${breathWord(t.breath)}.`;
+  const image = fragment(t.kind, t.style, t.mine, t.theirs, t.won, t.big, t.saved !== null, pickBy, `${t.i}:${t.mine}:${t.theirs}:${t.footing}:${t.blood}`);
+  return `${image ? `${image} ` : ''}Exchange ${t.i + 1}: ${met}${how}. Footing ${signed(t.footing)}, blood ${t.blood}, ${breathWord(t.breath)}.`;
 }
 /** A fixed pick from a list of tellings, by a key the rules already settled (a name, a year, an
  *  exchange): the same event is always told the same way, and no stream is drawn. */
@@ -254,6 +256,10 @@ export function burdenLine(s: Run) {
 }
 
 /** What a posting will need (DESIGN 6.4): its kinds of fight, and what its objective reads. */
+/** A line of story above a posting's facts, where written (calibration first batch, 2026-12-14). */
+export const POSTING_STORY: Record<string, string> = {
+  gannascus: "A new legate has come to Lower Germany, and the coast of Gaul is burning. A man called Gannascus, who learned his trade in Rome's own auxiliaries, has gone over to the Chauci and leads them raiding in light boats. The new legate is Domitius Corbulo, and the stories about him have already crossed the sea.",
+};
 export function postingLine(s: Run, id: string) {
   const m = MISSIONS[id]!;
   const kinds = Object.entries(m.kinds).sort((a, b) => b[1]! - a[1]!).map(([k]) => KIND_NAMES[k as Kind]);
@@ -263,7 +269,7 @@ export function postingLine(s: Run, id: string) {
     const v = lvl(s, k as Key), mark = v >= 2 ? 'you have it' : v >= 1 ? 'you are near' : 'you lack it';
     return `${KEY_NAMES[k as Key]} (${mark})`;
   }).join(', ');
-  return `${PLACE_NAMES[id]![0]!.toUpperCase()}${PLACE_NAMES[id]!.slice(1)}. ${dangerWord(m.danger)[0]!.toUpperCase()}${dangerWord(m.danger).slice(1)}. Fights: ${kinds.join(', ')}; your best style for the first is ${KEY_NAMES[styleFor(Object.keys(m.kinds)[0] as Kind)]}.${mounted} The objective will need ${needs}, or force, or friends there. As you stand now, meeting it is ${chanceWord(objectiveChance(s, id))}.`;
+  return `${POSTING_STORY[id] ? `${POSTING_STORY[id]} ` : ''}${PLACE_NAMES[id]![0]!.toUpperCase()}${PLACE_NAMES[id]!.slice(1)}. ${dangerWord(m.danger)[0]!.toUpperCase()}${dangerWord(m.danger).slice(1)}. Fights: ${kinds.join(', ')}; your best style for the first is ${KEY_NAMES[styleFor(Object.keys(m.kinds)[0] as Kind)]}.${mounted} The objective will need ${needs}, or force, or friends there. As you stand now, meeting it is ${chanceWord(objectiveChance(s, id))}.`;
 }
 
 /** 69 shown as bands, never the number (DESIGN 14, question 4). */
