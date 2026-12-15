@@ -1421,6 +1421,8 @@ faults fixed. The full account, with the author's four open decisions, is in
      against Caratacus and Togodumnus before the river (Dio 60.20; unchecked).
   The Medway draft already leans on it ("There were eight of you on the beach"). It is the
   first writing the slice needs, before the Medway can mean anything.
+  Framed 2026-12-15 in `docs/FRAME-prologue.md` (a draft, waiting for the author), with the
+  history behind it checked (`docs/HISTORY.md`).
 
 ### Rules 10: the veterans and the rival (2026-12-15)
 

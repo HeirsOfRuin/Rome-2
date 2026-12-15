@@ -4,15 +4,19 @@ DESIGN 12, risk 3: every date, place and institution is checked against sources 
 chapter is written, and the sources go here. Until then a claim is marked **unchecked**, and
 numbers in the rules are "tuned, not sourced".
 
-Started 2026-12-14 with the calibration prose's claims. All are from memory and **unchecked**.
+Started 2026-12-14 with the calibration prose's claims, all from memory. The prologue's claims
+were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still **unchecked**.
 
 | Claim | Source to check | Where the game leans on it | Status |
 |---|---|---|---|
-| The Fourteenth's base before 43 (Mogontiacum) and its march to the Channel; the invasion force gathered at Gesoriacum | general; Dio 60.19 | the prologue's march (not written) | unchecked |
-| The troops refused to sail, "as if to campaign outside the known world", until Narcissus addressed them and they shouted "Io Saturnalia" at the freedman | Dio 60.19 | the refusal to sail (not written; SPEC 15) | unchecked |
-| The fleet sailed in three divisions, was driven back once, and took heart from a light in the east | Dio 60.19 | the passage (not written) | unchecked |
-| The landing was unopposed; the usual reading is Rutupiae (Richborough), with an early defended beachhead there | Dio 60.19; Richborough excavations | the landing and the establishment (not written) | unchecked |
-| Plautius beat Caratacus and then Togodumnus before the river, and took over part of the Dobunni | Dio 60.20 | the first actions before the Medway (not written) | unchecked |
+| The Fourteenth (Gemina) was at Mogontiacum before 43 and is usually listed among the four invading legions (II, IX, XIV, XX) | Wikipedia and Livius on Legio XIV Gemina; **against:** Keppie, *Britannia*, finds no direct evidence it was in the invasion | the game's premise; the prologue's march | checked, secondary sources; disputed (the game takes the usual view) |
+| The force sailed from Gesoriacum (Boulogne) | an inference; Dio does not name the port | the prologue says "the coast" | unchecked |
+| The troops refused to sail, "as if to campaign outside the known world", until Narcissus mounted Plautius's tribunal and they shouted "Io Saturnalia" at the freedman, then followed Plautius willingly; the delay made the start late in the season | Dio 60.19 (Loeb translation, via Lexundria) | the refusal to sail (FRAME-prologue P4) | checked, translation |
+| The fleet sailed in three divisions, so a landing could not be stopped | Dio 60.19 (Loeb translation, via Lexundria) | the passage (FRAME-prologue P5) | checked, translation |
+| The fleet was driven back once, and took heart from a light in the east | Dio 60.19, from memory | the passage, only if confirmed | **not confirmed**: not found in the summaries read 2026-12-15 |
+| The landing was unopposed; the Britons went into the marshes and the forests | Dio 60.19 (Loeb translation, via Lexundria) | the landing (FRAME-prologue P6) | checked, translation |
+| Richborough's twin Claudian ditches (at least 650 m along the shore) are read as the invasion's defended beachhead; that it was the landing place is debated | Historic England and English Heritage summaries of the excavations | the first ditch (P6); the game names no place | checked, secondary sources; disputed |
+| Plautius beat Caratacus and then Togodumnus, the sons of the dead Cunobelinus, before the river; part of the Bodunni (read as Dobunni) surrendered and he left a garrison | Dio 60.20, as translated and summarised | the first actions before the river (P7, chapter 1) | checked, secondary sources |
 | At the river in 43, Britons on the far bank thought the Romans could not cross without a bridge; "Celts" (read as Batavians) swam it armed and went for the chariot horses; Vespasian and Sabinus crossed; the Britons fought again the next day, until Hosidius Geta won it | Cassius Dio 60.20 | the Medway (parked) | unchecked |
 | Dio does not name the river; "Medway" is a modern inference | Dio 60.20; modern commentary | the men say "the river" | unchecked |
 | The river was tidal at the crossing | modern topography (near Rochester/Aylesford) | the Medway: mud at low water | unchecked |
