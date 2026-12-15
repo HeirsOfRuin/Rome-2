@@ -5,7 +5,7 @@
 // One rule for the player and the bots (game-building rule 7): a bot answers the same questions
 // the player is asked, through the same ask(), and the career is the same code for both.
 
-import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, CROSSING, BRIEF, INTO, STEPS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
+import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, MOMENTS, BRIEF, INTO, STEPS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
 import { counter, rpsOf, turnStyle, beatChance, bestStyle, BEATS } from './fight';
 import { fitOf, postingKind, stepList } from './postings';
 import { beatOf } from './threads';
@@ -171,7 +171,7 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'event': return bestApproach(p, s, q.kind, q.style, q.danger, EVENTS.find((e) => e.id === q.id)!.answers, q.options, q.ex.footing);
     case 'end': { const r = p.rout(s); return r === 'best' ? bestApproach(p, s, q.kind, s.lastFight?.style ?? 'drill', q.danger, ENDINGS, q.options) : r; }
     case 'duty': return bestApproach(p, s, 'line', bestStyle(s, 'line'), q.danger, DUTIES.find((d) => d.id === q.id)!.answers, q.options);
-    case 'crossing': return bestApproach(p, s, 'line', bestStyle(s, 'line'), q.danger, CROSSING.find((c) => c.id === q.id)!.answers, q.options, 0, false, q.lad >= 0 ? s.lads[q.lad] : undefined);
+    case 'moment': return bestApproach(p, s, 'line', bestStyle(s, 'line'), q.danger, MOMENTS[q.id]!.answers, q.options, 0, false, q.lad >= 0 ? s.lads[q.lad] : undefined);
     case 'camp': return bestApproach(p, s, 'line', bestStyle(s, 'line'), 1, NIGHTS.find((d) => d.id === q.id)!.answers, q.options, 0, false, s.lads[q.lad]);
     case 'brief': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, BRIEF, q.options);
     case 'into': return bestApproach(p, s, postingKind(q.id), bestStyle(s, postingKind(q.id)), MISSIONS[q.id]!.danger, INTO, q.options);

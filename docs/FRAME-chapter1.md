@@ -2,7 +2,7 @@
 
 > Written 2026-12-15, before the chapter's scenes, for the author's approval. It follows the
 > prologue (`docs/FRAME-prologue.md`, built: the crossing ends on the beach in the spring of 43).
-> Status: **a draft**.
+> Status: **approved** 2026-12-15 ("I like Publius Volsenus. I agree with all other recommendations"); rules 12 built (section 13).
 
 ## 1. What the chapter is for
 
@@ -169,4 +169,20 @@ The author knows the books: check C3 and C5 against the second.
    schema DESIGN 7.3 sketched.
 
 ## 13. As built
-<Filled after.>
+
+**Rules 12, 2026-12-15: the river, C2-C5.** Built as framed, with these changes:
+- **The river's danger is 1.0, not 1.2.** At 1.2 it put 28% of careers down against 9% for an
+  ordinary line fight in 43; the forced turn into close work does most of that. At 1.0: won or
+  routed 58%, down 23%, killed 2.2% of careers (KILLGATE round 13).
+- **Camulodunum ends the season,** dated autumn, and is asked of a man who went down at the
+  river: it is a parade, and a fifth of careers would otherwise never have the refusal read.
+- **The key fight's words are in `src/game/chapter1.ts`,** with the moments' and the tribune's
+  (not `keyfights.ts`): the river's after names only men alive when it ended.
+- **The night's swim is carrying lines over in the dark,** ahead of the Batavians, so the
+  section's own crossing next morning still stands.
+- **C7 is a line before the first posting** (`{posting_intro}`): the tribune by his favour, three
+  tellings (he remembers the beach and Camulodunum; he places you; he only needs men).
+- **C6 in part:** the orders for 44-46 read "north and west from the Thames, fort by fort"
+  (no fort or road named). **Not built this pass:** the duty deck told on British ground, and the
+  first deaths' lines.
+

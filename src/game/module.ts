@@ -21,6 +21,7 @@ import {
   fightEndLine, temperLine, tradeLine, courtCost, money, rescueLine,
 } from './words';
 import { firstWinter } from './prologue';
+import { tribuneAsks } from './chapter1';
 import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, planVar, PLAN_VARS, threadVar, THREAD_VARS, womanVar, WOMAN_VARS, told as toldOf } from './beats';
 
 const st = (s: CoreState) => s as GameState;
@@ -49,11 +50,11 @@ export const answerId = (a: string) => (a === 'A' ? 'first' : a === 'B' ? 'secon
  *  offers them), and the `career` effect turns `#2` back into the approach. The season's duties
  *  and nights likewise, and the posting plan's beats (their approaches change with the way). */
 export const choiceIdFor = (q: Query | null, a: string) =>
-  (q?.q === 'open' || q?.q === 'event' || q?.q === 'duty' || q?.q === 'camp' || q?.q === 'crossing' || q?.q === 'brief' || q?.q === 'into' || q?.q === 'step' || q?.q === 'thread' ? `n${q.options.indexOf(a) + 1}` : answerId(a));
+  (q?.q === 'open' || q?.q === 'event' || q?.q === 'duty' || q?.q === 'camp' || q?.q === 'moment' || q?.q === 'brief' || q?.q === 'into' || q?.q === 'step' || q?.q === 'thread' ? `n${q.options.indexOf(a) + 1}` : answerId(a));
 
 // ---- the date (DESIGN 4): the turn is a season; campaign in summer, quarters in winter ----------
 
-const SEASON_OF = { enlist: 3, spring: 0, campaign: 1, finale: 2, winter: 3 } as const;
+const SEASON_OF = { enlist: 3, spring: 0, campaign: 1, autumn: 2, finale: 2, winter: 3 } as const;
 export const seasonIndex = (p: Played) => (p.run.year - 42) * 4 + SEASON_OF[p.run.phase];
 function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
   const target = seasonIndex(runOf(s));
@@ -63,7 +64,7 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 // ---- paths -----------------------------------------------------------------------------------------
 
 const FIELDS = ['q', 'n', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
-const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'crossing', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
 function value(s: CoreState, path: string): string | number | boolean | undefined {
@@ -126,6 +127,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'rescue_line') return q?.q === 'winter' ? rescueLine(run) : '';
   if (name === 'first_winter') return q?.q === 'winter' && run.year === 42 && q.a === 0 ? firstWinter(run) : '';
   if (name === 'winter_line') return q?.q === 'winter' ? `Winter quarters. Action ${q.a + 1} of ${q.of}${run.rank >= 1 ? ' (an immunis is excused fatigues: three actions)' : ' (a miles has two; an immunis is excused fatigues and has three)'}.` : '';
+  if (name === 'posting_intro') return q?.q === 'posting' && q.ch === 2 ? tribuneAsks(run) : ''; // chapter 1's end (C7): the tribune asks
   if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';
   if (name === 'posting_a_name' || name === 'posting_b_name') return q?.q === 'posting' ? PLACE_NAMES[q.ids[name === 'posting_a_name' ? 0 : 1]]! : '';
   if (name.startsWith('way_') && name !== 'way_place') return q?.q === 'way' ? wayLine(run, q.id, name.slice(4) as Way) : '';
@@ -143,7 +145,7 @@ function textVar(name: string, s: CoreState): string | undefined {
 }
 const VARS = [
   'place', 'rank_name', 'burden_line', 'kind_name', 'record_line', 'grade_line', 'ending_line', 'household_line',
-  'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'rescue_line', 'first_winter', 'bribe_cost', 'switch_line', 'fight_last',
+  'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'rescue_line', 'first_winter', 'bribe_cost', 'switch_line', 'fight_last', 'posting_intro',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
   'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS,
@@ -185,7 +187,7 @@ export const module: GameModule = {
   },
   labelFor: (_c, path) => ({ 'career.rank': 'Rank', 'career.lads': 'The section', 'career.money': 'Money' })[path],
   namedValues: (c, path) => (path === 'start' ? Object.keys(ct(c).starts) : path === 'career.q' ? QS : path === 'career.ending' ? ENDINGS
-    : path === 'career.kind' ? ['none', ...KINDS] : path === 'career.read' ? ['none', 'sure', 'likely', 'two'] : path === 'career.phase' ? ['enlist', 'spring', 'campaign', 'winter', 'finale'] : undefined),
+    : path === 'career.kind' ? ['none', ...KINDS] : path === 'career.read' ? ['none', 'sure', 'likely', 'two'] : path === 'career.phase' ? ['enlist', 'spring', 'campaign', 'autumn', 'winter', 'finale'] : undefined),
   ordinalFor: (_c, path) => (path === 'career.rank' ? RANKS : undefined),
   effects: {
     /** the player's answer to the question the career is asking */
@@ -215,7 +217,7 @@ export const module: GameModule = {
   startScene: (s, c) => ct(c).starts[st(s).start]?.start_scene,
   date: (s) => {
     const r = runOf(s).run;
-    return `${({ enlist: 'Winter', spring: 'Spring', campaign: 'Summer', finale: 'Autumn', winter: 'Winter' } as const)[r.phase]}, AD ${r.year}`;
+    return `${({ enlist: 'Winter', spring: 'Spring', campaign: 'Summer', autumn: 'Autumn', finale: 'Autumn', winter: 'Winter' } as const)[r.phase]}, AD ${r.year}`;
   },
   cardRows: (_c, s) => {
     const r = runOf(s).run;

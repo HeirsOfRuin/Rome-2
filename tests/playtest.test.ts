@@ -11,6 +11,8 @@ import { exTold } from '../src/game/words';
 import { THEIRS, MINE } from '../src/game/fragments';
 import { OPEN_WORDS, EVENT_WORDS, END_WORDS, OPEN_LINE, ordersFor } from '../src/game/beats';
 import { CROSSING_WORDS, CROSSING_BG } from '../src/game/crossing';
+import { MOMENT_WORDS } from '../src/game/beats';
+import { MOMENT1_WORDS, riverAfter, shoulderOf } from '../src/game/chapter1';
 
 const content = loadContent();
 
@@ -282,25 +284,74 @@ describe('the crossing', () => {
       let toldN = 0;
       play(5, 'generalist', bg, (s, asked) => {
         const v = view(content, s);
-        if (s.scene === 'q_crossing') {
+        const q = playedOf(s.career).pending;
+        if (s.scene === 'q_moment' && q?.q === 'moment' && q.id in CROSSING_WORDS) {
           seen.push(v.title ?? '');
           expect(v.text).not.toMatch(/\{[a-z_]+\}/);
           expect(v.choices.map((c) => c.text).join(' ')).not.toMatch(/\{[a-z_]+\}/);
           expect(v.text).toContain(CROSSING_BG[bg]![['road', 'refusal', 'ocean', 'beach'][seen.length - 1]!]!);
         }
-        if (asked === 'crossing') {
+        if (asked === 'moment') {
           const c = v.outcome?.changes ?? [];
-          expect(c.some((x) => Object.values(CROSSING_WORDS).some((w) => Object.values(w.answers).some((a) => [a.clean, a.price, a.wrong].some((o) => x.startsWith(o.replace(/\{man\}.*$/, ''))))))).toBe(true);
+          expect(c.some((x) => Object.values(MOMENT_WORDS).some((w) => Object.values(w.answers).some((a) => [a.clean, a.price, a.wrong].some((o) => x.startsWith(o.replace(/\{man\}.*$/, ''))))))).toBe(true);
           toldN++;
         }
       });
       expect(seen).toEqual(['The road to the sea', 'They will not sail', 'The Ocean', 'The beach']);
-      expect(toldN).toBe(4);
+      expect(toldN).toBeGreaterThanOrEqual(4);
     }
   });
   it("the orders in 43 are the invasion's, not the push west", () => {
     expect(ordersFor('britannia', 43)).toMatch(/sons of Cunobelinus/);
     expect(ordersFor('britannia', 44)).toBe(ORDERS.britannia);
+  });
+});
+
+// The river (FRAME-chapter1 C2-C5, rules 12): in 43, the night before, the river as a key fight
+// with its own words on the fight's screens, its after told by result, the marsh, then Camulodunum.
+describe('the river', () => {
+  it('comes once in 43, in order, every screen filled, the after told', () => {
+    for (const [seed, bg] of [[3, 'gaul'], [4, 'farmer'], [5, 'camp'], [6, 'freedman']] as const) {
+      const order: string[] = [];
+      let keyScreens = 0, afters = 0;
+      play(seed, 'generalist', bg, (s, asked) => {
+        const v = view(content, s), q = playedOf(s.career).pending, run = playedOf(s.career).run;
+        if (q?.q === 'moment' && q.id in MOMENT1_WORDS && order.at(-1) !== q.id) { order.push(q.id); expect(run.year).toBe(43); }
+        if (run.keyFight && ['q_style', 'q_move', 'q_turn'].includes(s.scene)) {
+          keyScreens++;
+          if (s.scene === 'q_style') { expect(v.title).toBe('The river'); expect(v.text).toMatch(/The tide went out/); order.push('river'); }
+        }
+        if (s.scene.startsWith('q_')) {
+          expect(v.text).not.toMatch(/\{[a-z_0-9]+\}/);
+          expect(v.choices.map((c) => c.text).join(' ')).not.toMatch(/\{[a-z_0-9]+\}/);
+        }
+        if (asked) for (const c of v.outcome?.changes ?? []) if (/^(You come out of the reeds|When it is over, the centurion|You are back in the water|You do not remember falling)/.test(c)) afters++;
+      });
+      expect(order.slice(0, 2)).toEqual(['night', 'river']);
+      expect(order.filter((x) => x === 'river')).toHaveLength(1);
+      if (order.includes('marsh')) expect(order.indexOf('marsh')).toBe(2);
+      expect(keyScreens).toBeGreaterThan(2);
+      expect(afters).toBeLessThanOrEqual(1);
+    }
+  });
+  it('the after has a telling for every result, and a dead man is never at your shoulder', () => {
+    const all: (string | null)[] = ['Kaeso', 'Varro', 'Celer', 'Old', 'A', 'B', 'C'];
+    for (const r of ['decisive', 'won', 'lost', 'down']) for (const rescued of [true, false]) expect(riverAfter(r, rescued, all).length).toBeGreaterThan(100);
+    expect(riverAfter('won', false, all)).toContain('Celer');
+    const noCeler = [...all]; noCeler[2] = null;
+    expect(riverAfter('won', false, noCeler)).not.toContain('Celer');
+    expect(riverAfter('won', false, noCeler)).toContain('Old');
+    expect(shoulderOf([null, null, null, null, null, null, null]).name).toBeNull();
+    expect(riverAfter('won', false, [null, null, null, null, null, null, null])).not.toMatch(/null|undefined/);
+  });
+  it("Camulodunum: putting yourself forward needs the tribune's favour, and Kaeso alive to push him", () => {
+    const s0 = newGame(content, { start: 'farmer', seed: 1, name: 'Test' });
+    const run = playedOf(s0.career).run;
+    const forward = C.MOMENTS.emperor!.answers.find((a) => a.id === 'forward')!;
+    run.favour.patron = 0;
+    expect(C.shutWhy(run, forward)).toMatch(/tribune/);
+    run.favour.patron = 0.5;
+    expect(C.shutWhy(run, forward)).toBeNull();
   });
 });
 

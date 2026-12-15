@@ -11,7 +11,7 @@ import { makeRng, hashString, type Rng } from './rng';
 import { NAMED, NAME_POOL, VOICES } from './names';
 import { LADS, CONTACT, RIVAL, LOSS, WOMAN, MISSIONS, type Lang, type Way, type LossCost, type Grade, type FightFx } from './data';
 import {
-  STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS,
+  STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS, DEED,
   type Key, type Kind, type Cand, type Style,
 } from './data';
 
@@ -65,7 +65,7 @@ export interface Stats {
    *  covers by strike and shout and how many came too late, new men in front, routs followed up */
   beats: Record<Grade, number>; quiet: number; strikes: number; shouts: number; late: number; newMen: number; endings: number;
   /** the season's beats (FRAME 5): duties done, fights they spared, ambushes they brought, nights in camp */
-  duties: number; avoided: number; ambushes: number; nights: number; crossing: number;
+  duties: number; avoided: number; ambushes: number; nights: number; moments: number;
   /** the posting's plan (FRAME 4): beats answered, complications, standing at the climaxes summed */
   planBeats: number; complications: number; standingSum: number;
   /** the threads' beats (FRAME 7): asked, by kind and stage (`contact_want`...), and contacts estranged */
@@ -123,9 +123,12 @@ export type Told =
   /** a beat of a posting's plan (FRAME 4): `id` the posting; `standing` after it; `comp` the complication */
   | { e: 'thread'; id: string; who: string; a: string; grade: Grade; year: number }
   | { e: 'plan'; q: 'brief' | 'into' | 'step' | 'climax' | 'after'; id: string; a: string; grade?: Grade; way?: Way; n?: number; standing: number; comp?: string }
-  | { e: 'duty'; q: 'duty' | 'camp' | 'crossing'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number }
+  | { e: 'duty'; q: 'duty' | 'camp' | 'moment'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number }
   /** the man in front was driven off; a new one with his own temper */
   | { e: 'newman'; temper: string }
+  /** a key fight's end (data.ts KEYFIGHTS): its written after, by result; `rescued` a man of the
+   *  section dragged him out when he went down */
+  | { e: 'key'; name: string; result: 'decisive' | 'won' | 'lost' | 'down'; rescued: boolean; men: (string | null)[]; year?: number }
   | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
   /** a posting's result (rules 8): the objective met, met in part, or failed */
   | { e: 'mission'; id: string; result: 'met' | 'part' | 'failed'; year: number }
@@ -169,9 +172,10 @@ export type Query =
   | { q: 'thread'; id: string; who: string; options: string[]; shut: Record<string, string> }
   /** a night in camp (data.ts NIGHTS) about the man `lad` */
   | { q: 'camp'; id: string; lad: number; options: string[]; shut: Record<string, string> }
-  /** a beat of the crossing, spring 43 (data.ts CROSSING): `n` its place, 1-4; `lad` the man it
+  /** a moment of the story (data.ts MOMENTS: the crossing, the river): `n` its place in the crossing,
+   *  1-4, or 0; `lad` the man it
    *  is about, or -1 */
-  | { q: 'crossing'; id: string; n: number; lad: number; danger: number; options: string[]; shut: Record<string, string> }
+  | { q: 'moment'; id: string; n: number; lad: number; danger: number; options: string[]; shut: Record<string, string> }
   | { q: 'extras'; options: ['go', 'stay'] }
   /** A the first posting of the chapter's pair, B the second (`ids`) */
   | { q: 'posting'; ch: number; ids: [string, string]; options: ['A', 'B'] }
@@ -242,10 +246,12 @@ export interface Run {
   where: { seg: string | null; mission: string | null };
   /** the last fight ended: for the screen; the rules never read it */
   lastFight: { kind: Kind; result: 'decisive' | 'won' | 'lost' | 'down'; style: Style } | null;
+  /** the key fight being fought (data.ts KEYFIGHTS), for the screens' words; no rule reads it */
+  keyFight: string | null;
   /** every fight ended, as "kind:result": for the screen's news; the rules never read it */
   results: string[];
   /** where in the year the run is: for the date line; the rules never read it */
-  phase: 'enlist' | 'spring' | 'campaign' | 'winter' | 'finale';
+  phase: 'enlist' | 'spring' | 'campaign' | 'autumn' | 'winter' | 'finale'; // spring and autumn: dates only, no rule reads them
   /** the men who fell, and the newcomers among the named men: story, never read by the rules */
   fallen: Fallen[];
   /** the year each of the first named men fell: each makes room for one newcomer */
@@ -286,11 +292,11 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
       downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, missionsPart: 0, deeds: 0, extras: 0,
       losses: { trust: 0, fame: 0, wound: 0, kit: 0 },
       beats: { clean: 0, price: 0, wrong: 0 }, quiet: 0, strikes: 0, shouts: 0, late: 0, newMen: 0, endings: 0,
-      duties: 0, avoided: 0, ambushes: 0, nights: 0, crossing: 0, planBeats: 0, complications: 0, standingSum: 0, threadBeats: {}, estranged: 0,
+      duties: 0, avoided: 0, ambushes: 0, nights: 0, moments: 0, planBeats: 0, complications: 0, standingSum: 0, threadBeats: {}, estranged: 0,
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], told: [], rng: seedStreams(seed),
-    asked: 0, career, src, where: { seg: null, mission: null }, lastFight: null, results: [], phase: 'enlist',
+    asked: 0, career, src, where: { seg: null, mission: null }, lastFight: null, keyFight: null, results: [], phase: 'enlist',
     fallen: [], namedDue: [], namedJoined: 0,
   };
   for (let i = 0; i < SECTION.size; i++) {
@@ -442,4 +448,5 @@ export function runFx(s: Run, fx: FightFx, why: MoneyWhy, man?: Lad, stream: 'se
   if (fx.learn) for (const [k, v] of Object.entries(fx.learn)) grow(s, k as Key, v!);
   if (man && fx.man) man.bond = Math.min(SECTION.bondMax, Math.max(0, man.bond + fx.man));
   if (man && fx.manSkill) man.skill = Math.min(SECTION.skillCap, Math.max(0, man.skill + fx.manSkill));
+  if (fx.deed) { s.stats.deeds++; addFame(s, FAME.deed); if (s.rng[stream].chance(DEED.decoration)) { s.decorations++; say(s, 'decorated for a deed'); } }
 }

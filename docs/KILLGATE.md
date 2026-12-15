@@ -844,6 +844,55 @@ frame set.
 - Golden set rewritten. Saves of rules 10 are refused (the fixture `v1-rules10-save.json`, at the
   first duty of 43, holds the contract).
 
+## Round 13: the river and chapter 1's moments (rules 12, 2026-12-15)
+
+The author approved the chapter 1 frame (`docs/FRAME-chapter1.md`): "I agree with all other
+recommendations", C2-C5 as rules. In 43, the season's second fight is now the river, the first
+key fight, between the night before it and the marsh after the Thames; Camulodunum ends the
+season. Each moment has three answers graded like a duty (data.ts `RIVER`).
+
+**The river's danger.** The frame set 1.2 and asked that the river be won at about the rate of
+an ordinary line fight in 43, measured first. Scratch counts, 1,400 careers each (seeds 70001 on):
+
+| | won or routed | lost | down | killed at the river |
+|---|---|---|---|---|
+| an ordinary line fight in 43 (river off) | 77% | 14% | 9% | |
+| the river at 1.2 | 49% | 20% | 28% | 2.6% of careers |
+| the river at 1.0 (built) | 58% | 18% | 23% | 1.4% |
+| the river at 0.9, Britain's own | 62% | 16% | 21% | 1.2% |
+
+Even at Britain's own danger it puts twice as many men down: the turn into close work at the
+middle exchange, which every key fight takes, does most of it (a recruit's close work is his
+weakest). Built at 1.0, a step above the season: harder than an ordinary fight, as a key fight
+should be, but not the wall 1.2 made. At 5,600 careers (200 a background and policy): reached
+by 88%; routed 40%, won 18%, lost 20%, down 20% of those who fought it; **killed at the river
+2.2% of careers** (the frame's ceiling is 3%).
+
+**The gate** (`npm run gate`, 800 careers a policy, 5,600 in all), alive in 69, rules 11 then
+rules 12: specialist 68.3 to 63.9, generalist 64.8 to 61.1, mates 68.8 to 70.0, loneblade 65.1 to
+62.5, climber 51.1 to 54.5, quiet 68.5 to 67.5, moneymaker 61.4 to 64.3 (±1.6-1.8 each); the
+mean 64.0 to 63.4. The moments draw from the season's stream, so the seeds play differently.
+
+**Paired** (the same seeds with the river off, `off: ['river']`; scratch, 2,000 careers a policy
+an arm, seeds 90001 on), alive in 69, on minus off: specialist +1.7, generalist +0.8, mates
+-1.1, loneblade -0.9, climber -1.9, moneymaker -1.0 (±1.3-1.5 each); **quiet -2.4 ±1.3**, the one
+past the frame's ±2, and within two errors of it. The quiet man sleeps the night before and so
+meets the river at its plain odds. Grade moves at most 1.4 (quiet, climber).
+
+Each answer forced (`best` on the river's own variants, 400 careers a cell): every answer of
+the night, the marsh and Camulodunum is best in no cell and moves no grade past noise. Like the
+crossing, the moments shape the story, not the career's end. The river off against each
+policy's own play: from +4.5 (mates) to -5.1 (generalist) on the grade, within noise of zero at
+400 a cell.
+
+- `npm run gate:check`: 3,960 runs twice, identical.
+- `npm run reach`: every step reached by some policy, none by all. Camulodunum's "step out
+  where the tribune can see you" is open in some careers and shut in others (screenshots; a test
+  holds the favour it needs).
+- `npm run career-bot`: 280 careers through the story engine, none differs.
+- Golden set rewritten. Saves of rules 11 are refused (the fixture `v1-rules11-save.json`, at a
+  duty of 43 before the river, holds the contract).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

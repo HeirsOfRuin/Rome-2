@@ -55,7 +55,7 @@ describe('the date and the side screens', () => {
   });
 
   it('shows the section, the soldier and the home mid-career, and the record at the end', () => {
-    const mid = sheet(until(5, (s) => playedOf(s.career).run.year >= 50));
+    const mid = sheet(until(6, (s) => playedOf(s.career).run.year >= 50)); // a career alive in 50 (seed 5's is not since rules 12)
     expect(mid.section[0]!.rows).toHaveLength(7);
     expect(mid.soldier.map((b) => b.title)).toContain('Skills');
     expect(mid.record).toBeNull();

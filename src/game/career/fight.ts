@@ -120,6 +120,7 @@ export function gradeOf(s: Run, p: number, stream: 'beat' | 'season' | 'plan' | 
 export function shutWhy(s: Run, a: Approach): string | null {
   if (a.reads === 'lang' && (!s.lang || lvl(s, s.lang as Key) < 1)) return 'you have no word of the tongue they speak here';
   if (a.cost && s.money < a.cost) return 'you have not the money';
+  if (a.needFavour !== undefined && s.favour.patron < a.needFavour) return 'the tribune does not know your face';
   if (a.reads === 'contact') { const m = s.where.mission ? MISSIONS[s.where.mission] : null; if (!m || !(s.warmth[m.contact] ?? 0)) return 'no one here remembers you'; }
   if (a.reads === 'favour' && s.favour.patron < WAY.people.needFavour) return "the patron's favour is not enough to lean on";
   return null;
@@ -145,10 +146,13 @@ function onRun(s: Run, fx: FightFx) {
 
 export type Result = 'decisive' | 'won' | 'lost' | 'down';
 
-/** `start`: the footing it begins at (a season's duty done well, or an ambush). */
-export function fight(s: Run, kind: Kind, danger: number, start = 0): Result {
+/** `start`: the footing it begins at (a season's duty done well, or an ambush). `key`: a key fight's
+ *  name (data.ts KEYFIGHTS): its turn of events comes at the middle exchange, always, and its
+ *  written after is told at its end. */
+export function fight(s: Run, kind: Kind, danger: number, start = 0, key: string | null = null): Result {
   const r = s.rng.fight;
   const best = bestStyle(s, kind);
+  s.keyFight = key;
   let st = ask(s, { q: 'style', kind, best, options: STYLES.filter((o) => usable(s, o)) }) as Style;
   if (!usable(s, st)) st = bestStyle(s, kind);
   let k = kind;
@@ -158,7 +162,8 @@ export function fight(s: Run, kind: Kind, danger: number, start = 0): Result {
   let temper = r.pick(TEMPERS);
   let read = readChance(s, st, k);
   let N = 3 + r.int(3);
-  const turnAt = !off(s, 'turns') && r.chance(ENEMY.turn) ? 1 + r.int(N - 1) : -1;
+  const drawnTurn = !off(s, 'turns') && r.chance(ENEMY.turn) ? 1 + r.int(N - 1) : -1;
+  const turnAt = key && !off(s, 'turns') ? Math.max(1, Math.floor(N / 2)) : drawnTurn;
   const lads = alive(s);
   const endurance = BACKGROUNDS[s.background]!.endurance || 0;
   // a lost fight's wound stays the season (LOSS), never below the floor
@@ -335,8 +340,11 @@ export function fight(s: Run, kind: Kind, danger: number, start = 0): Result {
     if (kind === 'single' && result === 'decisive' && r.chance(0.25)) { s.decorations++; say(s, 'decorated for a single combat'); }
   }
   s.lastFight = { kind, result, style: st }; s.results.push(`${kind}:${quiet ? 'quiet' : result}`);
+  const rescued = alive(s).some((l) => l.bond >= DOWN.rescueBond);
   if (result === 'down') down(s, kind, danger);
   if (result === 'lost') lose(s, kind);
+  if (key && !s.ending) tell(s, { e: 'key', name: key, result, rescued, men: s.lads.map((l) => (l.alive ? l.name : null)), year: s.year });
+  s.keyFight = null;
   // the enemy broke: what next (FRAME 6.4)
   if (result === 'decisive' && !off(s, 'end') && s.rng.beat.chance(END.chance)) {
     const a = ask(s, { q: 'end', kind, danger, options: ENDINGS.map((x) => x.id) });

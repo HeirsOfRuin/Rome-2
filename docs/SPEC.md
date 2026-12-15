@@ -64,6 +64,8 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-15 | The parts are real in the rules (rules 10): Celer and one other man of the section (the first unnamed man, "the old hand") start as veterans; Varro, the rival, starts cool ("barely knows you") | "Yes, and atleast 1 other vet in the section." |
 | 2026-12-15 | The outcome box after a choice is easier to read (full-size ink, a rule between results), and what an outcome actually did is set in bold so it can be skimmed: an exchange's result, the effects of a beat, the cost of a lost fight or of covering a man | "Make it easier to read. Bolding the actual action wording, so you can skim it and find the real outcome." |
 | 2026-12-15 | The prologue frame is approved: the crossing (the road to the sea, the refusal to sail, the Ocean, the beach) is four beats in the rules, measured; the young tribune, the patron, first sees the hero at the refusal | "Approved, make the crossing choices rules, tribune at the refusal" |
+| 2026-12-15 | The chapter 1 frame is approved (`docs/FRAME-chapter1.md`): the night before the river, the river, the marsh and Camulodunum are rules (rules 12); the key fight's words live in TypeScript like every other beat's, not in a YAML schema | "I agree with all other recommendations" |
+| 2026-12-15 | The young tribune, the patron, is Publius Volusenus (fictional; a family that existed and left no one in 43-69; the author typed "Volsenus", the spelling of the offered name is kept) | "I like Publius Volsenus" |
 
 ---
 

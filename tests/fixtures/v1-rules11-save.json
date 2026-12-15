@@ -1,0 +1,329 @@
+{
+ "format": "martial-victorious-save",
+ "saveVersion": 1,
+ "contentHash": "6b5389acfd2c",
+ "state": {
+  "version": 1,
+  "contentHash": "6b5389acfd2c",
+  "seed": 4310,
+  "rng": [
+   2435411926,
+   393916790,
+   4172731140,
+   3558035491
+  ],
+  "characters": {
+   "hero": {
+    "name": "Fixture",
+    "sex": "male",
+    "born": -68,
+    "alive": true,
+    "attributes": {},
+    "skills": {},
+    "health": 8,
+    "traits": [],
+    "injuries": [],
+    "items": [],
+    "station": "miles"
+   }
+  },
+  "hero": "hero",
+  "start": "camp",
+  "career": {
+   "seed": 4310,
+   "opts": {
+    "background": "camp"
+   },
+   "answers": [
+    "tend:1",
+    "tend:2",
+    "carry",
+    "shout",
+    "hold",
+    "dig",
+    "stay",
+    "screen",
+    "spear",
+    "high",
+    "guard",
+    "after",
+    "guard",
+    "keep",
+    "guard",
+    "drill",
+    "wall",
+    "press",
+    "hold",
+    "back",
+    "guard",
+    "press",
+    "guard",
+    "tend:0",
+    "tend:1",
+    "go"
+   ],
+   "reseeds": [],
+   "rules": 11
+  },
+  "chapter": "career",
+  "scene": "q_duty",
+  "returnStack": [],
+  "time": 9,
+  "rep": {},
+  "res": {
+   "coin": 0
+  },
+  "favors": {},
+  "flags": {},
+  "counters": {},
+  "npcs": {},
+  "aliases": {},
+  "queue": [],
+  "seen": {
+   "s_camp": 3,
+   "q_winter": 7,
+   "q_crossing": 4,
+   "q_extras": 9,
+   "q_duty": 9,
+   "q_style": 5,
+   "q_open": 5,
+   "q_move": 5,
+   "q_event": 5,
+   "q_turn": 5,
+   "q_cover": 5
+  },
+  "journal": [
+   {
+    "at": 3,
+    "scene": "s_camp",
+    "sceneTitle": "The oath",
+    "choice": "Swear the oath.",
+    "changes": []
+   },
+   {
+    "at": 3,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Varro, who barely knows you.",
+    "changes": []
+   },
+   {
+    "at": 3,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Celer, who trusts you.",
+    "changes": []
+   },
+   {
+    "at": 4,
+    "scene": "q_crossing",
+    "sceneTitle": "They will not sail",
+    "choice": "Take his pack on top of your own, and walk beside him. Leans on your legion drill: you could do this. If it goes well: the section's name grows, Kaeso's trust in you grows. If not: a wound that will last the season, Kaeso's trust in you grows.",
+    "changes": [
+     "You take the pack without asking. It is twice the weight it should be, and for the first mile you are sure you will drop. Then something settles, and you find the pace, and Kaeso finds it beside you. At the halt the centurion looks at the two of you for a long moment and says nothing, which from him is a great deal. **The section's name grows, Kaeso's trust in you grows.**"
+    ]
+   },
+   {
+    "at": 4,
+    "scene": "q_crossing",
+    "sceneTitle": "The Ocean",
+    "choice": "Get them moving: call the step, loud enough for the tribune to hear. Leans on your presence: a long shot. If it goes well: the section's name grows, the patron hears of it. If not: the lads' trust falls a little, Varro's trust in you falls.",
+    "changes": [
+     "You call the step. Some of the section take it up, raggedly. The tribune glances your way, and you think he will remember the face, if not the name. **The patron hears of it.**"
+    ]
+   },
+   {
+    "at": 4,
+    "scene": "q_crossing",
+    "sceneTitle": "The beach",
+    "choice": "Hold your place, as drilled. The sailors will see to him. Leans on your legion drill: a stretch for you. If it goes well: the next fight begun a step up, Quietus's trust in you falls. If not: Quietus's trust in you falls.",
+    "changes": [
+     "You stay where you are, and you keep the section's kit dry and your own weapons out of the bilge, and in the end the sailors do get to him, with a hook. On the beach you are one of the few men with a dry cloak and a sword that is not already rusting. Quietus saw you not move. **The next fight begun a step up, Quietus's trust in you falls.**"
+    ]
+   },
+   {
+    "at": 4,
+    "scene": "q_crossing",
+    "sceneTitle": "",
+    "choice": "Take a stretch of the ditch, and lay it out properly. Leans on your engineering: a long shot. If it goes well: the section's name grows, the next fight begun a step up, something learned of engineering. If not: a wound that will last the season.",
+    "changes": [
+     "The bank comes down on you while you are cutting the foot of it, and you are under it to the waist before they dig you out. Your leg is not broken. It feels broken. **A wound that will last the season.**",
+     "The medway: across the water first."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Leave it to someone else.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_duty",
+    "sceneTitle": "Duty",
+    "choice": "Walk the flank, out where the trees are. Leans on your fieldcraft: a long shot. If it goes well: the next fight begun a step up. If not: an ambush.",
+    "changes": [
+     "They were in the trees. **An ambush.**"
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with spear and pilum (a poor fit).",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Take the high ground. Leans on your sling and bow: a long shot. If it goes well: the better of the next exchange. If not: a step lost, breath spent.",
+    "changes": [
+     "You make the rise, blown. **Breath spent.**"
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "**Exchange 1: his feint beat your guard: you lost a step and took a wound.** Footing −2, blood 2, breath 2½."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Go after him. Leans on your fieldcraft: a long shot. If it goes well: a step gained, the enemy shaken. If not: a wound.",
+    "changes": [
+     "Stones come from a slinger in the rocks. He gets away, and you are blown from the chase. **Breath spent.**"
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "**Exchange 2: your guard beat his press: you gained a step.** Footing −1, blood 2, breath 2."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_turn",
+    "sceneTitle": "The fight turns",
+    "choice": "Fight on as you are: spear and pilum, a bad fit.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "**Exchange 3: your guard met his guard, and he was the stronger: you lost a step and took a wound.** Footing −2, blood 1, breath 2½.",
+     "A skirmish, lost: you ended it giving ground. No credit to the section's name, and less learned from it.",
+     "A cut that will not close before winter: **two blood fewer in every fight for the rest of the season.**"
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_style",
+    "sceneTitle": "A fight",
+    "choice": "Fight with legion drill (your best here).",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_open",
+    "sceneTitle": "Before the first blow",
+    "choice": "Put your back to a wall. Leans on your fieldcraft: a long shot. If it goes well: your guard stronger for the rest of the fight, the fight will be shorter. If not: a step lost.",
+    "changes": [
+     "You back into a corner and give him the ground. **A step lost.**"
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "**Exchange 1: his guard beat your press: you lost a step and took a wound.** Footing −1, blood 1, breath 2."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_cover",
+    "sceneTitle": "A mate in trouble",
+    "choice": "Hold your own ground.",
+    "changes": []
+   },
+   {
+    "at": 5,
+    "scene": "q_event",
+    "sceneTitle": "The fight turns",
+    "choice": "Drop back, and let the man behind you take your place. Leans on the section: a stretch for you. If it goes well: a step lost, breath back. If not: two steps lost.",
+    "changes": [
+     "A blow lands on the top of your shield, hard, and you feel it go. The board has split down the grain from the rim to the boss, and the two halves are flapping on the leather. You shout and step back, and the man behind you steps through without a word. You stand behind him with your hands on your knees until you can breathe again. **A step lost, breath back.**"
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "**Exchange 2: your guard beat his press: you gained a step.** Footing −1, blood 1, breath 3."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Press him: drive him back. Beats a feint, loses to a guard. Costs a breath.",
+    "changes": [
+     "**Exchange 3: your press met his press, and you were the stronger: you gained a step.** Footing 0, blood 1, breath 2."
+    ]
+   },
+   {
+    "at": 5,
+    "scene": "q_move",
+    "sceneTitle": "The exchange",
+    "choice": "Guard: take it on the shield. Beats a press, loses to a feint. Gives back half a breath.",
+    "changes": [
+     "**Exchange 4: his feint beat your guard: you lost a step and took a wound.** Footing −1, blood 0, breath 2½.",
+     "Close work: you went down.",
+     "+244 sesterces: your share of the plunder. Savings 544 sesterces.",
+     "+300 sesterces: a year's pay, put by. Savings 844 sesterces."
+    ]
+   },
+   {
+    "at": 7,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Kaeso, who barely knows you.",
+    "changes": []
+   },
+   {
+    "at": 7,
+    "scene": "q_winter",
+    "sceneTitle": "Winter quarters",
+    "choice": "Sit with Varro, who barely knows you.",
+    "changes": []
+   },
+   {
+    "at": 9,
+    "scene": "q_extras",
+    "sceneTitle": "Another job",
+    "choice": "Take the job.",
+    "changes": []
+   }
+  ],
+  "checkpoint": "s_camp",
+  "lastOutcome": {
+   "changes": []
+  }
+ }
+}

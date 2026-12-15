@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, type Run } from './state';
@@ -94,28 +94,47 @@ function night(s: Run) {
   runFx(s, ap[g], 'camp', man);
 }
 
+/** A moment of the story (data.ts MOMENTS): asked once, graded and applied as a duty is. `n` its
+ *  place in the crossing (1-4), or 0. Returns what it did; an ambush is fought then and there. */
+function moment(s: Run, m: Moment, n = 0): FightFx {
+  const live = alive(s);
+  const rival = s.lads[SECTION.rival], friend = s.lads[0];
+  const man = m.man === 'rival' ? (rival?.alive ? rival : undefined)
+    : m.man === 'friend' ? (friend?.alive ? friend : undefined)
+    : m.man === 'any' && live.length ? live[s.rng.season.int(live.length)] : undefined;
+  const { options, shut } = openOf(s, m.answers);
+  for (const x of m.answers) if (x.needsMan && !man && options.includes(x.id)) { options.splice(options.indexOf(x.id), 1); shut[x.id] = `${friend?.name ?? 'he'} is dead`; }
+  const a = ask(s, { q: 'moment', id: m.id, n, lad: man ? s.lads.indexOf(man) : -1, danger: m.danger, options, shut });
+  const ap = m.answers.find((x) => x.id === a)!;
+  const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), m.danger), 'season');
+  s.stats.moments++;
+  tell(s, { e: 'duty', q: 'moment', id: m.id, a, grade: g, man: man?.name, year: s.year });
+  const fx = ap[g];
+  runFx(s, fx, 'duty', man);
+  if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', m.danger, DUTY.ambushFooting); }
+  return fx;
+}
+
 /** The crossing, spring 43 (data.ts CROSSING, FRAME-prologue P3-P6): from the Rhine to the beach,
- *  four beats in order, each asked once, graded and applied as a duty is. Returns the footing the
- *  season's first fight starts at. */
+ *  four moments in order. Returns the footing the season's first fight starts at. */
 function crossing(s: Run): number {
   let next = 0;
   CROSSING.forEach((c, i) => {
     if (s.ending || s.outNow) return;
-    const live = alive(s);
-    const rival = s.lads[SECTION.rival];
-    const man = c.man === 'rival' ? (rival?.alive ? rival : undefined) : c.man === 'any' && live.length ? live[s.rng.season.int(live.length)] : undefined;
-    const { options, shut } = openOf(s, c.answers);
-    const a = ask(s, { q: 'crossing', id: c.id, n: i + 1, lad: man ? s.lads.indexOf(man) : -1, danger: c.danger, options, shut });
-    const ap = c.answers.find((x) => x.id === a)!;
-    const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), c.danger), 'season');
-    s.stats.crossing++;
-    tell(s, { e: 'duty', q: 'crossing', id: c.id, a, grade: g, man: man?.name, year: s.year });
-    const fx = ap[g];
-    runFx(s, fx, 'duty', man);
-    if (fx.next) next += fx.next;
-    if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', c.danger, DUTY.ambushFooting); }
+    next += moment(s, c, i + 1).next ?? 0;
   });
   return next;
+}
+
+/** The river, 43 (data.ts RIVER, FRAME-chapter1 C2-C4): the night before, the river itself (the
+ *  first key fight, begun a step up if the section was made ready), and the marsh after the Thames. */
+function river(s: Run, start: number) {
+  const night = moment(s, RIVER.night);
+  if (s.ending || s.outNow) return;
+  const k = KEYFIGHTS.river!;
+  fight(s, k.kind, k.danger, start + (night.next ?? 0), 'river');
+  if (s.ending || s.outNow) return;
+  moment(s, RIVER.marsh);
 }
 
 /** A season's fight, by its kinds. A mounted fight is one he fights attached to a cavalry wing
@@ -162,7 +181,7 @@ export function campaign(s: Run, t: Step) {
     if (lvl(s, k) >= 1) {
       if (r.chance(DEED.risk)) down(s, 'skirmish', danger);
       else if (r.chance(DEED.chanceAt1 + DEED.perLevel * (lvl(s, k) - 1))) {
-        s.stats.deeds++; addFame(s, FAME.deed); if (r.chance(0.3)) s.decorations++;
+        s.stats.deeds++; addFame(s, FAME.deed); if (r.chance(DEED.decoration)) s.decorations++;
         say(s, `the ${t.deed}: across the water first`);
       }
     }
@@ -214,10 +233,16 @@ export function campaign(s: Run, t: Step) {
   let intoLeft = missionId && t.mission === 1 && !last ? 1 : 0, stepsDone = 0;
   const onInto = () => { if (intoLeft && !s.ending) { intoLeft--; into(s, missionId!); } };
   const onStep = () => { if (way && stepsDone < 2 && !s.ending) { stepsDone++; step(s, missionId!, way, stepsDone as 1 | 2); } };
+  // the river (rules 12): the season's second fight, fixed, in place of one drawn; the first if
+  // the season has one fight; after the fights if they ended before it (a fight spared by a duty)
+  const riverOn = !!t.river && !off(s, 'river');
+  let riverAt = riverOn ? Math.min(1, n - 1) : -1, riverDone = false;
+  if (riverAt >= 0 && riverAt === extraAt) riverAt--; // the extra job is its own fight
   for (let i = 0; i < n && !s.ending && !s.outNow; i++) {
     if (i === dutyAt && i > 0) { onDuty(); if (s.ending || s.outNow || i >= n) break; }
     if (i === dutyAt && i > 0) onInto();
     if (i === n - 1 && i >= 2) onStep();
+    if (i === riverAt) { riverDone = true; river(s, next); next = 0; fought++; continue; }
     const res = fight(s, weightedKind(s, r, seg.kinds), danger, next);
     next = 0; fought++;
     // an extra job done well pays in favour and a friend, not only in fame (FRAME 4)
@@ -227,6 +252,7 @@ export function campaign(s: Run, t: Step) {
     }
     if (i === 0) { chooseNow(); onStep(); }
   }
+  if (riverOn && !riverDone && !s.ending && !s.outNow) { riverDone = true; river(s, next); next = 0; }
   chooseNow(); // he went down in the first fight: the section still chooses
   onDuty(); // a season with one fight or none: the second duty after it
   onInto(); onStep(); onStep(); // the plan's beats the fights left no room for
@@ -242,6 +268,10 @@ export function campaign(s: Run, t: Step) {
   if (!missionId && (t.seg === 'garrison' || t.seg === 'quiet') && !s.outNow) threadBeat(s);
   if (missionId && last) { climax(s, missionId, way!); if (!s.ending) resolveMission(s, missionId, way!); }
   if (s.ending) return;
+  // Camulodunum (FRAME-chapter1 C5): the emperor's day, the season's last, in the autumn. A man who
+  // went down in the summer is on his feet by then, and it is a parade, not a fight: he is asked
+  // too (a fifth of careers go down at the river, and the refusal's favour would go unread for them)
+  if (t.river && !off(s, 'river')) { s.phase = 'autumn'; moment(s, RIVER.emperor); if (s.ending) return; }
   if (seg.plunder) purse(s, Math.round(s.rng.money.int(MONEY.plunder) * danger), 'plunder');
   if (s.lang && s.lv[s.lang as Key] < CAP.lang) grow(s, s.lang as Key, TRAIN.languagePassive);
   if (s.rank >= 2) grow(s, 'command', TRAIN.commandPerSeason);

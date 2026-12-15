@@ -3,13 +3,17 @@
 // the voice; the rules are data.ts OPENINGS, EVENTS, ENDINGS and COVER, and nothing here is read
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import {
-  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, CROSSING, SECTION, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, bestStyle,
+  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, MOMENTS, SECTION, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, bestStyle,
   type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf,
 } from './career/index';
 import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, chanceWord, strong } from './words';
 import { postingKind } from './career/postings';
 import { craftKeys } from './career/fight';
 import { CROSSING_WORDS, CROSSING_BG } from './crossing';
+import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
+
+/** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts) and chapter 1's (chapter1.ts). */
+export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS };
 
 type Lines = { label: string; clean: string; price: string; wrong: string };
 
@@ -194,7 +198,16 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
     return approachLine(s, a, END_WORDS[id]!, q.kind, s.lastFight?.style ?? 'drill', q.danger);
   }
   if (name === 'event_line') return q?.q === 'event' ? EVENT_WORDS[q.id]!.text : '';
-  if (name === 'open_line') return q?.q === 'open' ? OPEN_LINE[q.kind] ?? '' : '';
+  if (name === 'open_line') return q?.q === 'open' && !s.keyFight ? OPEN_LINE[q.kind] ?? '' : '';
+  // a key fight's own words (chapter1.ts): the opening on the style screen, an exchange's, the turn
+  if (name === 'key_line') {
+    if (s.keyFight !== 'river') return '';
+    if (q?.q === 'style') return riverOpening(s);
+    if (q?.q === 'move') return riverExchange(q.ex.i, q.ex.n);
+    if (q?.q === 'turn') return riverTurn(s);
+    return '';
+  }
+  if (name === 'fight_title') return (s.keyFight && KEY_TITLES[s.keyFight]) || 'A fight';
   if (name === 'shut_line') {
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
@@ -208,7 +221,7 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
 export const BEAT_VARS = [
   'opt_1', 'opt_2', 'opt_3',
   ...Object.keys(END_WORDS).map((id) => `rout_${id}`),
-  'event_line', 'open_line', 'shut_line', 'cover_strike', 'cover_shout',
+  'event_line', 'open_line', 'shut_line', 'cover_strike', 'cover_shout', 'key_line', 'fight_title',
 ];
 
 /** A beat answered, told as it fell: the story line, then what it did. */
@@ -247,6 +260,7 @@ export function told(t: Told): string {
   if (t.e === 'plan') return planTold(t);
   if (t.e === 'thread') return threadTold(t);
   if (t.e === 'woman') return womanTold(t);
+  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : '';
   if (t.e === 'mission') return missionTold(t);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
   return toldLine(t);
@@ -261,7 +275,7 @@ const ORDERS_43 = 'The army is ashore and going inland, after the sons of Cunobe
 export const ordersFor = (place: string, year: number) => (place === 'britannia' && year === 43 ? ORDERS_43 : ORDERS[place] ?? '');
 /** The orders: one line, where the legion is going and why, by place (DESIGN 4). */
 export const ORDERS: Record<string, string> = {
-  britannia: 'The legion pushes west from the Thames, fort by fort, against the tribes that have not yet come in.',
+  britannia: 'The legion pushes north and west from the Thames, fort by fort, against the tribes that have not yet come in.',
   garrison: 'The legion holds the frontier forts on the Welsh march. Patrols, convoys, and the tribes in the hills watching.',
   revolt: 'The province is burning behind the army. The governor marches to meet the rebels with what he can gather.',
   quiet: 'Peace of a kind in the province. The legion builds roads, guards the tribute, and keeps its edge on patrol.',
@@ -378,15 +392,15 @@ export const NIGHT_WORDS: Record<string, { text: string; answers: Record<string,
   } },
 };
 
-type SeasonQ = 'duty' | 'camp' | 'crossing';
+type SeasonQ = 'duty' | 'camp' | 'moment';
 const seasonWords = (q: SeasonQ, id: string, place?: string | null) =>
-  (q === 'duty' ? (place ? DUTY_PLACE_WORDS[id]?.[place] : undefined) ?? DUTY_WORDS[id] : q === 'crossing' ? CROSSING_WORDS[id] : NIGHT_WORDS[id]);
-const seasonList = (q: SeasonQ, id: string) => (q === 'duty' ? DUTIES.find((d) => d.id === id)! : q === 'crossing' ? CROSSING.find((c) => c.id === id)! : NIGHTS.find((d) => d.id === id)!).answers;
+  (q === 'duty' ? (place ? DUTY_PLACE_WORDS[id]?.[place] : undefined) ?? DUTY_WORDS[id] : q === 'moment' ? MOMENT_WORDS[id] : NIGHT_WORDS[id]);
+const seasonList = (q: SeasonQ, id: string) => (q === 'duty' ? DUTIES.find((d) => d.id === id)! : q === 'moment' ? MOMENTS[id]! : NIGHTS.find((d) => d.id === id)!).answers;
 /** The men a season beat's words name: the man it is about, and the section's other veteran. */
-const manOf = (s: Run, q: Query) => (q.q === 'camp' || q.q === 'crossing' ? s.lads[q.lad]?.name ?? '' : '');
+const manOf = (s: Run, q: Query) => (q.q === 'camp' || q.q === 'moment' ? s.lads[q.lad]?.name ?? '' : '');
 const fillMen = (s: Run, t: string, man: string, q0?: Query) =>
   t.replace(/\{man\}/g, man || 'a man of the section').replace(/\{old\}/g, s.lads[SECTION.startVeterans[1]!]?.name ?? 'the old hand')
-    .replace(/\{bg\}/g, q0 && q0.q === 'crossing' ? CROSSING_BG[s.background]?.[q0.id] ?? '' : '');
+    .replace(/\{bg\}/g, q0 && q0.q === 'moment' ? CROSSING_BG[s.background]?.[q0.id] ?? '' : '');
 
 /** What a season beat does, in words: the fight-side words, and the season's own. */
 export function seasonFxWords(fx: FightFx): string[] {
@@ -394,6 +408,7 @@ export function seasonFxWords(fx: FightFx): string[] {
   if (fx.money && fx.money > 0) w.push('some silver');
   if (fx.next) w.push(fx.next > 0 ? 'the next fight begun a step up' : 'the next fight begun a step down');
   if (fx.avoid) w.push('a fight spared the section');
+  if (fx.deed) w.push('a deed to your name, and a chance of a decoration');
   if (fx.ambush) w.push('an ambush');
   if (fx.learn) w.push(`something learned of ${Object.keys(fx.learn).map((k) => KEY_NAMES[k as Key]).join(' and ')}`);
   if (fx.man) w.push(fx.man > 0 ? 'his trust in you grows' : 'his trust in you falls');
@@ -416,17 +431,18 @@ export function seasonVar(s: Run, q: Query | null, name: string): string | undef
   if (name === 'orders_line') return q?.q === 'duty' ? ordersFor(q.place, s.year) : '';
   if (name === 'season_line') {
     if (q?.q === 'duty') return seasonWords('duty', q.id, q.place)!.text;
-    if (q?.q === 'camp' || q?.q === 'crossing') return fillMen(s, seasonWords(q.q, q.id)!.text, manOf(s, q), q);
+    if (q?.q === 'camp' || q?.q === 'moment') return fillMen(s, seasonWords(q.q, q.id)!.text, manOf(s, q), q);
     return '';
   }
-  if (name === 'crossing_title') return q?.q === 'crossing' ? CROSSING_WORDS[q.id]!.title : '';
+  if (name === 'moment_title') return q?.q === 'moment' ? MOMENT_WORDS[q.id]!.title : '';
   if (name === 'season_shut') {
-    if (q?.q !== 'duty' && q?.q !== 'camp' && q?.q !== 'crossing') return '';
+    if (q?.q !== 'duty' && q?.q !== 'camp' && q?.q !== 'moment') return '';
     const list = seasonList(q.q, q.id), words = seasonWords(q.q, q.id, q.q === 'duty' ? q.place : null)!;
-    return list.filter((a) => shutWhy(s, a)).map((a) => `Shut to you: "${words.answers[a.id]!.label}" (${shutWhy(s, a)}).`).join(' ');
+    const why = (a: Approach) => shutWhy(s, a) ?? (q.q === 'moment' ? q.shut[a.id] : undefined); // a moment's man dead: season.ts moment
+    return list.filter((a) => why(a)).map((a) => `Shut to you: "${words.answers[a.id]!.label.replace(/\{man\}/g, manOf(s, q) || 'him')}" (${why(a)}).`).join(' ');
   }
   if (/^sea_\d$/.test(name)) {
-    if (q?.q !== 'duty' && q?.q !== 'camp' && q?.q !== 'crossing') return '';
+    if (q?.q !== 'duty' && q?.q !== 'camp' && q?.q !== 'moment') return '';
     const id = q.options[Number(name.slice(4)) - 1];
     if (!id) return '';
     const a = seasonList(q.q, q.id).find((x) => x.id === id)!;
@@ -434,7 +450,7 @@ export function seasonVar(s: Run, q: Query | null, name: string): string | undef
   }
   return undefined;
 }
-export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1', 'sea_2', 'sea_3', 'crossing_title'];
+export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1', 'sea_2', 'sea_3', 'moment_title'];
 
 /** A duty or a night, told as it fell. */
 export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {

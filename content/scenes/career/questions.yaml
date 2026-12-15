@@ -7,8 +7,10 @@
 
 - id: q_style
   chapter: career
-  title: A fight
+  title: "{fight_title}"
   text: |
+    {key_line}
+
     This season's posting: {place}. A fight: {kind_name}. Which way do you fight it?
   choices:
     - id: drill
@@ -40,6 +42,8 @@
   chapter: career
   title: The exchange
   text: |
+    {key_line}
+
     The fight: {kind_name}. {ex_line}
 
     {temper_line} {read_line}
@@ -69,6 +73,8 @@
   chapter: career
   title: The fight turns
   text: |
+    {key_line}
+
     The fight has changed under you: it is {kind_name} now. Fight on as you are, or change your style?
   choices:
     - id: keep
@@ -221,9 +227,9 @@
       effects: [ { career: "#3" } ]
       next: "@career"
 
-- id: q_crossing
+- id: q_moment
   chapter: career
-  title: "{crossing_title}"
+  title: "{moment_title}"
   text: |
     {season_line}
 
@@ -429,6 +435,8 @@
   chapter: career
   title: The posting
   text: |
+    {posting_intro}
+
     The patrons have work abroad for the section, and two postings on offer.
 
     {burden_line}

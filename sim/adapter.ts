@@ -4,13 +4,13 @@
 //   npx tsx sim/run.js --adapter=sim/adapter.ts --runs=200 --by=policy --pool=background
 //   reader: true plays every move as a careful player reading the shown read (DESIGN 14, question 3)
 //   pick: { <question>: <answer> } forces one answer to a kind of question whenever it is allowed;
-//   `thread:<beat>` one thread beat's (`thread:contact_test`); `crossing:<beat>` one crossing beat's
+//   `thread:<beat>` one thread beat's (`thread:contact_test`); `moment:<id>` one moment's (the crossing's, the river's)
 //   ban: { move: <move> } plays another move instead; { winter: <action> } rests instead
 // pick and ban act on the bot's answers, never on the rules: the player could make the same
 // choices. The kill gate's own forced choices (cover, extras, posting, candidate) stay in `force`.
 
 import { bestApproach } from '../src/game/career/policies';
-import { OPENINGS, EVENTS, DUTIES, NIGHTS, CROSSING, BRIEF, INTO, CONTACT } from '../src/game/career/data';
+import { OPENINGS, EVENTS, DUTIES, NIGHTS, MOMENTS, BRIEF, INTO, CONTACT } from '../src/game/career/data';
 import { beatOf } from '../src/game/career/threads';
 import { postingKind, stepList } from '../src/game/career/postings';
 import { playPolicy, policySource, bestStyle, grade, writtenAlive, veterans, POLICIES, BACKGROUNDS, STYLES, KINDS, type Run, type CareerOptions, type Query, type Source } from '../src/game/career/index';
@@ -20,17 +20,17 @@ export const axes = {
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
-const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'crossing', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 
 /** a question kind, or `posting2`..`posting5` for one chapter's posting */
-type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}` | `thread:${string}` | `crossing:${string}`, string>>;
+type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}` | `thread:${string}` | `moment:${string}`, string>>;
 type Ban = { move?: string; winter?: string };
 
 /** The policy's source with some answers forced (pick) or some options taken away (ban). */
 function chooser(src: Source, pick: Pick, ban: Ban): Source {
   return (q, s) => {
     const opts = q.options as string[];
-    const forced = (q.q === 'posting' ? pick[`posting${q.ch}` as 'posting2'] : q.q === 'thread' ? pick[`thread:${q.id}`] : q.q === 'crossing' ? pick[`crossing:${q.id}`] : undefined) ?? pick[q.q];
+    const forced = (q.q === 'posting' ? pick[`posting${q.ch}` as 'posting2'] : q.q === 'thread' ? pick[`thread:${q.id}`] : q.q === 'moment' ? pick[`moment:${q.id}`] : undefined) ?? pick[q.q];
     if (forced !== undefined) {
       if (q.q === 'turn' && forced === 'change') { const o = opts.find((x) => x !== 'keep'); if (o) return o; }
       else if (q.q === 'style' && forced === 'best') return q.best;
@@ -47,8 +47,8 @@ function chooser(src: Source, pick: Pick, ban: Ban): Source {
       else if (forced === 'worst' && q.q === 'thread') {
         return bestApproach(POLICIES[s.policy ?? 'generalist']!, s, 'line', bestStyle(s, 'line'), 1, beatOf(q.id).answers, opts, 0, true);
       }
-      else if (forced === 'worst' && q.q === 'crossing') {
-        return bestApproach(POLICIES[s.policy ?? 'generalist']!, s, 'line', bestStyle(s, 'line'), q.danger, CROSSING.find((c) => c.id === q.id)!.answers, opts, 0, true);
+      else if (forced === 'worst' && q.q === 'moment') {
+        return bestApproach(POLICIES[s.policy ?? 'generalist']!, s, 'line', bestStyle(s, 'line'), q.danger, MOMENTS[q.id]!.answers, opts, 0, true);
       }
       else if (forced === 'worst' && (q.q === 'duty' || q.q === 'camp')) {
         const list = q.q === 'duty' ? DUTIES.find((d) => d.id === q.id)!.answers : NIGHTS.find((d) => d.id === q.id)!.answers;

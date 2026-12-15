@@ -12,8 +12,9 @@
  *  beats (2026-12-10); 8: a posting's result in the patron's favour, and the women met, tied and
  *  following (2026-12-10); 9: a mounted fight only for a man attached to a cavalry wing
  *  (2026-12-12); 10: Celer and one other man start as veterans, Varro the rival starts cool
- *  (2026-12-15); 11: the crossing, four beats in the spring of 43 (2026-12-15). */
-export const RULES = 11;
+ *  (2026-12-15); 11: the crossing, four beats in the spring of 43 (2026-12-15); 12: the river,
+ *  chapter 1's moments and its first key fight (2026-12-15). */
+export const RULES = 12;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -25,7 +26,7 @@ export interface Background { start: Partial<Record<Key, number>>; fast: Key[]; 
 export interface Segment { lang: Lang | null; danger: number; fights: number; kinds: Partial<Record<Kind, number>>; plunder?: boolean }
 export interface Mission extends Segment { ch: number; lang: Lang; obj: Partial<Record<Key, number>>; diff: number; contact: string; money: number; fame: number; patron?: string; intrigue?: number; ala?: boolean; wall?: boolean }
 export interface Need { all?: [Key, number][]; anyOf?: [Key, number][]; fame?: number; orFavour?: number; favour?: number; years?: number; chance?: number }
-export interface Step { y: number; ch: number; seg?: string | null; mission?: number; deed?: string; revolt?: boolean; battle?: boolean; corbuloFalls?: boolean; finale?: boolean; crossing?: boolean }
+export interface Step { y: number; ch: number; seg?: string | null; mission?: number; deed?: string; revolt?: boolean; battle?: boolean; corbuloFalls?: boolean; finale?: boolean; crossing?: boolean; river?: boolean }
 
 export const STYLES: Style[] = ['drill', 'spear', 'knife', 'sling', 'horse'];
 export const SKILLS: Skill[] = ['fieldcraft', 'swimming', 'engineering', 'medicine', 'letters', 'command', 'presence'];
@@ -140,10 +141,14 @@ export interface FightFx {
    *  woman (each makes her likelier to give him up while he is away); the rival patron's favour;
    *  the man's want met, and he owes him */
   warmth?: number; slight?: number; rival?: number; owed?: boolean;
+  /** a moment's only (rules 12): a deed of note, fame and a chance of a decoration (FAME.deed, DEED) */
+  deed?: boolean;
 }
 /** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
-export interface Approach { id: string; reads: Reads; hard?: number; cost?: number; clean: FightFx; price: FightFx; wrong: FightFx }
+/** `needFavour`: shut unless the patron's favour is at least this (he must know your face);
+ *  `needsMan`: shut unless the moment's man is alive (data.ts Moment `man`). */
+export interface Approach { id: string; reads: Reads; hard?: number; cost?: number; needFavour?: number; needsMan?: boolean; clean: FightFx; price: FightFx; wrong: FightFx }
 /** A turn of events: `when` the footing it needs (a man begs only when he is losing); `fx`
  *  applied whatever he answers (a second man arrives). */
 export interface FightEvent { id: string; kinds: Kind[]; when?: { footingAtLeast?: number }; fx?: FightFx; answers: Approach[] }
@@ -455,7 +460,7 @@ export const OBJECTIVE = { slope: 1.2, sectionWeight: 0.3, rankWeight: 0.3 };
 // Chapters 2-5 are filled with the chosen posting at run time.
 export const TIMELINE: Step[] = [
   { y: 42, ch: 0, seg: null },
-  { y: 43, ch: 1, seg: 'britannia', deed: 'medway', crossing: true },
+  { y: 43, ch: 1, seg: 'britannia', crossing: true, river: true },
   { y: 44, ch: 1, seg: 'britannia' }, { y: 45, ch: 1, seg: 'britannia' }, { y: 46, ch: 1, seg: 'britannia' },
   { y: 47, ch: 2, mission: 1 }, { y: 48, ch: 2, mission: 2 },
   { y: 49, ch: 3, mission: 1 }, { y: 50, ch: 3, mission: 2 },
@@ -467,8 +472,10 @@ export const TIMELINE: Step[] = [
   { y: 65, ch: 6.5, seg: 'quiet' }, { y: 66, ch: 6.5, seg: 'quiet' }, { y: 67, ch: 6.5, seg: 'quiet', corbuloFalls: true },
   { y: 68, ch: 7, seg: 'civilwar' }, { y: 69, ch: 7, seg: 'civilwar', finale: true },
 ];
-export const DEEDS: Record<string, Key> = { medway: 'swimming', mona: 'swimming' };
-export const DEED = { chanceAt1: 0.5, perLevel: 0.15, risk: 0.04 };
+/** A deed of the season, a hidden roll on its key (the river's is a choice since rules 12: RIVER.night). */
+export const DEEDS: Record<string, Key> = { mona: 'swimming' };
+/** `decoration`: the chance a deed brings one (Mona's roll, and the river's night since rules 12: FightFx.deed). */
+export const DEED = { chanceAt1: 0.5, perLevel: 0.15, risk: 0.04, decoration: 0.3 };
 
 // The rumours of 60 (chapter 6): who hears what the Iceni and Trinovantes are saying, and in time.
 // Success: fame, the household warned (its loss chance halved), the governor's thanks.
@@ -629,8 +636,8 @@ export const NIGHT = { every: 2 };
  *  The refusal to sail is where the young tribune, the patron, first sees him (`favour`). A beat's
  *  `next` carries to the season's first fight; `ambush` is a skirmish then and there. Effects are
  *  a duty's size: the crossing moves the start of the career, not the career. */
-export interface Crossing { id: string; man?: 'rival' | 'any'; danger: number; answers: Approach[] }
-export const CROSSING: Crossing[] = [
+export interface Moment { id: string; man?: 'rival' | 'any' | 'friend'; danger: number; answers: Approach[] }
+export const CROSSING: Moment[] = [
   // P3 the road to the sea: a man's feet have gone, and the column will not wait
   { id: 'road', man: 'any', danger: 1, answers: [
     { id: 'carry', reads: 'drill', clean: { man: 0.4, fame: 0.3 }, price: { man: 0.3 }, wrong: { man: 0.2, hurt: 1 } },
@@ -656,6 +663,40 @@ export const CROSSING: Crossing[] = [
     { id: 'watch', reads: 'drill', clean: { next: 1, bond: 0.02 }, price: {}, wrong: { fame: -0.3 } },
   ] },
 ];
+
+// ---- chapter 1: the river (FRAME-chapter1 C2-C5, rules 12) ---------------------------------
+
+/** The river, 43: the night before it, the river itself (the first key fight), the marsh after
+ *  the Thames, and Camulodunum. The river is the season's second fight, fixed, in place of one
+ *  drawn (the first fight of 43 stays drawn: Dio has two actions before the river). The night's
+ *  swim replaces the hidden swimming roll of "the medway" deed. Camulodunum's first answer opens
+ *  only if the tribune knows his face (`needFavour`: the refusal's favour, or a camp-born son's
+ *  father's name); its second only while Kaeso lives. Effects are a duty's size, as the crossing's. */
+export const RIVER: Record<'night' | 'marsh' | 'emperor', Moment> = {
+  night: { id: 'night', danger: 1.2, answers: [
+    { id: 'swim', reads: 'swimming', clean: { deed: true }, price: { fame: 0.5 }, wrong: { hurt: 1 } },
+    { id: 'ready', reads: 'command', clean: { next: 1, bond: 0.02 }, price: { next: 1 }, wrong: {} },
+    { id: 'sleep', reads: 'none', clean: {}, price: {}, wrong: {} },
+  ] },
+  marsh: { id: 'marsh', danger: 1.1, answers: [
+    { id: 'follow', reads: 'fieldcraft', clean: { fame: 0.5, learn: { fieldcraft: 0.1 } }, price: { mateHurt: 0.3 }, wrong: { ambush: true } },
+    { id: 'hold', reads: 'section', clean: { bond: 0.03 }, price: {}, wrong: { mateHurt: 0.3 } },
+    { id: 'report', reads: 'letters', clean: { favour: 0.3, fame: 0.3 }, price: {}, wrong: { fame: -0.3 } },
+  ] },
+  emperor: { id: 'emperor', man: 'friend', danger: 1, answers: [
+    { id: 'forward', reads: 'presence', needFavour: 0.3, clean: { favour: 0.5, fame: 0.5 }, price: { favour: 0.3 }, wrong: { fame: -0.3 } },
+    { id: 'friend', reads: 'none', needsMan: true, clean: { man: 0.5 }, price: { man: 0.5 }, wrong: { man: 0.5 } },
+    { id: 'ranks', reads: 'none', clean: {}, price: {}, wrong: {} },
+  ] },
+};
+/** Every moment by id: the crossing's and the river's. */
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER)].map((m) => [m.id, m]));
+/** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
+ *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
+// The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than
+// 1.0 (28% against 23% of careers, 1,400 careers; an ordinary line fight in 43 is 9%), most of the
+// gap the turn into close work, which every key fight takes.
+export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river: { kind: 'line', danger: 1.0 } };
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 

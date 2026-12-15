@@ -1462,3 +1462,35 @@ refusal".
   crossing off, every policy within noise but the climber, +4.0 ±1.5. Every answer is best in
   no cell and moves no grade past noise: the crossing shapes the start, as framed.
 
+### Rules 12: the river and chapter 1's moments (2026-12-15)
+
+The author approved the chapter 1 frame (`docs/FRAME-chapter1.md`): "I like Publius Volsenus. I
+agree with all other recommendations" (C2-C5 as rules; the key fight's words in TypeScript).
+- **The rules:** in 43, the season's second fight is the river, fixed, in place of one drawn
+  (the first if the season has one): the night before it (a moment), the river itself (the
+  first key fight), then the marsh after the Thames (a moment). The season's last beat is
+  Camulodunum, the emperor's day (a moment), asked even of a man who went down in the summer:
+  it is a parade, and the refusal's favour would go unread for a fifth of careers. RULES 12.
+- **Moments:** the crossing's four beats and chapter 1's three are one kind, data.ts `MOMENTS`
+  (`CROSSING`, `RIVER`), one question, `moment` (it was `crossing`), one screen, `q_moment`.
+  An answer may need the patron's favour (`needFavour`: Camulodunum's "step out where the
+  tribune can see you" opens at 0.3, which the refusal's shout gives) or a living man
+  (`needsMan`: "push Kaeso forward" is shut once he is dead, with the reason on the screen).
+- **The deed:** "the medway" was a hidden swimming roll in 43. It is now the night's first
+  answer, carrying the lines over in the dark (`FightFx.deed`: a deed, fame, a chance of a
+  decoration, `DEED.decoration` 0.3). DEEDS keeps Mona's swim.
+- **A key fight** (fight.ts `fight(..., key)`, data.ts `KEYFIGHTS`): a fight with a name. Its
+  turn comes at the middle exchange always (the river: the line, then close work in the reeds),
+  `Run.keyFight` holds its name while it is fought so the screens can give its words, and at
+  its end a `key` told record carries the result, whether a man of the section would have come
+  for him, and the section as it stood (names or the dead), so the after names only the living.
+  The river's danger is 1.0, a step above Britain's 0.9 (the frame's 1.2 put 28% of careers
+  down at the river against 23%; an ordinary line fight in 43 puts 9% down).
+- **The screens:** the fight screens read `{key_line}` (the opening on the style screen, each
+  exchange's words, the turn's) and `{fight_title}` ("The river"); the opening beat's generic
+  line is left out in a key fight. The words are `src/game/chapter1.ts`: the three moments, the
+  river's opening, exchanges, turn and afters (won, routed, lost, down with or without a man
+  who came for him), and the tribune's words at the first posting, 47 (`{posting_intro}`, by his
+  favour). A date phase `autumn` (no rule reads it) dates Camulodunum.
+- **Measured** (KILLGATE round 13): with the river on against off, the same seeds, every policy
+  within ±2 of alive in 69 but the quiet, -2.4 ±1.3; death at the river 2.2% of careers.
