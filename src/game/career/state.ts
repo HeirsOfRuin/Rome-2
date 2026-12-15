@@ -65,7 +65,7 @@ export interface Stats {
    *  covers by strike and shout and how many came too late, new men in front, routs followed up */
   beats: Record<Grade, number>; quiet: number; strikes: number; shouts: number; late: number; newMen: number; endings: number;
   /** the season's beats (FRAME 5): duties done, fights they spared, ambushes they brought, nights in camp */
-  duties: number; avoided: number; ambushes: number; nights: number;
+  duties: number; avoided: number; ambushes: number; nights: number; crossing: number;
   /** the posting's plan (FRAME 4): beats answered, complications, standing at the climaxes summed */
   planBeats: number; complications: number; standingSum: number;
   /** the threads' beats (FRAME 7): asked, by kind and stage (`contact_want`...), and contacts estranged */
@@ -123,7 +123,7 @@ export type Told =
   /** a beat of a posting's plan (FRAME 4): `id` the posting; `standing` after it; `comp` the complication */
   | { e: 'thread'; id: string; who: string; a: string; grade: Grade; year: number }
   | { e: 'plan'; q: 'brief' | 'into' | 'step' | 'climax' | 'after'; id: string; a: string; grade?: Grade; way?: Way; n?: number; standing: number; comp?: string }
-  | { e: 'duty'; q: 'duty' | 'camp'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number }
+  | { e: 'duty'; q: 'duty' | 'camp' | 'crossing'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number }
   /** the man in front was driven off; a new one with his own temper */
   | { e: 'newman'; temper: string }
   | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
@@ -169,6 +169,9 @@ export type Query =
   | { q: 'thread'; id: string; who: string; options: string[]; shut: Record<string, string> }
   /** a night in camp (data.ts NIGHTS) about the man `lad` */
   | { q: 'camp'; id: string; lad: number; options: string[]; shut: Record<string, string> }
+  /** a beat of the crossing, spring 43 (data.ts CROSSING): `n` its place, 1-4; `lad` the man it
+   *  is about, or -1 */
+  | { q: 'crossing'; id: string; n: number; lad: number; danger: number; options: string[]; shut: Record<string, string> }
   | { q: 'extras'; options: ['go', 'stay'] }
   /** A the first posting of the chapter's pair, B the second (`ids`) */
   | { q: 'posting'; ch: number; ids: [string, string]; options: ['A', 'B'] }
@@ -242,7 +245,7 @@ export interface Run {
   /** every fight ended, as "kind:result": for the screen's news; the rules never read it */
   results: string[];
   /** where in the year the run is: for the date line; the rules never read it */
-  phase: 'enlist' | 'campaign' | 'winter' | 'finale';
+  phase: 'enlist' | 'spring' | 'campaign' | 'winter' | 'finale';
   /** the men who fell, and the newcomers among the named men: story, never read by the rules */
   fallen: Fallen[];
   /** the year each of the first named men fell: each makes room for one newcomer */
@@ -283,7 +286,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
       downs: 0, covers: 0, coveredBack: 0, turned: 0, trainedFought: 0, trainedWon: 0, ignored: 0, matesLost: 0, missions: 0, missionsWon: 0, missionsPart: 0, deeds: 0, extras: 0,
       losses: { trust: 0, fame: 0, wound: 0, kit: 0 },
       beats: { clean: 0, price: 0, wrong: 0 }, quiet: 0, strikes: 0, shouts: 0, late: 0, newMen: 0, endings: 0,
-      duties: 0, avoided: 0, ambushes: 0, nights: 0, planBeats: 0, complications: 0, standingSum: 0, threadBeats: {}, estranged: 0,
+      duties: 0, avoided: 0, ambushes: 0, nights: 0, crossing: 0, planBeats: 0, complications: 0, standingSum: 0, threadBeats: {}, estranged: 0,
       tierYear: [42, null, null, null, null], centurionYear: null, householdLost: false,
     },
     log: [], told: [], rng: seedStreams(seed),

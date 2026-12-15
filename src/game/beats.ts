@@ -3,12 +3,13 @@
 // the voice; the rules are data.ts OPENINGS, EVENTS, ENDINGS and COVER, and nothing here is read
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import {
-  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, bestStyle,
+  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, CROSSING, SECTION, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, bestStyle,
   type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf,
 } from './career/index';
 import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, chanceWord, strong } from './words';
 import { postingKind } from './career/postings';
 import { craftKeys } from './career/fight';
+import { CROSSING_WORDS, CROSSING_BG } from './crossing';
 
 type Lines = { label: string; clean: string; price: string; wrong: string };
 
@@ -253,6 +254,11 @@ export function told(t: Told): string {
 
 // ---- the season's beats (FRAME-decisions-and-prose 5, rules 5) ------------------------------
 
+/** The orders in Britain's first year: the army ashore and going inland, toward the river and
+ *  the Thames, against the sons of Cunobelinus (Dio 60.20; docs/HISTORY.md). Until rules 11 every
+ *  year in Britain said "west from the Thames", two months and a river too early for 43. */
+const ORDERS_43 = 'The army is ashore and going inland, after the sons of Cunobelinus, toward a great river and the Thames beyond it.';
+export const ordersFor = (place: string, year: number) => (place === 'britannia' && year === 43 ? ORDERS_43 : ORDERS[place] ?? '');
 /** The orders: one line, where the legion is going and why, by place (DESIGN 4). */
 export const ORDERS: Record<string, string> = {
   britannia: 'The legion pushes west from the Thames, fort by fort, against the tribes that have not yet come in.',
@@ -372,9 +378,15 @@ export const NIGHT_WORDS: Record<string, { text: string; answers: Record<string,
   } },
 };
 
-const seasonWords = (q: 'duty' | 'camp', id: string, place?: string | null) =>
-  (q === 'duty' ? (place ? DUTY_PLACE_WORDS[id]?.[place] : undefined) ?? DUTY_WORDS[id] : NIGHT_WORDS[id]);
-const seasonList = (q: 'duty' | 'camp', id: string) => (q === 'duty' ? DUTIES.find((d) => d.id === id)! : NIGHTS.find((d) => d.id === id)!).answers;
+type SeasonQ = 'duty' | 'camp' | 'crossing';
+const seasonWords = (q: SeasonQ, id: string, place?: string | null) =>
+  (q === 'duty' ? (place ? DUTY_PLACE_WORDS[id]?.[place] : undefined) ?? DUTY_WORDS[id] : q === 'crossing' ? CROSSING_WORDS[id] : NIGHT_WORDS[id]);
+const seasonList = (q: SeasonQ, id: string) => (q === 'duty' ? DUTIES.find((d) => d.id === id)! : q === 'crossing' ? CROSSING.find((c) => c.id === id)! : NIGHTS.find((d) => d.id === id)!).answers;
+/** The men a season beat's words name: the man it is about, and the section's other veteran. */
+const manOf = (s: Run, q: Query) => (q.q === 'camp' || q.q === 'crossing' ? s.lads[q.lad]?.name ?? '' : '');
+const fillMen = (s: Run, t: string, man: string, q0?: Query) =>
+  t.replace(/\{man\}/g, man || 'a man of the section').replace(/\{old\}/g, s.lads[SECTION.startVeterans[1]!]?.name ?? 'the old hand')
+    .replace(/\{bg\}/g, q0 && q0.q === 'crossing' ? CROSSING_BG[s.background]?.[q0.id] ?? '' : '');
 
 /** What a season beat does, in words: the fight-side words, and the season's own. */
 export function seasonFxWords(fx: FightFx): string[] {
@@ -395,32 +407,34 @@ export function seasonLine(s: Run, a: Approach, words: Lines, danger: number, ma
   const good = seasonFxWords(a.clean), bad = seasonFxWords(a.wrong);
   const cost = a.cost ? ` It costs ${a.cost} sesterces.` : '';
   const risk = a.reads === 'none' ? (good.length ? ` ${sentence(good)}` : '') : ` If it goes well: ${good.length ? good.join(', ') : 'nothing more'}. If not: ${bad.length ? bad.join(', ') : 'nothing lost'}.`;
-  return `${words.label.replace(/\{man\}/g, man)}${lean}${risk}${cost}`;
+  const named = man ? risk.replace(/\bhis trust\b/g, `${man}'s trust`).replace(/\bhe is (a better soldier|the weaker)\b/g, `${man} is $1`) : risk;
+  return `${words.label.replace(/\{man\}/g, man)}${lean}${named}${cost}`;
 }
 
 /** The text variables of the season's beat screens. */
 export function seasonVar(s: Run, q: Query | null, name: string): string | undefined {
-  if (name === 'orders_line') return q?.q === 'duty' ? ORDERS[q.place] ?? '' : '';
+  if (name === 'orders_line') return q?.q === 'duty' ? ordersFor(q.place, s.year) : '';
   if (name === 'season_line') {
     if (q?.q === 'duty') return seasonWords('duty', q.id, q.place)!.text;
-    if (q?.q === 'camp') return NIGHT_WORDS[q.id]!.text.replace(/\{man\}/g, s.lads[q.lad]?.name ?? 'a man of the section');
+    if (q?.q === 'camp' || q?.q === 'crossing') return fillMen(s, seasonWords(q.q, q.id)!.text, manOf(s, q), q);
     return '';
   }
+  if (name === 'crossing_title') return q?.q === 'crossing' ? CROSSING_WORDS[q.id]!.title : '';
   if (name === 'season_shut') {
-    if (q?.q !== 'duty' && q?.q !== 'camp') return '';
+    if (q?.q !== 'duty' && q?.q !== 'camp' && q?.q !== 'crossing') return '';
     const list = seasonList(q.q, q.id), words = seasonWords(q.q, q.id, q.q === 'duty' ? q.place : null)!;
     return list.filter((a) => shutWhy(s, a)).map((a) => `Shut to you: "${words.answers[a.id]!.label}" (${shutWhy(s, a)}).`).join(' ');
   }
   if (/^sea_\d$/.test(name)) {
-    if (q?.q !== 'duty' && q?.q !== 'camp') return '';
+    if (q?.q !== 'duty' && q?.q !== 'camp' && q?.q !== 'crossing') return '';
     const id = q.options[Number(name.slice(4)) - 1];
     if (!id) return '';
     const a = seasonList(q.q, q.id).find((x) => x.id === id)!;
-    return seasonLine(s, a, seasonWords(q.q, q.id, q.q === 'duty' ? q.place : null)!.answers[id]!, q.q === 'duty' ? q.danger : 1, q.q === 'camp' ? s.lads[q.lad]?.name : '');
+    return seasonLine(s, a, seasonWords(q.q, q.id, q.q === 'duty' ? q.place : null)!.answers[id]!, q.q === 'camp' ? 1 : q.danger, manOf(s, q));
   }
   return undefined;
 }
-export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1', 'sea_2', 'sea_3'];
+export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1', 'sea_2', 'sea_3', 'crossing_title'];
 
 /** A duty or a night, told as it fell. */
 export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {

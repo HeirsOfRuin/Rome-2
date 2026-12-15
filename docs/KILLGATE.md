@@ -810,6 +810,40 @@ Not tuned: every move is within about 1.5 standard errors of a difference on fre
 - Golden set rewritten. Saves of rules 9 are refused (the fixture `v1-rules9-save.json` holds
   the contract).
 
+## Round 12: the crossing (rules 11, 2026-12-15)
+
+The author approved the prologue frame (`docs/FRAME-prologue.md`) and asked that the crossing's
+choices be rules: "make the crossing choices rules, tribune at the refusal". Every career now
+passes four beats in the spring of 43, before the first season's duties: the road to the sea,
+the refusal to sail, the Ocean, the beach (data.ts `CROSSING`). Each has three answers, graded
+like a duty, with a duty's size of effect: a man's trust, the section's trust, fame, the young
+tribune's favour (the refusal only), a wound, a skill begun, the first fight a step up, an ambush.
+
+The gate (`npm run gate`, 800 careers a policy, 5,600 in all), alive in 69, rules 10 then rules
+11, the same seeds: specialist 64.8 to 68.3, generalist 65.6 to 64.8, mates 70.1 to 68.8,
+loneblade 66.3 to 65.1, climber 48.1 to 51.1, quiet 67.4 to 68.5, moneymaker 62.1 to 61.4
+(±1.6-1.8 each). The mean is 63.5 to 64.0.
+
+The crossing draws from the season's stream, so the gate's seeds play differently after it. The
+paired measure is the same seeds with the crossing switched off (scratch, 2,000 careers a policy
+an arm, seeds 90001 on), alive in 69, on minus off:
+- specialist +0.5, generalist +1.1, mates -0.1, loneblade +0.7, quiet +0.1 (±1.3-1.4 each);
+- moneymaker +2.1 ±1.4; **climber +4.0 ±1.5** (49.9 to 53.9), the one difference past noise.
+  It puts the climber back near where it stood before rules 10 (54.4 on fresh seeds).
+
+Each answer forced (`npm run best` on the crossing's own variants, 800 careers a cell): every
+answer of every beat is best in no cell and within noise of the policy's own play on the grade.
+The ocean's dive costs fame tiers late (tier 4 by 58 down 6.6 points in the largest cell: the
+wound it can bring falls on the first season). Answering the worst every time costs up to 6.1
+points of grade (moneymaker). The crossing moves the start of the career, not its end, as the
+frame set.
+
+- `npm run gate:check`: 3,960 runs twice, identical.
+- `npm run reach`: every step reached by some policy, none by all.
+- `npm run career-bot`: 280 careers through the story engine, none differs.
+- Golden set rewritten. Saves of rules 10 are refused (the fixture `v1-rules10-save.json`, at the
+  first duty of 43, holds the contract).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

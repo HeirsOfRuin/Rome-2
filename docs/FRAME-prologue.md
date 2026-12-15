@@ -1,7 +1,8 @@
 # FRAME: prologue, From the Rhine to the beach (AD 42–43)
 
 > Written 2026-12-15, before the prologue's scenes, for the author's approval. Chapter 1 (the
-> Medway to the detachment) gets its own frame after this one is agreed. Status: **a draft**.
+> Medway to the detachment) gets its own frame after this one is agreed. Status: **approved
+> 2026-12-15** ("Approved, make the crossing choices rules, tribune at the refusal").
 
 ## 1. What the chapter is for
 
@@ -211,4 +212,19 @@ The townsman's P1 and P2 and the shared P3–P6 are written first (the slice), a
 4. **The voice:** P4 above, with the first calibration batch already in the game.
 
 ## 13. As built
-<Filled after.>
+
+**Rules 11, 2026-12-15: the crossing (P3-P6).**
+- Built as framed, with the beats as rules (data.ts `CROSSING`), in one scene with four titles
+  (`q_crossing`). The words are `src/game/crossing.ts`: four scenes, about 2,900 words, and the
+  sixteen background lines, about 570.
+- P4 is the drafted scene, with one change: the camp-born son's line moved into the background
+  lines with the others.
+- Changes from the frame:
+  - P3 is one situation (a man's feet have gone), not three.
+  - P5's third answer is "hold your place, as drilled", not the mules. It reads drill, and a dry
+    kit starts the first fight a step up.
+  - P6's foraging answer teaches Celtic, and can bring an ambush.
+- Measured (KILLGATE round 12): every answer best nowhere and moving no grade past noise; climber
+  survival +4.0 ±1.5 against the same seeds with the crossing off; the rest within noise.
+- Not yet written: P1 (the oath) and P2 (the first winter), the townsman first.
+

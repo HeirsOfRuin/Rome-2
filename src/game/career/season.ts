@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, type Run } from './state';
@@ -94,6 +94,30 @@ function night(s: Run) {
   runFx(s, ap[g], 'camp', man);
 }
 
+/** The crossing, spring 43 (data.ts CROSSING, FRAME-prologue P3-P6): from the Rhine to the beach,
+ *  four beats in order, each asked once, graded and applied as a duty is. Returns the footing the
+ *  season's first fight starts at. */
+function crossing(s: Run): number {
+  let next = 0;
+  CROSSING.forEach((c, i) => {
+    if (s.ending || s.outNow) return;
+    const live = alive(s);
+    const rival = s.lads[SECTION.rival];
+    const man = c.man === 'rival' ? (rival?.alive ? rival : undefined) : c.man === 'any' && live.length ? live[s.rng.season.int(live.length)] : undefined;
+    const { options, shut } = openOf(s, c.answers);
+    const a = ask(s, { q: 'crossing', id: c.id, n: i + 1, lad: man ? s.lads.indexOf(man) : -1, danger: c.danger, options, shut });
+    const ap = c.answers.find((x) => x.id === a)!;
+    const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), c.danger), 'season');
+    s.stats.crossing++;
+    tell(s, { e: 'duty', q: 'crossing', id: c.id, a, grade: g, man: man?.name, year: s.year });
+    const fx = ap[g];
+    runFx(s, fx, 'duty', man);
+    if (fx.next) next += fx.next;
+    if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', c.danger, DUTY.ambushFooting); }
+  });
+  return next;
+}
+
 /** A season's fight, by its kinds. A mounted fight is one he fights attached to a cavalry wing
  *  (SPEC section 6); a man not yet attached meets the riders on foot, as a skirmish (rules 9: a
  *  foot soldier in Britain in 43 fought "mounted" fights, with a horse he did not have). */
@@ -130,6 +154,8 @@ export function campaign(s: Run, t: Step) {
   // the posting's plan (FRAME-decisions-and-prose 4): the briefing before its first season
   let next = 0;
   if (missionId && t.mission === 1) next += brief(s, missionId);
+  // the crossing (rules 11): the road to the sea, the refusal, the Ocean, the beach
+  if (t.crossing && !off(s, 'crossing')) { s.phase = 'spring'; next += crossing(s); s.phase = 'campaign'; if (s.ending) return; }
 
   if (t.deed) {
     const k = DEEDS[t.deed]!;

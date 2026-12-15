@@ -9,7 +9,8 @@ import { newsWord } from '../src/game/words';
 import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS, WOMAN_MET } from '../src/game/beats';
 import { exTold } from '../src/game/words';
 import { THEIRS, MINE } from '../src/game/fragments';
-import { OPEN_WORDS, EVENT_WORDS, END_WORDS, OPEN_LINE } from '../src/game/beats';
+import { OPEN_WORDS, EVENT_WORDS, END_WORDS, OPEN_LINE, ordersFor } from '../src/game/beats';
+import { CROSSING_WORDS, CROSSING_BG } from '../src/game/crossing';
 
 const content = loadContent();
 
@@ -268,5 +269,37 @@ describe('calibration prose, first batch', () => {
       ...Object.values(THEIRS).flat(), ...Object.values(MINE.line!).flatMap((st) => Object.values(st!).flatMap((m) => Object.values(m))),
     ].join(' ');
     expect(words).not.toMatch(/\b(Briton|British|Britain|torc|woad|oak|reeds?|alders?|grass|German|Parthian|Jew)/i);
+  });
+});
+
+// The crossing (FRAME-prologue P3-P6, rules 11): every career passes the four beats in order in
+// the spring of 43, each told with its title, its background line and a man's name where it has
+// one, and each answer told with what it did.
+describe('the crossing', () => {
+  it('four beats in order, every background, no token left, every outcome told with its effect', () => {
+    for (const bg of ['gaul', 'farmer', 'camp', 'freedman']) {
+      const seen: string[] = [];
+      let toldN = 0;
+      play(5, 'generalist', bg, (s, asked) => {
+        const v = view(content, s);
+        if (s.scene === 'q_crossing') {
+          seen.push(v.title ?? '');
+          expect(v.text).not.toMatch(/\{[a-z_]+\}/);
+          expect(v.choices.map((c) => c.text).join(' ')).not.toMatch(/\{[a-z_]+\}/);
+          expect(v.text).toContain(CROSSING_BG[bg]![['road', 'refusal', 'ocean', 'beach'][seen.length - 1]!]!);
+        }
+        if (asked === 'crossing') {
+          const c = v.outcome?.changes ?? [];
+          expect(c.some((x) => Object.values(CROSSING_WORDS).some((w) => Object.values(w.answers).some((a) => [a.clean, a.price, a.wrong].some((o) => x.startsWith(o.replace(/\{man\}.*$/, ''))))))).toBe(true);
+          toldN++;
+        }
+      });
+      expect(seen).toEqual(['The road to the sea', 'They will not sail', 'The Ocean', 'The beach']);
+      expect(toldN).toBe(4);
+    }
+  });
+  it("the orders in 43 are the invasion's, not the push west", () => {
+    expect(ordersFor('britannia', 43)).toMatch(/sons of Cunobelinus/);
+    expect(ordersFor('britannia', 44)).toBe(ORDERS.britannia);
   });
 });

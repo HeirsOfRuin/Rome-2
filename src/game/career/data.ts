@@ -12,8 +12,8 @@
  *  beats (2026-12-10); 8: a posting's result in the patron's favour, and the women met, tied and
  *  following (2026-12-10); 9: a mounted fight only for a man attached to a cavalry wing
  *  (2026-12-12); 10: Celer and one other man start as veterans, Varro the rival starts cool
- *  (2026-12-15). */
-export const RULES = 10;
+ *  (2026-12-15); 11: the crossing, four beats in the spring of 43 (2026-12-15). */
+export const RULES = 11;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -25,7 +25,7 @@ export interface Background { start: Partial<Record<Key, number>>; fast: Key[]; 
 export interface Segment { lang: Lang | null; danger: number; fights: number; kinds: Partial<Record<Kind, number>>; plunder?: boolean }
 export interface Mission extends Segment { ch: number; lang: Lang; obj: Partial<Record<Key, number>>; diff: number; contact: string; money: number; fame: number; patron?: string; intrigue?: number; ala?: boolean; wall?: boolean }
 export interface Need { all?: [Key, number][]; anyOf?: [Key, number][]; fame?: number; orFavour?: number; favour?: number; years?: number; chance?: number }
-export interface Step { y: number; ch: number; seg?: string | null; mission?: number; deed?: string; revolt?: boolean; battle?: boolean; corbuloFalls?: boolean; finale?: boolean }
+export interface Step { y: number; ch: number; seg?: string | null; mission?: number; deed?: string; revolt?: boolean; battle?: boolean; corbuloFalls?: boolean; finale?: boolean; crossing?: boolean }
 
 export const STYLES: Style[] = ['drill', 'spear', 'knife', 'sling', 'horse'];
 export const SKILLS: Skill[] = ['fieldcraft', 'swimming', 'engineering', 'medicine', 'letters', 'command', 'presence'];
@@ -455,7 +455,7 @@ export const OBJECTIVE = { slope: 1.2, sectionWeight: 0.3, rankWeight: 0.3 };
 // Chapters 2-5 are filled with the chosen posting at run time.
 export const TIMELINE: Step[] = [
   { y: 42, ch: 0, seg: null },
-  { y: 43, ch: 1, seg: 'britannia', deed: 'medway' },
+  { y: 43, ch: 1, seg: 'britannia', deed: 'medway', crossing: true },
   { y: 44, ch: 1, seg: 'britannia' }, { y: 45, ch: 1, seg: 'britannia' }, { y: 46, ch: 1, seg: 'britannia' },
   { y: 47, ch: 2, mission: 1 }, { y: 48, ch: 2, mission: 2 },
   { y: 49, ch: 3, mission: 1 }, { y: 50, ch: 3, mission: 2 },
@@ -619,6 +619,43 @@ export const NIGHTS: Night[] = [
 ];
 /** The night comes in even years, at the season's end, about a man drawn from the living. */
 export const NIGHT = { every: 2 };
+
+// ---- the crossing (FRAME-prologue P3-P6, rules 11) --------------------------------------------
+
+/** The crossing, spring 43: from the Rhine to a beach in Britain, four beats asked once each, in
+ *  order, before the first season's duties (the author, 2026-12-15: "make the crossing choices
+ *  rules"). Every career passes through them. `man`: the man the beat is about ('rival' Varro,
+ *  SECTION.rival; 'any' one drawn from the living); `danger` sets the odds as a duty's does.
+ *  The refusal to sail is where the young tribune, the patron, first sees him (`favour`). A beat's
+ *  `next` carries to the season's first fight; `ambush` is a skirmish then and there. Effects are
+ *  a duty's size: the crossing moves the start of the career, not the career. */
+export interface Crossing { id: string; man?: 'rival' | 'any'; danger: number; answers: Approach[] }
+export const CROSSING: Crossing[] = [
+  // P3 the road to the sea: a man's feet have gone, and the column will not wait
+  { id: 'road', man: 'any', danger: 1, answers: [
+    { id: 'carry', reads: 'drill', clean: { man: 0.4, fame: 0.3 }, price: { man: 0.3 }, wrong: { man: 0.2, hurt: 1 } },
+    { id: 'bind', reads: 'medicine', clean: { man: 0.3, learn: { medicine: 0.1 } }, price: { man: 0.1 }, wrong: { manSkill: -0.3 } },
+    { id: 'leave', reads: 'none', clean: { fame: 0.3, man: -0.3 }, price: { fame: 0.3, man: -0.3 }, wrong: { fame: 0.3, man: -0.3 } },
+  ] },
+  // P4 they will not sail (Dio 60.19): the tribune is watching the men go down to the boats
+  { id: 'refusal', man: 'rival', danger: 1, answers: [
+    { id: 'stand', reads: 'section', clean: { bond: 0.04 }, price: { bond: 0.02 }, wrong: {} },
+    { id: 'shout', reads: 'presence', clean: { favour: 0.5, fame: 0.5 }, price: { favour: 0.3 }, wrong: { bond: -0.02, man: -0.3 } },
+    { id: 'quiet', reads: 'none', clean: {}, price: {}, wrong: {} },
+  ] },
+  // P5 the Ocean: a man of the section goes over the side
+  { id: 'ocean', man: 'any', danger: 1.2, answers: [
+    { id: 'dive', reads: 'swimming', clean: { man: 0.5, fame: 0.5, learn: { swimming: 0.1 } }, price: { man: 0.4, hurt: 1 }, wrong: { manSkill: -0.3, hurt: 1 } },
+    { id: 'line', reads: 'command', clean: { man: 0.3, bond: 0.02 }, price: { man: 0.2 }, wrong: { manSkill: -0.3 } },
+    { id: 'hold', reads: 'drill', clean: { next: 1, man: -0.2 }, price: { man: -0.2 }, wrong: { man: -0.3 } },
+  ] },
+  // P6 the beach (Dio 60.19: no one opposed the landing; the Britons were in the marshes and forests)
+  { id: 'beach', danger: 1, answers: [
+    { id: 'dig', reads: 'engineering', clean: { fame: 0.3, next: 1, learn: { engineering: 0.1 } }, price: { learn: { engineering: 0.05 } }, wrong: { hurt: 1 } },
+    { id: 'forage', reads: 'fieldcraft', clean: { fame: 0.3, learn: { celtic: 0.2 } }, price: { learn: { celtic: 0.05 } }, wrong: { ambush: true } },
+    { id: 'watch', reads: 'drill', clean: { next: 1, bond: 0.02 }, price: {}, wrong: { fame: -0.3 } },
+  ] },
+];
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 

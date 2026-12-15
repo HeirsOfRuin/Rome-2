@@ -1421,8 +1421,9 @@ faults fixed. The full account, with the author's four open decisions, is in
      against Caratacus and Togodumnus before the river (Dio 60.20; unchecked).
   The Medway draft already leans on it ("There were eight of you on the beach"). It is the
   first writing the slice needs, before the Medway can mean anything.
-  Framed 2026-12-15 in `docs/FRAME-prologue.md` (a draft, waiting for the author), with the
-  history behind it checked (`docs/HISTORY.md`).
+  Framed 2026-12-15 in `docs/FRAME-prologue.md`, approved the same day, with the history behind
+  it checked (`docs/HISTORY.md`). Items 1-4 and the beachhead are built (rules 11, below); the
+  oath and the first winter are the next writing.
 
 ### Rules 10: the veterans and the rival (2026-12-15)
 
@@ -1437,4 +1438,26 @@ The author's decision (SPEC, 2026-12-15): the first named men's parts are real i
 - **Measured:** the survival mean is flat (63.9 to 63.5, 5,600 careers). The climber drifts
   down (fresh seeds: 54.4 to 51.9, ±1.1 each). The veterans' strength is spent against
   enemies scaled to the section's fame (KILLGATE round 11). Not tuned.
+
+### Rules 11: the crossing (2026-12-15)
+
+The author approved the prologue frame: "make the crossing choices rules, tribune at the
+refusal".
+- **The rules:** four beats in the spring of 43, before the first season's duties, asked once
+  each, in order (data.ts `CROSSING`, season.ts `crossing`): the road to the sea, the refusal to
+  sail, the Ocean, the beach. Graded like a duty; a beat's step up carries to the season's first
+  fight; an ambush is a skirmish then and there. The refusal is about Varro, and is where the
+  young tribune's favour can first be won. RULES 11.
+- **The question:** `crossing` (state.ts Query), answered by the bots like a duty
+  (policies.ts), forced per beat in the measures (`pick: { 'crossing:<beat>': ... }`), switched
+  off with `off: ['crossing']` (inert).
+- **The screen:** one scene, `q_crossing`, its title from the beat. The words are
+  `src/game/crossing.ts`: each scene, its answers and outcomes, and a line for each background
+  set inside the scene. The date reads Spring, AD 43 (a `spring` phase no rule reads).
+- **Words with it:** the orders in Britain's first year are the invasion's ("after the sons of
+  Cunobelinus, toward a great river and the Thames beyond it"), not the push west, which is
+  44-46 (beats.ts `ordersFor`). A button about one man names him ("Varro's trust in you falls").
+- **Measured** (KILLGATE round 12): the mean flat (63.5 to 64.0); against the same seeds with the
+  crossing off, every policy within noise but the climber, +4.0 ±1.5. Every answer is best in
+  no cell and moves no grade past noise: the crossing shapes the start, as framed.
 

@@ -48,11 +48,11 @@ export const answerId = (a: string) => (a === 'A' ? 'first' : a === 'B' ? 'secon
  *  offers them), and the `career` effect turns `#2` back into the approach. The season's duties
  *  and nights likewise, and the posting plan's beats (their approaches change with the way). */
 export const choiceIdFor = (q: Query | null, a: string) =>
-  (q?.q === 'open' || q?.q === 'event' || q?.q === 'duty' || q?.q === 'camp' || q?.q === 'brief' || q?.q === 'into' || q?.q === 'step' || q?.q === 'thread' ? `n${q.options.indexOf(a) + 1}` : answerId(a));
+  (q?.q === 'open' || q?.q === 'event' || q?.q === 'duty' || q?.q === 'camp' || q?.q === 'crossing' || q?.q === 'brief' || q?.q === 'into' || q?.q === 'step' || q?.q === 'thread' ? `n${q.options.indexOf(a) + 1}` : answerId(a));
 
 // ---- the date (DESIGN 4): the turn is a season; campaign in summer, quarters in winter ----------
 
-const SEASON_OF = { enlist: 3, campaign: 1, finale: 2, winter: 3 } as const;
+const SEASON_OF = { enlist: 3, spring: 0, campaign: 1, finale: 2, winter: 3 } as const;
 export const seasonIndex = (p: Played) => (p.run.year - 42) * 4 + SEASON_OF[p.run.phase];
 function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
   const target = seasonIndex(runOf(s));
@@ -62,7 +62,7 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 // ---- paths -----------------------------------------------------------------------------------------
 
 const FIELDS = ['q', 'n', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
-const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'crossing', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
 function value(s: CoreState, path: string): string | number | boolean | undefined {
@@ -183,7 +183,7 @@ export const module: GameModule = {
   },
   labelFor: (_c, path) => ({ 'career.rank': 'Rank', 'career.lads': 'The section', 'career.money': 'Money' })[path],
   namedValues: (c, path) => (path === 'start' ? Object.keys(ct(c).starts) : path === 'career.q' ? QS : path === 'career.ending' ? ENDINGS
-    : path === 'career.kind' ? ['none', ...KINDS] : path === 'career.read' ? ['none', 'sure', 'likely', 'two'] : path === 'career.phase' ? ['enlist', 'campaign', 'winter', 'finale'] : undefined),
+    : path === 'career.kind' ? ['none', ...KINDS] : path === 'career.read' ? ['none', 'sure', 'likely', 'two'] : path === 'career.phase' ? ['enlist', 'spring', 'campaign', 'winter', 'finale'] : undefined),
   ordinalFor: (_c, path) => (path === 'career.rank' ? RANKS : undefined),
   effects: {
     /** the player's answer to the question the career is asking */
@@ -213,7 +213,7 @@ export const module: GameModule = {
   startScene: (s, c) => ct(c).starts[st(s).start]?.start_scene,
   date: (s) => {
     const r = runOf(s).run;
-    return `${({ enlist: 'Winter', campaign: 'Summer', finale: 'Autumn', winter: 'Winter' } as const)[r.phase]}, AD ${r.year}`;
+    return `${({ enlist: 'Winter', spring: 'Spring', campaign: 'Summer', finale: 'Autumn', winter: 'Winter' } as const)[r.phase]}, AD ${r.year}`;
   },
   cardRows: (_c, s) => {
     const r = runOf(s).run;
