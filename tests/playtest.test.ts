@@ -35,7 +35,7 @@ describe("the author's playtest", () => {
       moves++;
       const changes = view(content, s).outcome?.changes ?? [];
       // the image comes first where written (fragments.ts: the line, drill and spear), then the state line
-      expect(changes.some((c) => /(^|[.!?] )Exchange \d+: (your|his) /.test(c))).toBe(true);
+      expect(changes.some((c) => /(^|[.!?] )\*\*Exchange \d+: (your|his) /.test(c))).toBe(true);
     });
     expect(moves).toBeGreaterThan(50);
   });
@@ -257,8 +257,8 @@ describe('calibration prose, first batch', () => {
     expect(THEIRS.feint.some((x) => line.startsWith(x))).toBe(true);
     expect(line).toContain(MINE.line!.drill!.guard.won);
     expect(line).toContain('Exchange 1: his feint beat your guard, but you were the stronger');
-    expect(exTold({ ...base, kind: 'line', style: 'knife' })).toMatch(/^Exchange 1: /);
-    expect(exTold({ ...base, won: false, saved: 'Varro', kind: 'line', style: 'drill' })).toMatch(/^Exchange 1: /);
+    expect(exTold({ ...base, kind: 'line', style: 'knife' })).toMatch(/^\*\*Exchange 1: /);
+    expect(exTold({ ...base, won: false, saved: 'Varro', kind: 'line', style: 'drill' })).toMatch(/^\*\*Exchange 1: /);
   });
   it("the line's openings, turns and endings name no people and no ground", () => {
     const words = [

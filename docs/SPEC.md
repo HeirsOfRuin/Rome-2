@@ -62,6 +62,8 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-15 | Gannascus's real objective follows Tacitus: find him among the Chauci, and make sure he does not come home from the talks Corbulo has offered him (the calibration draft's; it replaces "who among the Frisii hides him") | "Yes, that's good." |
 | 2026-12-15 | The first three named men and their parts: Kaeso the friend (he was Rufus, a placeholder sharing a name with Verginius Rufus of 68-69), Varro the rival, Celer the veteran (DESIGN 7.3's mentor). Words only: all six named men still count alike in the rules | "Rufus is now named Kaeso. He is the friend. Varro is the rival, and Celer (how to pronounce?) is the vet." |
 | 2026-12-15 | The parts are real in the rules (rules 10): Celer and one other man of the section (the first unnamed man, "the old hand") start as veterans; Varro, the rival, starts cool ("barely knows you") | "Yes, and atleast 1 other vet in the section." |
+| 2026-12-15 | The outcome box after a choice is easier to read (full-size ink, a rule between results), and what an outcome actually did is set in bold so it can be skimmed: an exchange's result, the effects of a beat, the cost of a lost fight or of covering a man | "Make it easier to read. Bolding the actual action wording, so you can skim it and find the real outcome." |
+| 2026-12-15 | The prologue frame is approved: the crossing (the road to the sea, the refusal to sail, the Ocean, the beach) is four beats in the rules, measured; the young tribune, the patron, first sees the hero at the refusal | "Approved, make the crossing choices rules, tribune at the refusal" |
 
 ---
 

@@ -35,6 +35,8 @@ const Art = ({ k, alt }: { k?: string; alt: string }) => {
   const src = artUrl(k);
   return src ? <figure class="scene-art"><img src={src} alt={alt} width={400} height={160} /></figure> : null;
 };
+/** A told line with its outcome in bold: the words layer marks it `**...**` (beats.ts `strong`). */
+const rich = (t: string) => t.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? <strong>{x}</strong> : x));
 const paras = (t: string) => t.trim().split(/\n\s*\n/).map((p) => <p>{p}</p>);
 const blocks = (bs: Block[]) => bs.map((b) => (
   <section class="block"><h3>{b.title}</h3>
@@ -118,7 +120,7 @@ export function App({ content }: { content: ContentBundle }) {
           {v.card && page === 0 && <section class="card"><h2>{v.card.title}</h2>{v.card.subtitle && <p>{v.card.subtitle}</p>}{v.card.epigraph && <p class="hint">{v.card.epigraph}</p>}</section>}
           {v.outcome && (v.outcome.text || v.outcome.changes.length > 0) && page === 0 && <section class="outcome">
             {v.outcome.text && paras(v.outcome.text)}
-            {v.outcome.changes.length > 0 && <ul class="told">{v.outcome.changes.map((c) => <li class={tone(c)}>{c}</li>)}</ul>}
+            {v.outcome.changes.length > 0 && <ul class="told">{v.outcome.changes.map((c) => <li class={tone(c)}>{rich(c)}</li>)}</ul>}
           </section>}
           {v.cause && <p class="hint">Because: {v.cause.text}</p>}
           {page === 0 && <Art k={content.scenes[state.scene]?.art} alt="" />}
@@ -145,7 +147,7 @@ export function App({ content }: { content: ContentBundle }) {
         {tab === 'soldier' && <div class="leaf" key="soldier">{blocks(sh.soldier)}</div>}
         {tab === 'home' && <div class="leaf" key="home">{blocks(sh.home)}</div>}
         {tab === 'journal' && <div class="leaf" key="journal"><h2>Journal</h2>{state.journal.length
-          ? <ol class="journal">{[...state.journal].reverse().map((j) => <li><strong>{j.sceneTitle ?? j.scene}</strong>: {j.choice}{j.changes.length > 0 && <small> ({j.changes.join(' · ')})</small>}</li>)}</ol>
+          ? <ol class="journal">{[...state.journal].reverse().map((j) => <li><strong>{j.sceneTitle ?? j.scene}</strong>: {j.choice}{j.changes.length > 0 && <small> ({rich(j.changes.join(' · '))})</small>}</li>)}</ol>
           : <p class="empty">Empty so far: every choice you make is written here.</p>}</div>}
         {tab === 'menu' && <div class="leaf" key="menu"><h2>Menu</h2><div class="stack">
           {slotList().map((x) => x.key === AUTO_KEY

@@ -120,8 +120,12 @@ export function exTold(t: Extract<Told, { e: 'ex' }>) {
     ? `${r < 0 ? ', but you were the stronger' : r === 0 ? ', and you were the stronger' : ''}: ${t.big ? 'you drove him back two steps' : 'you gained a step'}`
     : `${r > 0 ? ', but he was the stronger' : r === 0 ? ', and he was the stronger' : ''}: you lost a step${t.saved ? ` and ${t.saved} took the blow meant for you` : t.big ? ' and took two wounds' : ' and took a wound'}`;
   const image = fragment(t.kind, t.style, t.mine, t.theirs, t.won, t.big, t.saved !== null, pickBy, `${t.i}:${t.mine}:${t.theirs}:${t.footing}:${t.blood}`);
-  return `${image ? `${image} ` : ''}Exchange ${t.i + 1}: ${met}${how}. Footing ${signed(t.footing)}, blood ${t.blood}, ${breathWord(t.breath)}.`;
+  return `${image ? `${image} ` : ''}**Exchange ${t.i + 1}: ${met}${how}.** Footing ${signed(t.footing)}, blood ${t.blood}, ${breathWord(t.breath)}.`;
 }
+/** What an outcome did, set in bold on the screen (`**`, src/ui/App.tsx `rich`): the author's
+ *  playtest, 2026-12-15, "bolding the actual action wording, so you can skim it and find the real
+ *  outcome". */
+export const strong = (t: string) => (t ? `**${t}**` : '');
 /** A fixed pick from a list of tellings, by a key the rules already settled (a name, a year, an
  *  exchange): the same event is always told the same way, and no stream is drawn. */
 export function pickBy<T>(key: string, list: readonly T[]): T {
@@ -153,7 +157,7 @@ export function coverTold(t: Extract<Told, { e: 'cover' }>) {
   const w = (Math.min(2, Math.max(0, t.wounded)) as 0 | 1 | 2);
   const how = pickBy(`${t.name}:${t.fight ?? t.year ?? 0}:${t.i ?? 0}:${t.kind ?? ''}`, COVER_TELLING[w])(t.name);
   const cost = w === 0 ? 'No wound to you' : w === 2 ? 'Two wounds' : 'A wound';
-  return `${how}. ${cost}, and a step of ground given while you turned from your own man. He will remember it.`;
+  return `${how}. ${strong(`${cost}, and a step of ground given while you turned from your own man.`)} He will remember it.`;
 }
 
 const MONEY_WHY: Record<MoneyWhy, string> = {
@@ -204,10 +208,10 @@ export function fallenTold(t: Extract<Told, { e: 'fallen' }>) {
 /** What a lost fight cost him (data.ts LOSS): one thing, said plainly, with how long it lasts. */
 export function lossTold(t: Extract<Told, { e: 'loss' }>) {
   switch (t.cost) {
-    case 'trust': return 'The lads saw you give ground: every man\'s trust in you falls a little.';
-    case 'fame': return t.n > 0 ? 'Word goes round that you gave ground: the section\'s name suffers.' : 'Word goes round that you gave ground, but the section has no name yet to lose.';
-    case 'wound': return `A cut that will not close before winter: ${t.n >= 2 ? 'two blood' : 'one blood'} fewer in every fight for the rest of the season.`;
-    case 'kit': return t.n > 0 ? 'Your shield was lost in the fight. A new one is stopped from your pay.' : 'Your shield was lost in the fight, and you have nothing to pay for a new one: the quartermaster lets it go this once.';
+    case 'trust': return `The lads saw you give ground: ${strong("every man's trust in you falls a little.")}`;
+    case 'fame': return t.n > 0 ? `Word goes round that you gave ground: ${strong("the section's name suffers.")}` : 'Word goes round that you gave ground, but the section has no name yet to lose.';
+    case 'wound': return `A cut that will not close before winter: ${strong(`${t.n >= 2 ? 'two blood' : 'one blood'} fewer in every fight for the rest of the season.`)}`;
+    case 'kit': return t.n > 0 ? `Your shield was lost in the fight. ${strong('A new one is stopped from your pay.')}` : 'Your shield was lost in the fight, and you have nothing to pay for a new one: the quartermaster lets it go this once.';
   }
 }
 export function toldLine(t: Told) {

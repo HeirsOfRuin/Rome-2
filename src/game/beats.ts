@@ -6,7 +6,7 @@ import {
   OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, bestStyle,
   type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf,
 } from './career/index';
-import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, chanceWord } from './words';
+import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, chanceWord, strong } from './words';
 import { postingKind } from './career/postings';
 import { craftKeys } from './career/fight';
 
@@ -166,6 +166,7 @@ export function fxWords(fx: FightFx): string[] {
   return w;
 }
 const sentence = (parts: string[]) => (parts.length ? `${parts[0]!.charAt(0).toUpperCase()}${parts[0]!.slice(1)}${parts.slice(1).map((p) => `, ${p}`).join('')}.` : '');
+const result = (parts: string[]) => strong(sentence(parts));
 
 /** A button: what it is, what it leans on and how strong he is in it, and what it risks. */
 export function approachLine(s: Run, a: Approach, words: Lines, kind: Kind, st: Style, danger: number) {
@@ -216,7 +217,7 @@ export function beatTold(t: Extract<Told, { e: 'beat' }>): string {
   if (!lines || !a) return '';
   const what = fxWords(a[t.grade]).filter((w) => w !== 'spoils');
   const head = t.q === 'event' ? `${EVENT_WORDS[t.id]!.text} ` : '';
-  return `${head}${lines[t.grade]}${what.length ? ` ${sentence(what)}` : ''}`;
+  return `${head}${lines[t.grade]}${what.length ? ` ${result(what)}` : ''}`;
 }
 
 /** The man in front driven off, and the next one. */
@@ -427,7 +428,7 @@ export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
   if (!w || !a) return '';
   const what = seasonFxWords(a[t.grade]).filter((x) => x !== 'some silver');
   const man = t.man ?? 'he';
-  return `${w.answers[t.a]![t.grade].replace(/\{man\}/g, man)}${what.length ? ` ${sentence(what).replace(/\bhis trust\b/i, `${man}'s trust`)}` : ''}`;
+  return `${w.answers[t.a]![t.grade].replace(/\{man\}/g, man)}${what.length ? ` ${strong(sentence(what).replace(/\bhis trust\b/i, `${man}'s trust`))}` : ''}`;
 }
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) ------------------------------
@@ -629,7 +630,7 @@ export function planTold(t: Extract<Told, { e: 'plan' }>): string {
   if (!a || !t.grade) return '';
   const what = planFxWords(a[t.grade]).filter((x) => x !== 'some silver');
   const opened = t.q === 'brief' && t.grade === 'clean' && EDGE[t.a] ? ` ${edgeWords(EDGE[t.a]!.id, t.id)!.opened}` : '';
-  return `${planAnswer(t.q, t.a, t.way, t.n, t.id)[t.grade]}${what.length ? ` ${sentence(what)}` : ''}${t.comp ? ` ${COMP_WORDS[t.comp]}` : ''}${opened}`;
+  return `${planAnswer(t.q, t.a, t.way, t.n, t.id)[t.grade]}${what.length ? ` ${result(what)}` : ''}${t.comp ? ` ${COMP_WORDS[t.comp]}` : ''}${opened}`;
 }
 
 // ---- the threads (FRAME-decisions-and-prose 7, rules 7) ---------------------------------------
@@ -722,7 +723,7 @@ export function threadTold(t: Extract<Told, { e: 'thread' }>): string {
   const b = beatOf(t.id), a = b.answers.find((x) => x.id === t.a), w = THREAD_WORDS[t.id]?.answers[t.a];
   if (!a || !w) return '';
   const who = whoName(b.kind, t.who), what = threadFxWords(a[t.grade], b.kind, who).filter((x) => x !== 'some silver');
-  return `${fillWho(w[t.grade], who)}${what.length ? ` ${sentence(what)}` : ''}`;
+  return `${fillWho(w[t.grade], who)}${what.length ? ` ${result(what)}` : ''}`;
 }
 
 // ---- the women and a posting's result (rules 8; the author, 2026-12-10) ------------------------
