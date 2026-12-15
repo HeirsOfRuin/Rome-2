@@ -11,8 +11,9 @@
  *  night in camp (2026-12-10); 6: the posting's plan in beats (2026-12-10); 7: the threads in
  *  beats (2026-12-10); 8: a posting's result in the patron's favour, and the women met, tied and
  *  following (2026-12-10); 9: a mounted fight only for a man attached to a cavalry wing
- *  (2026-12-12). */
-export const RULES = 9;
+ *  (2026-12-12); 10: Celer and one other man start as veterans, Varro the rival starts cool
+ *  (2026-12-15). */
+export const RULES = 10;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -278,6 +279,10 @@ export const SECTION = {
   size: 7, written: 3, startSkill: 0.5, startBond: 1, skillPerSeason: 0.15, skillCap: 3,
   bondMax: 3, bondPerSeason: 0.1, bondCover: 1, bondIgnored: -0.5, bondTend: 0.5,
   attrition: 0.045, attritionCommand: 0.08, veteranSkill: 2,
+  /** Rules 10 (the author, 2026-12-15: "Yes, and at least 1 other vet in the section"): the men
+   *  he starts with by place in the section. Celer (2) and the first unnamed man (3, "the old
+   *  hand") start as veterans; Varro (1), the rival, starts cool ("barely knows you"). */
+  startVeterans: [2, 3], rival: 1, rivalBond: 0,
 };
 
 // Rank (SPEC section 8): miles, immunis, tesserarius, optio, centurion, primus pilus.

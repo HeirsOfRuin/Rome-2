@@ -292,7 +292,13 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
   };
   for (let i = 0; i < SECTION.size; i++) {
     const written = i < SECTION.written;
-    s.lads.push({ alive: true, skill: SECTION.startSkill, bond: SECTION.startBond, written, ...newLink(s), ...newMan(s, written ? i : null) });
+    const vet = SECTION.startVeterans.includes(i);
+    s.lads.push({
+      alive: true, skill: vet ? SECTION.veteranSkill : SECTION.startSkill, bond: i === SECTION.rival ? SECTION.rivalBond : SECTION.startBond,
+      written, ...newLink(s), ...newMan(s, written ? i : null),
+    });
+    // the unnamed veteran speaks as one (a voice is story: no rule reads it)
+    if (vet && !written) s.lads[i]!.voice = 'the old hand';
   }
   return s;
 }

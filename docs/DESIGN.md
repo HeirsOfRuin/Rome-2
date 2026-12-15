@@ -1421,3 +1421,18 @@ faults fixed. The full account, with the author's four open decisions, is in
      against Caratacus and Togodumnus before the river (Dio 60.20; unchecked).
   The Medway draft already leans on it ("There were eight of you on the beach"). It is the
   first writing the slice needs, before the Medway can mean anything.
+
+### Rules 10: the veterans and the rival (2026-12-15)
+
+The author's decision (SPEC, 2026-12-15): the first named men's parts are real in the rules,
+"and at least 1 other vet in the section".
+- **The start:** Celer and the first unnamed man start at veteran skill (2). Varro starts at
+  bond 0.
+  - The unnamed veteran speaks as "the old hand", a voice only the story reads.
+  - The Section tab shows Celer and the old hand as "a veteran" from the first day, and Varro
+    as "barely knows you".
+- **The data:** `SECTION.startVeterans`, `rival`, `rivalBond`; RULES 10.
+- **Measured:** the survival mean is flat (63.9 to 63.5, 5,600 careers). The climber drifts
+  down (fresh seeds: 54.4 to 51.9, ±1.1 each). The veterans' strength is spent against
+  enemies scaled to the section's fame (KILLGATE round 11). Not tuned.
+

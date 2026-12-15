@@ -783,6 +783,33 @@ first mounted fights are now there. Not tuned. `npm run gate:check`: 3,960 runs 
 `npm run reach`: every step reached by some policy, none by all. `npm run career-bot`: 280
 careers, none differs. Golden set rewritten.
 
+## Round 11: Celer and one other man start as veterans; Varro starts cool (rules 10, 2026-12-15)
+
+The author named the first three men's parts (Kaeso the friend, Varro the rival, Celer the
+veteran) and asked that the parts be real in the rules, "and at least 1 other vet in the
+section". Celer and the first unnamed man ("the old hand") now start at veteran skill (2, from
+0.5). Varro starts at bond 0 ("barely knows you", from 1).
+
+`out/gate13.txt` (800 careers a policy, 5,600 in all), alive in 69, rules 9 then rules 10, the
+same seeds: specialist 67.1 to 64.8, generalist 63.1 to 65.6, mates 66.9 to 70.1, loneblade
+65.8 to 66.3, climber 54.3 to **48.1**, quiet 69.0 to 67.4, moneymaker 61.1 to 62.1 (±1.6-1.8
+each). The mean is 63.9 to 63.5.
+
+On fresh seeds (2,000 careers a policy an arm, scratch, ±1.0-1.1):
+- climber 54.4 to 51.9; generalist 65.3 to 63.0; specialist 68.0 to 67.0; mates 71.8 to 71.9.
+- The climber's fall is mostly discharged unfit (18.2 to 19.8).
+- Each part alone moves the climber and the generalist by under 2 points.
+- The veterans do not buy survival. They make the line stronger (`sectionStrength`), so the
+  section wins more and its fame rises. The enemy is scaled to fame (`ENEMY.fameBurden`), so the
+  gain is spent.
+
+Not tuned: every move is within about 1.5 standard errors of a difference on fresh seeds.
+- `npm run gate:check`: 3,960 runs twice, identical.
+- `npm run reach`: every step reached by some policy, none by all.
+- `npm run career-bot`: 280 careers, none differs.
+- Golden set rewritten. Saves of rules 9 are refused (the fixture `v1-rules9-save.json` holds
+  the contract).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,
