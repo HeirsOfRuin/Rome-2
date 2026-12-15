@@ -226,5 +226,17 @@ The townsman's P1 and P2 and the shared P3–P6 are written first (the slice), a
   - P6's foraging answer teaches Celtic, and can bring an ambush.
 - Measured (KILLGATE round 12): every answer best nowhere and moving no grade past noise; climber
   survival +4.0 ±1.5 against the same seeds with the crossing off; the rest within noise.
-- Not yet written: P1 (the oath) and P2 (the first winter), the townsman first.
+- Not yet written then: P1 (the oath) and P2 (the first winter).
+
+**Words, 2026-12-15: the townsman's oath (P1) and the first winter (P2).**
+- P1, `s_gaul` (prologue.yaml), about 590 words in three pages: the clerk and the letter, the
+  father's wine and the creditors, the road north, the surgeon, the line in the yard and the oath
+  said back a phrase at a time. The oath's words are not quoted (not checked). The youth with
+  good boots who stands apart is Varro.
+- P2, `src/game/prologue.ts`, about 360 words shared and a line for each background (all four
+  written, about 50 words each): the room of eight, Celer, the old hand by his drawn name, Kaeso,
+  Varro, and the other three by name and voice. Shown before the first winter action of 42 only
+  (`{first_winter}` on q_winter).
+- Both are under the frame's budget (900 and 1,500): the screens were long enough on a phone.
+- Still placeholders: the farmer's, the camp-born son's and the freedman's oaths.
 

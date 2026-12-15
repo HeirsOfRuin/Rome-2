@@ -1423,7 +1423,8 @@ faults fixed. The full account, with the author's four open decisions, is in
   first writing the slice needs, before the Medway can mean anything.
   Framed 2026-12-15 in `docs/FRAME-prologue.md`, approved the same day, with the history behind
   it checked (`docs/HISTORY.md`). Items 1-4 and the beachhead are built (rules 11, below); the
-  oath and the first winter are the next writing.
+  townsman's oath and the first winter for every background are written (FRAME-prologue 13).
+  The other three oaths are still placeholders.
 
 ### Rules 10: the veterans and the rival (2026-12-15)
 

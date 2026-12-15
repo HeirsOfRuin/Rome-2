@@ -1,4 +1,5 @@
-# The prologue: one scene per background (SPEC section 12), placeholder prose.
+# The prologue: one scene per background (SPEC section 12). The townsman's is written
+# (FRAME-prologue P1, 2026-12-15); the other three are placeholders until their turn.
 
 - id: s_farmer
   chapter: prologue
@@ -20,9 +21,41 @@
   art: prologue_rhine
   title: The oath
   text: |
-    Winter, AD 42. You came up the river from the south with a letter of introduction and a writing case. At the depot on the Rhine the clerk reads your letter twice.
+    Winter, AD 42. The clerk reads your letter twice.
 
-    The Fourteenth Legion is short of men, and there is talk of a crossing in the spring.
+    He is a thin man with ink down the side of one hand, at a table in a room that smells of lamp oil and wet wool. Behind him, through the open door, the rain comes down on the parade ground in long grey ropes. He reads the letter once fast, the way a man reads to find out what is wanted of him, and then again slowly, with his lips moving at the name at the bottom.
+
+    "Your father's?"
+
+    "My father's friend. He served twenty years on the Rhine."
+
+    "Everyone served on the Rhine." He puts the letter down and pushes a wax tablet across the table at you. "Read that."
+
+    It is a list of stores: nails, rope, lamp oil, cheese. You read it aloud in your best voice, the one your father paid a Greek to teach you, and the clerk looks up halfway through, and you hear yourself, and finish it in your ordinary one.
+
+    "Southern Gaul," he says.
+
+    "Yes."
+
+    "You'll be the third this month who reads. They'll want you for the records." He writes something. "Don't let them. Nobody ever got anywhere copying grain returns."
+
+    [break]
+
+    Your father sold wine. Not the best wine, but a great deal of it, north up the river in jars with his mark stamped on the shoulder, a little ship with one sail. When he died at the vintage, the creditors came before the mourners had gone, and by the spring there was nothing left with his mark on it but you. Your brother kept the house. You kept the writing case, two good tunics, the Gaulish you picked up as a boy on the wharf, and the letter.
+
+    You came north on a grain barge as far as the river would carry you, and walked the rest. It got colder every day, and the towns got further apart, and the people in them spoke a Gaulish you could only half follow. At the last of them a woman looked at your shoes and laughed.
+
+    The surgeon is quicker than the clerk. He looks in your mouth and in your eyes, makes you strip in a room with no fire, makes you lift a sack of something heavy above your head and hold it there while he counts. He looks at your hands, soft from the pen, and grunts.
+
+    "They'll harden," he says. "Or they'll bleed. Either way."
+
+    [break]
+
+    In the afternoon they put you in a line in the yard with eleven others: farm boys, mostly, a smith's son with arms like a wrestler, a youth with good boots who stands a little apart from everyone. The rain has stopped. The yard is all mud and puddles that reflect a white sky.
+
+    A centurion comes out and looks at you all for a long moment, the way your father used to look at a cargo he had been cheated on. Then he tells you what you are going to swear. It is about the emperor, and obedience, and going where you are sent, and not running. He says it a phrase at a time, and you are to say it back.
+
+    Behind him, at the gate, the standard of the Fourteenth Legion hangs wet and heavy on its pole. The legion is short of men, and there is talk of a crossing in the spring.
   choices:
     - id: oath
       text: "Swear the oath."

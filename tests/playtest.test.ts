@@ -303,3 +303,25 @@ describe('the crossing', () => {
     expect(ordersFor('britannia', 44)).toBe(ORDERS.britannia);
   });
 });
+
+// The first winter (FRAME-prologue P2): the room and the men in it, by name, before the first
+// winter action of 42 only, with the background's line; never again.
+describe('the first winter', () => {
+  it('brings in the section by name once, in 42, with every token filled', () => {
+    for (const bg of ['gaul', 'farmer', 'camp', 'freedman']) {
+      let shown = 0;
+      play(9, 'generalist', bg, (s) => {
+        if (s.scene !== 'q_winter') return;
+        const t = view(content, s).text;
+        if (/Eight men to a room/.test(t)) {
+          shown++;
+          expect(playedOf(s.career).run.year).toBe(42);
+          expect(t).not.toMatch(/\{[a-z_0-9]+\}/);
+          for (const n of ['Celer', 'Kaeso', 'Varro']) expect(t).toContain(n);
+          expect(t).not.toContain('whom you do not know yet');
+        }
+      });
+      expect(shown).toBe(1);
+    }
+  });
+});

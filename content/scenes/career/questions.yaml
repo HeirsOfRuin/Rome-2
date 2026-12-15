@@ -537,6 +537,8 @@
   chapter: career
   title: Winter quarters
   text: |
+    {first_winter}
+
     {winter_line} This year's posting: {place}. You are a {rank_name}. Savings: {savings}. {rescue_line}
   choices:
     - id: tend_0
