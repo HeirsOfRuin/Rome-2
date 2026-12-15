@@ -8,6 +8,11 @@ Started 2026-12-14 with the calibration prose's claims. All are from memory and 
 
 | Claim | Source to check | Where the game leans on it | Status |
 |---|---|---|---|
+| The Fourteenth's base before 43 (Mogontiacum) and its march to the Channel; the invasion force gathered at Gesoriacum | general; Dio 60.19 | the prologue's march (not written) | unchecked |
+| The troops refused to sail, "as if to campaign outside the known world", until Narcissus addressed them and they shouted "Io Saturnalia" at the freedman | Dio 60.19 | the refusal to sail (not written; SPEC 15) | unchecked |
+| The fleet sailed in three divisions, was driven back once, and took heart from a light in the east | Dio 60.19 | the passage (not written) | unchecked |
+| The landing was unopposed; the usual reading is Rutupiae (Richborough), with an early defended beachhead there | Dio 60.19; Richborough excavations | the landing and the establishment (not written) | unchecked |
+| Plautius beat Caratacus and then Togodumnus before the river, and took over part of the Dobunni | Dio 60.20 | the first actions before the Medway (not written) | unchecked |
 | At the river in 43, Britons on the far bank thought the Romans could not cross without a bridge; "Celts" (read as Batavians) swam it armed and went for the chariot horses; Vespasian and Sabinus crossed; the Britons fought again the next day, until Hosidius Geta won it | Cassius Dio 60.20 | the Medway (parked) | unchecked |
 | Dio does not name the river; "Medway" is a modern inference | Dio 60.20; modern commentary | the men say "the river" | unchecked |
 | The river was tidal at the crossing | modern topography (near Rochester/Aylesford) | the Medway: mud at low water | unchecked |

@@ -7,11 +7,16 @@
 // None is a character of the Eagles of the Empire novels (SPEC section 1): Cato, Macro and
 // Figulus are left out on purpose. So are the cognomina of real men the player meets or hears of,
 // so a generated legionary is never mistaken for them: Felix, Florus, Gallus, Paetus, Paulinus,
-// Primus, Proculus, Sabinus, Valens, Celsus. (Rufus, a placeholder named man, shares a name with
-// Verginius Rufus of 68-69: settle when the named men are written.)
+// Primus, Proculus, Sabinus, Valens, Celsus, Rufus (Verginius Rufus of 68-69).
 
-/** The named men: the three he starts with, then the three who may join after they fall. */
-export const NAMED = ['Rufus', 'Varro', 'Celer', 'Pudens', 'Fronto', 'Silvanus'] as const;
+/** The named men: the three he starts with, then the three who may join after they fall.
+ *  The first three and their parts are the author's (2026-12-15, SPEC decisions): Kaeso the
+ *  friend (he was Rufus, a placeholder that shared a name with Verginius Rufus), Varro the rival,
+ *  Celer the veteran (DESIGN 7.3's `mentor`). The last three are still placeholders. */
+export const NAMED = ['Kaeso', 'Varro', 'Celer', 'Pudens', 'Fronto', 'Silvanus'] as const;
+/** Each first named man's part in the story (DESIGN 7.3: `friend.*`, `rival.*`, `mentor.*`).
+ *  Words only: no rule reads it, and all six count alike in the rules (SPEC 2026-12-09). */
+export const NAMED_PART = { friend: 'Kaeso', rival: 'Varro', mentor: 'Celer' } as const;
 /** The first three are named men from the start; the last three join later. */
 export const NAMED_START = 3;
 /** A newcomer joins at a replacement at least this many years after the death that made room. */

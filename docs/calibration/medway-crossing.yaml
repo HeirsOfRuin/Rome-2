@@ -4,7 +4,8 @@
 #   1. the key-fight scene shape (`fight`, `exchanges`, `after`) in src/content/schema.ts;
 #   2. a slot in the career layer that runs the river as a named fight in 43 (a rules change:
 #      gate, gate:check and the golden set);
-#   3. the named-man paths {mentor.name}, {friend.name}, {rival.name} and {voice:...} (DESIGN 7.3),
+#   3. the named-man paths {mentor.name} (Celer), {friend.name} (Kaeso), {rival.name} (Varro) and
+#      {voice:...} (DESIGN 7.3; the author, 2026-12-15),
 #      and `section.alive` / `section.rescuers` for the [if] lines.
 #
 # Drafted by the Claude Duet session (2026-12-13); revised here 2026-12-14 from the review:

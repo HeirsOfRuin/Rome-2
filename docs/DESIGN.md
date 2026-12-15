@@ -236,7 +236,8 @@ other fight is told from fragments by kind, style, move and outcome (§7).
 
 Seven men, and every one has a name (the author, 2026-12-09). **The named men** have stories
 of their own:
-- **Three from the start**, written with arcs (a mentor, a rival, a friend).
+- **Three from the start**, written with arcs: Celer the veteran (the `mentor`), Varro the rival,
+  Kaeso the friend (the author, 2026-12-15; `names.ts` `NAMED_PART`).
 - **Three who may join later.** Each of the first three to fall makes room for one. He joins
   at a replacement at least a year after that death, one a winter, in a fixed order. Measured
   over 5,600 careers (seven policies, four backgrounds, 200 seeds each): the first newcomer
@@ -878,8 +879,8 @@ survival moves −0.9 to +4.9 points, the quiet arm's win rate 73.6% → 77.8%, 
   ms by 69, about half a second for a whole career through the engine. Fine on a phone (one
   replay a tap); slow for engine batches (1,120 careers take about ten minutes on one core). Snapshots
   would fix it if Phase 2 needs engine batches at scale.
-- Names and voices are placeholders (the named men Rufus, Varro, Celer, Pudens, Fronto,
-  Silvanus; 51 cognomina for the others, with the names of real men of the period left out).
+- Names and voices are placeholders (the named men Pudens, Fronto and Silvanus; Kaeso, Varro
+  and Celer are the author's, 2026-12-15; 51 cognomina for the others, with the names of real men of the period left out).
   Place names and all prose are placeholders too. The content has
   one chapter, `career`; the seven chapters come with the slice.
 - Contacts were names only, and the threads and ways waited on `FRAME-ways-and-threads.md`:
@@ -1405,3 +1406,18 @@ faults fixed. The full account, with the author's four open decisions, is in
 - **`docs/HISTORY.md` is started.** Every claim the prose leans on is listed there, all unchecked.
 - **Checks:** `npm run check` passes (39 tests, bot 400 runs, smoke clean). The screens were
   read at phone size.
+- **A gap, noted:** the story of the invasion before the river is not written at all (the author, 2026-12-15:
+  "we have no story as of yet of the actual marching, boarding, passage, and landing of
+  Britannia, nevermind the establishment before the real push inland"). The SPEC plans it (the
+  prologue, 42-43, and chapter 1) and DESIGN budgets it (Phase 3, the slice), but the game goes
+  from the winter of 42 at the depot on the Rhine straight to Britain's fights in 43. Missing,
+  in order:
+  1. the march from the Rhine to the Channel coast (Gesoriacum, unchecked);
+  2. the refusal to sail, and how it ended (Dio 60.19 has Narcissus, the "Io Saturnalia" jeer;
+     unchecked);
+  3. boarding, and the passage (Dio: three divisions, driven back once; unchecked);
+  4. the landing (Rutupiae/Richborough is the usual reading; Dio says unopposed; unchecked);
+  5. the establishment: the beachhead and its works, finding the Britons, the first actions
+     against Caratacus and Togodumnus before the river (Dio 60.20; unchecked).
+  The Medway draft already leans on it ("There were eight of you on the beach"). It is the
+  first writing the slice needs, before the Medway can mean anything.

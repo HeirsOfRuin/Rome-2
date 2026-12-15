@@ -51,22 +51,41 @@ changed, and the golden set is unchanged.
   nothing".
 - **Gannascus's real objective.** The placeholder put him among the Frisii. Tacitus has him lead
   the Chauci and die by a trap of Corbulo's. The draft's objective is in: find him among the
-  Chauci, and make sure he does not come home from Corbulo's talks. It is one string, waiting
-  for the author's word.
+  Chauci, and make sure he does not come home from Corbulo's talks. The author took it
+  (2026-12-15).
 
 ## Waiting for the author
 
 1. **The voice.** Does this read right, and is it the right density on a phone? Openings run
    35-70 words an outcome and turns 25-45. The beat table says 60-120; on a phone the shorter
    ones read better.
-2. **Gannascus's real objective.** In the game, as above. Say if it should go back.
-3. **The three named men** (DESIGN 7.3): which of Rufus, Varro and Celer is the veteran, which
-   the friend, which the rival. Rufus shares a name with Verginius Rufus of 68-69.
-4. **The Voice section of the style guide.** The draft's proposal is below. The style guide
+2. **The Voice section of the style guide.** The draft's proposal is below. The style guide
    says the Voice section is written from the author's own sample pages; this waits for his word
    or his pages. The period units are already in the style guide.
 
+## Decided (SPEC, 2026-12-15)
+
+- Gannascus's real objective, as above: "Yes, that's good."
+- The named men: Kaeso the friend (he was Rufus), Varro the rival, Celer the veteran. In the
+  Medway draft `{friend.name}` is Kaeso and `{mentor.name}` is Celer.
+
 ## Not done in this batch
+
+- **The road to the river.** the story of the invasion before the river is not written at all (the author, 2026-12-15:
+  "we have no story as of yet of the actual marching, boarding, passage, and landing of
+  Britannia, nevermind the establishment before the real push inland"). The SPEC plans it (the
+  prologue, 42-43, and chapter 1) and DESIGN budgets it (Phase 3, the slice), but the game goes
+  from the winter of 42 at the depot on the Rhine straight to Britain's fights in 43. Missing,
+  in order:
+  1. the march from the Rhine to the Channel coast (Gesoriacum, unchecked);
+  2. the refusal to sail, and how it ended (Dio 60.19 has Narcissus, the "Io Saturnalia" jeer;
+     unchecked);
+  3. boarding, and the passage (Dio: three divisions, driven back once; unchecked);
+  4. the landing (Rutupiae/Richborough is the usual reading; Dio says unopposed; unchecked);
+  5. the establishment: the beachhead and its works, finding the Britons, the first actions
+     against Caratacus and Togodumnus before the river (Dio 60.20; unchecked).
+  The Medway draft already leans on it ("There were eight of you on the beach"). It is the
+  first writing the slice needs, before the Medway can mean anything.
 
 - The other three styles' images in the line, and more than one image a slot, so a career of
   60 fights does not repeat to the ear.

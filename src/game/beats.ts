@@ -436,7 +436,7 @@ export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
  *  memory until the postings are framed and the history checked (docs/HISTORY, SPEC 15). */
 export const OBJECTIVES: Record<string, { official: string; real: string }> = {
   // Tacitus has Gannascus lead the Chauci, and die by a trap of Corbulo's (Annals 11.18-19); the
-  // Frisii were another campaign. The calibration draft's real objective (2026-12-14), for the author.
+  // Frisii were another campaign. The calibration draft's, taken by the author (2026-12-15).
   gannascus: { official: 'Clear the Chauci raiders from the coast of Lower Germany.', real: 'Find Gannascus among the Chauci, and make sure he does not come home from the talks Corbulo has offered him.' },
   messalina: { official: 'Guard duty at the palace while the Emperor is at Ostia.', real: 'Get word of what the Empress is doing to Narcissus before her friends can stop it.' },
   bosporus: { official: "Escort the allied king's column east.", real: "Keep the steppe horsemen from going over to the deposed king." },
