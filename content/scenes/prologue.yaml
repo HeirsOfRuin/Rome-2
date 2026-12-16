@@ -1,5 +1,6 @@
-# The prologue: one scene per background (SPEC section 12). The townsman's is written
-# (FRAME-prologue P1, 2026-12-15); the other three are placeholders until their turn.
+# The prologue: one scene per background (SPEC section 12), the oath (FRAME-prologue P1): the
+# townsman's written 2026-12-15, the other three 2026-12-16. The oath's own words are not quoted
+# (not checked). The youth with good boots who stands apart is Varro, in every one.
 
 - id: s_farmer
   chapter: prologue
@@ -7,9 +8,37 @@
   art: prologue_rhine
   title: The oath
   text: |
-    Winter, AD 42. You walked north from the farm with your father's blessing and his second-best cloak. At the depot on the Rhine they look at your hands and your back and nod.
+    Winter, AD 42. The surgeon makes you lift the sack three times, because the first two times he was not watching.
 
-    The Fourteenth Legion is short of men, and there is talk of a crossing in the spring.
+    He is writing something to the man beside him. Then he looks up, sees you still holding it over your head, a sack of wet sand as heavy as a man, and stops writing. "Put it down," he says. "Gently. That's the army's sand."
+
+    You put it down gently.
+
+    He looks at your hands, the calluses across the palms where a spade handle and a plough handle have been for fifteen years, and at your shoulders, and at your feet, which are wide and flat and have never been in a boot until this month. He pokes the arch of one with his stylus. "Farm?"
+
+    "Yes."
+
+    "Whose?"
+
+    "My father's. My brother's, now."
+
+    He nods, as if that explains everything, and it does. He writes a word on his tablet that you cannot read.
+
+    [break]
+
+    It was a good farm, in the hills in the north of Italy, where the vines give up and the chestnuts start. Enough for one son. You were the third. Your eldest brother has the land, and the second has the mill at the ford, and there was nothing for you but to work for one of them for the rest of your life, and be fed at the end of the table.
+
+    Your father walked you down to the town when the recruiter came, in his good cloak, and stood beside you while they measured you against a mark on the wall. Afterwards he gave you his second-best cloak and a coin, and said that his own father had gone to the legions, and come back with a pension and a limp and a great many stories, most of them lies. He did not say anything else. He is not a man who says things.
+
+    You came north with a draft of twenty others, over the mountains, with the snow already on the passes. Two turned back. One went into a gorge with a mule and did not come out.
+
+    [break]
+
+    In the afternoon they put you in a line in the yard: farm boys like you, mostly, a smith's son, a young man from the south with a soft voice who reads, and a youth with good boots who stands a little apart from everyone. You are the biggest of them, and you can tell already that it does not count for as much here as it did at home.
+
+    A centurion comes out and looks along the line for a long time, the way your father looks at a field to see what the weather has done to it. Then he tells you what you are going to swear: the emperor, obedience, going where you are sent, not running. He says it a phrase at a time, and you are to say it back. Your voice comes out louder than the others and he looks at you, once.
+
+    Behind him, at the gate, the standard of the Fourteenth Legion hangs wet and heavy on its pole. The legion is short of men, and there is talk of a crossing in the spring.
   choices:
     - id: oath
       text: "Swear the oath."
@@ -67,9 +96,31 @@
   art: prologue_rhine
   title: The oath
   text: |
-    Winter, AD 42. You were born a mile from this depot, and half the veterans in the settlement knew your father. The centurion knows the name before you give it.
+    Winter, AD 42. The centurion knows the name before you have finished saying it.
 
-    The Fourteenth Legion is short of men, and there is talk of a crossing in the spring.
+    He is sitting behind the clerk's table with his feet up on it, which the clerk does not like, and he takes them down when you say it. He looks at you properly then: your face, your shoulders, the way you are standing, which is the way your father taught you to stand when you were six, in the yard behind the house, with a broom handle for a spear.
+
+    "Your father was in the Fourth Cohort," he says. "First century. He carried me off the field once. I was lighter then."
+
+    You did not know that. Your father did not tell that kind of story.
+
+    "Tribe?"
+
+    You give your father's voting tribe, the way he made you learn it, the way you would give the name of a town you have never seen. The clerk writes it. The centurion watches him write it. Nobody asks about your mother.
+
+    [break]
+
+    You were born in the settlement outside the walls, a mile from this table: a street of taverns and workshops and women and children that grew up against the fort the way moss grows on the north side of a tree. Your father served his years and took his discharge and his land and did not go home, because home was here by then. Your mother is from across the river. She speaks her own tongue in the house and Latin in the street, and she knew before you did that you would end up at this table.
+
+    You grew up in the noise of the fort: the trumpets for the watches, the drill ground through the fence, the men coming down to the settlement on pay day and going back up the hill without it. You knew the calls before you knew your letters. You have carried water for the cavalry and held horses for officers for a copper. You know which centurions are hard and which are hard and fair. You know what the legion is. That is the trouble. You know it is not what the stories say.
+
+    [break]
+
+    In the afternoon they put you in a line in the yard with eleven others: farm boys, a smith's son, a soft-voiced young man from the south, a youth with good boots who stands a little apart from everyone. They look at the yard as if it were a foreign country. You know the name of the man who laid the paving.
+
+    The centurion comes out. He looks along the line, and stops at you, and you see him decide not to say anything in front of the others. Then he tells you what you are going to swear: the emperor, obedience, going where you are sent, not running. He says it a phrase at a time, and you are to say it back. You know the words already. Your father used to say them under his breath on the anniversary, in the yard behind the house.
+
+    Behind him, at the gate, the standard of the Fourteenth Legion hangs wet and heavy on its pole. The legion is short of men, and there is talk of a crossing in the spring.
   choices:
     - id: oath
       text: "Swear the oath."
@@ -81,9 +132,33 @@
   art: prologue_rhine
   title: The oath
   text: |
-    Winter, AD 42. You came from Rome with nothing but your father's freedom papers and a knife you do not mention. At the depot on the Rhine nobody asks where you learned to stand like that.
+    Winter, AD 42. The clerk asks where you were born, and you say Rome.
 
-    The Fourteenth Legion is short of men, and there is talk of a crossing in the spring.
+    "Where in Rome?"
+
+    You tell him the street. It means nothing to him; he has never been to Rome. He writes it down anyway, slowly, because he is a careful man, and then he asks your father's name, and you give it, all three parts of it, the way your father taught you to give it, and wait.
+
+    He writes it down. He does not look up at the last name, which is Greek, and is the name your father had when he was owned, and which a man in Rome would have looked up at.
+
+    "Free born?" the clerk says, because he has to ask it.
+
+    "Free born." It is true. You were born in the year after the papers were signed. Your father made very sure of that. It was the first thing he ever did that he had planned.
+
+    [break]
+
+    Your father baked bread for a great house on the hill, and then for himself, in a shop under a block of flats with a stair so dark you counted the steps. He was a slave for thirty years and a free man for twelve, and in the twelve he made enough to rent the oven, and to send you to a school in a portico where you learned to read and to keep your head down. When he died he left the oven to his partner and the debts to you, and the street to whoever wanted it.
+
+    The street wanted you. You spent a year finding out how. There is a knife in your pack now that you do not mention, and a man in Rome who would like to know where you have gone, and the clerk is not going to ask about either of them.
+
+    You came north the cheapest way there is: you signed on. The recruiter was not particular about anything but your teeth and your height, and your height was just enough.
+
+    [break]
+
+    In the afternoon they put you in a line in the yard with eleven others: farm boys, mostly, a smith's son, a soft-voiced young man from the south who reads, a youth with good boots who stands a little apart from everyone and looks the line over as if he were buying it. He looks at you longest. You look back until he stops.
+
+    A centurion comes out and looks at all of you for a long moment, and you stand the way you learned to stand on the street when a man was deciding about you: still, and easy, and ready. Then he tells you what you are going to swear: the emperor, obedience, going where you are sent, not running. He says it a phrase at a time, and you are to say it back. The words are the same for everyone. That is the part you like.
+
+    Behind him, at the gate, the standard of the Fourteenth Legion hangs wet and heavy on its pole. The legion is short of men, and there is talk of a crossing in the spring.
   choices:
     - id: oath
       text: "Swear the oath."

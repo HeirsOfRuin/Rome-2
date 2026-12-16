@@ -240,3 +240,11 @@ The townsman's P1 and P2 and the shared P3–P6 are written first (the slice), a
 - Both are under the frame's budget (900 and 1,500): the screens were long enough on a phone.
 - Still placeholders: the farmer's, the camp-born son's and the freedman's oaths.
 
+**Words, 2026-12-16: the other three oaths (P1).** The farmer's son (the surgeon and the sack of
+sand; the third son of a hill farm in north Italy; over the mountains with a draft), the
+camp-born son (the centurion who knew his father; the settlement outside the walls; his mother
+not asked about), the freedman's son (the clerk and the Greek last name; his father's bakery in
+Rome; a knife and a man who would like to find him). About 520 words each in three pages, the
+same yard and the same line at the end as the townsman's, with Varro in the line in every one.
+The prologue's P1 and P2 are now written for all four backgrounds.
+
