@@ -187,6 +187,9 @@ The author knows the books: check C3 and C5 against the second.
   six duties beside the ford, about 4,300 words, the same answers and effects. They are dealt in
   43 too, so they name no fort, road, tribe or year. Britain's deck is seven duties, not the
   frame's twelve. The revolt of 60-61 keeps the general words, but for the ford.
-- **Not built this pass:** the first deaths' lines.
+- **The first deaths** (2026-12-16, words.ts `FIRST_DEATHS`): Kaeso, Varro and Celer killed in
+  43-46 each have a written line in place of "His story ends here", one for a death beside you in
+  a fight and one for the campaign's (about 500 words). The newcomers can only die here in rare
+  careers and keep the plain line. Chapter 1's pass of the frame is built.
 - **The quiet's -2.4 ±1.3** with the river on is accepted (SPEC 2026-12-16).
 

@@ -197,13 +197,33 @@ const UNCOVERED_DEATH: Record<string, string[]> = {
   line: ['cut down in the line at your shoulder while you held your own place', 'killed beside you in the line when the man in front of him got under his shield'],
   close: ['knifed in the press beside you while you fought your own man', 'killed in the crush beside you, a blade you saw too late to stop'],
 };
+/** The first deaths (FRAME-chapter1 section 11): a written line for each of the first named men
+ *  killed in Britain, 43-46, in place of "His story ends here." By how he died: beside you in a
+ *  fight (`fight`: uncovered or too late), or taken by the campaign (`campaign`). No other man of
+ *  the section is named in them: any of them may be dead too. Later deaths keep the plain line
+ *  until their chapters are written. */
+export const FIRST_DEATHS: Record<string, { fight: string; campaign: string }> = {
+  Kaeso: {
+    fight: 'You get to him when it is over. He has the look on his face he had at the depot the first night, as if somebody has told him a joke and he has not understood it yet. You close his eyes, because nobody else is going to. That night his place in the tent stays empty, and nobody puts their kit in it.',
+    campaign: 'You were not there. They tell you at the evening fire, and you go and look at him anyway, wrapped in his cloak by the wagons, smaller than he was. He was the first man who spoke to you at the depot. Nobody in the section says his name that night, and every man of it is thinking it.',
+  },
+  Varro: {
+    fight: 'Whatever there was between you is finished now, and not settled, and you find you are angry with him for that. When the section burns its dead, somebody has to put a coin in his mouth for the ferryman. It is you. You do not know why.',
+    campaign: 'Two days ago you had words with him; you cannot now remember what about. The old hands say that is how it always goes: there is always something you meant to say. You never did mean to say anything to Varro. You find you would like the chance.',
+  },
+  Celer: {
+    fight: 'He saw everything coming. He always did. Not this. The section stands round him not knowing what to do, because he was the one who would have told them. In the end somebody has to say it, and it is you: pick him up. We do not leave him in the mud.',
+    campaign: 'Twenty years on the Rhine, and one wet summer in Britain does it. He would have had something to say about that, something short and dirty that made the new men laugh. Nobody else can think what it would have been. The section is quieter after, in a way you cannot fix.',
+  },
+};
 export function fallenTold(t: Extract<Told, { e: 'fallen' }>) {
   const key = `${t.name}:${t.year ?? 0}`;
   const how = t.how === 'uncovered'
     ? `${pickBy(key, UNCOVERED_DEATH[t.kind ?? 'line'] ?? UNCOVERED_DEATH.line!)}: you did not step across for him`
     : t.how === 'late' ? 'killed by the blow you were too late to stop'
     : pickBy(key, CAMPAIGN_DEATH[t.place ?? ''] ?? ['lost on campaign']);
-  return `${DEAD_MARK} ${t.name} is dead, ${how}.${t.named ? ' His story ends here.' : ''}`;
+  const first = t.named && (t.year ?? 99) <= 46 ? FIRST_DEATHS[t.name]?.[t.how === 'campaign' ? 'campaign' : 'fight'] : undefined;
+  return `${DEAD_MARK} ${t.name} is dead, ${how}.${first ? ` ${first}` : t.named ? ' His story ends here.' : ''}`;
 }
 /** What a lost fight cost him (data.ts LOSS): one thing, said plainly, with how long it lasts. */
 export function lossTold(t: Extract<Told, { e: 'loss' }>) {

@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
-import { newsWord } from '../src/game/words';
+import { newsWord, FIRST_DEATHS } from '../src/game/words';
 import { told as toldLine, DUTY_WORDS, DUTY_PLACE_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS, WOMAN_MET } from '../src/game/beats';
 import { exTold } from '../src/game/words';
 import { THEIRS, MINE } from '../src/game/fragments';
@@ -113,7 +113,7 @@ describe("the author's playtest", () => {
         if (t.e === 'fallen') {
           const line = toldLine(t);
           deaths.add(line.replace(t.name, '').replace(' His story ends here.', ''));
-          if (t.named) { named++; expect(line).toMatch(/His story ends here\.$/); }
+          if (t.named) { named++; expect(line).toMatch(/His story ends here\.$|\. [A-Z].{80,}$/); } // the first deaths, 43-46, have their own line (words.ts FIRST_DEATHS)
           expect(line).not.toMatch(/lost on campaign\.$/);
         }
         if (t.e === 'cover') covers.add(toldLine(t).replace(new RegExp(t.name, 'g'), ''));
@@ -366,6 +366,22 @@ describe("Britain's duties", () => {
       for (const l of Object.values(w!.answers)) for (const x of [l.label, l.clean, l.price, l.wrong]) expect(x).not.toMatch(/\{|Celer|Kaeso|Varro/);
     }
     expect(DUTY_PLACE_WORDS.forage!.garrison).toBeUndefined();
+  });
+});
+
+// The first deaths (FRAME-chapter1): Kaeso, Varro and Celer killed in 43-46 have their own line,
+// by how they died; later, and for other men, the plain line stands.
+describe('the first deaths', () => {
+  it('a written line for the first named men killed in Britain, the plain one after', () => {
+    const t = (name: string, how: 'uncovered' | 'campaign' | 'late', year: number, named = true) => toldLine({ e: 'fallen', name, named, how, kind: 'line', place: 'britannia', year });
+    for (const n of ['Kaeso', 'Varro', 'Celer']) {
+      expect(t(n, 'uncovered', 43)).toContain(FIRST_DEATHS[n]!.fight);
+      expect(t(n, 'late', 46)).toContain(FIRST_DEATHS[n]!.fight);
+      expect(t(n, 'campaign', 44)).toContain(FIRST_DEATHS[n]!.campaign);
+      expect(t(n, 'campaign', 47)).toMatch(/His story ends here\.$/);
+      for (const w of Object.values(FIRST_DEATHS[n]!)) for (const o of ['Kaeso', 'Celer'].filter((x) => x !== n)) expect(w).not.toContain(o);
+    }
+    expect(t('Pollio', 'campaign', 44, false)).not.toMatch(/His story/);
   });
 });
 
