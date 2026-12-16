@@ -182,7 +182,11 @@ The author knows the books: check C3 and C5 against the second.
   section's own crossing next morning still stands.
 - **C7 is a line before the first posting** (`{posting_intro}`): the tribune by his favour, three
   tellings (he remembers the beach and Camulodunum; he places you; he only needs men).
-- **C6 in part:** the orders for 44-46 read "north and west from the Thames, fort by fort"
-  (no fort or road named). **Not built this pass:** the duty deck told on British ground, and the
-  first deaths' lines.
+- **C6:** the orders for 44-46 read "north and west from the Thames, fort by fort" (no fort or
+  road named). Britain's deck is told on British ground (2026-12-16, `src/game/britain.ts`): the
+  six duties beside the ford, about 4,300 words, the same answers and effects. They are dealt in
+  43 too, so they name no fort, road, tribe or year. Britain's deck is seven duties, not the
+  frame's twelve. The revolt of 60-61 keeps the general words, but for the ford.
+- **Not built this pass:** the first deaths' lines.
+- **The quiet's -2.4 ±1.3** with the river on is accepted (SPEC 2026-12-16).
 

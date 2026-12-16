@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import { newsWord } from '../src/game/words';
-import { told as toldLine, DUTY_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS, WOMAN_MET } from '../src/game/beats';
+import { told as toldLine, DUTY_WORDS, DUTY_PLACE_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS, WOMAN_MET } from '../src/game/beats';
 import { exTold } from '../src/game/words';
 import { THEIRS, MINE } from '../src/game/fragments';
 import { OPEN_WORDS, EVENT_WORDS, END_WORDS, OPEN_LINE, ordersFor } from '../src/game/beats';
@@ -352,6 +352,20 @@ describe('the river', () => {
     expect(C.shutWhy(run, forward)).toMatch(/tribune/);
     run.favour.patron = 0.5;
     expect(C.shutWhy(run, forward)).toBeNull();
+  });
+});
+
+// Britain's deck on British ground (FRAME-chapter1 C6): every duty dealt in Britain has its own
+// words, with every answer the rules give it; a duty dealt elsewhere keeps the general words.
+describe("Britain's duties", () => {
+  it('every Britain duty is told on British ground, answer for answer', () => {
+    for (const d of C.DUTIES.filter((x) => x.places.includes('britannia'))) {
+      const w = DUTY_PLACE_WORDS[d.id]?.britannia;
+      expect(w, d.id).toBeTruthy();
+      expect(Object.keys(w!.answers).sort()).toEqual(d.answers.map((a) => a.id).sort());
+      for (const l of Object.values(w!.answers)) for (const x of [l.label, l.clean, l.price, l.wrong]) expect(x).not.toMatch(/\{|Celer|Kaeso|Varro/);
+    }
+    expect(DUTY_PLACE_WORDS.forage!.garrison).toBeUndefined();
   });
 });
 

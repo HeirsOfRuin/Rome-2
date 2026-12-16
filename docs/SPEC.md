@@ -66,6 +66,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-15 | The prologue frame is approved: the crossing (the road to the sea, the refusal to sail, the Ocean, the beach) is four beats in the rules, measured; the young tribune, the patron, first sees the hero at the refusal | "Approved, make the crossing choices rules, tribune at the refusal" |
 | 2026-12-15 | The chapter 1 frame is approved (`docs/FRAME-chapter1.md`): the night before the river, the river, the marsh and Camulodunum are rules (rules 12); the key fight's words live in TypeScript like every other beat's, not in a YAML schema | "I agree with all other recommendations" |
 | 2026-12-15 | The young tribune, the patron, is Publius Volusenus (fictional; a family that existed and left no one in 43-69; the author typed "Volsenus", the spelling of the offered name is kept) | "I like Publius Volsenus" |
+| 2026-12-16 | The quiet style losing 2.4 ±1.3 of survival to 69 with the river on (KILLGATE round 13, the one policy past the frame's ±2) is accepted | "Accept the quiet's -2.4, move on to the 44-46 duty deck." |
 
 ---
 
