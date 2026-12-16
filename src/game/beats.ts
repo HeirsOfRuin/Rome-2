@@ -10,7 +10,7 @@ import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, ch
 import { postingKind } from './career/postings';
 import { craftKeys } from './career/fight';
 import { CROSSING_WORDS, CROSSING_BG } from './crossing';
-import { BRITAIN_DUTIES } from './britain';
+import { BRITAIN_DUTIES, REVOLT_DUTIES } from './britain';
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
 
 /** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts) and chapter 1's (chapter1.ts). */
@@ -357,8 +357,9 @@ const FORD_BRITAIN = { text: 'The column has come down to a river brown with thr
 } };
 export const DUTY_PLACE_WORDS: Record<string, Record<string, { text: string; answers: Record<string, Lines> }>> = {
   ford: { britannia: FORD_BRITAIN, revolt: FORD_BRITAIN },
-  // the rest of Britain's deck, 43-46 (britain.ts, FRAME-chapter1 C6); the revolt keeps the general words
-  ...Object.fromEntries(Object.entries(BRITAIN_DUTIES).map(([id, w]) => [id, { britannia: w }])),
+  // the rest of Britain's deck, 43-46 (britain.ts, FRAME-chapter1 C6)
+  // the revolt's, 60-61 (britain.ts REVOLT_DUTIES)
+  ...Object.fromEntries(Object.keys(BRITAIN_DUTIES).map((id) => [id, { britannia: BRITAIN_DUTIES[id]!, ...(REVOLT_DUTIES[id] ? { revolt: REVOLT_DUTIES[id] } : {}) }])),
 };
 
 /** The nights in camp (data.ts NIGHTS); `{man}` is the man it is about. */

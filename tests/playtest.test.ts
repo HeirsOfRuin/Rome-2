@@ -365,6 +365,12 @@ describe("Britain's duties", () => {
       expect(Object.keys(w!.answers).sort()).toEqual(d.answers.map((a) => a.id).sort());
       for (const l of Object.values(w!.answers)) for (const x of [l.label, l.clean, l.price, l.wrong]) expect(x).not.toMatch(/\{|Celer|Kaeso|Varro/);
     }
+    for (const d of C.DUTIES.filter((x) => x.places.includes('revolt'))) {
+      const w = DUTY_PLACE_WORDS[d.id]?.revolt;
+      expect(w, d.id).toBeTruthy();
+      expect(Object.keys(w!.answers).sort()).toEqual(d.answers.map((a) => a.id).sort());
+      for (const l of Object.values(w!.answers)) for (const x of [l.label, l.clean, l.price, l.wrong]) expect(x).not.toMatch(/\{|Celer|Kaeso|Varro|Boudica|Mona/);
+    }
     expect(DUTY_PLACE_WORDS.forage!.garrison).toBeUndefined();
   });
 });

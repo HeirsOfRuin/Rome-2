@@ -186,7 +186,8 @@ The author knows the books: check C3 and C5 against the second.
   road named). Britain's deck is told on British ground (2026-12-16, `src/game/britain.ts`): the
   six duties beside the ford, about 4,300 words, the same answers and effects. They are dealt in
   43 too, so they name no fort, road, tribe or year. Britain's deck is seven duties, not the
-  frame's twelve. The revolt of 60-61 keeps the general words, but for the ford.
+  frame's twelve. The revolt of 60-61 has its own words too (2026-12-16, `REVOLT_DUTIES`, about
+  4,000), naming no town, battle or leader: chapter 6 is not framed.
 - **The first deaths** (2026-12-16, words.ts `FIRST_DEATHS`): Kaeso, Varro and Celer killed in
   43-46 each have a written line in place of "His story ends here", one for a death beside you in
   a fight and one for the campaign's (about 500 words). The newcomers can only die here in rare

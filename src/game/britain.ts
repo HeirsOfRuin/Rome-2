@@ -100,3 +100,100 @@ export const BRITAIN_DUTIES: Record<string, Words> = {
       wrong: 'They were in the trees. You find them by walking into them.' },
   } },
 };
+
+// ---- the revolt, 60-61 ---------------------------------------------------------------------------
+// The same duties told in the revolt (place `revolt`, 60-61: the province burning behind an army
+// marching back to it). Dealt in both years, before and after the battle, so they name no town, no
+// battle and no leader: the burned farms, the refugees on the roads, a country gone over to the
+// rebels, and the hunger after. Chapter 6 is not framed: Mona, the colony and the battle are its own
+// scenes, not these. History behind them (docs/HISTORY.md, checked 2026-12-16, secondary and
+// translation as quoted): the Iceni rose with the Trinovantes and others; the colony and two towns
+// were burned; the governor marched back from Mona through a hostile population; the Fourteenth,
+// with a detachment of the Twentieth and auxiliaries, about ten thousand men, fought the battle
+// (Tacitus, Annals 14.31-37).
+export const REVOLT_DUTIES: Record<string, Words> = {
+  forage: { text: 'The army has outrun its supplies, and there is nothing to buy: the farms along the road are burned or empty, the people gone over to the rebels or gone into the woods. The section is sent out with the mules anyway. A mile off the road there is a farm that is not burned, which in this country now means something. Smoke from the roof. A dog. Somebody is home.', answers: {
+    barter: { label: 'Go to the door alone, and speak in their tongue.',
+      clean: 'An old man comes out with a hay fork and listens to you with it held across his body. He has seen what the rebels do to farms that will not join them, and what the army does to farms that did. In the end he sells you what he has, for twice what it is worth, and tells you which way the band went that took his sons. The column goes the other way.',
+      price: 'He sells you a little, for too much, and watches you all the way back to the road. He does not say anything else. Nobody here says anything else.',
+      wrong: 'He sells, smiling. When you are a mile down the track you understand why he was smiling.' },
+    take: { label: 'Take what is there. The army has to eat.',
+      clean: 'You take the grain from the pit, a cow, and the bacon hanging in the smoke of the roof. Nobody stops you. The section eats that night, which is more than half the army can say.',
+      price: 'You take what you can find, which is not much: they have hidden most of it, or eaten it. A sack and a half. It is something.',
+      wrong: 'You take it, and the woman of the house screams the whole time, and the woods behind the farm are not as empty as they looked.' },
+    range: { label: 'Go out alone and look for what they have hidden, and for who hid it.',
+      clean: 'You find the grain in a pit in the next field under a heap of brush, and beyond it the tracks of a lot of men going east, with wagons, a day old. You come back with both. The tribune wants the tracks more than the grain.',
+      price: 'You walk the fields for hours and find one small pit, half rotten. The country is picked clean.',
+      wrong: 'You go into a ditch in the long grass and come out of it with a knee that will not straighten. You walk back on it, slowly, with nothing.' },
+  } },
+  watch: { text: 'Night watch on the rampart of a camp in a country that has gone over to the enemy. All night there are fires on the hills, more of them than there should be, and once a long way off a noise that might be singing. The army is small for what is out there, and every man on the wall knows it. Below you in the dark a ditch, a bank of thorn, and the field beyond.', answers: {
+    still: { label: 'Stand still and silent, and let them show themselves.',
+      clean: 'You stand like a post and let the night settle. A long time after midnight the thorn moves where there is no wind. You give the word, and the men who came to cut it meet a wall of shields instead.',
+      price: 'You watch all night. The fires burn down on the hills. Whatever is out there does not come tonight.',
+      wrong: 'You watch the thorn where they should come. They come through it somewhere else.' },
+    rounds: { label: 'Walk your stretch and keep every man on it awake and facing out.',
+      clean: 'Nobody sleeps on your stretch: you see to that, a word, a kick, a joke. When they come up the field before dawn the whole wall is awake for them, and the section knows whose doing it was.',
+      price: 'You walk the stretch all night and nothing comes. The men curse you for every round.',
+      wrong: 'You find a man of the section asleep with his chin on his shield. You report it, because you have to, here, now. The section does not thank you.' },
+    listen: { label: 'Slip out past the thorn and listen to what is coming.',
+      clean: 'You lie out in the field with the dew coming through your tunic and listen. Men talking, low, in a tongue you know; counting, arguing about the ditch. You are back over the thorn with how many and where before they have finished arguing.',
+      price: 'You lie out until you are shaking with cold. Owls. Nothing else. You come back in before the dawn and nobody asks.',
+      wrong: 'You are halfway to the hedge when somebody stands up out of it.' },
+  } },
+  fort: { text: 'The army halts to dig its camp for the night, as it does every night, and tonight every man digs as if he means it. There are no stragglers: stragglers in this country are found in the morning, what is left of them. The ground is dry, cracked from the summer, hard as a floor. Each century has its stretch, and the section has twenty feet of it, and the light is going.', answers: {
+    ditch: { label: 'Peg out the section\'s stretch yourself and dig it properly.',
+      clean: 'You peg it to the cord and set the men in pairs, and the ditch goes down clean and deep and the bank goes up behind it. It is the best stretch on that side of the camp. The centurion walks it at dusk and stamps on the bank, and it does not move.',
+      price: 'The dry ground fights you, and the ditch is shallow at one end however you work it. You learn more about digging in hard ground in an evening than you wanted to.',
+      wrong: 'A spade turns on a flint and goes into your foot. You finish the evening on the spoil heap with your boot full of blood.' },
+    drive: { label: 'Drive the men hard to get it done before dark.',
+      clean: 'You drive them without mercy and the stretch is done with light to spare. The prefect riding the line sees it. The men do not forgive you, and do not say so, because they are alive inside it.',
+      price: 'You drive them, and it is done when everyone else is done. They hate you for nothing.',
+      wrong: 'They dig fast and badly in the half dark, and there is a low place in the bank where the hard ground beat them. In the night it is found.' },
+    share: { label: 'Take a spade and go into the ditch beside them.',
+      clean: 'You dig beside them until the dark comes down. Nobody says anything about it. In the morning when the section forms up, you find you are standing where the men want you to stand.',
+      price: 'You dig with them. It is a ditch. They saw.',
+      wrong: 'You dig until something in your back gives, low down, and spend the night lying on it.' },
+  } },
+  village: { text: 'A village by a stream that the rebels came through, or that went with them; nobody can tell which, and the tribune wants to know. Half the houses are standing. A few people are still here, women and old men, and they stand in a knot in the mud between the houses and watch the section come in. One of the houses has new thatch, and a lot of feet have been through the gate.', answers: {
+    headman: { label: 'Talk to the oldest of them, in their own tongue.',
+      clean: 'She is a grandmother with burned hands. She talks to you because you talk to her and do not shout. The rebels took everything and every man, she says, and she tells you where they went, and you believe her. There is no fight here today, and the tribune has his answer.',
+      price: 'They tell you nothing, politely, for a long time. In the end someone gives you a few spears from the new house, old ones. Everyone knows it is not all.',
+      wrong: 'They hear what you are under the words. They give you a story about the hills to the west, and the hills to the west are full.' },
+    search: { label: 'Search it: the new thatch, the pits, the floors.',
+      clean: 'Under the new thatch: spears, shields, a bag of good silver plate that came out of a Roman house somewhere. The tribune turns a cup over in his hands and does not say where he thinks it came from. Neither do you.',
+      price: 'You turn the village over and find nothing much: a broken shield, a few hunting spears. Just people trying to stay alive between two armies.',
+      wrong: 'In the dark at the back of the new house a boy comes at you with a knife, and a man of the section takes it in the hand before he goes down.' },
+    example: { label: 'Burn it. They chose their side.',
+      clean: 'You put the people out and burn it, and nobody else in this valley will shelter a rebel. The tribune nods. Some of the section do not look at the fire, or at you.',
+      price: 'It burns. There was nothing in it, and the old women watch it burn without a sound. Nobody in the section talks on the road back.',
+      wrong: 'The smoke goes up, and every man for miles who had not made up his mind makes it up. The section is followed all the way back to the column.' },
+  } },
+  prisoner: { text: 'A prisoner to bring in: a big man taken in a skirmish yesterday, with a Roman soldier\'s belt on his waist that was not issued to him. He is to go back to the camp to be questioned, half a day through country where every hedge might have a spear in it. He looks at the belt when he sees you looking at it, and smiles.', answers: {
+    question: { label: 'Walk beside him and talk to him in his own tongue.',
+      clean: 'He talks, because he is proud of what they have done and wants a Roman to know it. You let him. In among the boasting are where they are going, how many they are, and what they mean to do. The tribune hears it from you first.',
+      price: 'He laughs at your accent and says nothing all the way. At the gate he spits at your feet.',
+      wrong: 'He answers you at last, loud, a long shout off a hilltop. Somebody hears it.' },
+    tend: { label: 'See to his wound, so he gets there able to talk.',
+      clean: 'You clean the cut on his side and bind it, and he watches you do it with his face set. He gets there walking, and talks. The section saw it, and saw that you never let your guard down while you did it.',
+      price: 'You bind it. He gets there, barely, and says very little.',
+      wrong: 'You bind it and it bleeds through and he dies on the road, still wearing the belt.' },
+    hurry: { label: 'Keep him moving fast, and get inside the ditch before dark.',
+      clean: 'You push him and he keeps up, out of pride, and you are inside the camp with the sun still up. That night the camp is attacked, and you are on the wall for it.',
+      price: 'You get there after dark, footsore and jumping at every hedge. Nothing happened. You do not believe it until you are inside.',
+      wrong: 'You drive him and yourself until it is you that is falling behind, with a knee swollen up like a fist.' },
+  } },
+  march: { text: 'A forced march, as fast as the army can go, along a road that was a good Roman road a month ago. Now there are carts overturned on it, and dead oxen, and once a burned wagon with things in it you do not look at. People coming the other way with everything they own on their backs, who stop and stare at the column and say nothing. The pace is cruel. The army cannot afford to be strung out in this country.', answers: {
+    pace: { label: 'Keep the section closed up and on the pace, whatever it costs.',
+      clean: 'Nobody of the section falls out, all day. The section is in its place in the column when it halts, shields up, and the legate riding back down the line sees it.',
+      price: 'You keep up, and the section keeps up, more or less. On a day like this that is all anyone asks.',
+      wrong: 'On the last mile, something goes in the back of your thigh, and you finish the march on it.' },
+    feet: { label: 'See to every man\'s feet at every halt, however short.',
+      clean: 'At every halt the boots come off and the feet get seen to, whatever the men say. By evening there is not one of the section limping, and the century has noticed.',
+      price: 'You do what you can at halts that are too short to do anything. It helps a little.',
+      wrong: 'One of the section goes lame anyway, a heel gone bad, and finishes the day on a wagon, which in this country is not a safe place to be.' },
+    screen: { label: 'Go out on the flank, where the hedges are.',
+      clean: 'You walk the flank through the fields and find where they lay up to watch the road: trodden grass, bread crusts, a lot of men. They are ahead of the column, at the place where the road drops to the river. The column is ready when it gets there.',
+      price: 'You walk the flank all afternoon and find nothing but burned farms.',
+      wrong: 'They were in the hedges. You find them by walking into them.' },
+  } },
+};
