@@ -1,0 +1,124 @@
+// The playtest menu (the author, 2026-12-16): start a game at a chosen part of the story with a
+// randomly rolled or a premade character, to read that part without playing up to it.
+//
+// How it gets there: a new game, played scene by scene by one of the bots' policies (the same
+// `ask()` answers a player gives, game-building rule 7), until the chosen point is on screen. What
+// comes out is an ordinary game: it saves, loads and plays on like any other, and nothing in the
+// rules knows it was a playtest. A career that dies before the point is rolled again on the next
+// seed. The way there is the bot's, not the player's: what the man is at the jump is what that
+// play style made him.
+//
+// Cost: about a second to 69 on a desktop (scene by scene, 500 answers), a few on a phone.
+// Release: the menu is for the author's playtests. Hide it before the game ships (PLAYTEST_MENU).
+
+import type { ContentBundle } from '../content/schema';
+import type { GameState } from './state';
+import { newGame, view, choose, playedOf, choiceIdFor, career as C } from './index';
+
+/** Shown on the title screen and in the menu. Set false for a release build. */
+export const PLAYTEST_MENU = true;
+
+type Played = ReturnType<typeof playedOf>;
+/** `by`: the last year it can come; a career past it without it is given up at once (a man who
+ *  went down before the river never has its night), not played on to 69. */
+export interface Jump { id: string; group: string; label: string; at: (s: GameState, p: Played) => boolean; by?: number }
+
+const q = (p: Played) => p.pending;
+const moment = (id: string) => (s: GameState, p: Played) => s.scene === 'q_moment' && q(p)?.q === 'moment' && (q(p) as { id: string }).id === id;
+const asked = (kind: string, year?: number) => (s: GameState, p: Played) =>
+  s.scene.startsWith('q_') && q(p)?.q === kind && (year === undefined || p.run.year === year);
+/** The first question of a year: a season's or a chapter's start. */
+const yearStart = (y: number) => (s: GameState, p: Played) => s.scene.startsWith('q_') && !!q(p) && p.run.year >= y;
+
+/** The parts of the story a playtest can begin at, in the order they come. */
+export const JUMPS: Jump[] = [
+  { id: 'oath', group: 'The prologue, AD 42', label: 'The oath: the beginning', at: () => true },
+  { id: 'winter42', group: 'The prologue, AD 42', label: 'The first winter: the section met', at: asked('winter', 42), by: 42 },
+  { id: 'road', group: 'The crossing, spring 43', label: 'The road to the sea', at: moment('road'), by: 43 },
+  { id: 'refusal', group: 'The crossing, spring 43', label: 'They will not sail', at: moment('refusal'), by: 43 },
+  { id: 'ocean', group: 'The crossing, spring 43', label: 'The Ocean', at: moment('ocean'), by: 43 },
+  { id: 'beach', group: 'The crossing, spring 43', label: 'The beach', at: moment('beach'), by: 43 },
+  { id: 'duty43', group: 'Chapter 1: Britannia, 43-46', label: 'The first duty in Britain', at: asked('duty', 43), by: 43 },
+  { id: 'night', group: 'Chapter 1: Britannia, 43-46', label: 'The night before the river', at: moment('night'), by: 43 },
+  { id: 'river', group: 'Chapter 1: Britannia, 43-46', label: 'The river (the first key fight)', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'river', by: 43 },
+  { id: 'marsh', group: 'Chapter 1: Britannia, 43-46', label: 'The marsh', at: moment('marsh'), by: 43 },
+  { id: 'emperor', group: 'Chapter 1: Britannia, 43-46', label: 'Camulodunum', at: moment('emperor'), by: 43 },
+  { id: 'winter43', group: 'Chapter 1: Britannia, 43-46', label: 'The first winter in Britain', at: asked('winter', 43), by: 43 },
+  { id: 'duty44', group: 'Chapter 1: Britannia, 43-46', label: 'A duty in Britain, 44', at: asked('duty', 44), by: 44 },
+  { id: 'posting47', group: 'Chapter 2 on: the postings', label: 'The tribune asks: the first posting, 47', at: (s, p) => s.scene === 'q_posting' && p.run.year >= 47, by: 47 },
+  { id: 'brief', group: 'Chapter 2 on: the postings', label: "A posting's briefing", at: asked('brief') },
+  { id: 'climax', group: 'Chapter 2 on: the postings', label: "A posting's climax", at: asked('climax') },
+  { id: 'woman', group: 'Whenever they first come', label: 'A woman met (not before 45)', at: asked('woman') },
+  { id: 'thread', group: 'Whenever they first come', label: "A thread's beat (a friend, a debt, a rival)", at: asked('thread') },
+  { id: 'ch3', group: 'Chapter 2 on: the postings', label: 'Chapter 3, AD 49', at: yearStart(49) },
+  { id: 'ch4', group: 'Chapter 2 on: the postings', label: 'Chapter 4, AD 51', at: yearStart(51) },
+  { id: 'garrison', group: 'Chapter 2 on: the postings', label: 'The garrison years, AD 53', at: yearStart(53) },
+  { id: 'ch5', group: 'Chapter 2 on: the postings', label: 'Chapter 5, AD 57', at: yearStart(57) },
+  { id: 'revolt', group: 'The end of the story, 60-69', label: 'The revolt, AD 60', at: yearStart(60) },
+  { id: 'quiet', group: 'The end of the story, 60-69', label: 'The quiet years, AD 62', at: yearStart(62) },
+  { id: 'civilwar', group: 'The end of the story, 60-69', label: 'The civil war, AD 68', at: yearStart(68) },
+  { id: 'finale', group: 'The end of the story, 60-69', label: 'The finale, AD 69', at: (s, p) => s.scene.startsWith('q_') && p.run.phase === 'finale' },
+];
+
+/** The play styles a premade character was played with, in words. */
+export const STYLE_NAMES: Record<string, string> = {
+  specialist: 'masters one way of fighting', generalist: 'plays it straight', mates: 'puts the section first',
+  loneblade: 'fights for himself', climber: 'climbs: rank and patrons', quiet: 'keeps his head down', moneymaker: 'is after money',
+};
+
+export interface Who { name: string; background: string; policy: string; seed: number; premade?: string }
+
+/** Characters to come back to: the same man every time (the same seed, the same play style). If
+ *  he does not live to the chosen point, the next seed is tried, so he is the same man in all but
+ *  luck from there on. */
+export const PREMADES: Who[] = [
+  { premade: 'lucius', name: 'Lucius', background: 'farmer', policy: 'generalist', seed: 4101 },
+  { premade: 'brennus', name: 'Brennus', background: 'gaul', policy: 'specialist', seed: 4202 },
+  { premade: 'gaius', name: 'Gaius', background: 'camp', policy: 'climber', seed: 4303 },
+  { premade: 'felix', name: 'Felix', background: 'freedman', policy: 'moneymaker', seed: 4404 },
+  { premade: 'quintus', name: 'Quintus', background: 'farmer', policy: 'mates', seed: 4505 },
+  { premade: 'sextus', name: 'Sextus', background: 'gaul', policy: 'quiet', seed: 4606 },
+];
+
+const NAMES = ['Marcus', 'Titus', 'Aulus', 'Decimus', 'Servius', 'Numerius', 'Tiberius', 'Spurius', 'Lucius', 'Gnaeus'];
+
+/** A man rolled at random: a background, a play style, a seed, a name. `rand` gives 0..1. */
+export function rollWho(content: ContentBundle, rand: () => number = Math.random): Who {
+  const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)]!;
+  return { name: pick(NAMES), background: pick(Object.keys(content.starts)), policy: pick(Object.keys(C.POLICIES)), seed: Math.floor(rand() * 2 ** 31) >>> 0 };
+}
+
+/** How a playtest man is described: his name, where he comes from, how the bot played him. */
+export const whoLine = (content: ContentBundle, w: Who) =>
+  `${w.name}, ${content.starts[w.background]?.label.toLowerCase() ?? w.background}, who ${STYLE_NAMES[w.policy] ?? w.policy}`;
+
+/** Play `who`'s career scene by scene until `jump` is on screen. Null if he dies first. */
+export function playTo(content: ContentBundle, jump: Jump, who: Who, seed = who.seed, cap = 8000): GameState | null {
+  const p = C.POLICIES[who.policy]!;
+  let s = newGame(content, { start: who.background, seed, name: who.name });
+  for (let n = 0; n < cap; n++) {
+    if (s.ended) return null;
+    const played = playedOf(s.career);
+    if (jump.at(s, played)) return s;
+    if (jump.by !== undefined && played.run.year > jump.by) return null; // past it: it will not come
+    const { run, pending } = played;
+    const id = s.scene.startsWith('q_') && pending
+      ? choiceIdFor(pending, C.answerFor(p, pending, run, true))
+      : view(content, s).choices.find((c) => c.available)?.id;
+    if (!id) return null;
+    s = choose(content, s, id).state;
+  }
+  return null;
+}
+
+/** Start a playtest: `who` at `jump`, rolling the next seed if he dies before it (up to `tries`). */
+export function jumpTo(content: ContentBundle, jumpId: string, who: Who, tries = 25): { state: GameState; seed: number; tries: number } | null {
+  const jump = JUMPS.find((j) => j.id === jumpId);
+  if (!jump) throw new Error(`unknown playtest point ${jumpId}`);
+  for (let t = 0; t < tries; t++) {
+    const seed = (who.seed + t) >>> 0;
+    const state = playTo(content, jump, who, seed);
+    if (state) return { state, seed, tries: t + 1 };
+  }
+  return null;
+}

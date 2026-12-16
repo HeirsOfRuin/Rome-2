@@ -67,6 +67,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-15 | The chapter 1 frame is approved (`docs/FRAME-chapter1.md`): the night before the river, the river, the marsh and Camulodunum are rules (rules 12); the key fight's words live in TypeScript like every other beat's, not in a YAML schema | "I agree with all other recommendations" |
 | 2026-12-15 | The young tribune, the patron, is Publius Volusenus (fictional; a family that existed and left no one in 43-69; the author typed "Volsenus", the spelling of the offered name is kept) | "I like Publius Volsenus" |
 | 2026-12-16 | The quiet style losing 2.4 ±1.3 of survival to 69 with the river on (KILLGATE round 13, the one policy past the frame's ±2) is accepted | "Accept the quiet's -2.4, move on to the 44-46 duty deck." |
+| 2026-12-16 | A playtest menu, on the title screen and in Menu: start a game at a chosen part of the story (26 points, the oath to the finale of 69) with a rolled man or one of six premade ones; a bot plays him there in his play style, then it is an ordinary game. For the author's playtests: hidden before release (`PLAYTEST_MENU`) | "I also think we should add a playtest menu that allows you to test certain parts of the story with a randomly rolled (or random premade) character." |
 
 ---
 

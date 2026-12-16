@@ -1494,3 +1494,22 @@ agree with all other recommendations" (C2-C5 as rules; the key fight's words in 
   favour). A date phase `autumn` (no rule reads it) dates Camulodunum.
 - **Measured** (KILLGATE round 13): with the river on against off, the same seeds, every policy
   within ±2 of alive in 69 but the quiet, -2.4 ±1.3; death at the river 2.2% of careers.
+
+### The playtest menu (2026-12-16; screens only, no rules)
+
+The author asked for a way to test parts of the story without playing up to them.
+- **What it is:** a page from the title screen and from Menu (`src/game/playtest.ts`, App.tsx).
+  Pick a man: one rolled at random (a background, a play style, a seed, a name), or one of six
+  premade ones (fixed background, play style and seed: the same man every time). Pick a point:
+  26, grouped by chapter, from the oath to the finale of 69, including every moment of the
+  crossing and the river, the first posting, a briefing, a climax, the first woman and the first
+  thread's beat.
+- **How it gets there:** a new game played scene by scene by the bots' policy for his play style,
+  through the same answers a player gives, until the point is on screen. The result is an
+  ordinary game: it saves, loads and plays on. A man who dies first is rolled again on the next
+  seed (up to 25); a point that can only come in one year is given up once he is past it.
+- **Cost:** under a second to 69 on a desktop (about 500 answers); a few on a phone.
+- **Release:** `PLAYTEST_MENU` hides it; set it false before the game ships.
+- **Tested** (`tests/playtest-menu.test.ts`): every point reached and played on from, no token
+  left on its screen; the same man at the same point is the same game, and it saves and loads.
+

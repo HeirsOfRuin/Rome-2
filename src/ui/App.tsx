@@ -12,6 +12,7 @@ import {
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { lookPref, setLook } from './look.js';
 import { artUrl } from './art';
+import { PLAYTEST_MENU, JUMPS, PREMADES, rollWho, whoLine, jumpTo, type Who } from '../game/playtest';
 
 /** The live game, or why it cannot be continued (a save from other rules says so, F35). */
 function load(content: ContentBundle): { state: GameState | null; why?: string } {
@@ -55,6 +56,8 @@ export function App({ content }: { content: ContentBundle }) {
   const [note, setNote] = useState<string | null>(null);
   const [, setSlotsSeen] = useState(0); // re-render after a slot is written
   const [look, setLookState] = useState(lookPref());
+  const [pt, setPt] = useState(false); // the playtest page (src/game/playtest.ts)
+  const [who, setWho] = useState<Who | null>(null);
   // The live game is written after every choice; the autosave at each season and before each fight.
   const commit = (s: GameState | null, prev: GameState | null = state) => {
     setState(s); setPage(0);
@@ -78,6 +81,38 @@ export function App({ content }: { content: ContentBundle }) {
     .map(([name, key]) => ({ name, key, slot: readSlot(key) }));
   const begin = (start: string) => { commit(newGame(content, { start, seed: (Math.random() * 2 ** 31) >>> 0, name: 'Marcus' }), null); setTab('story'); };
 
+  // The playtest page: pick a man, pick a point; a bot plays him there, then the game is yours.
+  if (pt) {
+    const man = who ?? PREMADES[0]!;
+    const go = (id: string, label: string) => {
+      setNote(`Getting ${man.name} to: ${label}...`);
+      setTimeout(() => {
+        const out = jumpTo(content, id, man);
+        if (!out) { setNote(`${man.name} never lived to reach "${label}" in 25 tries, or his play style never goes there. Try another man.`); return; }
+        commit(out.state, null); setPt(false); setTab('story');
+        setNote(`Playtest: ${whoLine(content, man)}. A bot played him to "${label}"${out.tries > 1 ? ` (the first ${out.tries - 1} of him died on the way)` : ''}; from here it is yours. See Section and Soldier for what he is.`);
+      }, 30);
+    };
+    const groups = [...new Set(JUMPS.map((j) => j.group))];
+    return (
+      <main class="panel playtest"><div class="leaf">
+        {note && <p class="banner">{note} <button onClick={() => setNote(null)}>OK</button></p>}
+        <h2>Playtest</h2>
+        <p class="hint">Start at a chosen part of the story. A bot plays the way there in the man's style; from the point you pick, you play. It replaces the game in progress; the save slots are kept.</p>
+        <section class="block"><h3>Who</h3><div class="stack">
+          <button data-act="pt-roll" aria-pressed={!!who && !who.premade} onClick={() => setWho(rollWho(content))}>
+            <strong>Roll a new man</strong><br /><small>{who && !who.premade ? whoLine(content, who) : 'A background, a play style and luck, at random.'}</small></button>
+          {PREMADES.map((w) => <button data-act={`pt-who-${w.premade}`} aria-pressed={man.premade === w.premade} onClick={() => setWho(w)}>
+            <strong>{w.name}</strong><br /><small>{whoLine(content, w).slice(w.name.length + 2)}</small></button>)}
+        </div></section>
+        {groups.map((g) => <section class="block"><h3>{g}</h3><div class="stack">
+          {JUMPS.filter((j) => j.group === g).map((j) => <button data-act={`pt-${j.id}`} onClick={() => go(j.id, j.label)}>{j.label}</button>)}
+        </div></section>)}
+        <div class="stack"><button data-act="pt-back" onClick={() => { setPt(false); setNote(null); }}>Back</button></div>
+      </div></main>
+    );
+  }
+
   if (!state) {
     const { state: saved, why } = load(content);
     return (
@@ -99,6 +134,7 @@ export function App({ content }: { content: ContentBundle }) {
               <strong>{content.starts[id]!.label}</strong><br /><small>{content.starts[id]!.summary}</small>
             </button>
           ))}
+          {PLAYTEST_MENU && <button data-act="playtest" onClick={() => setPt(true)}><strong>Playtest</strong><br /><small>Start at a chosen part of the story, with a rolled or a premade man.</small></button>}
         </div>
       </main>
     );
@@ -159,6 +195,7 @@ export function App({ content }: { content: ContentBundle }) {
           <button data-act="file" onClick={() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(toSave(state, content))], { type: 'application/json' })); a.download = 'martial-victorious-save.json'; a.click(); }}>Save to a file</button>
           <button data-act="code" onClick={async () => { const c = await encodeSaveCode(toSave(state, content)); try { await navigator.clipboard.writeText(c); setNote('Save code copied.'); } catch { setNote(c); } }}>Save code (copy)</button>
           <button data-act="load-code" onClick={async () => { const t = prompt('Paste a save code'); if (!t) return; try { commit(fromSave(await decodeSaveCode(t.trim()), content).state); setTab('story'); } catch (e) { setNote(`That code did not load: ${(e as Error).message}`); } }}>Load a save code</button>
+          {PLAYTEST_MENU && <button data-act="playtest" onClick={() => { setPt(true); setNote(null); }}>Playtest: start at a chosen part of the story</button>}
           <button data-act="quit" onClick={() => setState(null)}>Back to the title</button></div>
           <section class="block look"><h3>The screen</h3>
             <div class="seg" role="group" aria-label="The screen">
