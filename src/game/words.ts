@@ -59,7 +59,10 @@ export function bondWord(b: number) {
 /** The warning a man needs before a fall (his save, 2026-12-14: killed with no one at "would drag
  *  you out", and nothing had said what that cost). Words only, and only when it is true. */
 export const rescueLine = (s: Run) =>
-  s.lads.some((l) => l.alive && l.bond >= DOWN.rescueBond) ? '' : 'If you fell tomorrow, no man of the section would come for you.';
+  s.lads.some((l) => l.alive && l.bond >= DOWN.rescueBond) ? ''
+    // the depot, 42: they have only just met him, so the same fact is said as what is to be earned
+    : s.year <= 42 ? 'Nobody in this room would come for you yet if you fell. That is earned, and there is a winter to start.'
+      : 'If you fell tomorrow, no man of the section would come for you.';
 export const levelWord = (v: number, cap: number) => (v <= 0 ? 'untried' : `${v.toFixed(1)} of ${cap}`);
 export const keyLevel = (s: Run, k: Key) => levelWord(s.lv[k], CAP[(STYLES as string[]).includes(k) ? 'style' : (SKILLS as string[]).includes(k) ? 'skill' : 'lang']);
 
