@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "bot": "tsx tools/bot.ts",
     "career-bot": "tsx tools/career-bot.ts",
+    "slice": "tsx tools/slice.ts",
     "smoke": "node tools/smoke.mjs dist",
     "check-bundle": "node tools/check-bundle.mjs",
     "icons": "node tools/make-icons.mjs",

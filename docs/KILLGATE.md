@@ -893,6 +893,42 @@ policy's own play: from +4.5 (mates) to -5.1 (generalist) on the grade, within n
 - Golden set rewritten. Saves of rules 11 are refused (the fixture `v1-rules11-save.json`, at a
   duty of 43 before the river, holds the contract).
 
+## Round 14: the slice measured, for Phase 3's exit (2026-12-17, no rule changed)
+
+DESIGN 13 sets Phase 3's exit: the author plays the slice and wants chapter 2; the bot runs
+2,000 slices with no softlocks; the reach report is clean; the backgrounds and the generalist
+re-measured. Everything but the first is measured here.
+
+**The soak** (`npm run slice`, new): 2,016 slices, 72 for each play style and background, played
+scene by scene through the story engine from the oath in 42 to the first posting in 47, 203,202
+screens in 124 s. **No faults:** no softlock, no dead end, no token, "undefined", "NaN" or "null"
+on any screen. 92.4% reach the posting; 5.9% are killed and 1.7% discharged unfit before it.
+The moments: the crossing's four 100%, the night before the river 96.1%, the marsh 79.4% (a man
+down at the river is out for the season), Camulodunum 94.4%. All seven Britain duties and six
+nights in camp are seen.
+
+**The five kinds of fight.** The plan says the slice meets all five at least once. It cannot:
+line 99.4%, skirmish 94.8%, close 81.4%, single 79.4%, **mounted 0%**. Since rules 9 a mounted
+fight is fought only attached to a cavalry wing, and a foot soldier meets riders as a skirmish.
+The exit line was written before rules 9. For the author: four kinds in the slice, or a cavalry
+moment in Britain.
+
+**Reach** (`npm run reach`, round 13): every step reached by some policy, none by all.
+
+**The backgrounds** (the gate of round 13, 1,400 careers a background, every policy pooled):
+alive in 69 camp-born 70.4 ±1.2, farmer 64.5 ±1.3, townsman 62.0 ±1.3, **freedman 56.7 ±1.3**;
+grade 71.3, 63.7, 61.9, 56.4. The spread is 14 points. Not the river's doing: paired on the same
+seeds with the river off (2,100 pairs a background, seeds 120001 on), every background loses
+0.5-1.4 to it, within noise (freedman -0.5 ±1.4; he is 58.2 with it off). The written scenes are
+words and move nothing, so the spread is the backgrounds' starts: the camp-born begins with
+drill, swimming, Germanic and the tribune's favour; the freedman with Greek, the knife and
+presence, the least of them use in a fight in Britain. The townsman was the weakest when the
+slice was chosen (59.2); he is now second weakest. For the author: whether 14 points is a fair
+price for the hardest start, or the freedman gets one thing that keeps him alive.
+
+**The generalist** (round 13): alive 61.1 ±1.7, grade 60.3 ±1.3, against the specialist's 63.9
+and 69.5. He is still best in no kind of fight (round 1's open item 1 stands).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

@@ -1513,3 +1513,10 @@ The author asked for a way to test parts of the story without playing up to them
 - **Tested** (`tests/playtest-menu.test.ts`): every point reached and played on from, no token
   left on its screen; the same man at the same point is the same game, and it saves and loads.
 
+### The slice soak (2026-12-17; a tool, no rules)
+
+`npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by
+scene from the oath to the first posting in 47, and checks every screen: no token or
+"undefined" left, a choice to take, no dead end. It is Phase 3's "2,000 slices with no
+softlocks". Measured in KILLGATE round 14: no faults.
+
