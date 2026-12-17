@@ -1,6 +1,7 @@
 # FRAME: the section's first scenes (Kaeso, Varro, Celer, AD 44-46)
 
-> Written 2026-12-17 for the author's approval, before any words. Status: **a draft**.
+> Written 2026-12-17 for the author's approval, before any words. Status: **approved
+> 2026-12-17** ("Approved"), as rules (rules 13); built as drafted, words in `src/game/section.ts`.
 > DESIGN 13 Phase 3 asks for "each written lad's first two scenes" in the slice. Chapter 1's
 > frame left them out (its section 11: "the section's first scenes (Kaeso, Varro, Celer)").
 > Nothing here depends on the chapter 2 frame or on what the tribune becomes.

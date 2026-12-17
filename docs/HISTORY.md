@@ -44,6 +44,10 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | Corbulo was huge of body and grand in speech | Annals 13.8 | "a head taller than anyone" | unchecked |
 | Ara Ubiorum was the seat of Lower Germany in 47 (a colony only from 50); the Rhine fleet based at or near it | general; Alteburg excavations | the briefing; SAFE_CITY | unchecked |
 | "Before all else I pray that you are well": the opening of soldiers' letters on papyrus | Egyptian papyri (mostly 2nd century) | the letter home | unchecked |
+| A sentry found asleep was beaten to death by his comrades (the fustuarium); the rounds of the watch checked each post with a token | Polybius 6.35-37 (2nd century BC) | the rampart (section.ts): "in the old days", said by the veterans | unchecked |
+| Soldiers paid their centurions for exemption from fatigues | Tacitus, Annals 1.17; Histories 1.46 | the centurion's runner, excused fatigues | unchecked |
+| Pay docked at source for food, boots, clothing and a burial club | a pay record on papyrus, AD 81 (from memory) | Kaeso's debt: "what was left of his pay after the stoppages" | unchecked |
+| The Fourteenth served on the Rhine (Mogontiacum) before 43 | general | Celer learned the knife there | unchecked |
 
 Invented, not history: the one-eared Canninefas, the Frisian salt trader, the prefect of the
 fleet as the man who briefs the section.

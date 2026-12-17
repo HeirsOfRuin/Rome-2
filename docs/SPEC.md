@@ -68,6 +68,9 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-15 | The young tribune, the patron, is Publius Volusenus (fictional; a family that existed and left no one in 43-69; the author typed "Volsenus", the spelling of the offered name is kept) | "I like Publius Volsenus" |
 | 2026-12-16 | The quiet style losing 2.4 ±1.3 of survival to 69 with the river on (KILLGATE round 13, the one policy past the frame's ±2) is accepted | "Accept the quiet's -2.4, move on to the 44-46 duty deck." |
 | 2026-12-16 | A playtest menu, on the title screen and in Menu: start a game at a chosen part of the story (26 points, the oath to the finale of 69) with a rolled man or one of six premade ones; a bot plays him there in his play style, then it is an ordinary game. For the author's playtests: hidden before release (`PLAYTEST_MENU`) | "I also think we should add a playtest menu that allows you to test certain parts of the story with a randomly rolled (or random premade) character." |
+| 2026-12-17 | Mounted fights come only after Britain, on the postings with an auxiliary cavalry wing (Bosporus, Artaxata): rules 9 already does it, a foot soldier in Britain meets riders as a skirmish. The slice meets four kinds of fight, not five | "Mounted should only come up after Britain where they have the chances to work alongside auxiliary units" |
+| 2026-12-17 | The freedman, the weakest start (alive in 69 56.7% against the camp-born's 70.4), gets a wound to spare in a fight as the farmer has (endurance 0.3, rules 13) | "Give him more" |
+| 2026-12-17 | The section's first scenes are approved (`docs/FRAME-section.md`): six moments in 44-46, two each for Kaeso, Varro and Celer, as rules (rules 13); the second of each man's reads the first; a dead man's is skipped; Celer's knee starts to go in 46 | "Approved" |
 
 ---
 

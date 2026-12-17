@@ -217,6 +217,8 @@ export interface Run {
   /** the threads' beats waiting (FRAME 7, at most THREAD.queue): the beat and whose it is; each
    *  beat already asked, by `id:who`, with the year; the year the rival appeared */
   tqueue: { id: string; who: string }[]; tdone: Record<string, number>; rivalSince: number | null;
+  /** each moment's answer, by its id (rules 13): what a later moment reads back (data.ts Moment `after`) */
+  said: Record<string, string>;
   lasting: number; outNow: boolean; fights: number; chosen: Record<number, string>;
   /** the duties done at each place since its deck was last spent (data.ts DUTIES) */
   dutiesDone: Record<string, string[]>;
@@ -226,6 +228,9 @@ export interface Run {
   kx: Record<Kind, number>;
   /** blood off each fight for the rest of the season: a lost fight's wound (data.ts LOSS) */
   hurt: number;
+  /** a wound taken at the season's end (a section moment, rules 13), carried into the next
+   *  season's fights: the season's own wounds close when it begins */
+  hurtOver: number;
   lads: Lad[];
   household: Household | null; equestrian: 'rank' | 'wealth' | null;
   /** the woman met and not yet tied to him (rules 8): the winter met, where; the year the next
@@ -281,8 +286,8 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     lv, year: 42, ch: 0, lang: 'germanic', abroad: false, ala: false,
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
     favour: { patron: B.favour || 0, corbulo: 0, rival: 0 }, money: 0, contacts: [], decorations: 0,
-    warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {}, tqueue: [], tdone: {}, rivalSince: null,
-    lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, plan: null, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0,
+    warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {}, tqueue: [], tdone: {}, rivalSince: null, said: {},
+    lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, plan: null, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0, hurtOver: 0,
     lads: [],
     household: null, equestrian: null, woman: null, nextWoman: WOMAN.from, post: null, womenMet: 0,
     ending: null, endYear: null,

@@ -757,7 +757,8 @@ of choices in a fight.
 - **Why the Gaul:** he is the weakest background in the kill gate (59.2% alive, grade 53.4,
   pooled), so building him first forces his strength to be found. In the Trenches did the
   same with its mill town.
-- The three written lads; all five kinds of fight met at least once.
+- The three written lads; the four kinds of fight a foot soldier meets in Britain met at least
+  once (mounted fights come only after Britain, with a cavalry wing: the author, 2026-12-17).
 - The first threads, at full depth: the first woman (Britain), each written lad's first two
   scenes, the patron's first scenes, and one contact made in Britain.
 - About 45,000–50,000 words, the slice's share of the budget.
@@ -1512,6 +1513,32 @@ The author asked for a way to test parts of the story without playing up to them
 - **Release:** `PLAYTEST_MENU` hides it; set it false before the game ships.
 - **Tested** (`tests/playtest-menu.test.ts`): every point reached and played on from, no token
   left on its screen; the same man at the same point is the same game, and it saves and loads.
+
+### Rules 13: the section's scenes, and the freedman's endurance (2026-12-17)
+
+The author approved `docs/FRAME-section.md` ("Approved") and asked for more for the freedman
+("Give him more"); mounted fights stay after Britain ("Mounted should only come up after Britain
+where they have the chances to work alongside auxiliary units": rules 9 already does it).
+- **The scenes:** data.ts `SECTION_MOMENTS`, six moments by year: 44 Kaeso's letter home
+  (`letter`) and the centurion's runner, Varro (`runner`); 45 Celer's knife (`knife`) and
+  Kaeso's dice debt (`dice`); 46 Varro asleep on the rampart (`rampart`) and Celer's knee
+  (`knee`). Each is asked at the season's end, after the night in camp, in the date phase
+  `autumn`, and only while its man lives (`alone`). Moment `man` gains `vet` (Celer,
+  `SECTION.startVeterans[0]`).
+- **Read-backs:** `Run.said` keeps every moment's answer; a moment's `after` moves its danger
+  when an earlier one was answered a given way (the dice debt -0.4 after the truthful letter;
+  the rampart +0.4 after Varro was exposed). The words read it too: `{back}` in a scene's text
+  (section.ts `SECTION_BACK`).
+- **A wound at the season's end** is carried into the next season (`Run.hurtOver`; "a wound you
+  will carry into the spring" on the button), because a season's own wounds close when the next
+  begins.
+- **The words:** `src/game/section.ts`, about 4,300. They name only the scene's own man (any
+  other may be dead: "the veterans"). The trust sentence on a button names the man even at the
+  start of a sentence ("Kaeso's trust in you grows"; it said "His trust" before).
+- **The freedman:** `endurance` 0.3, the farmer's wound to spare.
+- **Measured** (KILLGATE round 15): the scenes on against off, alive in 69 +1.3 ±0.6 overall,
+  every policy within ±2 but the moneymaker (+2.2 ±1.6); no answer best in any cell; the
+  backgrounds' spread 14 points to 7.9.
 
 ### The slice soak (2026-12-17; a tool, no rules)
 

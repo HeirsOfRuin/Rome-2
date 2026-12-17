@@ -28,7 +28,7 @@ describe('save contract', () => {
   // winter he took her (refused since rules 9); v1-rules9: 78 answers in, at a change of posting (refused since rules 10)
   // with a woman; v1-rules10: 19 answers in, at the first duty of 43, where the crossing now comes
   // first (refused since rules 11); v1-rules11: 26 answers in, at a duty of 43, before the river
-  // (refused since rules 12).
+  // (refused since rules 12); v1-rules12: 19 answers in, at a duty of 43 (refused since rules 13).
   for (const f of [...fixtures, ...readdirSync(dir).filter((x) => /^v\d+-rules\d+-save\.json$/.test(x)).sort()]) {
     const raw = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
     if ((raw.state?.career?.rules ?? 1) < RULES) {

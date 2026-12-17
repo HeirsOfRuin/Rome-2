@@ -412,3 +412,49 @@ describe('the first winter', () => {
     }
   });
 });
+
+// The section's first scenes (FRAME-section, rules 13): each told answer for answer, naming only
+// its own man (any other may be dead); the second of a man's reads the first; a dead man's is skipped.
+describe("the section's scenes", () => {
+  const own: Record<string, string> = { friend: 'Kaeso', rival: 'Varro', vet: 'Celer' };
+  it('every scene has its words, answer for answer, and names no other man', () => {
+    for (const m of Object.values(C.SECTION_MOMENTS).flat()) {
+      const w = MOMENT_WORDS[m.id as keyof typeof MOMENT_WORDS]!;
+      expect(w, m.id).toBeTruthy();
+      expect(Object.keys(w.answers).sort()).toEqual(m.answers.map((a) => a.id).sort());
+      const others = Object.entries(own).filter(([k]) => k !== m.man).map(([, n]) => n);
+      for (const x of [w.text, ...Object.values(w.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) {
+        expect(x.replace('{back}', '')).not.toMatch(/\{/);
+        for (const n of others) expect(x, `${m.id} names ${n}`).not.toContain(n);
+      }
+    }
+  });
+  it('the dice debt reads the letter, and the rampart reads the runner', () => {
+    const dangers = (forced: Record<string, string>) => {
+      const seen: Record<string, number> = {};
+      const base = C.policySource('mates');
+      C.playPolicy(3, { background: 'farmer', policy: 'mates', off: [] }, (q, s) => {
+        if (q.q === 'moment') { seen[q.id] = q.danger; if (forced[q.id] && q.options.includes(forced[q.id]!)) return forced[q.id]; }
+        return base(q, s);
+      });
+      return seen;
+    };
+    const a = dangers({ letter: 'says', runner: 'yield' }), b = dangers({ letter: 'truth', runner: 'expose' });
+    expect(a.dice).toBeDefined(); expect(a.rampart).toBeDefined();
+    expect(b.dice!).toBeLessThan(a.dice!);
+    expect(b.rampart!).toBeGreaterThan(a.rampart!);
+  });
+  it("a dead man's scene is never asked", () => {
+    let asked = 0, skipped = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const base = C.policySource('loneblade');
+      const s = C.playPolicy(seed, { background: 'freedman', policy: 'loneblade', off: [] }, (q, r) => {
+        if (q.q === 'moment' && q.id in { letter: 1, runner: 1, knife: 1, dice: 1, rampart: 1, knee: 1 }) { asked++; expect(r.lads[q.lad]?.alive, q.id).toBe(true); }
+        return base(q, r);
+      });
+      for (const m of Object.values(C.SECTION_MOMENTS).flat()) if (!(m.id in s.said) && (s.endYear ?? 99) > 46) skipped++;
+    }
+    expect(asked).toBeGreaterThan(1000);
+    expect(skipped).toBeGreaterThan(0);
+  });
+});

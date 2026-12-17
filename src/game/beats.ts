@@ -12,9 +12,13 @@ import { craftKeys } from './career/fight';
 import { CROSSING_WORDS, CROSSING_BG } from './crossing';
 import { BRITAIN_DUTIES, REVOLT_DUTIES } from './britain';
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
+import { SECTION_WORDS, SECTION_BACK } from './section';
 
-/** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts) and chapter 1's (chapter1.ts). */
-export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS };
+/** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts), chapter 1's (chapter1.ts)
+ *  and the section's (section.ts). */
+export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS };
+/** A section moment's read-back line: what the earlier scene's answer left behind. */
+const backOf = (s: Run, id: string) => { const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
 
 type Lines = { label: string; clean: string; price: string; wrong: string };
 
@@ -404,11 +408,13 @@ const seasonList = (q: SeasonQ, id: string) => (q === 'duty' ? DUTIES.find((d) =
 const manOf = (s: Run, q: Query) => (q.q === 'camp' || q.q === 'moment' ? s.lads[q.lad]?.name ?? '' : '');
 const fillMen = (s: Run, t: string, man: string, q0?: Query) =>
   t.replace(/\{man\}/g, man || 'a man of the section').replace(/\{old\}/g, s.lads[SECTION.startVeterans[1]!]?.name ?? 'the old hand')
-    .replace(/\{bg\}/g, q0 && q0.q === 'moment' ? CROSSING_BG[s.background]?.[q0.id] ?? '' : '');
+    .replace(/\{bg\}/g, q0 && q0.q === 'moment' ? CROSSING_BG[s.background]?.[q0.id] ?? '' : '')
+    .replace(/\{back\}/g, q0 && q0.q === 'moment' ? backOf(s, q0.id) : '');
 
 /** What a season beat does, in words: the fight-side words, and the season's own. */
-export function seasonFxWords(fx: FightFx): string[] {
-  const w = fxWords(fx).filter((x) => x !== 'spoils');
+export function seasonFxWords(fx: FightFx, autumn = false): string[] {
+  // a wound taken at the season's end is carried into the next (season.ts moment, rules 13)
+  const w = fxWords(fx).filter((x) => x !== 'spoils').map((x) => (autumn && x === 'a wound that will last the season' ? 'a wound you will carry into the spring' : x));
   if (fx.money && fx.money > 0) w.push('some silver');
   if (fx.next) w.push(fx.next > 0 ? 'the next fight begun a step up' : 'the next fight begun a step down');
   if (fx.avoid) w.push('a fight spared the section');
@@ -423,10 +429,10 @@ export function seasonFxWords(fx: FightFx): string[] {
 export function seasonLine(s: Run, a: Approach, words: Lines, danger: number, man = '') {
   const p = beatChance(s, a, 'line', bestStyle(s, 'line'), danger);
   const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(a.reads, 'line', bestStyle(s, 'line'))}: ${oddsWord(p)}.`;
-  const good = seasonFxWords(a.clean), bad = seasonFxWords(a.wrong);
+  const good = seasonFxWords(a.clean, s.phase === 'autumn'), bad = seasonFxWords(a.wrong, s.phase === 'autumn');
   const cost = a.cost ? ` It costs ${a.cost} sesterces.` : '';
   const risk = a.reads === 'none' ? (good.length ? ` ${sentence(good)}` : '') : ` If it goes well: ${good.length ? good.join(', ') : 'nothing more'}. If not: ${bad.length ? bad.join(', ') : 'nothing lost'}.`;
-  const named = man ? risk.replace(/\bhis trust\b/g, `${man}'s trust`).replace(/\bhe is (a better soldier|the weaker)\b/g, `${man} is $1`) : risk;
+  const named = man ? risk.replace(/\b[Hh]is trust\b/g, `${man}'s trust`).replace(/\bhe is (a better soldier|the weaker)\b/g, `${man} is $1`) : risk;
   return `${words.label.replace(/\{man\}/g, man)}${lean}${named}${cost}`;
 }
 
@@ -460,7 +466,7 @@ export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1'
 export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
   const w = seasonWords(t.q, t.id, t.place), a = seasonList(t.q, t.id).find((x) => x.id === t.a);
   if (!w || !a) return '';
-  const what = seasonFxWords(a[t.grade]).filter((x) => x !== 'some silver');
+  const what = seasonFxWords(a[t.grade], t.q === 'moment' && t.id in SECTION_WORDS).filter((x) => x !== 'some silver');
   const man = t.man ?? 'he';
   return `${w.answers[t.a]![t.grade].replace(/\{man\}/g, man)}${what.length ? ` ${strong(sentence(what).replace(/\bhis trust\b/i, `${man}'s trust`))}` : ''}`;
 }

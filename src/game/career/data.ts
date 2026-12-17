@@ -13,8 +13,9 @@
  *  following (2026-12-10); 9: a mounted fight only for a man attached to a cavalry wing
  *  (2026-12-12); 10: Celer and one other man start as veterans, Varro the rival starts cool
  *  (2026-12-15); 11: the crossing, four beats in the spring of 43 (2026-12-15); 12: the river,
- *  chapter 1's moments and its first key fight (2026-12-15). */
-export const RULES = 12;
+ *  chapter 1's moments and its first key fight (2026-12-15); 13: the section's six moments in
+ *  44-46, and the freedman's endurance (2026-12-17). */
+export const RULES = 13;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -420,7 +421,10 @@ export const BACKGROUNDS: Record<string, Background> = {
   farmer:   { start: { engineering: 1, drill: 0.5 }, fast: ['engineering', 'drill'], endurance: 0.3 }, // chance a fight finds him with a wound to spare
   gaul:     { start: { celtic: 1, letters: 1 }, fast: ['celtic', 'letters'] },
   camp:     { start: { germanic: 1, drill: 1, spear: 0.5, swimming: 1 }, fast: ['drill', 'germanic'], favour: 1 },
-  freedman: { start: { greek: 1, knife: 1, presence: 0.5 }, fast: ['knife', 'presence'], missionBonus: { messalina: 0.8 } },
+  // the freedman's endurance (rules 13, the author 2026-12-17: "Give him more"): he was alive in 69
+  // 56.7% of careers against the camp's 70.4 and the farmer's 64.5 (5,600 careers a background);
+  // a wound to spare, as the farmer has, brings him to the farmer's (KILLGATE round 15)
+  freedman: { start: { greek: 1, knife: 1, presence: 0.5 }, fast: ['knife', 'presence'], missionBonus: { messalina: 0.8 }, endurance: 0.3 },
 };
 
 // Campaign segments: where the section is, what the fighting is like.
@@ -636,7 +640,13 @@ export const NIGHT = { every: 2 };
  *  The refusal to sail is where the young tribune, the patron, first sees him (`favour`). A beat's
  *  `next` carries to the season's first fight; `ambush` is a skirmish then and there. Effects are
  *  a duty's size: the crossing moves the start of the career, not the career. */
-export interface Moment { id: string; man?: 'rival' | 'any' | 'friend'; danger: number; answers: Approach[] }
+export interface Moment {
+  id: string; man?: 'rival' | 'any' | 'friend' | 'vet'; danger: number; answers: Approach[];
+  /** a section moment's (rules 13): asked only while its man lives (a dead man is never in a scene) */
+  alone?: boolean;
+  /** a read-back (rules 13): if the moment `id` was answered `a`, this one's danger moves by `danger` */
+  after?: { id: string; a: string; danger: number };
+}
 export const CROSSING: Moment[] = [
   // P3 the road to the sea: a man's feet have gone, and the column will not wait
   { id: 'road', man: 'any', danger: 1, answers: [
@@ -689,8 +699,60 @@ export const RIVER: Record<'night' | 'marsh' | 'emperor', Moment> = {
     { id: 'ranks', reads: 'none', clean: {}, price: {}, wrong: {} },
   ] },
 };
-/** Every moment by id: the crossing's and the river's. */
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER)].map((m) => [m.id, m]));
+// ---- the section's first scenes (FRAME-section, approved 2026-12-17, rules 13) ---------------
+
+/** Six moments, two a man, one a season at the season's end, 44-46 (before Camulodunum's place in
+ *  43, after the night in camp): Kaeso the friend, Varro the rival, Celer the veteran. A dead
+ *  man's is skipped (`alone`). The second of each man's reads the first (`after`): Kaeso tells you
+ *  before the men come if you wrote his mother the truth; Varro waits to be reported if you
+ *  exposed him to the centurion. Effects are a duty's size, as the crossing's: trust, a skill
+ *  learned, money, a wound, a man's skill. Tuned, not sourced. */
+export const SECTION_MOMENTS: Record<number, Moment[]> = {
+  44: [
+    // K1: Kaeso cannot write; his mother is to hear he is well, and he is not
+    { id: 'letter', man: 'friend', alone: true, danger: 1, answers: [
+      { id: 'says', reads: 'letters', clean: { man: 0.4, learn: { letters: 0.05 } }, price: { man: 0.3 }, wrong: { man: 0.1 } },
+      { id: 'truth', reads: 'letters', hard: 0.5, clean: { man: 0.6, learn: { letters: 0.1 } }, price: { man: 0.3 }, wrong: { man: -0.2 } },
+      { id: 'clerk', reads: 'none', cost: 20, clean: {}, price: {}, wrong: {} },
+    ] },
+    // V1: the centurion's runner for the winter, between you and Varro
+    { id: 'runner', man: 'rival', alone: true, danger: 1, answers: [
+      { id: 'beat', reads: 'drill', clean: { fame: 0.5, man: -0.2 }, price: { man: -0.2 }, wrong: { fame: -0.3, man: -0.1 } },
+      { id: 'yield', reads: 'section', clean: { man: 0.3, bond: 0.03 }, price: { man: 0.2, bond: 0.01 }, wrong: { man: 0.1 } },
+      { id: 'expose', reads: 'command', hard: 0.3, clean: { fame: 0.6, man: -0.5 }, price: { man: -0.5 }, wrong: { fame: -0.3, man: -0.5, bond: -0.02 } },
+    ] },
+  ],
+  45: [
+    // C1: Celer offers the knife, for your winter evenings
+    { id: 'knife', man: 'vet', alone: true, danger: 1, answers: [
+      { id: 'learn', reads: 'knife', clean: { learn: { knife: 0.25 }, man: 0.2 }, price: { learn: { knife: 0.15 } }, wrong: { learn: { knife: 0.05 } } },
+      { id: 'rhine', reads: 'presence', clean: { man: 0.5 }, price: { man: 0.3 }, wrong: { man: 0.1 } },
+      { id: 'decline', reads: 'none', clean: {}, price: {}, wrong: {} },
+    ] },
+    // K2: Kaeso's dice debt, and the men coming to collect it
+    { id: 'dice', man: 'friend', alone: true, danger: 1.1, after: { id: 'letter', a: 'truth', danger: -0.4 }, answers: [
+      { id: 'pay', reads: 'none', cost: 100, clean: { man: 0.3 }, price: { man: 0.3 }, wrong: { man: 0.3 } },
+      { id: 'stand', reads: 'style', clean: { man: 0.6, fame: 0.3 }, price: { man: 0.5, hurt: 1 }, wrong: { man: 0.3, hurt: 1 } },
+      { id: 'leave', reads: 'none', clean: { man: -0.3 }, price: { man: -0.3 }, wrong: { man: -0.3 } },
+    ] },
+  ],
+  46: [
+    // V2: Varro asleep on the rampart, and you see him first
+    { id: 'rampart', man: 'rival', alone: true, danger: 1, after: { id: 'runner', a: 'expose', danger: 0.4 }, answers: [
+      { id: 'wake', reads: 'fieldcraft', clean: { man: 0.8 }, price: { man: 0.5 }, wrong: { man: 0.3, fame: -0.3 } },
+      { id: 'report', reads: 'none', clean: { fame: 0.5, man: -0.8, bond: -0.02 }, price: { fame: 0.5, man: -0.8, bond: -0.02 }, wrong: { fame: 0.5, man: -0.8, bond: -0.02 } },
+      { id: 'rounds', reads: 'none', clean: {}, price: {}, wrong: {} },
+    ] },
+    // C2: Celer's knee is going, and he hides it on the march
+    { id: 'knee', man: 'vet', alone: true, danger: 1, answers: [
+      { id: 'carry', reads: 'drill', clean: { man: 0.4, manSkill: -0.1 }, price: { man: 0.3, manSkill: -0.3 }, wrong: { man: 0.2, manSkill: -0.5 } },
+      { id: 'surgeon', reads: 'medicine', clean: { man: 0.1 }, price: { man: -0.3 }, wrong: { man: -0.5, manSkill: -0.3 } },
+      { id: 'silent', reads: 'none', clean: { manSkill: -0.5 }, price: { manSkill: -0.5 }, wrong: { manSkill: -0.5 } },
+    ] },
+  ],
+};
+/** Every moment by id: the crossing's, the river's and the section's. */
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat()].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than

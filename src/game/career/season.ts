@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, type Run } from './state';
@@ -98,21 +98,37 @@ function night(s: Run) {
  *  place in the crossing (1-4), or 0. Returns what it did; an ambush is fought then and there. */
 function moment(s: Run, m: Moment, n = 0): FightFx {
   const live = alive(s);
-  const rival = s.lads[SECTION.rival], friend = s.lads[0];
+  const rival = s.lads[SECTION.rival], friend = s.lads[0], vet = s.lads[SECTION.startVeterans[0]!];
   const man = m.man === 'rival' ? (rival?.alive ? rival : undefined)
     : m.man === 'friend' ? (friend?.alive ? friend : undefined)
+    : m.man === 'vet' ? (vet?.alive ? vet : undefined)
     : m.man === 'any' && live.length ? live[s.rng.season.int(live.length)] : undefined;
   const { options, shut } = openOf(s, m.answers);
   for (const x of m.answers) if (x.needsMan && !man && options.includes(x.id)) { options.splice(options.indexOf(x.id), 1); shut[x.id] = `${friend?.name ?? 'he'} is dead`; }
-  const a = ask(s, { q: 'moment', id: m.id, n, lad: man ? s.lads.indexOf(man) : -1, danger: m.danger, options, shut });
+  const danger = m.danger + (m.after && s.said[m.after.id] === m.after.a ? m.after.danger : 0);
+  const a = ask(s, { q: 'moment', id: m.id, n, lad: man ? s.lads.indexOf(man) : -1, danger, options, shut });
+  s.said[m.id] = a;
   const ap = m.answers.find((x) => x.id === a)!;
-  const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), m.danger), 'season');
+  if (ap.cost) purse(s, -ap.cost, 'duty');
+  const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), danger), 'season');
   s.stats.moments++;
   tell(s, { e: 'duty', q: 'moment', id: m.id, a, grade: g, man: man?.name, year: s.year });
   const fx = ap[g];
   runFx(s, fx, 'duty', man);
-  if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', m.danger, DUTY.ambushFooting); }
+  if (fx.hurt && s.phase === 'autumn') s.hurtOver = Math.min(LOSS.woundMax, s.hurtOver + fx.hurt);
+  if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', danger, DUTY.ambushFooting); }
   return fx;
+}
+
+/** The section's moments of a year (data.ts SECTION_MOMENTS, rules 13): at the season's end, each
+ *  only while its man lives. */
+function sectionMoments(s: Run) {
+  for (const m of SECTION_MOMENTS[s.year] ?? []) {
+    if (s.ending || off(s, 'section')) return;
+    const idx = m.man === 'rival' ? SECTION.rival : m.man === 'vet' ? SECTION.startVeterans[0]! : 0;
+    if (m.alone && !s.lads[idx]?.alive) continue;
+    s.phase = 'autumn'; moment(s, m);
+  }
 }
 
 /** The crossing, spring 43 (data.ts CROSSING, FRAME-prologue P3-P6): from the Rhine to the beach,
@@ -168,7 +184,7 @@ export function campaign(s: Run, t: Step) {
   moved(s);
   const danger = seg.danger;
   s.lang = seg.lang;
-  s.outNow = false; s.hurt = 0; // a new season: last season's wounds have closed
+  s.outNow = false; s.hurt = s.hurtOver; s.hurtOver = 0; // a new season: last season's wounds have closed, but for one taken at its end
   const r = s.rng.fight;
   // the posting's plan (FRAME-decisions-and-prose 4): the briefing before its first season
   let next = 0;
@@ -272,6 +288,7 @@ export function campaign(s: Run, t: Step) {
   // went down in the summer is on his feet by then, and it is a parade, not a fight: he is asked
   // too (a fifth of careers go down at the river, and the refusal's favour would go unread for them)
   if (t.river && !off(s, 'river')) { s.phase = 'autumn'; moment(s, RIVER.emperor); if (s.ending) return; }
+  sectionMoments(s); if (s.ending) return;
   if (seg.plunder) purse(s, Math.round(s.rng.money.int(MONEY.plunder) * danger), 'plunder');
   if (s.lang && s.lv[s.lang as Key] < CAP.lang) grow(s, s.lang as Key, TRAIN.languagePassive);
   if (s.rank >= 2) grow(s, 'command', TRAIN.commandPerSeason);

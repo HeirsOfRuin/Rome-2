@@ -929,6 +929,58 @@ price for the hardest start, or the freedman gets one thing that keeps him alive
 **The generalist** (round 13): alive 61.1 ±1.7, grade 60.3 ±1.3, against the specialist's 63.9
 and 69.5. He is still best in no kind of fight (round 1's open item 1 stands).
 
+## Round 15: the section's scenes and the freedman's endurance (rules 13, 2026-12-17)
+
+The author answered round 14 and the section frame: "Mounted should only come up after Britain
+where they have the chances to work alongside auxiliary units / Give him more / Approved".
+- **Mounted:** no rule changes. Rules 9 already gives a mounted fight only to a man attached to
+  a cavalry wing, and the wings come with Bosporus (chapter 3) and Artaxata (chapter 5). The
+  slice's exit measure is four kinds of fight, not five (DESIGN 13).
+- **The freedman** gets a wound to spare, as the farmer has (`endurance` 0.3: the chance a
+  fight finds him with one more blood). Trial starts, scratch, 2,100 careers each (300 seeds a
+  policy), alive in 69: as he was 59.1, endurance 0.3 64.2, endurance 0.3 and drill 0.5 65.1,
+  drill 1 63.3, endurance 0.5 67.4 (±2.0-2.1 each). Built: endurance 0.3, the smallest step
+  that brings him to the farmer, and in his story (a man who has been beaten before and got
+  up).
+- **The section's six scenes** (data.ts `SECTION_MOMENTS`, FRAME-section): two a man in
+  44-46 at the season's end, skipped if the man is dead; the dice debt reads the letter
+  (danger -0.4 if he wrote the truth), the rampart reads the runner (+0.4 if he exposed Varro).
+  A wound taken at the season's end is carried into the next season's fights (`hurtOver`):
+  otherwise the dice debt's wound would have closed before it could matter.
+
+**The gate** (`npm run gate`, 5,600 careers), alive in 69, rules 12 then 13: specialist 63.9 to
+70.1, generalist 61.1 to 68.3, mates 70.0 to 70.5, loneblade 62.5 to 65.3, climber 54.5 to 54.1,
+quiet 67.5 to 69.1, moneymaker 64.3 to 65.3 (±1.6-1.8 each); the mean 63.4 to 66.1. The policy
+rows move more than the rules do (the moments draw from the season's stream, so every career
+after 44 plays differently: round 13 moved the specialist -4.4 where the paired run said +1.7);
+the paired runs below are the measure.
+
+**The backgrounds** (gate, 1,400 careers each), alive in 69: camp-born 70.8, farmer 66.8,
+townsman 62.9, freedman 63.9 (±1.2-1.3); grade 71.2, 65.3, 62.6, 62.0. The spread is 7.9 points
+(it was 14). The townsman is the weakest again, as he was when the slice was chosen.
+
+**Paired, the section's scenes on against off** (`off: ['section']`; scratch, seeds 130001 on,
+1,200 a background and policy, 4,800 pairs a policy), alive in 69, on minus off: specialist
++1.5, generalist +2.0, mates +1.2, loneblade +0.4, climber +1.8, quiet +0.1, **moneymaker +2.2**
+(±1.5-1.8 each); every background +0.8 to +2.4 (camp-born); **all +1.3 ±0.6** (33,600 pairs).
+The scenes raise survival a little, as trust does (a man trusted enough comes for him when he
+goes down). Every policy is within ±2 but the moneymaker, +2.2 ±1.6, within noise of it.
+
+**Each answer forced** (`best` on their own variants, 400 careers a cell): every answer of the
+six is best in no cell and moves no grade past noise. Like the crossing and the river, they
+shape the story, not the career's end.
+
+- `npm run gate:check`: 3,960 runs twice, identical.
+- `npm run reach`: every step reached by some policy, none by all.
+- `npm run career-bot`: 280 careers through the story engine, none differs.
+- `npm run slice`: 2,016 slices, 220,246 screens, no faults. 94.0% reach the posting (92.4%
+  before); killed 4.5%, broken 1.5%. Each scene seen in 93.6-94.8% of slices. Kinds met: line
+  99.6, skirmish 95.3, close 82.5, single 80.5, mounted 0 (as the author decided).
+- Tests: every scene's words, answer for answer, naming only its own man; the read-backs change
+  the dice debt's and the rampart's odds; no scene for a dead man in 300 freedman loneblade
+  careers (the most deaths).
+- Golden set rewritten. Saves of rules 12 are refused (`v1-rules12-save.json`, at a duty of 43).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,
