@@ -279,7 +279,8 @@ export function campaign(s: Run, t: Step) {
   }
   if (s.ending) return;
   // a night in camp, every second year (FRAME 5)
-  if (s.year % NIGHT.every === 0 && !s.outNow && !off(s, 'camp')) night(s);
+  // (dated the season's end, autumn, as every beat after it this season is: no rule reads the date)
+  if (s.year % NIGHT.every === 0 && !s.outNow && !off(s, 'camp')) { s.phase = 'autumn'; night(s); }
   // a thread's beat in a garrison or quiet season (FRAME 7): one, if one is due
   if (!missionId && (t.seg === 'garrison' || t.seg === 'quiet') && !s.outNow) threadBeat(s);
   if (missionId && last) { climax(s, missionId, way!); if (!s.ending) resolveMission(s, missionId, way!); }

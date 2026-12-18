@@ -197,3 +197,121 @@ export const REVOLT_DUTIES: Record<string, Words> = {
       wrong: 'They were in the hedges. You find them by walking into them.' },
   } },
 };
+
+// ---- the nights in camp in Britain, 44-46 (FRAME-chapter1 section 11, "Britain's nights") ----
+//
+// The same nights, answers and effects as data.ts NIGHTS; only the words are Britain's, in winter
+// quarters at the season's end in 44 and 46 (the nights come in even years; dated autumn). `{man}` is the man the night is about:
+// Kaeso, Varro, Celer or a man not named, and he may be any of them, so the words name no other
+// man ("the veterans", "a man of the century"). The letter night is a soldier's will here, not a
+// letter home: in 44 it could fall on Kaeso, whose own letter home is his section scene the same
+// winter (section.ts). History (docs/HISTORY.md, unchecked): a soldier could make a will in service,
+// and kept savings on deposit with the standards.
+export const BRITAIN_NIGHTS: Record<string, Words> = {
+  dice: { text: `Rain on the barrack roof for the ninth day. The section has played every game it knows and invented two more, and tonight it is dice again, on a cloak spread on the floor by the hearth, with the shutters closed against the wind.
+
+{man} has been losing since the lamps were lit. He has lost his share of the wine, and then a week of someone else's fatigues, and now he has lost the little silver he had left, on one throw, to a man who laughed when it came up. {man} says the dice are weighted. The man who laughed says {man} can say that again outside.
+
+They are both on their feet. The room has gone quiet in the way a room goes quiet before a fight, everybody suddenly interested in their kit. In a barrack this size a fight is never between two men for long.`, answers: {
+    settle: { label: 'Settle it, as the man the section listens to.',
+      clean: 'You take the dice off the cloak and roll them ten times in front of everyone, and they come up honest, more or less. Then you tell the winner to give back half, because a man who takes everything off a friend in the ninth week of rain is asking for a knife in the dark. He does. {man} takes it, and after a while he even laughs. The room breathes out.',
+      price: 'You stand between them and make them sit down. Nobody gets back any money and nobody gets hit, and that is as far as it goes. {man} sulks by the hearth till the lamps go out.',
+      wrong: 'You look at the dice and say they seem honest to you. {man} hears whose side you have taken, and says so, and goes out into the rain rather than stay in the same room. He comes back after midnight soaked through and does not speak to you for days.' },
+    laugh: { label: 'Make a joke of it, and get the room laughing.',
+      clean: 'You pick up the dice, look at them closely, and announce that they are weighted, both of them, toward whoever is not {man}. The room laughs. {man} tries not to and fails. The man who won buys the next jug, and by the end of it nobody remembers what the quarrel was about.',
+      price: 'You say something about the gods of the dice and the gods of the rain being the same gods. A few men laugh. It is enough to get them sitting down again. Tomorrow it will be something else.',
+      wrong: 'You make the joke, and the room laughs, and {man} hears them laughing at him. He looks at you the way a man looks at a stranger.' },
+    pay: { label: 'Pay his losses yourself, and end it.',
+      clean: 'You count the coins out onto the cloak. The winner picks them up, a little ashamed of himself. {man} says nothing then. Weeks later, on a march, he gives you the last of his bread without being asked, and you understand that he has been waiting for the chance.',
+      price: 'You count the coins out onto the cloak. The winner picks them up, a little ashamed of himself. {man} says nothing then. Weeks later, on a march, he gives you the last of his bread without being asked, and you understand that he has been waiting for the chance.',
+      wrong: 'You count the coins out onto the cloak. The winner picks them up, a little ashamed of himself. {man} says nothing then. Weeks later, on a march, he gives you the last of his bread without being asked, and you understand that he has been waiting for the chance.' },
+  } },
+  letter: { text: `{man} has been quiet all evening. When the others have gone to sleep he comes and sits on the end of your bunk with a wax tablet in his hands, turning it over.
+
+"If I don't come back next season," he says, and stops.
+
+It is a will he wants. Not much of one: he does not own much. The savings he has kept back on deposit with the standards. His good cloak, the one with the bronze brooch. A knife that was his father's. A few coins owed him by a man in another century, who will not pay unless somebody makes him. He has thought about who gets each thing, and he has thought about it for a long time; you can see that. A soldier can leave what he has to whom he likes, and it stands, if it is written down and witnessed.
+
+He cannot write.
+
+"It's nothing," he says. "It's just in case." His hands have not stopped turning the tablet over.`, answers: {
+    write: { label: 'Write it for him, as he says it.',
+      clean: 'You write it slowly, in the lamplight, and you make it say exactly what he means: the deposit to his mother, the cloak to the man in the section he names, the knife back to his brother. When you read it over to him he nods at every line. You both put your marks to it, and he takes it to the standard-bearer\'s strongbox in the morning. He sleeps that night like a man who has put something down.',
+      price: 'You get it written. It reads like a clerk\'s copy of a will, all the stiff old words, and he has to ask you twice what one of them means. But it is written and witnessed, and he puts it away.',
+      wrong: 'You get it written, but in the morning you see you have left out the brother, and the knife goes to nobody. You tell him. He makes you scrape it and write it again, and stands over you while you do.' },
+    listen: { label: 'Take him to the headquarters clerk, who knows how a will should be made.',
+      clean: 'The clerk wants a coin and a reason to bother. You find him the reason. {man} tells him every item, slowly, while you stand at the door, and the clerk writes it the proper way, with the proper words, and it goes into the strongbox where nobody can argue with it. {man} thanks you on the walk back, which he does not do often.',
+      price: 'The clerk writes it out between two other jobs, quickly, without looking up. It will stand. {man} is glad it is done, and does not much want to talk about it.',
+      wrong: 'The clerk is busy, and then he is at supper, and then it is too late. {man} takes the tablet back to the barrack and puts it under his bedroll, and says it can wait. You both know it can, probably.' },
+  } },
+  fear: { text: `The orders come before the frosts: in the spring the legion goes out again, as soon as the roads will take the carts. North and west, the veterans say, into the hills, where the tribes that have not come in are waiting for it.
+
+{man} took the news the way the others did: a shrug, a curse, a joke about the weather in the hills. But you sleep in the next bunk, and he has not slept since. In the day he is short with everyone. At night he lies on his back with his eyes open, and twice you have heard him get up and go out, and not come back for an hour.
+
+Tonight he is sitting on the step outside the barrack in the cold with his cloak round him, looking at nothing.`, answers: {
+    drill: { label: 'Take him out to the drill ground in the dark, and work him till he stops thinking.',
+      clean: 'You hand him a practice sword and don\'t give him the choice. An hour in the dark and the frost, shield to shield, until you are both blowing like horses and his arm has stopped shaking and started working. On the walk back he says, "Again tomorrow?" You go every night till the column marches. He goes out a better soldier than he came in.',
+      price: 'You work him for half an hour, till his hands are steadier. It does not reach whatever is behind his eyes. But his hands are steadier.',
+      wrong: 'He does it, for a while. Then he throws the practice sword down in the frost and asks you whether you think he is a coward. You did not. Now you are not sure what you think, and he can see it.' },
+    talk: { label: 'Sit down beside him on the step, and let him talk.',
+      clean: 'You sit down and say nothing for a while. Then he talks: about the river, and the reeds, and what he saw there, and how he keeps seeing it when he closes his eyes. You don\'t tell him it will pass. You tell him you see it too. That night, for the first time in a week, he sleeps.',
+      price: 'You sit down beside him. He says a little, not much: that he does not like the hills. You say you don\'t either. It is something.',
+      wrong: 'You sit down beside him, and he gets up. "I\'m fine," he says, and goes in. He isn\'t.' },
+    leave: { label: 'Leave him be. Every man is afraid, and every man finds his own way through it.',
+      clean: 'You leave him on the step and go to bed. Every man in this barrack is afraid of the hills; most of them are better at hiding it. He will find his own way through it, or he won\'t.',
+      price: 'You leave him on the step and go to bed. Every man in this barrack is afraid of the hills; most of them are better at hiding it. He will find his own way through it, or he won\'t.',
+      wrong: 'You leave him on the step and go to bed. Every man in this barrack is afraid of the hills; most of them are better at hiding it. He will find his own way through it, or he won\'t.' },
+  } },
+  fire: { text: `A night when the wind drops and the sky clears, and it is too cold to sleep. The section drags the bench up to the hearth and sits in a row in front of it like old men, with their feet in the ashes and their cloaks round their ears.
+
+Somebody has got hold of a jug of the British beer, which is thick and sour and which everybody says they hate. It goes round anyway.
+
+Somebody starts talking about home. Then everybody is: the river at the bottom of the field, a sister's wedding, the smell of a particular bakery in a particular street. Nobody here has seen home since the Rhine, or long before it. Nobody knows when they will see it again, or whether.`, answers: {
+    story: { label: 'Tell them one of yours.',
+      clean: 'You tell them about the worst day of your life before the legion, and you tell it so that it is the funniest, and by the end of it two of them have beer coming out of their noses. They make you tell it again the next night, and the night after that men from the next barrack come in to hear it. The century knows the section by it.',
+      price: 'You tell them one about home. It goes down well enough; they laugh in the right places. Then somebody tells a better one.',
+      wrong: 'You start a story and halfway through you realise it is not as funny as you thought, and not funny at all to a man who has not been to your town. You finish it anyway. There is a polite silence, and someone passes you the beer.' },
+    listen: { label: 'Keep quiet, and listen to theirs.',
+      clean: 'You say almost nothing all night. You hear about every man\'s mother and every man\'s girl, and who has a farm to go back to and who has nothing, and who left home because he had to. By the time the fire is ashes you know the section better than all the marching had taught you, and they know you were listening.',
+      price: 'You listen, half asleep, with the warmth on your feet. You hear a few things you did not know.',
+      wrong: 'You sit and listen and doze, and when you wake the fire is out and they have gone to bed and left you there.' },
+    sleep: { label: 'Leave them to it, and go to bed while you can.',
+      clean: 'You leave them to it. The voices go on through the wall for hours, and you sleep through all of them. In the morning they are grey and croaking and you are the only man in the room who can face the porridge.',
+      price: 'You leave them to it. The voices go on through the wall for hours, and you sleep through all of them. In the morning they are grey and croaking and you are the only man in the room who can face the porridge.',
+      wrong: 'You leave them to it. The voices go on through the wall for hours, and you sleep through all of them. In the morning they are grey and croaking and you are the only man in the room who can face the porridge.' },
+  } },
+  sick: { text: `It comes through the fort with the first frosts: a fever, with a cough that sounds like a saw in wet wood. The hospital fills in a week. Then there is no room, and men are nursed where they lie.
+
+{man} has it. He has been shaking under every blanket the section owns for two days, and this morning he did not know where he was. The surgeon came once, looked at him, and said he would come back. That was this morning. The surgeon has three hundred men to see, and {man} is one of them.
+
+Now it is dark. {man} is muttering about something none of you can follow, and his skin is hot as a stone left in the sun.`, answers: {
+    nurse: { label: 'Sit up with him through the night, and nurse him yourself.',
+      clean: 'You do what your grandmother did: cool water on a cloth, the cloth on his head, sips from a cup whenever he will take them, and his blankets put back every time he throws them off. Some time before dawn the fever breaks, and he sleeps properly, and when he wakes at noon he knows your name. He remembers, too, who was there.',
+      price: 'You sit up with him and do what you can. He comes through it, but slowly, and for a month after he is out of breath at the top of the rampart steps.',
+      wrong: 'You sit up with him, and you do it wrong, or there was no doing it right. He lives. But something has gone out of him that does not come back with the spring.' },
+    surgeon: { label: 'Go to the hospital, and make the surgeon come back.',
+      clean: 'You find the surgeon\'s orderly, and then the surgeon, and you put the case to him in the words a surgeon will listen to: how long, how hot, what the man said, and that he has stopped drinking. He comes. He does something with a bowl and a knife that you do not watch, and leaves a draught. {man} lives.',
+      price: 'You find the surgeon, and he says he will come. He comes at midnight, tired, and does what he can, which is not much by then. {man} lives, weaker.',
+      wrong: 'You cannot find the surgeon. When he comes, in the morning, it is the round he was always going to make. {man} lives, but the long night has cost him.' },
+  } },
+  theft: { text: `The section keeps a common chest under the window: money for the burial club, the sutler's bill, the jug at the festivals. It is locked, and the key is kept by whoever the section trusts with it this month.
+
+This morning it was open and half of it gone.
+
+By noon the section has decided who did it. {man} was the last to bed and the first up. {man} was seen near the window. {man} paid off a debt last week, with silver nobody knew he had. He says he won it at dice, in the bathhouse, from a man in another cohort whose name he does not know.
+
+They are standing round him in the barrack now, and nobody is shouting yet, which is worse.`, answers: {
+    judge: { label: 'Hear it out properly, and judge it yourself.',
+      clean: 'You make them sit down, and you ask the questions one at a time, and you make every man say where he was. It takes all evening. At the end of it the story does not fit him, and it does fit a man from the next barrack who has a key to the same kind of lock. The money comes back, most of it. The section takes your word, then and after.',
+      price: 'You hear it all out. You cannot prove it was him, and you cannot prove it wasn\'t. You say so. {man} is cleared, but he knows you did not take his word for it.',
+      wrong: 'You hear it out, and you get it wrong: you clear a man who did it, or blame a man who didn\'t, and in a barrack of eight men everyone knows which by the end of the week.' },
+    alibi: { label: 'Say he was with you that night.',
+      clean: 'You say he was with you, sitting up late by the hearth, and that you would have seen him go near the window. It ends there. {man} looks at you across the room as if he cannot work out what you are. The centurion, who hears everything, looks at you too, in a different way.',
+      price: 'You say he was with you, sitting up late by the hearth, and that you would have seen him go near the window. It ends there. {man} looks at you across the room as if he cannot work out what you are. The centurion, who hears everything, looks at you too, in a different way.',
+      wrong: 'You say he was with you, sitting up late by the hearth, and that you would have seen him go near the window. It ends there. {man} looks at you across the room as if he cannot work out what you are. The centurion, who hears everything, looks at you too, in a different way.' },
+    report: { label: 'Take it to the centurion, and let him deal with it.',
+      clean: 'You go to the centurion. He comes and does it his way, which is quick and ugly and finds the money. The tribune\'s office hears that the section keeps its own order. {man} hears who went to the centurion, and does not forget it.',
+      price: 'The centurion deals with it his way. Whatever the truth was, {man} knows who brought the centurion into the barrack.',
+      wrong: 'The centurion deals with it his way, and his way finds nothing, and flogs a man anyway. {man} knows who brought him in. So does everyone else.' },
+  } },
+};

@@ -71,6 +71,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-17 | Mounted fights come only after Britain, on the postings with an auxiliary cavalry wing (Bosporus, Artaxata): rules 9 already does it, a foot soldier in Britain meets riders as a skirmish. The slice meets four kinds of fight, not five | "Mounted should only come up after Britain where they have the chances to work alongside auxiliary units" |
 | 2026-12-17 | The freedman, the weakest start (alive in 69 56.7% against the camp-born's 70.4), gets a wound to spare in a fight as the farmer has (endurance 0.3, rules 13) | "Give him more" |
 | 2026-12-17 | The section's first scenes are approved (`docs/FRAME-section.md`): six moments in 44-46, two each for Kaeso, Varro and Celer, as rules (rules 13); the second of each man's reads the first; a dead man's is skipped; Celer's knee starts to go in 46 | "Approved" |
+| 2026-12-18 | The backgrounds' spread after rules 13 is accepted: alive in 69 camp-born 70.8, farmer 66.8, freedman 63.9, townsman 62.9 (7.9 points; KILLGATE round 15). The townsman is the weakest start again | "Yes the starts is fine." |
 
 ---
 

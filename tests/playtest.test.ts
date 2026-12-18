@@ -458,3 +458,34 @@ describe("the section's scenes", () => {
     expect(skipped).toBeGreaterThan(0);
   });
 });
+
+// Britain's nights (FRAME-chapter1 section 11): every night in camp of 44-46 told in winter
+// quarters in Britain, answer for answer; any man may be the night's, so none is named.
+describe("Britain's nights", () => {
+  it('every night has British words, answer for answer, naming no man', async () => {
+    const { BRITAIN_NIGHTS } = await import('../src/game/britain');
+    for (const n of C.NIGHTS) {
+      const w = BRITAIN_NIGHTS[n.id];
+      expect(w, n.id).toBeTruthy();
+      expect(Object.keys(w!.answers).sort()).toEqual(n.answers.map((a) => a.id).sort());
+      for (const x of [w!.text, ...Object.values(w!.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) {
+        expect(x.replace(/\{man\}/g, '')).not.toMatch(/\{|Celer|Kaeso|Varro/);
+      }
+    }
+  });
+  it('a night in 44-46 is told in Britain, and one after is not', async () => {
+    const { BRITAIN_NIGHTS } = await import('../src/game/britain');
+    const head = (x: string) => x.replace(/\{man\}/g, '').slice(0, 40);
+    let britain = 0, general = 0;
+    for (const seed of [5, 6, 7]) play(seed, 'mates', 'farmer', (s) => {
+      if (s.scene !== 'q_camp') return;
+      const { pending, run } = playedOf(s.career);
+      if (pending?.q !== 'camp') return;
+      const text = JSON.stringify(view(content, s));
+      const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
+      expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
+      if (run.year <= 46) britain++; else general++;
+    });
+    expect(britain).toBeGreaterThan(0); expect(general).toBeGreaterThan(0);
+  });
+});

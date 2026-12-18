@@ -193,4 +193,10 @@ The author knows the books: check C3 and C5 against the second.
   a fight and one for the campaign's (about 500 words). The newcomers can only die here in rare
   careers and keep the plain line. Chapter 1's pass of the frame is built.
 - **The quiet's -2.4 ±1.3** with the river on is accepted (SPEC 2026-12-16).
+- **Britain's nights** (2026-12-18, `src/game/britain.ts` `BRITAIN_NIGHTS`): the six nights in
+  camp told in Britain as the legion comes into winter quarters in 44 and 46, about 3,300 words,
+  the same answers and effects. The letter-home night is a soldier's will here: in 44 it could
+  fall on Kaeso, whose letter home is his own section scene that winter. The night is now dated
+  autumn, the season's end, where it falls (it read "Summer" over a winter's night); no rule
+  reads the date, and the golden set is unchanged. Left of chapter 1: the winters of 43-46.
 
