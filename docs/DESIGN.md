@@ -1560,6 +1560,12 @@ The author approved `docs/FRAME-britain-threads.md`: "I agree, continue".
 - **Measured** (KILLGATE round 16): survival on against off +0.0 ±0.6 overall, the climber -2.3
   ±1.7; the rumours heard in time 91.6% against 79.0%; no answer best anywhere.
 
+### Rules 15: Camulorix's weight halved (2026-12-18)
+
+The author: "Halve it, then keep going". `RUMOURS.contact` 0.25 a point of warmth (was 0.5).
+The rumours of 60 are heard in time by 86.7% of careers reaching 60 (was 91.6%; 79.0% with the
+threads off). Survival unmoved (KILLGATE round 17).
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

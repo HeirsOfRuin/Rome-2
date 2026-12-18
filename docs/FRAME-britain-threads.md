@@ -98,5 +98,6 @@ Velvinna and Camulorix, both attested in Roman Britain. Differences from the fra
 - Her want is a moment in the autumn of 46 (`cattle`), not the `woman_want` thread beat, which
   belongs to a household; refusing her ends it.
 - The winters' words open the winter screen's first action, 43-46.
-- Measured: survival unmoved overall; the rumours of 60 heard in time 91.6% against 79.0%. Open
-  for the author: keep the contact's weight, or halve it so the rumours stay a test.
+- Measured: survival unmoved overall; the rumours of 60 heard in time 91.6% against 79.0%.
+- The author halved the contact's weight, "Halve it, then keep going" (rules 15): heard in time
+  86.7% against 79.0% (KILLGATE round 17).

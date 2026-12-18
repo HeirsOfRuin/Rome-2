@@ -16,8 +16,8 @@
  *  chapter 1's moments and its first key fight (2026-12-15); 13: the section's six moments in
  *  44-46, and the freedman's endurance (2026-12-17); 14: the slice's last threads, the tribune's
  *  errand, Camulorix the Briton and Velvinna's want, and the rumours of 60 heard through him
- *  (2026-12-18). */
-export const RULES = 14;
+ *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18). */
+export const RULES = 15;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -488,8 +488,10 @@ export const DEED = { chanceAt1: 0.5, perLevel: 0.15, risk: 0.04, decoration: 0.
 // The rumours of 60 (chapter 6): who hears what the Iceni and Trinovantes are saying, and in time.
 // Success: fame, the household warned (its loss chance halved), the governor's thanks.
 /** `contact`: each point of Camulorix's warmth (contact `britain`, rules 14) counts as this much
- *  toward hearing them: a Briton who trusts him tells him. Tuned, not sourced. */
-export const RUMOURS: { obj: Partial<Record<Key, number>>; diff: number; slope: number; fame: number; warned: number; favour: number; contact: number } = { obj: { celtic: 1.0, fieldcraft: 0.5, presence: 0.5 }, diff: 2.5, slope: 1.2, fame: 6, warned: 0.5, favour: 1, contact: 0.5 };
+ *  toward hearing them: a Briton who trusts him tells him. 0.5 made them nearly sure (91.6% heard
+ *  in time against 79.0% without him, KILLGATE round 16); halved by the author ("Halve it", rules
+ *  15) so they stay a test. Tuned, not sourced. */
+export const RUMOURS: { obj: Partial<Record<Key, number>>; diff: number; slope: number; fame: number; warned: number; favour: number; contact: number } = { obj: { celtic: 1.0, fieldcraft: 0.5, presence: 0.5 }, diff: 2.5, slope: 1.2, fame: 6, warned: 0.5, favour: 1, contact: 0.25 };
 
 // Corbulo's fall (67): his men are watched.
 export const CORBULO_FALL = { favourFrom: 3, risk: 0.15, patronShield: 0.10, presence: 0.02 };

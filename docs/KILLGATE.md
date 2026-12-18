@@ -1024,6 +1024,31 @@ it ends her.
   paying makes Camulorix a contact.
 - Golden set rewritten. Saves of rules 13 are refused (`v1-rules13-save.json`).
 
+## Round 17: Camulorix's weight halved (rules 15, 2026-12-18)
+
+The author, on round 16's open question: "Halve it, then keep going". `RUMOURS.contact` 0.5 to
+0.25 a point of Camulorix's warmth. Nothing else changed.
+
+**The rumours of 60** (paired scratch, seeds 140001, careers reaching 60): heard in time
+**86.7%** with the threads on (27,350 careers), 79.0% off (27,345); with Camulorix warm 87.7%
+(23,136), without 81.3% (4,214). Round 16 had 91.6% on, 93.3% warm. The friend still helps
+(+6.4 points warm against not), and one man in eight still misses them.
+
+**The gate** (5,600 careers), alive in 69, rules 14 then 15: specialist 71.0 to 71.0,
+generalist 67.1 to 67.3, mates 74.1 to 74.0, loneblade 67.4 to 67.4, climber 53.8 to 53.8,
+quiet 70.0 to 70.1, moneymaker 64.6 to 64.6 (±1.6-1.8 each). Backgrounds: camp-born 71.7,
+farmer 68.9, freedman 65.1, townsman 61.8 (±1.2-1.3). The rumours touch few deaths: nothing
+moved past noise.
+
+**Paired, threads on against off** (4,800 pairs a policy): all +0.0 ±0.6 (33,600 pairs);
+climber -2.3 ±1.7 as before, the rest within ±1.8.
+
+- `npm run gate:check`: 3,960 runs twice, identical.
+- `npm run reach`: every step reached by some policy, none by all.
+- `npm run career-bot`: 280 careers through the story engine, none differs.
+- `npm run slice`: 2,016 slices, 225,513 screens, no faults; 93.9% reach the posting.
+- Golden set rewritten. Saves of rules 14 are refused (`v1-rules14-save.json`).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,
