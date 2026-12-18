@@ -489,3 +489,41 @@ describe("Britain's nights", () => {
     expect(britain).toBeGreaterThan(0); expect(general).toBeGreaterThan(0);
   });
 });
+
+// The slice's last threads (FRAME-britain-threads, rules 14): the tribune's errand, Camulorix at
+// the market, Velvinna's want; their words answer for answer, naming no man of the section.
+describe("Britain's threads", () => {
+  it('every scene has its words, answer for answer, naming no man of the section', () => {
+    for (const m of Object.values(C.BRITAIN_MOMENTS).flat()) {
+      const w = MOMENT_WORDS[m.id as keyof typeof MOMENT_WORDS]!;
+      expect(w, m.id).toBeTruthy();
+      expect(Object.keys(w.answers).sort()).toEqual(m.answers.map((a) => a.id).sort());
+      for (const x of [w.text, ...Object.values(w.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) {
+        expect(x.replace('{back}', '')).not.toMatch(/\{|Celer|Kaeso|Varro/);
+      }
+    }
+  });
+  const run = (seed: number, policy: string, forced: Record<string, string> = {}) => {
+    const base = C.policySource(policy);
+    return C.playPolicy(seed, { background: 'farmer', policy, off: [] }, (q, s) => (q.q === 'moment' && forced[q.id] && q.options.includes(forced[q.id]!) ? forced[q.id] : base(q, s)));
+  };
+  it("the centurion's errand gives no favour, the tribune's can", () => {
+    let unknown = 0, known = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = run(seed, 'mates');
+      const t = s.told.find((x) => x.e === 'duty' && x.q === 'moment' && x.id === 'errand') as { nofavour?: boolean } | undefined;
+      if (!t) continue;
+      if (s.said['errand:known'] === 'no') { unknown++; expect(t.nofavour).toBe(true); } else { known++; expect(t.nofavour).toBeUndefined(); }
+    }
+    expect(unknown).toBeGreaterThan(0); expect(known).toBeGreaterThan(0);
+  });
+  it('refusing Velvinna ends it; helping her brother makes him a friend', () => {
+    let refused = 0, helped = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const a = run(seed, 'mates', { cattle: 'refuse' }), b = run(seed, 'mates', { cattle: 'pay' });
+      if (a.said.cattle === 'refuse') { refused++; expect([a.household, ...a.pastHouseholds].some((h) => h && h.since === 46)).toBe(false); }
+      if (b.said.cattle === 'pay') { helped++; expect(b.contacts).toContain('britain'); }
+    }
+    expect(refused).toBeGreaterThan(0); expect(helped).toBeGreaterThan(0);
+  });
+});

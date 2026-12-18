@@ -227,7 +227,8 @@ export function bestApproach(p: Policy, s: Run, kind: Kind, st: Style, danger: n
   for (const id of options) {
     const a = list.find((x) => x.id === id)!;
     const c = beatChance(s, a, kind, st, danger), w = (1 - c) * BEAT.wrong;
-    const ev = (fx: FightFx) => fxValue(fx, s, footing) + threadLean(p, fx);
+    // losing the woman (rules 14) costs a policy that means to make a home within a year
+    const ev = (fx: FightFx) => fxValue(fx, s, footing) + threadLean(p, fx) - (fx.gone && p.household !== null && p.household <= s.year + 1 ? 3 : 0);
     const v = c * ev(a.clean) + w * ev(a.wrong) + (1 - c - w) * ev(a.price) + (p.leans.includes(a.reads) ? 0.3 : 0)
       - (a.cost ?? 0) / 200 + (man && p.tend ? 0.3 * ((a.clean.man ?? 0) > 0 ? 1 : 0) : 0);
     const vv = worst ? -v : v;

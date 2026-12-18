@@ -14,8 +14,10 @@
  *  (2026-12-12); 10: Celer and one other man start as veterans, Varro the rival starts cool
  *  (2026-12-15); 11: the crossing, four beats in the spring of 43 (2026-12-15); 12: the river,
  *  chapter 1's moments and its first key fight (2026-12-15); 13: the section's six moments in
- *  44-46, and the freedman's endurance (2026-12-17). */
-export const RULES = 13;
+ *  44-46, and the freedman's endurance (2026-12-17); 14: the slice's last threads, the tribune's
+ *  errand, Camulorix the Briton and Velvinna's want, and the rumours of 60 heard through him
+ *  (2026-12-18). */
+export const RULES = 14;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -144,6 +146,8 @@ export interface FightFx {
   warmth?: number; slight?: number; rival?: number; owed?: boolean;
   /** a moment's only (rules 12): a deed of note, fame and a chance of a decoration (FAME.deed, DEED) */
   deed?: boolean;
+  /** a moment's only (rules 14): the woman he has met is gone (data.ts WOMAN, winter.ts) */
+  gone?: boolean;
 }
 /** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
@@ -483,7 +487,9 @@ export const DEED = { chanceAt1: 0.5, perLevel: 0.15, risk: 0.04, decoration: 0.
 
 // The rumours of 60 (chapter 6): who hears what the Iceni and Trinovantes are saying, and in time.
 // Success: fame, the household warned (its loss chance halved), the governor's thanks.
-export const RUMOURS: { obj: Partial<Record<Key, number>>; diff: number; slope: number; fame: number; warned: number; favour: number } = { obj: { celtic: 1.0, fieldcraft: 0.5, presence: 0.5 }, diff: 2.5, slope: 1.2, fame: 6, warned: 0.5, favour: 1 };
+/** `contact`: each point of Camulorix's warmth (contact `britain`, rules 14) counts as this much
+ *  toward hearing them: a Briton who trusts him tells him. Tuned, not sourced. */
+export const RUMOURS: { obj: Partial<Record<Key, number>>; diff: number; slope: number; fame: number; warned: number; favour: number; contact: number } = { obj: { celtic: 1.0, fieldcraft: 0.5, presence: 0.5 }, diff: 2.5, slope: 1.2, fame: 6, warned: 0.5, favour: 1, contact: 0.5 };
 
 // Corbulo's fall (67): his men are watched.
 export const CORBULO_FALL = { favourFrom: 3, risk: 0.15, patronShield: 0.10, presence: 0.02 };
@@ -646,6 +652,13 @@ export interface Moment {
   alone?: boolean;
   /** a read-back (rules 13): if the moment `id` was answered `a`, this one's danger moves by `danger` */
   after?: { id: string; a: string; danger: number };
+  /** rules 14: below this patron's favour the tribune does not know his face, and the moment's
+   *  favour is not given (the centurion sends him instead) */
+  favourFrom?: number;
+  /** rules 14: the contact a moment's warmth goes to (made if he has not got it) */
+  contact?: string;
+  /** rules 14: asked only while the woman he met here is still his to lose (data.ts WOMAN) */
+  woman?: string;
 }
 export const CROSSING: Moment[] = [
   // P3 the road to the sea: a man's feet have gone, and the column will not wait
@@ -751,8 +764,37 @@ export const SECTION_MOMENTS: Record<number, Moment[]> = {
     ] },
   ],
 };
-/** Every moment by id: the crossing's, the river's and the section's. */
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat()].map((m) => [m.id, m]));
+// ---- the slice's last threads (FRAME-britain-threads, approved 2026-12-18, rules 14) ---------
+
+/** At the season's end, after the section's: 45 the tribune's errand (Publius Volusenus sends his
+ *  letters by a man he remembers; a man he does not know is sent by the centurion, and no favour
+ *  comes of it); 46 Camulorix, the hide trader at the fort's market (Britain's contact: every man
+ *  can make him), then his sister Velvinna's want, if she is the woman he met in the winter of
+ *  45 and still his to lose: the army has taken her brother's cattle. Refusing her ends it.
+ *  Names: Velvinna and Camulorix are attested in Roman Britain (docs/HISTORY.md). Tuned, not sourced. */
+export const BRITAIN_MOMENTS: Record<number, Moment[]> = {
+  45: [
+    { id: 'errand', danger: 1.1, favourFrom: 0.3, answers: [
+      { id: 'ride', reads: 'fieldcraft', clean: { favour: 0.5, fame: 0.3 }, price: { favour: 0.2 }, wrong: { hurt: 1, fame: -0.3 } },
+      { id: 'escort', reads: 'command', clean: { favour: 0.3, bond: 0.02 }, price: { favour: 0.1 }, wrong: { fame: -0.3 } },
+      { id: 'read', reads: 'letters', hard: 0.3, clean: { favour: 0.5, learn: { letters: 0.1 } }, price: { learn: { letters: 0.05 } }, wrong: { favour: -1 } },
+    ] },
+  ],
+  46: [
+    { id: 'market', danger: 1, contact: 'britain', answers: [
+      { id: 'talk', reads: 'celtic', clean: { warmth: 2, learn: { celtic: 0.1 } }, price: { warmth: 1 }, wrong: {} },
+      { id: 'buy', reads: 'none', cost: 50, clean: { warmth: 1 }, price: { warmth: 1 }, wrong: { warmth: 1 } },
+      { id: 'pass', reads: 'none', clean: {}, price: {}, wrong: {} },
+    ] },
+    { id: 'cattle', danger: 1, contact: 'britain', woman: 'britain', answers: [
+      { id: 'speak', reads: 'presence', clean: { warmth: 1 }, price: {}, wrong: { favour: -0.3 } },
+      { id: 'pay', reads: 'none', cost: 150, clean: { warmth: 1 }, price: { warmth: 1 }, wrong: { warmth: 1 } },
+      { id: 'refuse', reads: 'none', clean: { gone: true }, price: { gone: true }, wrong: { gone: true } },
+    ] },
+  ],
+};
+/** Every moment by id: the crossing's, the river's, the section's and Britain's threads'. */
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat()].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than

@@ -634,6 +634,11 @@
       visible_if: career.can.write_judaea
       effects: [ { career: "write:judaea" } ]
       next: "@career"
+    - id: write_britain
+      text: "Write to {write_britain}."
+      visible_if: career.can.write_britain
+      effects: [ { career: "write:britain" } ]
+      next: "@career"
     - id: train_drill
       text: "Train legion drill (now {lv_drill})."
       visible_if: career.can.train_drill

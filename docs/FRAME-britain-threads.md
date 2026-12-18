@@ -1,6 +1,7 @@
 # FRAME: the slice's last threads (the first woman, the patron, a Briton, the winters, 43-46)
 
-> Written 2026-12-18 for the author's approval, before any words. Status: **a draft**.
+> Written 2026-12-18 for the author's approval, before any words. Status: **approved 2026-12-18**
+> ("I agree, continue"), every recommendation; built as rules 14 (see Status).
 > The author, 2026-12-18: "Now keep going?" DESIGN 13 Phase 3 asks for "the first threads, at
 > full depth: the first woman (Britain), each written lad's first two scenes, the patron's first
 > scenes, and one contact made in Britain". The lads' scenes are built (rules 13). This frame is
@@ -92,4 +93,10 @@ A 2,000; B 1,200; C 1,000; D 1,200: about 5,400. With what is built, chapter 1 c
 
 ## Status
 
-A draft, for the author.
+Built 2026-12-18 as rules 14, as framed (KILLGATE round 16, DESIGN Rules 14). The names are
+Velvinna and Camulorix, both attested in Roman Britain. Differences from the frame:
+- Her want is a moment in the autumn of 46 (`cattle`), not the `woman_want` thread beat, which
+  belongs to a household; refusing her ends it.
+- The winters' words open the winter screen's first action, 43-46.
+- Measured: survival unmoved overall; the rumours of 60 heard in time 91.6% against 79.0%. Open
+  for the author: keep the contact's weight, or halve it so the rumours stay a test.

@@ -981,6 +981,49 @@ shape the story, not the career's end.
   careers (the most deaths).
 - Golden set rewritten. Saves of rules 12 are refused (`v1-rules12-save.json`, at a duty of 43).
 
+## Round 16: the slice's last threads (rules 14, 2026-12-18)
+
+The author approved `docs/FRAME-britain-threads.md` with every recommendation: "I agree,
+continue". Three moments at the season's end (data.ts `BRITAIN_MOMENTS`): the tribune's errand
+in 45 (his favour only if he knows the man's face, favour 0.3; otherwise the centurion's errand,
+no favour); Camulorix at the fort's market in 46, Britain's contact; his sister Velvinna's want
+in 46, if she is the woman met in the winter of 45 (her brother's cattle taken by the levy;
+refusing her ends it). In 60 each point of Camulorix's warmth counts 0.5 toward hearing the
+rumours (`RUMOURS.contact`).
+
+**The gate** (`npm run gate`, 5,600 careers), alive in 69, rules 13 then 14: specialist 70.1 to
+71.0, generalist 68.3 to 67.1, mates 70.5 to 74.1, loneblade 65.3 to 67.4, climber 54.1 to 53.8,
+quiet 69.1 to 70.0, moneymaker 65.3 to 64.6 (±1.5-1.8 each). A household at 69 moves by at most
+1.5 for any policy. Backgrounds (1,400 each): camp-born 71.5, farmer 69.0, freedman 65.1,
+townsman 61.9 (±1.2-1.3).
+
+**Paired, the threads on against off** (`off: ['threads1']`; scratch, seeds 140001 on, 4,800
+pairs a policy), alive in 69, on minus off: specialist -0.8, generalist +1.1, mates +1.5,
+loneblade +0.1, **climber -2.3**, quiet +1.7, moneymaker -1.3 (±1.5-1.7 each); **all +0.0 ±0.6**
+(33,600 pairs). The climber is the one past ±2, within noise of it.
+
+**The rumours of 60** (the same runs, careers reaching 60): heard in time **91.6%** with the
+threads on (27,350 careers), **79.0%** with them off (27,345); with Camulorix warm (1 or more)
+93.3%, without 82.0%. The contact does what the frame asked, and strongly: hearing them was
+already common (Celtic is a Britain soldier's language), and now it is nearly sure for a man
+who made a friend at the market. For the author: keep it, or halve the weight (0.25) so the
+rumours stay a test.
+
+**Each answer forced** (`best` on their own variants, 400 careers a cell): no answer best in any
+cell. Refusing Velvinna moves the household at 69 by up to -92.5 points in a cell, as it should:
+it ends her.
+
+- `npm run gate:check`: 3,960 runs twice, identical.
+- `npm run reach`: every step reached by some policy, none by all.
+- `npm run career-bot`: 280 careers through the story engine, none differs.
+- `npm run slice`: 2,016 slices, 225,513 screens, no faults; 93.9% reach the posting. The errand
+  is seen in 94.0% of slices, the market 93.9%, Velvinna's want 80.2% (a man who passed her by,
+  or the loneblade, who never speaks to her, does not see it).
+- Tests: the scenes' words answer for answer, naming no man of the section; the centurion's
+  errand gives no favour and the tribune's can; refusing Velvinna leaves no home made in 46,
+  paying makes Camulorix a contact.
+- Golden set rewritten. Saves of rules 13 are refused (`v1-rules13-save.json`).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

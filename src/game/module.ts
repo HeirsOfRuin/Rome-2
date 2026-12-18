@@ -22,6 +22,7 @@ import {
 } from './words';
 import { firstWinter } from './prologue';
 import { tribuneAsks } from './chapter1';
+import { BRITAIN_WINTERS } from './threads1';
 import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, planVar, PLAN_VARS, threadVar, THREAD_VARS, womanVar, WOMAN_VARS, told as toldOf } from './beats';
 
 const st = (s: CoreState) => s as GameState;
@@ -125,7 +126,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'cover_lad') return q?.q === 'cover' ? ladName(run, q.lad) : '';
   if (name === 'cover_bond') return q?.q === 'cover' ? bondWord(run.lads[q.lad]!.bond) : '';
   if (name === 'rescue_line') return q?.q === 'winter' ? rescueLine(run) : '';
-  if (name === 'first_winter') return q?.q === 'winter' && run.year === 42 && q.a === 0 ? firstWinter(run) : '';
+  if (name === 'first_winter') return q?.q === 'winter' && q.a === 0 ? (run.year === 42 ? firstWinter(run) : BRITAIN_WINTERS[run.year] ?? '') : ''; // the winters of 43-46 in Britain (threads1.ts)
   if (name === 'winter_line') return q?.q === 'winter' ? `Winter quarters. Action ${q.a + 1} of ${q.of}${run.rank >= 1 ? ' (an immunis is excused fatigues: three actions)' : ' (a miles has two; an immunis is excused fatigues and has three)'}.` : '';
   if (name === 'posting_intro') return q?.q === 'posting' && q.ch === 2 ? tribuneAsks(run) : ''; // chapter 1's end (C7): the tribune asks
   if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';

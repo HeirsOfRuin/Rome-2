@@ -29,6 +29,7 @@ export const WAY_WHAT: Record<Way, string> = {
 export const CONTACT_NAMES: Record<string, string> = {
   corbulo: "Corbulo's household", rome: 'a freedman in the palace', bosporus: "the allied king's steward",
   germany: 'a Ubian headman', armenia: 'an Armenian lord', judaea: 'a merchant of Caesarea',
+  britain: 'Camulorix, the hide trader', // rules 14 (FRAME-britain-threads): made at the fort's market in 46
 };
 export const warmthWord = (w: number) => (w >= 3 ? 'a friend' : w >= 2 ? 'warm' : w >= 1 ? 'remembers you' : 'cold');
 /** The way question: each way's chance, what it costs, or why it is shut (rule 6), in words. */

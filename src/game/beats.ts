@@ -13,12 +13,21 @@ import { CROSSING_WORDS, CROSSING_BG } from './crossing';
 import { BRITAIN_DUTIES, REVOLT_DUTIES, BRITAIN_NIGHTS } from './britain';
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
 import { SECTION_WORDS, SECTION_BACK } from './section';
+import { THREADS1_WORDS, THREADS1_BACK, VELVINNA_MET, VELVINNA_HOME, isVelvinna } from './threads1';
 
 /** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts), chapter 1's (chapter1.ts)
  *  and the section's (section.ts). */
-export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS };
+export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS };
 /** A section moment's read-back line: what the earlier scene's answer left behind. */
-const backOf = (s: Run, id: string) => { const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
+const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
+/** A moment's approach as it stands for him: the tribune's favour is not given by a moment whose
+ *  `favourFrom` he is below (rules 14: the centurion's errand, not the tribune's). */
+const asKnown = (s: Run, id: string, a: Approach): Approach => {
+  const m = MOMENTS[id];
+  if (m?.favourFrom === undefined || s.said[`${id}:known`] !== 'no') return a;
+  const strip = (fx: FightFx) => ({ ...fx, favour: undefined });
+  return { ...a, clean: strip(a.clean), price: strip(a.price), wrong: strip(a.wrong) };
+};
 
 type Lines = { label: string; clean: string; price: string; wrong: string };
 
@@ -170,7 +179,7 @@ export function fxWords(fx: FightFx): string[] {
   if (fx.fame) w.push(fx.fame > 0 ? "the section's name grows" : "the section's name suffers");
   if (fx.money) w.push('spoils');
   if (fx.bond) w.push(fx.bond > 0 ? "the lads' trust grows" : "the lads' trust falls a little");
-  if (fx.favour) w.push('the patron hears of it');
+  if (fx.favour) w.push(fx.favour > 0 ? 'the patron hears of it' : 'the patron hears of it, and thinks less of you');
   if (fx.hurt) w.push('a wound that will last the season');
   if (fx.mateHurt) w.push('a mate hurt');
   return w;
@@ -460,7 +469,7 @@ export function seasonVar(s: Run, q: Query | null, name: string): string | undef
     if (q?.q !== 'duty' && q?.q !== 'camp' && q?.q !== 'moment') return '';
     const id = q.options[Number(name.slice(4)) - 1];
     if (!id) return '';
-    const a = seasonList(q.q, q.id).find((x) => x.id === id)!;
+    const a0 = seasonList(q.q, q.id).find((x) => x.id === id)!, a = q.q === 'moment' ? asKnown(s, q.id, a0) : a0;
     return seasonLine(s, a, seasonWords(q.q, q.id, placeOf(s, q))!.answers[id]!, q.q === 'camp' ? 1 : q.danger, manOf(s, q));
   }
   return undefined;
@@ -471,7 +480,7 @@ export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1'
 export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
   const w = seasonWords(t.q, t.id, t.q === 'camp' ? nightPlace(t.year ?? 0) : t.place), a = seasonList(t.q, t.id).find((x) => x.id === t.a);
   if (!w || !a) return '';
-  const what = seasonFxWords(a[t.grade], t.q === 'moment' && t.id in SECTION_WORDS).filter((x) => x !== 'some silver');
+  const what = seasonFxWords(t.nofavour ? { ...a[t.grade], favour: undefined } : a[t.grade], t.q === 'moment' && t.id in SECTION_WORDS).filter((x) => x !== 'some silver');
   const man = t.man ?? 'he';
   return `${w.answers[t.a]![t.grade].replace(/\{man\}/g, man)}${what.length ? ` ${strong(sentence(what).replace(/\bhis trust\b/i, `${man}'s trust`))}` : ''}`;
 }
@@ -802,9 +811,11 @@ export function missionTold(t: Extract<Told, { e: 'mission' }>): string {
 }
 /** The household's and the follow question's words. */
 export function womanVar(s: Run, q: Query | null, name: string): string | undefined {
+  if (name === 'woman_met' && q?.q === 'woman' && q.post === 'britain' && s.year <= 46) return VELVINNA_MET;
   if (name === 'woman_met') return q?.q === 'woman' ? WOMAN_MET[q.post] ?? `In ${cityOf(q.post)} there is a woman who notices you.` : '';
   if (name === 'woman_line') {
     if (q?.q !== 'household') return '';
+    if (isVelvinna(s)) return `${VELVINNA_HOME}${q.last ? ' She will not wait another winter.' : ''}`;
     return `The woman you met in ${cityOf(q.post)} would make a home with you.${q.last ? ' She will not wait another winter.' : ''}`;
   }
   if (name === 'woman_not') return q?.q === 'household' && q.last ? 'Let her go.' : 'Not this winter.';

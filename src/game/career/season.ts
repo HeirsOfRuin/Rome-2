@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, type Run } from './state';
@@ -106,15 +106,19 @@ function moment(s: Run, m: Moment, n = 0): FightFx {
   const { options, shut } = openOf(s, m.answers);
   for (const x of m.answers) if (x.needsMan && !man && options.includes(x.id)) { options.splice(options.indexOf(x.id), 1); shut[x.id] = `${friend?.name ?? 'he'} is dead`; }
   const danger = m.danger + (m.after && s.said[m.after.id] === m.after.a ? m.after.danger : 0);
+  if (m.favourFrom !== undefined) s.said[`${m.id}:known`] = s.favour.patron >= m.favourFrom ? 'yes' : 'no'; // whose errand it is, for the words
   const a = ask(s, { q: 'moment', id: m.id, n, lad: man ? s.lads.indexOf(man) : -1, danger, options, shut });
   s.said[m.id] = a;
   const ap = m.answers.find((x) => x.id === a)!;
   if (ap.cost) purse(s, -ap.cost, 'duty');
   const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), danger), 'season');
   s.stats.moments++;
-  tell(s, { e: 'duty', q: 'moment', id: m.id, a, grade: g, man: man?.name, year: s.year });
+  const known = m.favourFrom === undefined || s.favour.patron >= m.favourFrom;
+  tell(s, { e: 'duty', q: 'moment', id: m.id, a, grade: g, man: man?.name, year: s.year, ...(known ? {} : { nofavour: true }) });
   const fx = ap[g];
-  runFx(s, fx, 'duty', man);
+  runFx(s, known ? fx : { ...fx, favour: undefined }, 'duty', man);
+  if (m.contact && fx.warmth) { const had = s.contacts.includes(m.contact); warm(s, m.contact, fx.warmth); thread(s, had ? 'contact:moment' : `contact:${m.contact}`); }
+  if (fx.gone && s.woman) { s.woman = null; s.nextWoman = s.year + WOMAN.gap; thread(s, 'woman:gone'); }
   if (fx.hurt && s.phase === 'autumn') s.hurtOver = Math.min(LOSS.woundMax, s.hurtOver + fx.hurt);
   if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', danger, DUTY.ambushFooting); }
   return fx;
@@ -124,9 +128,16 @@ function moment(s: Run, m: Moment, n = 0): FightFx {
  *  only while its man lives. */
 function sectionMoments(s: Run) {
   for (const m of SECTION_MOMENTS[s.year] ?? []) {
-    if (s.ending || off(s, 'section')) return;
+    if (s.ending) return;
+    if (off(s, 'section')) break;
     const idx = m.man === 'rival' ? SECTION.rival : m.man === 'vet' ? SECTION.startVeterans[0]! : 0;
     if (m.alone && !s.lads[idx]?.alive) continue;
+    s.phase = 'autumn'; moment(s, m);
+  }
+  // the slice's last threads (rules 14): the tribune's errand, Camulorix, Velvinna's want
+  for (const m of BRITAIN_MOMENTS[s.year] ?? []) {
+    if (s.ending || off(s, 'threads1')) return;
+    if (m.woman && !(s.woman && s.woman.post === m.woman && (!s.household || !s.household.alive))) continue;
     s.phase = 'autumn'; moment(s, m);
   }
 }
@@ -207,6 +218,7 @@ export function campaign(s: Run, t: Step) {
   if (t.revolt) {
     let score = 0;
     for (const [k, w] of Object.entries(RUMOURS.obj)) score += w! * lvl(s, k as Key);
+    score += RUMOURS.contact * (s.warmth.britain ?? 0); // a Briton who trusts him tells him (rules 14)
     if (s.rng.mission.chance(logistic((score - RUMOURS.diff) * RUMOURS.slope))) {
       warned = true; addFame(s, RUMOURS.fame); s.favour.patron += RUMOURS.favour;
       say(s, 'heard the rumours in the Britons\' own words, and in time');

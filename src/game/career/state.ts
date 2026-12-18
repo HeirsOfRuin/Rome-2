@@ -123,7 +123,7 @@ export type Told =
   /** a beat of a posting's plan (FRAME 4): `id` the posting; `standing` after it; `comp` the complication */
   | { e: 'thread'; id: string; who: string; a: string; grade: Grade; year: number }
   | { e: 'plan'; q: 'brief' | 'into' | 'step' | 'climax' | 'after'; id: string; a: string; grade?: Grade; way?: Way; n?: number; standing: number; comp?: string }
-  | { e: 'duty'; q: 'duty' | 'camp' | 'moment'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number }
+  | { e: 'duty'; q: 'duty' | 'camp' | 'moment'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number; nofavour?: boolean }
   /** the man in front was driven off; a new one with his own temper */
   | { e: 'newman'; temper: string }
   /** a key fight's end (data.ts KEYFIGHTS): its written after, by result; `rescued` a man of the

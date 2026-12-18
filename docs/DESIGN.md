@@ -1540,6 +1540,26 @@ where they have the chances to work alongside auxiliary units": rules 9 already 
   every policy within ±2 but the moneymaker (+2.2 ±1.6); no answer best in any cell; the
   backgrounds' spread 14 points to 7.9.
 
+### Rules 14: the slice's last threads (2026-12-18)
+
+The author approved `docs/FRAME-britain-threads.md`: "I agree, continue".
+- **The moments:** data.ts `BRITAIN_MOMENTS`, asked after the section's at the season's end:
+  45 the tribune's errand (`errand`); 46 Camulorix at the market (`market`), then Velvinna's want
+  (`cattle`). Moment gains `favourFrom` (below it, its favour is not given: the centurion's
+  errand), `contact` (its warmth goes to that contact, made if new) and `woman` (asked only while
+  the woman met there is his to lose); FightFx gains `gone` (she is gone, as if her two winters
+  were over). The bots count losing her as -3 when they mean to make a home within the year.
+- **The contact** `britain`, "Camulorix, the hide trader": written to in winter like the others,
+  and in 60 its warmth counts toward the rumours (`RUMOURS.contact` 0.5 a point).
+- **The words** (`src/game/threads1.ts`, about 5,000): Velvinna at the bread oven (the woman
+  question in Britain by 46; a later woman met in Britain keeps the general words), the home
+  question, the errand (who sends him is `{back}`), the market (whether he knows whose brother
+  Camulorix is), the cattle, and the winters of 43-46 (the winter screen's first action). The
+  journal and the buttons leave out the favour a centurion's errand does not give, and a loss of
+  favour now reads "the patron hears of it, and thinks less of you".
+- **Measured** (KILLGATE round 16): survival on against off +0.0 ±0.6 overall, the climber -2.3
+  ±1.7; the rumours heard in time 91.6% against 79.0%; no answer best anywhere.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

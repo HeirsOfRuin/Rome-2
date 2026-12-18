@@ -50,6 +50,9 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | The Fourteenth served on the Rhine (Mogontiacum) before 43 | general | Celer learned the knife there | unchecked |
 | A serving soldier could make a will, and it stood if written and witnessed (the soldier's will's later privileges are Caesar's to Trajan's) | Digest 29.1 (from memory) | the will, a night in Britain | unchecked |
 | Soldiers kept savings on deposit with the standards | Vegetius 2.20; Suetonius, Domitian 7 | the will | unchecked |
+| Velvinna, a woman's name, and Camulorix, a man's, are attested in Roman Britain (single names on curse tablets; later than the 40s) | Celtic Personal Names of Roman Britain database (Cambridge, ASNC), read through search results 2026-12-18; the site itself would not load from here | the first woman and her brother | checked, tertiary |
+| Aulus Plautius governed Britain 43-47 and was given an ovation on his return | general (Tacitus, Suetonius) | the winters of 45-46: "the governor is going home" | unchecked |
+| The army took grain and beasts from the tribes as levy and tax | general | Velvinna's brother's cattle | unchecked |
 
 Invented, not history: the one-eared Canninefas, the Frisian salt trader, the prefect of the
 fleet as the man who briefs the section.
