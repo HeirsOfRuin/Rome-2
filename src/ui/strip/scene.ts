@@ -8,7 +8,7 @@
 // section watching; a skirmish is loose and wide.
 
 import type { Strip, StripEvent } from '../../game/strip';
-import { figure, mirror, FW, FOOT, C, type Look, type Pose, type Px } from './figure';
+import { figure, mirror, FW, FOOT, C, type Body, type Look, type Pose, type Px } from './figure';
 
 export const W = 400, H = 160;
 /** One frame is held this long; an event is about five frames (FRAME section 3: about 1.5 s). */
@@ -20,6 +20,12 @@ export type Frame = Actor[];
 const ROWS = [97, 112, 127, 143]; // feet, back row to front
 const GAP = 21; // two men engaged, shield to shield
 const you = (f: Frame) => f.find((a) => a.id === 'you')!;
+/** The other side: every body but the section's (the civil war's other legion included). */
+const theirs = (a: Actor) => a.look.body !== 'roman';
+/** Who the enemy is, drawn: one body for each set (FRAME section 4). */
+export const FOE_BODY: Record<Strip['foe'], Body> = {
+  britons: 'briton', germans: 'german', toughs: 'tough', judaeans: 'judaean', easterns: 'eastern', steppe: 'steppe', legion: 'legion',
+};
 const clone = (f: Frame): Frame => f.map((a) => ({ ...a }));
 
 /** Where everyone stands when the screen opens. Mates are the living men of the section, those
@@ -37,7 +43,8 @@ export function opening(s: Strip): Frame {
     return { id: `m${i}`, look: { body: 'roman', mark: s.mates[i]!.mark }, x: 0, y: 0, face: 1, pose: 'stand' };
   };
   let foeN = 0;
-  const foe = (x: number, y: number): Actor => ({ id: `f${foeN}`, look: { body: 'briton', v: foeN++ }, x, y, face: -1, pose: 'stand' });
+  const body = FOE_BODY[s.foe];
+  const foe = (x: number, y: number): Actor => ({ id: `f${foeN}`, look: { body, v: foeN++ }, x, y, face: -1, pose: 'stand' });
   const me: Actor = { id: 'you', look: { body: 'roman', mark: 'you' }, x: 0, y: 0, face: 1, pose: 'stand' };
   // men of the section first, then men of the other sections: the legion beyond his own eight
   let k = 0, r = 0;
@@ -74,7 +81,7 @@ export function opening(s: Strip): Frame {
 
 /** The enemy facing a man: the nearest living foe on his right in his row. */
 function facing(f: Frame, a: Actor): Actor | undefined {
-  return f.filter((o) => o.look.body === 'briton' && !o.gone && o.pose !== 'down' && o.y === a.y && o.x > a.x)
+  return f.filter((o) => theirs(o) && !o.gone && o.pose !== 'down' && o.y === a.y && o.x > a.x)
     .sort((p, q) => p.x - q.x)[0];
 }
 const set = (f: Frame, id: string | undefined, d: Partial<Actor>) => { const a = f.find((x) => x.id === id); if (a) Object.assign(a, d); };
@@ -133,25 +140,26 @@ export function act(f0: Frame, e: StripEvent): Frame[] {
   } else if (e.t === 'newman') {
     // the man in front driven off; another comes up in his place
     if (foe) { set(f, foe.id, { pose: 'step', x: foe.x + 14, face: 1 }); push(); set(f, foe.id, { gone: true }); }
-    const id = `n${f.length}`, v = f.filter((a) => a.look.body === 'briton').length;
-    f.push({ id, look: { body: 'briton', v }, x: (home.foe ?? home.me + 22) + 16, y: me.y, face: -1, pose: 'step' }); push();
+    const id = `n${f.length}`, v = f.filter((a) => theirs(a)).length;
+    const body = (foe ?? f.find(theirs))?.look.body ?? 'briton';
+    f.push({ id, look: { body, v }, x: (home.foe ?? home.me + 22) + 16, y: me.y, face: -1, pose: 'step' }); push();
     set(f, id, { x: home.foe ?? home.me + 22 }); push();
     set(f, id, { pose: 'stand' }); push();
   } else if (e.t === 'end') {
     if (e.result === 'decisive' || e.result === 'won') {
       // the enemy gives way: the front men break and go, those behind with them
-      for (const a of f) if (a.look.body === 'briton' && a.pose !== 'down') { a.pose = 'step'; a.face = 1; a.x += 8; }
+      for (const a of f) if (theirs(a) && a.pose !== 'down') { a.pose = 'step'; a.face = 1; a.x += 8; }
       push();
-      for (const a of f) if (a.look.body === 'briton' && a.pose !== 'down') a.x += 14;
+      for (const a of f) if (theirs(a) && a.pose !== 'down') a.x += 14;
       for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') { a.pose = 'step'; a.x += 3; }
       push();
-      for (const a of f) if (a.look.body === 'briton' && a.pose !== 'down') { a.x += 30; if (e.result === 'decisive') a.gone = true; }
+      for (const a of f) if (theirs(a) && a.pose !== 'down') { a.x += 30; if (e.result === 'decisive') a.gone = true; }
       push();
       for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') a.pose = 'stand';
       push();
     } else if (e.result === 'lost') {
       for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') { a.pose = 'block'; a.x -= 4; }
-      for (const a of f) if (a.look.body === 'briton' && a.pose !== 'down') { a.pose = 'step'; a.x -= 3; }
+      for (const a of f) if (theirs(a) && a.pose !== 'down') { a.pose = 'step'; a.x -= 3; }
       push();
       for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') a.x -= 6;
       push(); push();
@@ -200,32 +208,109 @@ export class Canvas {
   }
 }
 
-const SKY = ['#b0bfb4', '#b0bfb4', '#d4ddd4'];
-const HORIZON = 62; // the Channel's grey-green, lighter at the horizon
-/** The ground behind the men: grey sky, a dark treeline, then grass, or water, or mud and water. */
+const HORIZON = 62;
+/** Sky by place: the Channel's grey-green in the north, warm dust in the East, Italy's blue. */
+const SKIES: Record<string, [string, string]> = {
+  north: [C.mist, C.mistL], east: [C.fireH, C.dust], italy: [C.blueP, C.mistL], street: [C.mist, C.mistL],
+};
+function sky(c: Canvas, k: keyof typeof SKIES, to = HORIZON) { const [a, b] = SKIES[k]!; for (let y = 0; y < to; y++) c.rect(0, y, W, 1, y < 34 ? a : b); }
+/** A floor of one colour with a fixed speckle of two others. */
+function floor(c: Canvas, y0: number, col: string, dark: string, light: string) {
+  c.rect(0, y0, W, H - y0, col);
+  for (let y = y0; y < H; y++) for (let x = 0; x < W; x++) { const n = noise(x, y); if (n < 6) c.px(x, y, dark); else if (n > 93) c.px(x, y, light); }
+}
+/** Water from bank to bank, with the light catching its ripples. */
+function water(c: Canvas, y0: number, col: string, ripple: string) {
+  c.rect(0, y0, W, H - y0, col);
+  for (let y = y0 + 2; y < H; y += 4) for (let x = 0; x < W; x++) if (noise(x >> 3, y) < 22) c.px(x, y, ripple);
+}
+function treeline(c: Canvas, base: number, lo: number, hi: number, cols: [string, string]) {
+  for (let x = 0; x < W; x++) { const h = lo + (noise(x >> 2, 1) % (hi - lo)); c.rect(x, base - h, 1, h, x % 7 === 0 ? cols[0] : cols[1]); }
+}
+/** Firs along a hillside: triangles, the same every frame. */
+function firs(c: Canvas, base: number, lo: number, hi: number, col: string, seed: number) {
+  for (let x = -6; x < W + 6; x += 4 + (noise(x, seed) % 5)) {
+    const h = lo + (noise(x, seed + 9) % (hi - lo));
+    for (let j = 0; j < h; j++) { const w = 1 + Math.floor((j * 7) / h); c.rect(x - (w >> 1), base - h + j, w, 1, col); }
+  }
+}
+/** The ground behind the men, by place. */
 function ground(c: Canvas, g: Strip['ground']) {
-  for (let y = 0; y < HORIZON; y++) c.rect(0, y, W, 1, y < 34 ? SKY[0]! : SKY[2]!);
-  // the far bank: a low treeline
-  for (let x = 0; x < W; x++) { const h = 5 + (noise(x >> 2, 1) % 7); c.rect(x, HORIZON - h, 1, h, x % 7 === 0 ? '#3a4226' : '#425654'); }
-  c.rect(0, HORIZON, W, 3, '#3a4226');
   const g0 = HORIZON + 3;
-  if (g === 'field') {
-    c.rect(0, g0, W, H - g0, '#535e34');
-    for (let y = g0; y < H; y++) for (let x = 0; x < W; x++) { const n = noise(x, y); if (n < 6) c.px(x, y, '#3a4226'); else if (n > 93) c.px(x, y, '#727d48'); }
-  } else {
-    // the water from bank to bank; with the reeds, the mud of the near bank in front
-    c.rect(0, g0, W, H - g0, '#425654');
-    for (let y = g0 + 2; y < H; y += 4) for (let x = 0; x < W; x++) if (noise(x >> 3, y) < 22) c.px(x, y, '#61766f');
-    if (g === 'reeds') { c.rect(0, 148, W, H - 148, '#4d3a29'); for (let x = 0; x < W; x++) if (noise(x, 3) < 20) c.px(x, 148, '#33261b'); }
+  switch (g) {
+    case 'field': case 'river': case 'reeds':
+      sky(c, 'north'); treeline(c, HORIZON, 5, 12, [C.oliveM, C.sea]); c.rect(0, HORIZON, W, 3, C.oliveM);
+      if (g === 'field') floor(c, g0, C.olive, C.oliveM, C.oliveL);
+      else { water(c, g0, C.sea, C.seaM); if (g === 'reeds') { c.rect(0, 148, W, H - 148, C.earth); for (let x = 0; x < W; x++) if (noise(x, 3) < 20) c.px(x, 148, C.earthM); } }
+      return;
+    case 'mud': {
+      // the tidal flats of the Frisian coast: flat to the sky, the channels full on the flood
+      sky(c, 'north', HORIZON + 6); c.rect(0, HORIZON + 4, W, 2, C.seaL);
+      for (let x = 0; x < W; x++) if (noise(x >> 3, 5) < 30) c.rect(x, HORIZON + 2, 1, 2, C.seaM); // a far mound
+      c.rect(0, HORIZON + 6, W, H - HORIZON - 6, C.earth);
+      // long channels of water lying across the mud, the light on them
+      for (let y = HORIZON + 6; y < H; y++) for (let x = 0; x < W; x++) {
+        const n = noise((x + (y * 3)) >> 5, y >> 3);
+        if (n < 30) c.px(x, y, (noise(x >> 2, y) < 12) ? C.seaM : C.sea); else if (noise(x, y) > 94) c.px(x, y, C.earthL);
+      }
+      return;
+    }
+    case 'forest':
+      // the Chatti's hills, dark with trees
+      sky(c, 'north'); firs(c, HORIZON + 2, 20, 34, C.oliveD, 1); firs(c, HORIZON + 2, 10, 18, C.oliveM, 2);
+      c.rect(0, HORIZON + 2, W, 1, C.oliveD); floor(c, g0, C.oliveM, C.oliveD, C.olive);
+      return;
+    case 'street': {
+      // Rome by the river: warehouse fronts, doors and windows, tiles, then the paving
+      sky(c, 'street', 26);
+      c.rect(0, 26, W, 54, C.stone);
+      for (let x = 0; x < W; x += 48) {
+        c.rect(x, 22, 46, 4, C.redL); c.rect(x, 26, 46, 1, C.red); // the tiles' edge
+        c.rect(x + 46, 22, 2, 58, C.stoneD); // the party wall
+        c.rect(x + 8, 34, 4, 5, C.ironX); c.rect(x + 30, 34, 4, 5, C.ironX); // windows
+        c.rect(x + 16, 54, 12, 26, C.earthM); c.rect(x + 16, 54, 12, 1, C.stoneD); c.rect(x + 22, 54, 1, 26, C.earthD); // the door
+      }
+      c.rect(0, 78, W, 2, C.stoneD);
+      c.rect(0, 80, W, H - 80, C.stoneD);
+      for (let y = 80; y < H; y += 5) { c.rect(0, y, W, 1, C.earthH); for (let x = (y % 10 ? 0 : 7); x < W; x += 14) c.rect(x, y, 1, 5, C.earthH); }
+      return;
+    }
+    case 'town':
+      // Judaea: flat roofs of limestone, a hot sky, dust
+      sky(c, 'east', 80);
+      for (let x = 0; x < W; x += 34) {
+        const top = 40 + (noise(x, 2) % 14);
+        c.rect(x, top, 32, 80 - top, C.stoneL); c.rect(x, top, 32, 2, C.marble); c.rect(x + 32, top, 2, 80 - top, C.stoneD);
+        c.rect(x + 12, top + 10, 4, 6, C.earthM); if (noise(x, 4) % 2) c.rect(x + 22, top + 10, 4, 6, C.earthM);
+      }
+      floor(c, 80, C.ochreH, C.ochreL, C.dust);
+      return;
+    case 'hills':
+      // Armenia: mountains with snow on them, then dry upland
+      sky(c, 'east');
+      for (let x = 0; x < W; x++) {
+        const tri = (p: number, o: number) => Math.abs(((x + o) % p) - p / 2) * 2 / p; // 0..1
+        const h = Math.round(12 + 30 * Math.max(1 - tri(150, 40), 0.7 * (1 - tri(90, 10))));
+        c.rect(x, HORIZON - h, 1, h, C.seaM); if (h > 32) c.rect(x, HORIZON - h, 1, Math.min(6, h - 32), C.marble);
+      }
+      c.rect(0, HORIZON, W, 3, C.ochre); floor(c, g0, C.ochreL, C.ochre, C.ochreH);
+      return;
+    case 'steppe':
+      // the steppe above the Bosporus: low horizon, dry grass to the end of the world
+      sky(c, 'east', HORIZON + 8); c.rect(0, HORIZON + 6, W, 2, C.oliveH);
+      floor(c, HORIZON + 8, C.oliveP, C.oliveH, C.dust);
+      return;
   }
 }
 const WADE = 4;
+/** Grounds where the men stand in water to the knee. */
+const WADING = new Set<Strip['ground']>(['river', 'mud']);
 /** Reeds in front of the men: thin stalks, olive and ochre, the same every frame. */
 function reeds(c: Canvas) {
   for (let x = 2; x < W; x += 3 + (noise(x, 9) % 6)) {
-    const h = 10 + (noise(x, 11) % 14), col = noise(x, 12) % 3 === 0 ? '#946a35' : noise(x, 12) % 3 === 1 ? '#535e34' : '#727d48';
+    const h = 10 + (noise(x, 11) % 14), col = noise(x, 12) % 3 === 0 ? C.ochre : noise(x, 12) % 3 === 1 ? C.olive : C.oliveL;
     c.rect(x, 156 - h, 1, h, col);
-    if (noise(x, 13) < 25) { c.px(x - 1, 156 - h, col); c.rect(x, 156 - h - 3, 1, 3, '#6c533a'); }
+    if (noise(x, 13) < 25) { c.px(x - 1, 156 - h, col); c.rect(x, 156 - h - 3, 1, 3, C.earthL); }
   }
 }
 
@@ -239,23 +324,23 @@ export function paint(s: Strip, f: Frame, c = new Canvas()): Canvas {
   for (const a of [...f].sort((p, q) => p.y - q.y)) {
     if (a.gone) continue;
     const p = sprite(a.look, a.pose, a.face), x0 = Math.round(a.x - FW / 2), y0 = a.y - FOOT;
-    if (s.ground !== 'river' || a.pose === 'down') { c.blit(p, x0, y0); continue; }
+    if (!WADING.has(s.ground) || a.pose === 'down') { c.blit(p, x0, y0); continue; }
     // in the river the water is at his knees: the legs below it are not drawn, the surface breaks
     // white-grey against them
     c.blit(p, x0, y0, a.y - WADE);
-    for (let i = 0; i < FW; i++) if (p.c[(FOOT - WADE) * FW + i]) { c.px(x0 + i - 1, a.y - WADE, '#879a90'); c.px(x0 + i + 1, a.y - WADE, '#879a90'); c.px(x0 + i, a.y - WADE, '#b0bfb4'); }
+    for (let i = 0; i < FW; i++) if (p.c[(FOOT - WADE) * FW + i]) { c.px(x0 + i - 1, a.y - WADE, C.seaL); c.px(x0 + i + 1, a.y - WADE, C.seaL); c.px(x0 + i, a.y - WADE, C.mist); }
   }
   if (s.ground === 'reeds') reeds(c);
   // his man, marked: a small blue pointer over the head (the bronze helmet alone is lost in a crowd)
   const m = f.find((a) => a.id === 'you');
   if (m && !m.gone && m.pose !== 'down') {
-    const x = Math.round(m.x) - 1, y = m.y - FOOT - 4;
-    c.rect(x - 1, y, 5, 1, '#14181c'); c.rect(x, y + 1, 3, 1, '#a9c9dc'); c.px(x - 1, y + 1, '#14181c'); c.px(x + 3, y + 1, '#14181c');
-    c.px(x + 1, y + 2, '#a9c9dc'); c.px(x, y + 2, '#14181c'); c.px(x + 2, y + 2, '#14181c'); c.px(x + 1, y + 3, '#14181c');
-    c.rect(x, y, 3, 1, '#6fa3c4');
+    const x = Math.round(m.x) - 1, y = m.y - FOOT;
+    c.rect(x - 1, y, 5, 1, C.line); c.rect(x, y + 1, 3, 1, C.blueP); c.px(x - 1, y + 1, C.line); c.px(x + 3, y + 1, C.line);
+    c.px(x + 1, y + 2, C.blueP); c.px(x, y + 2, C.line); c.px(x + 2, y + 2, C.line); c.px(x + 1, y + 3, C.line);
+    c.rect(x, y, 3, 1, C.blueH);
   }
   return c;
 }
 
 /** The colours a frame may use: every one is the master palette's (tests hold it). */
-export const STRIP_COLOURS = new Set<string>([...Object.values(C), ...SKY, '#879a90', '#3a4226', '#425654', '#535e34', '#727d48', '#61766f', '#4d3a29', '#33261b', '#946a35', '#6c533a', '#6fa3c4', '#a9c9dc', '#14181c']);
+export const STRIP_COLOURS = new Set<string>(Object.values(C));

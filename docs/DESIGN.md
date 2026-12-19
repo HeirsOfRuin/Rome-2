@@ -1622,6 +1622,18 @@ asked for its sample ("Go ahead"): the Romans against the Britons, the river fir
 - **Waiting on the author:** size and proportion, from the contact sheet and the recorded clip,
   before the other six sets are drawn.
 
+### The battle strip, every set (2026-12-19; screens only, no rules)
+
+The author accepted the river sample ("It looks so good! Amazing! Keep going!"). Every place a
+fight can come now has its set and its ground (`src/game/strip.ts` `PLACES`): the Britons on the
+field, the Germans on the Frisian mud and among the Chatti's firs, toughs in a street of Rome,
+Judaeans in a town, Armenians and Iberians under the mountains, the steppe men on the grass, the
+other legion in 69 with a blue shield. The figures are one body re-kitted (`figure.ts` `kitOf`);
+FRAME-battle-strip section 11 has each set and HISTORY the sources. Riders are not drawn yet: a
+mounted fight shows as a skirmish on foot. Tested (`tests/strip.test.ts`): five careers played
+through; on every fight screen the strip shows, with the set of the place, every enemy of that set,
+every event with a clip; every body, pose and ground in the master palette.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

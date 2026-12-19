@@ -1,13 +1,13 @@
 // The battle strip (docs/FRAME-battle-strip.md): it shows what the fight told and nothing else.
 // Held here: every told event has a clip and the clip's outcome matches it (who strikes, who
-// gives ground, who goes down); a dead man is never drawn; it shows only against the Britons
-// (the one set drawn, calibration round) and only on a fight's screens; every colour it paints
-// is the master palette's.
+// gives ground, who goes down); a dead man is never drawn; it shows on every fight's screens,
+// with the set and ground of the place, and nowhere else; every colour it paints is the master
+// palette's.
 import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, stripFor, type GameState, type Strip, type StripEvent } from '../src/game/index';
-import { clip, act, opening, paint, STRIP_COLOURS, type Frame } from '../src/ui/strip/scene';
-import { figure } from '../src/ui/strip/figure';
+import { clip, act, opening, paint, STRIP_COLOURS, FOE_BODY, type Frame } from '../src/ui/strip/scene';
+import { figure, BODIES } from '../src/ui/strip/figure';
 import { MASTER } from '../src/ui/scene/palette';
 
 const content = loadContent();
@@ -16,7 +16,7 @@ const strip = (events: StripEvent[], kind: Strip['kind'] = 'line', m = mates()):
 const last = (fs: Frame[]) => fs[fs.length - 1]!;
 const me = (f: Frame) => f.find((a) => a.id === 'you')!;
 const poses = (fs: Frame[], id: string) => fs.map((f) => f.find((a) => a.id === id)?.pose);
-const foeOf = (f: Frame) => f.filter((a) => a.look.body === 'briton' && a.y === me(f).y && a.x > me(f).x).sort((a, b) => a.x - b.x)[0]!;
+const foeOf = (f: Frame) => f.filter((a) => a.look.body !== 'roman' && a.y === me(f).y && a.x > me(f).x).sort((a, b) => a.x - b.x)[0]!;
 
 describe('the battle strip', () => {
   const ex = (won: boolean, big = false, saved: number | null = null): StripEvent => ({ t: 'ex', won, big, mine: 'press', theirs: 'press', saved });
@@ -73,20 +73,25 @@ describe('the battle strip', () => {
   it('paints in the master palette only', () => {
     const master = new Set<string>(MASTER);
     for (const c of STRIP_COLOURS) expect(master.has(c), c).toBe(true);
-    for (const body of ['roman', 'briton'] as const) for (const mark of ['you', 'kaeso', 'varro', 'celer', null] as const) for (let v = 0; v < 4; v++)
+    for (const body of BODIES) for (const mark of ['you', 'kaeso', 'varro', 'celer', null] as const) for (let v = 0; v < 4; v++)
       for (const pose of ['stand', 'step', 'strike', 'block', 'hit', 'down'] as const)
         for (const c of figure({ body, mark, v }, pose).c) if (c) expect(master.has(c), c).toBe(true);
     const s = strip([{ t: 'ex', won: true, big: true, mine: 'press', theirs: 'guard', saved: null }, { t: 'end', result: 'decisive' }]);
-    for (const g of ['field', 'river', 'reeds'] as const) {
-      const c = paint({ ...s, ground: g }, last(clip(s)));
+    for (const g of ['field', 'river', 'reeds', 'mud', 'forest', 'street', 'town', 'hills', 'steppe'] as const) {
+      const c = paint({ ...s, ground: g }, clip(s)[3]!);
       const hex = new Set<string>();
       for (let i = 0; i < c.data.length; i += 4) hex.add('#' + [0, 1, 2].map((k) => c.data[i + k]!.toString(16).padStart(2, '0')).join(''));
       for (const h of hex) expect(master.has(h), h).toBe(true);
     }
   });
 
-  it('shows on the fights against the Britons only, on their screens, each event with a clip', () => {
-    for (const [seed, bg, policy] of [[3, 'gaul', 'generalist'], [6, 'freedman', 'mates'], [5, 'camp', 'loneblade']] as const) {
+  it('shows on every fight, with the set of the place, on its screens only, each event with a clip', () => {
+    const PLACE: Record<string, Strip['foe']> = {
+      britannia: 'britons', garrison: 'britons', revolt: 'britons', quiet: 'britons', civilwar: 'legion', gannascus: 'germans', chatti: 'germans',
+      messalina: 'toughs', cumanus: 'judaeans', felix: 'judaeans', gorneae: 'easterns', artaxata: 'easterns', bosporus: 'steppe',
+    };
+    const foes = new Set<string>();
+    for (const [seed, bg, policy] of [[3, 'gaul', 'generalist'], [6, 'freedman', 'mates'], [5, 'camp', 'loneblade'], [1, 'farmer', 'climber'], [2, 'gaul', 'specialist']] as const) {
       const p = C.POLICIES[policy]!;
       let s: GameState = newGame(content, { start: bg, seed, name: 'Test' });
       let shown = 0, river = 0, events = 0;
@@ -95,19 +100,24 @@ describe('the battle strip', () => {
         const { run, pending } = playedOf(s.career);
         const asked = s.scene.startsWith('q_') && pending ? pending.q : '';
         const id = asked ? choiceIdFor(pending!, C.answerFor(p, pending!, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
+        const was = playedOf(s.career).run.where;
         s = choose(content, s, id).state;
         const st = stripFor(s, !!view(content, s).outcome);
         const now = playedOf(s.career), q = now.pending;
         const onFight = !!q && ['style', 'move', 'turn', 'cover', 'end', 'open', 'event'].includes(q.q);
-        const britain = !now.run.where.mission && ['britannia', 'garrison', 'revolt', 'quiet'].includes(now.run.where.seg ?? '');
-        if (onFight && britain) expect(st, `${seed} ${s.scene}`).not.toBeNull();
-        if (!britain) expect(st).toBeNull();
+        const place = now.run.where.mission ?? now.run.where.seg ?? '';
+        if (onFight) { expect(st, `${seed} ${s.scene}`).not.toBeNull(); expect(st!.foe).toBe(PLACE[place]); }
+        else if (st) expect(st.events.length).toBeGreaterThan(0); // the screen after a fight acts out its end
         if (st) {
+          // the set is the place's: where he is now, or where the fight that just ended was
+          expect([PLACE[place], PLACE[was.mission ?? was.seg ?? '']]).toContain(st.foe);
+          foes.add(st.foe);
           shown++;
           if (st.ground !== 'field') river++;
           for (const e of st.events) { kinds.add(e.t); events++; }
           const fs = clip(st);
           let f = opening(st);
+          expect(f.filter((a) => a.look.body !== 'roman').every((a) => a.look.body === FOE_BODY[st.foe])).toBe(true);
           for (const e of st.events) { const n = act(f, e); expect(n.length, e.t).toBeGreaterThan(0); f = last(n); }
           // the clip is short: about a second and a half an event (FRAME section 3)
           expect(fs.length).toBeLessThanOrEqual(1 + st.events.length * 6);
@@ -118,5 +128,7 @@ describe('the battle strip', () => {
       expect(events).toBeGreaterThan(5);
       expect(kinds.has('ex')).toBe(true);
     }
+    // the careers between them reach more than Britain
+    expect(foes.size).toBeGreaterThan(2);
   });
 });

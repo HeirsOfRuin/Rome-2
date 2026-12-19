@@ -133,3 +133,29 @@ The author's verdict on size and proportion is folded in here before the rest.
   measurement on a mid phone profile (the desktop paints a frame in 0.46 ms).
 - **For the author:** the contact sheet (every pose, at 1× and 3×) and the river fight as a
   clip, frame-exact and as recorded in the game on a phone-sized screen.
+
+## 11. As built: the other six sets (2026-12-19)
+
+The author accepted the sample: "It looks so good! Amazing! Keep going!"
+- **One body, eight kits** (`figure.ts` `kitOf`). A kit is what is on the legs, the body, the
+  head, in the hand and on the arm: trousers or bare legs, a tunic's skirt to the knee or shin, mail
+  or scale, a helmet, hair, a headcloth, a soft cap or a conical cap, a gladius, a long sword, a
+  spear, a knife or a cudgel, and a scutum, an oval, a painted board, a small round shield, a
+  cloak wound round the arm, or nothing.
+- **The sets** (four variants each; HISTORY has the sources and what is judgement):
+  - the other legion (69): the section's kit with a blue scutum, every third man in a bronze helmet;
+  - Germans (Chauci 47–48, Chatti 49–50): the framea and a painted board, bare or in a short
+    cloak, long hair and beards; every fourth man a deserter in mail with a sword;
+  - toughs (Rome, 48): tunics, cudgels and knives, a cloak wound round the arm;
+  - Judaeans (51–52, 57–59): long tunics, headcloths, knives and cudgels; the daggerman hooded
+    and cloaked;
+  - Armenians and Iberians (51–52, 57–59): trousers, belted tunics, soft caps, spears and swords,
+    a few round shields; the nobles in bronze scale and a conical helmet;
+  - the steppe (49–50): long coats of scale, conical caps or helmets, the long lance, on foot.
+- **The grounds, by place:** the Frisian mud flats with the tide in the channels (the men wade,
+  as in the river); the Chatti's firs; a street of Rome by the river; the flat roofs of a Judaean
+  town; Armenia's snow-capped mountains over dry upland; the steppe's dry grass to a low horizon.
+  Britain and the civil war keep the field.
+- **The buffer** grew four rows (30 × 34) so a spear held upright stands clear above the head.
+- **Not yet:** riders. A mounted fight (Britain's alae, the Bosporus, Artaxata) is drawn as a
+  skirmish on foot until horses are drawn. Bows and slings are carried by no one yet.

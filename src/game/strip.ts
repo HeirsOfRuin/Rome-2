@@ -4,8 +4,8 @@
 // key fight's end) and the fights' results, the same records the words below it are made from,
 // so the strip can never show what the text does not say. No rule reads any of it.
 //
-// Calibration round (FRAME section 6): the Romans and the Britons only. A fight against anyone
-// else shows no strip until that set is drawn.
+// Every place a fight can come has its set: the Britons (the calibration round), then the
+// Germans, the streets of Rome, Judaea, the East, the steppe and the other legion in 69.
 
 import type { Kind, Move } from './career/index';
 import { SECTION } from './career/index';
@@ -13,8 +13,9 @@ import type { Played } from './career/machine';
 import type { GameState } from './state';
 import { playedOf } from './module';
 
-export type Foe = 'britons';
-export type Ground = 'field' | 'river' | 'reeds';
+/** Who he fights: one drawn set for each people (FRAME section 4). */
+export type Foe = 'britons' | 'germans' | 'toughs' | 'judaeans' | 'easterns' | 'steppe' | 'legion';
+export type Ground = 'field' | 'river' | 'reeds' | 'mud' | 'forest' | 'street' | 'town' | 'hills' | 'steppe';
 /** One thing that happened, in the order it happened. `who` is a man of the section by his place. */
 export type StripEvent =
   | { t: 'ex'; won: boolean; big: boolean; mine: Move; theirs: 'press' | 'guard' | 'feint'; saved: number | null }
@@ -28,19 +29,26 @@ export interface StripMate { mark: 'kaeso' | 'varro' | 'celer' | null; alive: bo
 export interface Strip { kind: Kind; foe: Foe; ground: Ground; mates: StripMate[]; events: StripEvent[] }
 
 const FIGHT_QS = new Set(['style', 'move', 'turn', 'cover', 'end', 'open', 'event']);
-/** Who he fights, by where he is: the drawn sets only. */
-function foeOf(p: Played): Foe | null {
+/** Who he fights and on what ground, by where he is (FRAME section 4). */
+const PLACES: Record<string, [Foe, Ground]> = {
+  britannia: ['britons', 'field'], garrison: ['britons', 'field'], revolt: ['britons', 'field'], quiet: ['britons', 'field'],
+  civilwar: ['legion', 'field'],
+  gannascus: ['germans', 'mud'], chatti: ['germans', 'forest'], messalina: ['toughs', 'street'],
+  cumanus: ['judaeans', 'town'], felix: ['judaeans', 'town'], gorneae: ['easterns', 'hills'], artaxata: ['easterns', 'hills'],
+  bosporus: ['steppe', 'steppe'],
+};
+function placeOf(p: Played): [Foe, Ground] | null {
   const w = p.run.where;
-  if (w.mission) return null;
-  return w.seg === 'britannia' || w.seg === 'garrison' || w.seg === 'revolt' || w.seg === 'quiet' ? 'britons' : null;
+  return PLACES[w.mission ?? w.seg ?? ''] ?? null;
 }
 const MARKS: Record<number, StripMate['mark']> = { 0: 'kaeso', [SECTION.rival]: 'varro', [SECTION.startVeterans[0]!]: 'celer' };
 
 /** What the strip shows on this screen, or null: on a fight's screens, and on the screen after
  *  a fight's last answer (its end). `before` is the career one answer back. */
 export function stripOf(p: Played, before: Played | null): Strip | null {
-  const foe = foeOf(p);
-  if (!foe) return null;
+  const place = placeOf(p);
+  if (!place) return null;
+  const [foe, home] = place;
   const q = p.pending;
   const told = before ? p.run.told.slice(before.run.told.length) : [];
   const results = before ? p.run.results.slice(before.run.results.length) : [];
@@ -66,7 +74,7 @@ export function stripOf(p: Played, before: Played | null): Strip | null {
   // the fight's end is acted out on the screen after it, where the key fight is already over
   const key = p.run.keyFight ?? before?.run.keyFight ?? null;
   // the river: the water, then the reeds once the fight has turned (its turn is to close work)
-  const ground: Ground = key === 'river' ? (kind === 'close' ? 'reeds' : 'river') : 'field';
+  const ground: Ground = key === 'river' ? (kind === 'close' ? 'reeds' : 'river') : home;
   return { kind: kind === 'mounted' ? 'skirmish' : kind, foe, ground, mates, events };
 }
 
