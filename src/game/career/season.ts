@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, type Run } from './state';
@@ -99,7 +99,7 @@ function night(s: Run) {
 function moment(s: Run, m: Moment, n = 0): FightFx {
   const live = alive(s);
   const rival = s.lads[SECTION.rival], friend = s.lads[0], vet = s.lads[SECTION.startVeterans[0]!];
-  const man = m.man === 'rival' ? (rival?.alive ? rival : undefined)
+  const man = m.man === 'rival' ? (rival?.alive ? rival : m.orAny && live.length ? live[s.rng.season.int(live.length)] : undefined)
     : m.man === 'friend' ? (friend?.alive ? friend : undefined)
     : m.man === 'vet' ? (vet?.alive ? vet : undefined)
     : m.man === 'any' && live.length ? live[s.rng.season.int(live.length)] : undefined;
@@ -118,6 +118,7 @@ function moment(s: Run, m: Moment, n = 0): FightFx {
   const fx = ap[g];
   runFx(s, known ? fx : { ...fx, favour: undefined }, 'duty', man);
   if (m.contact && fx.warmth) { const had = s.contacts.includes(m.contact); warm(s, m.contact, fx.warmth); thread(s, had ? 'contact:moment' : `contact:${m.contact}`); }
+  if (fx.standing && s.plan && !off(s, 'plan')) s.plan.standing += fx.standing; // a posting's moment moves its plan (rules 16)
   if (fx.gone && s.woman) { s.woman = null; s.nextWoman = s.year + WOMAN.gap; thread(s, 'woman:gone'); }
   if (fx.hurt && s.phase === 'autumn') s.hurtOver = Math.min(LOSS.woundMax, s.hurtOver + fx.hurt);
   if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', danger, DUTY.ambushFooting); }
@@ -266,12 +267,16 @@ export function campaign(s: Run, t: Step) {
   const riverOn = !!t.river && !off(s, 'river');
   let riverAt = riverOn ? Math.min(1, n - 1) : -1, riverDone = false;
   if (riverAt >= 0 && riverAt === extraAt) riverAt--; // the extra job is its own fight
+  // the raiders at dawn (rules 16, FRAME-chapter2 G3): Lower Germany's first fight of 47, fixed,
+  // in place of one drawn; it starts at the footing the briefing gave
+  const raidersAt = missionId === 'gannascus' && t.mission === 1 && !off(s, 'chapter2') && extraAt !== 0 ? 0 : -1;
   for (let i = 0; i < n && !s.ending && !s.outNow; i++) {
     if (i === dutyAt && i > 0) { onDuty(); if (s.ending || s.outNow || i >= n) break; }
     if (i === dutyAt && i > 0) onInto();
     if (i === n - 1 && i >= 2) onStep();
     if (i === riverAt) { riverDone = true; river(s, next); next = 0; fought++; continue; }
-    const res = fight(s, weightedKind(s, r, seg.kinds), danger, next);
+    const raiders = i === raidersAt ? KEYFIGHTS.raiders! : null;
+    const res = raiders ? fight(s, raiders.kind, raiders.danger, next, 'raiders') : fight(s, weightedKind(s, r, seg.kinds), danger, next);
     next = 0; fought++;
     // an extra job done well pays in favour and a friend, not only in fame (FRAME 4)
     if (i === extraAt && (res === 'won' || res === 'decisive')) {
@@ -295,7 +300,14 @@ export function campaign(s: Run, t: Step) {
   if (s.year % NIGHT.every === 0 && !s.outNow && !off(s, 'camp')) { s.phase = 'autumn'; night(s); }
   // a thread's beat in a garrison or quiet season (FRAME 7): one, if one is due
   if (!missionId && (t.seg === 'garrison' || t.seg === 'quiet') && !s.outNow) threadBeat(s);
-  if (missionId && last) { climax(s, missionId, way!); if (!s.ending) resolveMission(s, missionId, way!); }
+  if (missionId && last) {
+    // which master (rules 16, FRAME-chapter2 R4): in Rome, before the climax
+    if (missionId === 'messalina' && !off(s, 'chapter2')) { s.phase = 'autumn'; moment(s, CHAPTER2.master); }
+    if (!s.ending) climax(s, missionId, way!);
+    if (!s.ending) resolveMission(s, missionId, way!);
+    // the talks (rules 16, G5): in Lower Germany, what you tell the section, whatever the result
+    if (missionId === 'gannascus' && !s.ending && !off(s, 'chapter2') && alive(s).length) { s.phase = 'autumn'; moment(s, CHAPTER2.talks); }
+  }
   if (s.ending) return;
   // Camulodunum (FRAME-chapter1 C5): the emperor's day, the season's last, in the autumn. A man who
   // went down in the summer is on his feet by then, and it is a parade, not a fight: he is asked

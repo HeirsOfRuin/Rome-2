@@ -74,6 +74,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-18 | The backgrounds' spread after rules 13 is accepted: alive in 69 camp-born 70.8, farmer 66.8, freedman 63.9, townsman 62.9 (7.9 points; KILLGATE round 15). The townsman is the weakest start again | "Yes the starts is fine." |
 | 2026-12-18 | The slice's last threads are approved (`docs/FRAME-britain-threads.md`) with every recommendation: the first woman is British, of the people round the fort, with a brother; the brother is Britain's contact; her want, the tribune's errand and the contact are rules (rules 14); the winters of 43-46 are words. Names chosen from names attested in Roman Britain: Velvinna and Camulorix | "I agree, continue" |
 | 2026-12-18 | Camulorix's warmth counts half as much toward hearing the rumours of 60 (`RUMOURS.contact` 0.5 to 0.25, rules 15), so the rumours stay a test: heard in time by 86.7% of careers reaching 60, was 91.6% | "Halve it, then keep going" |
+| 2026-12-19 | Chapter 2 is framed (`docs/FRAME-chapter2.md`) and approved with every recommendation: the raiders at dawn as Lower Germany's key fight; what you tell the section after the talks; which master in Rome (Narcissus, Geta or keeping out) in place of a random disgrace (rules 16); Rome's official objective is the harbour works at Ostia, not the palace; the talks fall in 48, the second season; Volusenus goes home to Rome to stand for office, and offers Corbulo's request or Rome with him | "I agree with your recommendations" |
 
 ---
 

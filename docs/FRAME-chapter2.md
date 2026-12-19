@@ -2,7 +2,8 @@
 
 > Written 2026-12-18, before the chapter's scenes, for the author's approval. It follows
 > chapter 1 (`docs/FRAME-chapter1.md`, built) and the slice's threads
-> (`docs/FRAME-britain-threads.md`, built as rules 14 and 15). Status: **draft**.
+> (`docs/FRAME-britain-threads.md`, built as rules 14 and 15). Status: **approved 2026-12-19**
+> ("I agree with your recommendations"), every recommendation; rules 16 built (section 14).
 
 ## 1. What the chapter is for
 
@@ -239,4 +240,15 @@ The author knows the books: check R1–R5 against them.
 
 ## 14. As built
 
-<Filled after.>
+**Rules 16, 2026-12-19: G3, G5 and R4, with the words D1, R1 (the objective and the story line),
+the raiders, the talks and which master.** Built as framed, with these changes:
+- **Narcissus carries a risk too.** As first written, only Geta's man could be disgraced, so
+  keeping out was never worth taking. Now a failure is multiplied by the master
+  (`MASTER_RISK`: Narcissus 1, Geta 2, out 0). Geta is the easier read: command, not presence
+  made harder. The bots split Geta 63%, Narcissus 37%.
+- **The raiders are easy:** decisive or won 97% (KILLGATE round 18). Left so: the frame asked
+  "not a wall".
+- **The talks move no grade.** Their effects are the section's bond and the man's trust, for the
+  section's later scenes to read.
+- **Left of chapter 2:** the seasons of 47 and the ways in both postings (G2, G4, R2, R3), the halt
+  and the gardens (G6, R5), and the nights in Germany and Rome. About 27,000 words.

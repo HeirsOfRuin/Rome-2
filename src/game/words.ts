@@ -287,6 +287,7 @@ export function burdenLine(s: Run) {
 /** A line of story above a posting's facts, where written (calibration first batch, 2026-12-14). */
 export const POSTING_STORY: Record<string, string> = {
   gannascus: "A new legate has come to Lower Germany, and the coast of Gaul is burning. A man called Gannascus, who learned his trade in Rome's own auxiliaries, has gone over to the Chauci and leads them raiding in light boats. The new legate is Domitius Corbulo, and the stories about him have already crossed the sea.",
+  messalina: "The Emperor is building a harbour at Ostia, where the Tiber meets the sea: two great arms of stone out into the water, and a lighthouse founded on the hulk of the ship that brought an obelisk from Egypt for the last emperor, filled with concrete and sunk where it lay. The works need guarding, and the freedman who has charge of them needs men he can trust, because Rome is full of people watching to see who the palace trusts.",
 };
 export function postingLine(s: Run, id: string) {
   const m = MISSIONS[id]!;

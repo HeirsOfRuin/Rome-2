@@ -4,7 +4,7 @@
 
 import {
   MISSIONS, MISSION_PAIRS, OBJECTIVE, MONEY, FAME, BACKGROUNDS, STYLES, FIT, WAY, WAY_SHIFT, WAYS,
-  PLAN, BRIEF, INTO, STEPS, EDGE, CLIMAX, AFTER, SECTION, RESULT,
+  PLAN, BRIEF, INTO, STEPS, EDGE, CLIMAX, AFTER, SECTION, RESULT, MASTER_RISK,
   type Key, type Kind, type Style, type Way, type Approach, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, sectionStrength, addFame, logistic, disgrace, patronFavour, warm, thread, alive, runFx, type Run, type Lad, type Query } from './state';
@@ -190,7 +190,18 @@ export function resolveMission(s: Run, id: string, way: Way) {
   s.stats.standingSum += standingOf(s);
   const p = planChance(s, id, way, cl.margin);
   if (way === 'people') spend(s, id);
-  if (r.chance(p)) {
+  // which master (rules 16): kept out of it, the objective is met at most in part, and nothing
+  // can be laid at his door; a failure with Narcissus or Geta can (data.ts MASTER_RISK)
+  const master = m.intrigue && !off(s, 'chapter2') ? s.said.master : undefined;
+  const met = r.chance(p);
+  if (met && master === 'out') {
+    s.stats.missionsPart++;
+    addFame(s, m.fame * FAME.missionWin * WAY[way].fame * cl.fame * RESULT.part.fame);
+    patronFavour(s, RESULT.part.favour);
+    purse(s, Math.round(m.money * RESULT.part.money), 'missionPart');
+    tell(s, { e: 'mission', id, result: 'part', year: s.year });
+    say(s, `${id}: met in part, kept out of it, by ${way} (p ${p.toFixed(2)})`);
+  } else if (met) {
     s.stats.missionsWon++;
     addFame(s, m.fame * FAME.missionWin * WAY[way].fame * cl.fame);
     patronFavour(s, RESULT.met.favour + cl.favour);
@@ -218,8 +229,8 @@ export function resolveMission(s: Run, id: string, way: Way) {
     tell(s, { e: 'mission', id, result: 'failed', year: s.year });
     purse(s, Math.round(m.money * 0.3), 'missionFailed');
     say(s, `${id}: failed by ${way} (p ${p.toFixed(2)})`);
-    if (m.intrigue) {
-      const pd = Math.max(0, m.intrigue - 0.03 * s.favour.patron - 0.03 * lvl(s, 'presence'));
+    if (m.intrigue && (master !== undefined || off(s, 'chapter2'))) {
+      const pd = Math.max(0, m.intrigue - 0.03 * s.favour.patron - 0.03 * lvl(s, 'presence')) * (master ? MASTER_RISK[master] ?? 1 : 1);
       if (r.chance(pd)) disgrace(s, `${id}: on the wrong side when it fell`);
     }
   }

@@ -14,12 +14,13 @@ import { BRITAIN_DUTIES, REVOLT_DUTIES, BRITAIN_NIGHTS } from './britain';
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
 import { SECTION_WORDS, SECTION_BACK } from './section';
 import { THREADS1_WORDS, THREADS1_BACK, VELVINNA_MET, VELVINNA_HOME, isVelvinna } from './threads1';
+import { CHAPTER2_WORDS, CHAPTER2_BACK, KEY_TITLES2, raidersOpening, raidersExchange, raidersTurn, raidersAfter } from './chapter2';
 
 /** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts), chapter 1's (chapter1.ts)
  *  and the section's (section.ts). */
-export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS };
+export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS };
 /** A section moment's read-back line: what the earlier scene's answer left behind. */
-const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
+const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id] ?? CHAPTER2_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
 /** A moment's approach as it stands for him: the tribune's favour is not given by a moment whose
  *  `favourFrom` he is below (rules 14: the centurion's errand, not the tribune's). */
 const asKnown = (s: Run, id: string, a: Approach): Approach => {
@@ -215,13 +216,19 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
   if (name === 'open_line') return q?.q === 'open' && !s.keyFight ? OPEN_LINE[q.kind] ?? '' : '';
   // a key fight's own words (chapter1.ts): the opening on the style screen, an exchange's, the turn
   if (name === 'key_line') {
-    if (s.keyFight !== 'river') return '';
-    if (q?.q === 'style') return riverOpening(s);
-    if (q?.q === 'move') return riverExchange(q.ex.i, q.ex.n);
-    if (q?.q === 'turn') return riverTurn(s);
+    if (s.keyFight === 'river') {
+      if (q?.q === 'style') return riverOpening(s);
+      if (q?.q === 'move') return riverExchange(q.ex.i, q.ex.n);
+      if (q?.q === 'turn') return riverTurn(s);
+    }
+    if (s.keyFight === 'raiders') {
+      if (q?.q === 'style') return raidersOpening(s);
+      if (q?.q === 'move') return raidersExchange(q.ex.i, q.ex.n);
+      if (q?.q === 'turn') return raidersTurn(s);
+    }
     return '';
   }
-  if (name === 'fight_title') return (s.keyFight && KEY_TITLES[s.keyFight]) || 'A fight';
+  if (name === 'fight_title') return (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight])) || 'A fight';
   if (name === 'shut_line') {
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
@@ -274,7 +281,7 @@ export function told(t: Told): string {
   if (t.e === 'plan') return planTold(t);
   if (t.e === 'thread') return threadTold(t);
   if (t.e === 'woman') return womanTold(t);
-  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : '';
+  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : '';
   if (t.e === 'mission') return missionTold(t);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
   return toldLine(t);
@@ -437,6 +444,7 @@ export function seasonFxWords(fx: FightFx, autumn = false): string[] {
   if (fx.learn) w.push(`something learned of ${Object.keys(fx.learn).map((k) => KEY_NAMES[k as Key]).join(' and ')}`);
   if (fx.man) w.push(fx.man > 0 ? 'his trust in you grows' : 'his trust in you falls');
   if (fx.manSkill) w.push(fx.manSkill > 0 ? 'he is a better soldier for it' : 'he is the weaker for it');
+  if (fx.standing) w.push(fx.standing >= 2 ? 'the plan goes forward' : fx.standing > 0 ? 'the plan goes forward a little' : 'the plan goes back'); // a posting's moment (rules 16)
   return w;
 }
 /** A season beat's button: what it leans on, how strong he is in it, and what it risks. */
@@ -493,7 +501,9 @@ export const OBJECTIVES: Record<string, { official: string; real: string }> = {
   // Tacitus has Gannascus lead the Chauci, and die by a trap of Corbulo's (Annals 11.18-19); the
   // Frisii were another campaign. The calibration draft's, taken by the author (2026-12-15).
   gannascus: { official: 'Clear the Chauci raiders from the coast of Lower Germany.', real: 'Find Gannascus among the Chauci, and make sure he does not come home from the talks Corbulo has offered him.' },
-  messalina: { official: 'Guard duty at the palace while the Emperor is at Ostia.', real: 'Get word of what the Empress is doing to Narcissus before her friends can stop it.' },
+  // Not the palace: the Praetorians and the German guard kept it. The harbour at Ostia was begun in
+  // 42 (Suetonius, Claudius 20); legionaries on the works is plausible, not sourced (FRAME-chapter2).
+  messalina: { official: 'Guard the works at the Emperor\'s new harbour at Ostia, under a freedman of the palace.', real: 'Get word of what the Empress is doing to Narcissus before her friends can stop it.' },
   bosporus: { official: "Escort the allied king's column east.", real: "Keep the steppe horsemen from going over to the deposed king." },
   chatti: { official: 'Pursue the Chatti raiders back across the Rhine.', real: "Find the men of Varus's legions still held among the Chatti, forty years on, and bring them out." },
   gorneae: { official: 'Reinforce the garrison of Gorneae.', real: 'Keep the prefect from selling the fortress, and the king who has taken refuge in it.' },

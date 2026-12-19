@@ -1566,6 +1566,30 @@ The author: "Halve it, then keep going". `RUMOURS.contact` 0.25 a point of warmt
 The rumours of 60 are heard in time by 86.7% of careers reaching 60 (was 91.6%; 79.0% with the
 threads off). Survival unmoved (KILLGATE round 17).
 
+### Rules 16: chapter 2's raiders, the talks, and which master (2026-12-19)
+
+The author approved `docs/FRAME-chapter2.md`: "I agree with your recommendations".
+- **The raiders at dawn** (`KEYFIGHTS.raiders`, close, danger 1.1): Lower Germany's first fight of
+  47, fixed, in place of one drawn, at the footing the briefing gave. Its words are in
+  `src/game/chapter2.ts`. The opening reads the briefing (the one-eared man, the creek, the
+  drill), there are written exchanges, a turn into single combat with a deserter in an
+  auxiliary's mail, and afters by result.
+- **The talks** (`CHAPTER2.talks`): after Lower Germany's climax, whatever the result. Varro asks,
+  or any man left if he is dead (`Moment.orAny`). The choices are the truth (section), that it
+  was orders (command), or nothing. The `{back}` tells what was done, by the posting's result.
+- **Which master** (`CHAPTER2.master`, `MASTER_RISK`): before Rome's climax, at Ostia. The choices
+  are Narcissus, Geta or keeping out. The answer's standing goes to the plan (a moment's
+  `standing`, new). A failure's disgrace chance is multiplied by the master: 1, 2 or 0. Keeping
+  out caps the result at "met in part". The `{back}` reads the refusal: Narcissus was the man on
+  the tribunal in 43.
+- **Words:**
+  - Rome's official objective is now the harbour works at Ostia, not the palace.
+  - Rome has a story line on the posting screen.
+  - Volusenus goes home to stand for office (`TRIBUNE_HOME`, after `tribuneAsks`).
+  - About 3,500 words in all.
+- **Measured** (KILLGATE round 18): survival on against off +0.5 ±0.6. The raiders killed 0.14%
+  of the careers that met them. No answer is best anywhere.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

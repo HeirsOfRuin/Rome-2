@@ -1049,6 +1049,73 @@ climber -2.3 ±1.7 as before, the rest within ±1.8.
 - `npm run slice`: 2,016 slices, 225,513 screens, no faults; 93.9% reach the posting.
 - Golden set rewritten. Saves of rules 14 are refused (`v1-rules14-save.json`).
 
+## Round 18: chapter 2's three rules (rules 16, 2026-12-19)
+
+The author approved `docs/FRAME-chapter2.md`: "I agree with your recommendations". Three rules
+(data.ts `CHAPTER2`, `MASTER_RISK`, `KEYFIGHTS.raiders`):
+- the raiders at dawn, Lower Germany's first fight of 47, fixed, close work (danger 1.1);
+- the talks, in the autumn of 48 after the climax, whatever its result;
+- which master in Rome, before the climax. It replaces the random disgrace on a failed Rome
+  posting: Narcissus (the risk as before), Geta (twice it, an easier read), or keeping out (no
+  risk, met at most in part).
+
+**First cut, a fault found and fixed.** As first written, Narcissus carried no risk and
+dominated keeping out of it. With `MASTER_RISK` the bots split Geta 7,305, Narcissus 4,235
+(scratch, 11,555 Rome postings).
+
+**The gate** (5,600 careers), alive in 69, rules 15 then 16 (±1.6-1.8 each):
+
+| Policy | Rules 15 | Rules 16 |
+|---|---|---|
+| specialist | 71.0 | 70.4 |
+| generalist | 67.3 | 65.4 |
+| mates | 74.0 | 73.4 |
+| loneblade | 67.4 | 69.3 |
+| climber | 53.8 | 52.3 |
+| quiet | 70.1 | 68.9 |
+| moneymaker | 64.6 | 64.8 |
+
+Every policy is within ±2. Backgrounds: camp-born 69.9, farmer 68.9, freedman 64.1, Gaul 62.4
+(±1.2-1.3). Disgraced: at most 0.8 (loneblade).
+
+**Paired, chapter 2 on against off** (`off: ['chapter2']`, scratch, seeds 160001, 4,800 pairs
+a policy), alive in 69: all **+0.5 ±0.6** (33,600 pairs). Every policy is within ±1.7.
+
+**The raiders** (19,552 careers that took Lower Germany):
+
+| Result | Share |
+|---|---|
+| decisive | 75.0% |
+| won | 22.1% |
+| lost | 2.4% |
+| down | 0.4% |
+| killed in 47 | 0.14% |
+
+It is not a wall, and it is not much of a test either. By 47 a man has four seasons behind
+him, and the briefing's footing carries in. Left as it is: the frame asked "not a wall", and
+the key fight's work is its words.
+
+**The postings stay a choice:** Lower Germany 63%, Rome 37% of those posted. Forcing either
+moves no cell past noise, apart from one cell each way.
+
+**Each answer forced** (`best` on `sim/ablations/chapter2.tmp.js`, 800 careers a cell):
+- No answer of either moment is best in any cell.
+- The talks move the grade in no cell. Their effects are the section's bond and the man's
+  trust, which later section scenes will read.
+- Keeping out of it costs the moneymaker 16.9 points of equestrian rank (Rome's money is
+  paid only in part).
+- Disgrace is not raised past noise by any answer. The loneblade forced to Rome goes from
+  1.3% to 3.8%.
+
+- `npm run gate:check`: 3,960 runs twice, identical.
+- `npm run reach`: every step reached by some policy, none by all.
+- `npm run career-bot`: 280 careers through the story engine, none differs.
+- `npm run slice`: 2,016 slices, 225,513 screens, no faults (it ends at the posting offer).
+- Tests: the raiders once in 47 with their own words and one after; the talks once in 48;
+  which master once in 48, before the climax, read back from the refusal; every screen
+  without a token.
+- Golden set rewritten. Saves of rules 15 are refused (`v1-rules15-save.json`).
+
 ## Still open, for Phase 1
 
 1. **The generalist is best nowhere.** He is second in four kinds and ahead of one specialist,

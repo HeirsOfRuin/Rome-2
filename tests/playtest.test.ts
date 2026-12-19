@@ -13,6 +13,7 @@ import { OPEN_WORDS, EVENT_WORDS, END_WORDS, OPEN_LINE, ordersFor } from '../src
 import { CROSSING_WORDS, CROSSING_BG } from '../src/game/crossing';
 import { MOMENT_WORDS } from '../src/game/beats';
 import { MOMENT1_WORDS, riverAfter, shoulderOf } from '../src/game/chapter1';
+import { raidersAfter } from '../src/game/chapter2';
 
 const content = loadContent();
 
@@ -317,7 +318,7 @@ describe('the river', () => {
       play(seed, 'generalist', bg, (s, asked) => {
         const v = view(content, s), q = playedOf(s.career).pending, run = playedOf(s.career).run;
         if (q?.q === 'moment' && q.id in MOMENT1_WORDS && order.at(-1) !== q.id) { order.push(q.id); expect(run.year).toBe(43); }
-        if (run.keyFight && ['q_style', 'q_move', 'q_turn'].includes(s.scene)) {
+        if (run.keyFight === 'river' && ['q_style', 'q_move', 'q_turn'].includes(s.scene)) {
           keyScreens++;
           if (s.scene === 'q_style') { expect(v.title).toBe('The river'); expect(v.text).toMatch(/The tide went out/); order.push('river'); }
         }
@@ -525,5 +526,48 @@ describe("Britain's threads", () => {
       if (b.said.cattle === 'pay') { helped++; expect(b.contacts).toContain('britain'); }
     }
     expect(refused).toBeGreaterThan(0); expect(helped).toBeGreaterThan(0);
+  });
+});
+
+// Chapter 2 (FRAME-chapter2, approved 2026-12-19; rules 16): the raiders at dawn in Lower Germany
+// in 47, the talks in 48; in Rome, which master in 48, before the climax. Seeds chosen for their
+// posting: generalist, gaul 1 Lower Germany; farmer 6 Rome by Geta, freedman 5 Rome by Narcissus.
+describe('chapter 2', () => {
+  it('Lower Germany: the raiders once in 47 with their own words, the talks once in 48, every screen filled', () => {
+    const order: string[] = [];
+    let after = 0;
+    play(1, 'generalist', 'gaul', (s, asked) => {
+      const v = view(content, s), q = playedOf(s.career).pending, run = playedOf(s.career).run;
+      if (run.keyFight === 'raiders' && s.scene === 'q_style') { expect(v.title).toBe('The raiders at dawn'); expect(v.text).toMatch(/fourth dawn/); expect(run.year).toBe(47); order.push('raiders'); }
+      if (q?.q === 'moment' && q.id === 'talks' && order.at(-1) !== 'talks') { expect(run.year).toBe(48); expect(v.text).toMatch(/green branch/); order.push('talks'); }
+      if (s.scene.startsWith('q_')) {
+        expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+        expect(v.choices.map((c) => c.text).join(' ')).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+      }
+      if (asked) for (const c of v.outcome?.changes ?? []) if (/^(When it is over two of the boats|They get one boat off|The tide comes in faster|You go down in the shallows)/.test(c)) after++;
+    });
+    expect(order).toEqual(['raiders', 'talks']);
+    expect(after).toBe(1);
+  });
+  it('Rome: which master once in 48, before the climax, read back from the refusal; the objective is the harbour', () => {
+    expect(OBJECTIVES.messalina!.official).toMatch(/harbour at Ostia/);
+    for (const [seed, bg] of [[6, 'farmer'], [5, 'freedman']] as const) {
+      let seen = 0, climaxAfter = false;
+      play(seed, 'generalist', bg, (s) => {
+        const v = view(content, s), q = playedOf(s.career).pending, run = playedOf(s.career).run;
+        if (q?.q === 'moment' && q.id === 'master' && !seen) { seen++; expect(run.year).toBe(48); expect(v.text).toMatch(/Narcissus once before/); expect(v.text).not.toMatch(/\{[a-z_0-9]+\}/); }
+        if (q?.q === 'climax' && q.id === 'messalina') climaxAfter = seen > 0;
+      });
+      expect(seen).toBe(1);
+      expect(climaxAfter).toBe(true);
+    }
+  });
+  it("the raiders' after has a telling for every result, and names no dead man", () => {
+    const all: (string | null)[] = ['Kaeso', 'Varro', 'Celer', 'Old', 'A', 'B', 'C'];
+    for (const r of ['decisive', 'won', 'lost', 'down']) for (const rescued of [true, false]) expect(raidersAfter(r, rescued, all).length).toBeGreaterThan(100);
+    const none = [null, null, null, null, null, null, null];
+    for (const r of ['decisive', 'won']) expect(raidersAfter(r, false, none)).not.toMatch(/null|undefined/);
+    const noCeler = [...all]; noCeler[2] = null;
+    expect(raidersAfter('won', false, noCeler)).not.toContain('Celer');
   });
 });

@@ -16,8 +16,9 @@
  *  chapter 1's moments and its first key fight (2026-12-15); 13: the section's six moments in
  *  44-46, and the freedman's endurance (2026-12-17); 14: the slice's last threads, the tribune's
  *  errand, Camulorix the Briton and Velvinna's want, and the rumours of 60 heard through him
- *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18). */
-export const RULES = 15;
+ *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
+ *  talks and which master in Rome (2026-12-19). */
+export const RULES = 16;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -661,6 +662,8 @@ export interface Moment {
   contact?: string;
   /** rules 14: asked only while the woman he met here is still his to lose (data.ts WOMAN) */
   woman?: string;
+  /** rules 16: if its man (the rival) is dead, the moment is about any man left */
+  orAny?: boolean;
 }
 export const CROSSING: Moment[] = [
   // P3 the road to the sea: a man's feet have gone, and the column will not wait
@@ -795,14 +798,46 @@ export const BRITAIN_MOMENTS: Record<number, Moment[]> = {
     ] },
   ],
 };
-/** Every moment by id: the crossing's, the river's, the section's and Britain's threads'. */
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat()].map((m) => [m.id, m]));
+// ---- chapter 2: the first postings (FRAME-chapter2, approved 2026-12-19, rules 16) ----------
+
+/** Two moments, one a posting, both at the posting's end (autumn 48).
+ *  - `talks` (G5), Lower Germany: after the climax, whatever its result, for the trap was set
+ *    either way (Annals 11.19). What you tell the section about the man who came to talk and did
+ *    not go home: the truth, that it was orders, or nothing. Varro, the rival, asks; if he is
+ *    dead, any man left (`orAny`).
+ *  - `master` (R4), Rome: before the climax. Whom you take word of the wedding to: Narcissus (the
+ *    real objective, the harder read: you are nobody to him), the prefect Geta (the proper chain,
+ *    easier; but if the posting fails you were seen with the man set aside that day: MASTER_RISK),
+ *    or keep out of it (no disgrace, but the objective can be met only in part). It replaces the posting's random disgrace on failure (SPEC section 10:
+ *    disgrace "for backing the losing master"). Its standing goes to the plan. */
+export const CHAPTER2: Record<'talks' | 'master', Moment> = {
+  talks: { id: 'talks', man: 'rival', orAny: true, danger: 1, answers: [
+    { id: 'truth', reads: 'section', clean: { bond: 0.04, man: 0.3 }, price: { bond: 0.02 }, wrong: { bond: -0.02, favour: -0.2 } },
+    { id: 'orders', reads: 'command', clean: { bond: 0.02, favour: 0.2, man: -0.2 }, price: { man: -0.2 }, wrong: { bond: -0.03, man: -0.3 } },
+    { id: 'nothing', reads: 'none', clean: { man: -0.1 }, price: { man: -0.1 }, wrong: { man: -0.1 } },
+  ] },
+  master: { id: 'master', danger: 1, answers: [
+    { id: 'narcissus', reads: 'presence', hard: 0.5, clean: { standing: 2, favour: 0.3 }, price: { standing: 1 }, wrong: { standing: -1 } },
+    { id: 'geta', reads: 'command', clean: { standing: 2, favour: 0.2 }, price: { standing: 1 }, wrong: { standing: -1 } },
+    { id: 'out', reads: 'none', clean: {}, price: {}, wrong: {} },
+  ] },
+};
+/** Which master, if the posting fails (rules 16): the posting's `intrigue` chance of disgrace is
+ *  multiplied by this. Narcissus's man, if the word came too late, was seen by the Empress's
+ *  friends; Geta's was with the prefect set aside that day, twice as bad; a man who kept out of it
+ *  has nothing to answer for. Geta is the easier read (command, not presence made harder), so the
+ *  choice is odds against risk; keeping out is safety against the objective. */
+export const MASTER_RISK: Record<string, number> = { narcissus: 1, geta: 2, out: 0 };
+/** Every moment by id: the crossing's, the river's, the section's, Britain's threads' and chapter 2's. */
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2)].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than
 // 1.0 (28% against 23% of careers, 1,400 careers; an ordinary line fight in 43 is 9%), most of the
 // gap the turn into close work, which every key fight takes.
-export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river: { kind: 'line', danger: 1.0 } };
+// The raiders at dawn (rules 16, FRAME-chapter2 G3): Lower Germany's first fight of 47, close work
+// on the mud, turning to single combat; the posting's own danger.
+export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river: { kind: 'line', danger: 1.0 }, raiders: { kind: 'close', danger: 1.1 } };
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 

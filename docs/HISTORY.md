@@ -37,10 +37,10 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | Mail in 43 (the Fourteenth may also have had plate) | archaeology | "the mail hangs off your shoulders" | unchecked |
 | The cornu signals; the four night watches are called by horn; the centurion's vine stick | Vegetius; general | the openings; the style guide's units | unchecked |
 | Pay 900 sesterces a year under Claudius, in three instalments | Tacitus, Annals 1.17; general | the style guide's units | unchecked |
-| Gannascus, a Canninefas, long an auxiliary, then a deserter, led the Chauci raiding the coast of Gaul in light boats | Tacitus, Annals 11.18 | the Gannascus offer and briefing | unchecked |
+| Gannascus, a Canninefas, long an auxiliary, then a deserter, led the Chauci raiding the coast of Gaul in light boats | Tacitus, Annals 11.18 | the Gannascus offer and briefing; the raiders at dawn (chapter2.ts) | checked 2026-12-18, translations through search results (tertiary) |
 | Corbulo brought warships up the Rhine and smaller craft by the estuaries and canals | Annals 11.18 | the warships at the quay | unchecked |
 | A soldier was put to death for digging the rampart without his sword; another for wearing only a dagger | Annals 11.18 | the grave on the road in | unchecked |
-| Gannascus was killed by a trap; the Chauci rose; Claudius pulled Corbulo back across the Rhine | Annals 11.19-20 | the real objective | unchecked |
+| Gannascus was killed by a ruse of Corbulo's agents (Tacitus: neither ineffective nor dishonourable against a deserter); the Chauci were unsettled; Claudius ordered Corbulo back across the Rhine, and he said "Happy the Roman generals of old"; the canal of about 23 miles between the Rhine and the Meuse | Annals 11.19-20 | the real objective; the talks (chapter2.ts): "he came under a green branch" is the men's talk, not Tacitus (how the ruse was done is not told) | checked 2026-12-18, translations through search results (tertiary); the Latin not seen |
 | Corbulo was huge of body and grand in speech | Annals 13.8 | "a head taller than anyone" | unchecked |
 | Ara Ubiorum was the seat of Lower Germany in 47 (a colony only from 50); the Rhine fleet based at or near it | general; Alteburg excavations | the briefing; SAFE_CITY | unchecked |
 | "Before all else I pray that you are well": the opening of soldiers' letters on papyrus | Egyptian papyri (mostly 2nd century) | the letter home | unchecked |
@@ -53,6 +53,14 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | Velvinna, a woman's name, and Camulorix, a man's, are attested in Roman Britain (single names on curse tablets; later than the 40s) | Celtic Personal Names of Roman Britain database (Cambridge, ASNC), read through search results 2026-12-18; the site itself would not load from here | the first woman and her brother | checked, tertiary |
 | Aulus Plautius governed Britain 43-47 and was given an ovation on his return | general (Tacitus, Suetonius) | the winters of 45-46: "the governor is going home" | unchecked |
 | The army took grain and beasts from the tribes as levy and tax | general | Velvinna's brother's cattle | unchecked |
+| The Frisii gave hostages and settled on land Corbulo marked out; he gave them a senate, magistrates and laws, and built a fort among them | Annals 11.19 | chapter 2's season of 47 (framed, not yet written) | checked 2026-12-18 through search results (tertiary); the year 47 is secondary |
+| Narcissus, sent by Claudius, climbed onto Plautius's tribunal and was shouted down with "Io Saturnalia"; the army then sailed | Dio 60.19 | the refusal (crossing.ts); which master (chapter2.ts) reads it back | checked 2026-12-15, again 2026-12-18 (Lexundria's translation) |
+| In the autumn of 48, while Claudius was at Ostia to sacrifice, Messalina married C. Silius, consul-designate, in Rome; Silius had divorced Junia Silana; Narcissus led the reaction | Annals 11.26-31 | Rome's posting; which master (chapter2.ts) | checked 2026-12-18 through search results and the Cambridge commentary's excerpt (tertiary) |
+| The prefect Lusius Geta was set aside for the day as too easily swayed; Narcissus asked for the command | Annals 11.31-33 (through secondary sources) | which master: Geta, "the proper way" | checked 2026-12-18, secondary only |
+| Messalina died in the gardens of Lucullus by a tribune's blow after her own failed; her body was given to her mother; Claudius, told at dinner, called for a cup | Annals 11.37-38 | the gardens (framed, not yet written) | checked 2026-12-18 through search results (tertiary) |
+| Claudius's harbour at Ostia, begun in 42: two moles, and a lighthouse on the ship that brought Caligula's obelisk, filled and sunk | Suetonius, Claudius 20; Pliny; Dio 60.11 (the year inferred from Dio) | Rome's posting story and official objective; which master | checked 2026-12-19 through the Ostia Antica site and the Portus project (secondary) |
+| Legionaries guarded or worked on the harbour works at Ostia | not found | Rome's official objective | **not sourced**: plausible (soldiers built and guarded works), the game's invention |
+| The Secular Games for the city's eight-hundredth year; the crowd cheered Domitius (Nero) over Britannicus at the Troy Game | Annals 11.11 | Rome in 47 (framed, not yet written) | checked 2026-12-18 through search results; 47 or 48 disputed |
 
 Invented, not history: the one-eared Canninefas, the Frisian salt trader, the prefect of the
 fleet as the man who briefs the section.
