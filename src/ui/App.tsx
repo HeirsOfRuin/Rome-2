@@ -3,7 +3,8 @@
 // the clock, [data-action] for choices, [data-tab] for tabs.
 import { useState } from 'preact/hooks';
 import type { ContentBundle } from '../content/schema';
-import { newGame, view, choose, startsOf, type GameState, type SceneView } from '../game/index';
+import { newGame, view, choose, startsOf, stripFor, type GameState, type SceneView } from '../game/index';
+import { Strip, stripOn, setStripOn } from './strip/Strip';
 import { sheet, type Block } from '../game/sheet';
 import {
   toSave, fromSave, encodeSaveCode, decodeSaveCode, SAVE_KEY, AUTO_KEY, SLOT_KEYS,
@@ -56,6 +57,7 @@ export function App({ content }: { content: ContentBundle }) {
   const [note, setNote] = useState<string | null>(null);
   const [, setSlotsSeen] = useState(0); // re-render after a slot is written
   const [look, setLookState] = useState(lookPref());
+  const [strip, setStrip] = useState(stripOn());
   const [pt, setPt] = useState(false); // the playtest page (src/game/playtest.ts)
   const [who, setWho] = useState<Who | null>(null);
   // The live game is written after every choice; the autosave at each season and before each fight.
@@ -144,6 +146,9 @@ export function App({ content }: { content: ContentBundle }) {
   const sh = sheet(state);
   const pages = v.text.split(/^\s*\[break\]\s*$/m).map((t) => t.trim()).filter(Boolean);
   const last = page >= pages.length - 1;
+  // on a fight's screens the battle strip takes the scene art's place, at the top, above what the
+  // last answer did, so it plays where the eye starts (FRAME-battle-strip)
+  const fight = strip ? stripFor(state, !!v.outcome) : null;
   const act = (id: string) => {
     try { commit(choose(content, state, id).state); window.scrollTo(0, 0); } catch (e) { setNote((e as Error).message); }
   };
@@ -153,13 +158,14 @@ export function App({ content }: { content: ContentBundle }) {
       {note && <p class="banner">{note} <button onClick={() => setNote(null)}>OK</button></p>}
       <main class="panel">
         {tab === 'story' && <div class="leaf" key={`${state.scene}:${state.journal.length}:${page}`}>
+          {page === 0 && fight && <Strip strip={fight} />}
           {v.card && page === 0 && <section class="card"><h2>{v.card.title}</h2>{v.card.subtitle && <p>{v.card.subtitle}</p>}{v.card.epigraph && <p class="hint">{v.card.epigraph}</p>}</section>}
           {v.outcome && (v.outcome.text || v.outcome.changes.length > 0) && page === 0 && <section class="outcome">
             {v.outcome.text && paras(v.outcome.text)}
             {v.outcome.changes.length > 0 && <ul class="told">{v.outcome.changes.map((c) => <li class={tone(c)}>{rich(c)}</li>)}</ul>}
           </section>}
           {v.cause && <p class="hint">Because: {v.cause.text}</p>}
-          {page === 0 && <Art k={content.scenes[state.scene]?.art} alt="" />}
+          {page === 0 && !fight && <Art k={content.scenes[state.scene]?.art} alt="" />}
           <h2>{v.title}</h2>
           {paras(pages[Math.min(page, pages.length - 1)] ?? '')}
           {v.ended
@@ -202,6 +208,10 @@ export function App({ content }: { content: ContentBundle }) {
               {LOOKS.map(([k, name]) => <button data-act={`look-${k}`} aria-pressed={look === k} onClick={() => { setLook(k); setLookState(k); }}>{name}</button>)}
             </div>
             <p class="hint">Night is the same game by lamplight. Device follows the phone's own day and night setting.</p>
+            <div class="seg two" role="group" aria-label="The battle strip">
+              {([[true, 'Soldiers on'], [false, 'Soldiers off']] as const).map(([on, name]) => <button data-act={`strip-${on ? 'on' : 'off'}`} aria-pressed={strip === on} onClick={() => { setStripOn(on); setStrip(on); }}>{name}</button>)}
+            </div>
+            <p class="hint">In a fight, small soldiers above the words act out each exchange. A phone set to reduce motion shows them still.</p>
           </section>
           <p class="hint">Saves live in this browser on this device. Loading a save gives new luck from where it was made; Continue on the title picks up exactly where you left. A save code moves a game to another device.</p></div>}
       </main>

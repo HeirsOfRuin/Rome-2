@@ -1,0 +1,261 @@
+// The battle strip's scene and clips (docs/FRAME-battle-strip.md): the ground, where the men stand
+// for each kind of fight, and the told events turned into short runs of frames. Pure: a Strip in,
+// frames and pixels out, so the tests and the contact sheet use the same code as the screen.
+//
+// The view is from the side. The section stands on the left facing right, the enemy on the right.
+// A line fight is three files deep in the picture (three rows, back to front), each file's front
+// man engaged; a close fight is knots across the width; a single fight is two men alone with the
+// section watching; a skirmish is loose and wide.
+
+import type { Strip, StripEvent } from '../../game/strip';
+import { figure, mirror, FW, FOOT, C, type Look, type Pose, type Px } from './figure';
+
+export const W = 400, H = 160;
+/** One frame is held this long; an event is about five frames (FRAME section 3: about 1.5 s). */
+export const FRAME_MS = 250;
+
+export interface Actor { id: string; look: Look; x: number; y: number; face: 1 | -1; pose: Pose; gone?: boolean }
+export type Frame = Actor[];
+
+const ROWS = [97, 112, 127, 143]; // feet, back row to front
+const GAP = 21; // two men engaged, shield to shield
+const you = (f: Frame) => f.find((a) => a.id === 'you')!;
+const clone = (f: Frame): Frame => f.map((a) => ({ ...a }));
+
+/** Where everyone stands when the screen opens. Mates are the living men of the section, those
+ *  the events name first, so a man who covers or falls is on screen. */
+export function opening(s: Strip): Frame {
+  const named = new Set<number>();
+  for (const e of s.events) {
+    if (e.t === 'cover' || e.t === 'fallen') named.add(e.who);
+    if (e.t === 'ex' && e.saved !== null && e.saved >= 0) named.add(e.saved);
+  }
+  const order = [...named, ...s.mates.map((_, i) => i)].filter((i, k, a) => i >= 0 && a.indexOf(i) === k && s.mates[i]?.alive);
+  const mate = (k: number): Actor | null => {
+    const i = order[k];
+    if (i === undefined) return null;
+    return { id: `m${i}`, look: { body: 'roman', mark: s.mates[i]!.mark }, x: 0, y: 0, face: 1, pose: 'stand' };
+  };
+  let foeN = 0;
+  const foe = (x: number, y: number): Actor => ({ id: `f${foeN}`, look: { body: 'briton', v: foeN++ }, x, y, face: -1, pose: 'stand' });
+  const me: Actor = { id: 'you', look: { body: 'roman', mark: 'you' }, x: 0, y: 0, face: 1, pose: 'stand' };
+  // men of the section first, then men of the other sections: the legion beyond his own eight
+  let k = 0, r = 0;
+  const ours = (x: number, y: number): Actor[] => { const m = mate(k++); return [m ? { ...m, x, y } : { id: `r${r++}`, look: { body: 'roman' }, x, y, face: 1, pose: 'stand' }]; };
+  const [R0, R1, R2, R3] = ROWS as [number, number, number, number];
+  const f: Frame = [];
+  if (s.kind === 'line') {
+    // the two lines meet across the band: four rows deep in the picture, each with men behind
+    f.push(...ours(186, R1), ...ours(169, R1), ...ours(182, R2), ...ours(165, R2), ...ours(173, R3));
+    f.push(...ours(194, R0), ...ours(177, R0), ...ours(160, R0), ...ours(148, R2), ...ours(152, R1));
+    f.push({ ...me, x: 190, y: R3 });
+    for (const [x, y] of [[211, R3], [228, R3], [203, R2], [220, R2], [238, R2], [207, R1], [224, R1], [215, R0], [232, R0], [250, R1], [256, R3]] as const) f.push(foe(x, y));
+    for (const [x, y] of [[96, R0], [80, R1], [64, R0], [112, R1]] as const) f.push(...ours(x, y)); // the reserve
+    for (const [x, y] of [[300, R0], [318, R1], [336, R0], [352, R2], [372, R1]] as const) f.push(foe(x, y)); // their crowd
+  } else if (s.kind === 'close') {
+    // knots across the ground
+    f.push(...ours(90, R1), foe(111, R1), ...ours(250, R0), foe(271, R0), foe(287, R0));
+    f.push(...ours(300, R2), foe(321, R2), ...ours(150, R2), foe(171, R2), ...ours(60, R3));
+    f.push({ ...me, x: 196, y: R3 }, foe(217, R3), foe(352, R1), foe(372, R0));
+  } else if (s.kind === 'single') {
+    // two men alone; the section watches from the left, theirs from the right
+    for (const [x, y] of [[60, R1], [76, R2], [92, R1], [52, R3], [108, R2], [124, R1], [84, R0]] as const) f.push(...ours(x, y));
+    f.push({ ...me, x: 190, y: R3 }, foe(211, R3));
+    for (const [x, y] of [[296, R1], [314, R2], [330, R1], [348, R0], [344, R3]] as const) f.push(foe(x, y));
+  } else {
+    // a skirmish: loose and wide
+    f.push(...ours(80, R0), ...ours(128, R1), ...ours(52, R2), ...ours(110, R3));
+    f.push({ ...me, x: 176, y: R3 }, foe(203, R3));
+    for (const [x, y] of [[262, R0], [244, R1], [306, R1], [338, R2], [362, R0]] as const) f.push(foe(x, y));
+  }
+  // draw back to front
+  return f.sort((a, b) => a.y - b.y);
+}
+
+/** The enemy facing a man: the nearest living foe on his right in his row. */
+function facing(f: Frame, a: Actor): Actor | undefined {
+  return f.filter((o) => o.look.body === 'briton' && !o.gone && o.pose !== 'down' && o.y === a.y && o.x > a.x)
+    .sort((p, q) => p.x - q.x)[0];
+}
+const set = (f: Frame, id: string | undefined, d: Partial<Actor>) => { const a = f.find((x) => x.id === id); if (a) Object.assign(a, d); };
+
+/** The frames of one event, starting from `f` (not changed). The last frame is where it holds. */
+export function act(f0: Frame, e: StripEvent): Frame[] {
+  const out: Frame[] = [];
+  const f = clone(f0);
+  const push = () => out.push(clone(f));
+  const me = you(f), foe = facing(f, me);
+  const home = { me: me.x, foe: foe?.x };
+  const back = () => { set(f, 'you', { x: home.me, pose: 'stand' }); if (foe && foe.pose !== 'down' && !foe.gone) set(f, foe.id, { x: home.foe, pose: 'stand' }); };
+  if (e.t === 'ex') {
+    if (e.won) {
+      set(f, 'you', { pose: 'step', x: home.me + 2 }); push();
+      set(f, 'you', { pose: 'strike', x: home.me + 3 }); if (foe) set(f, foe.id, { pose: e.theirs === 'guard' ? 'block' : 'strike' }); push();
+      if (foe) set(f, foe.id, { pose: 'hit', x: home.foe! + 2 }); push();
+      if (foe && e.big) { set(f, foe.id, { x: home.foe! + 6 }); push(); }
+      else push();
+      // he has gained a step; the man in front stands off, further after a big blow
+      set(f, 'you', { pose: 'stand', x: home.me + 2 }); if (foe) set(f, foe.id, { pose: 'stand', x: home.me + 2 + GAP + (e.big ? 4 : 0) }); push();
+    } else {
+      if (foe) set(f, foe.id, { pose: 'step', x: home.foe! - 2 }); push();
+      if (foe) set(f, foe.id, { pose: 'strike', x: home.foe! - 3 }); set(f, 'you', { pose: e.mine === 'guard' ? 'block' : 'strike' }); push();
+      if (e.saved !== null) {
+        // a man of the section took the blow for him: he steps in from behind and strikes
+        const saver = f.find((a) => a.id === `m${e.saved}`) ?? f.find((a) => a.look.body === 'roman' && a.id !== 'you' && a.pose !== 'down');
+        if (saver) set(f, saver.id, { pose: 'strike', x: saver.x + 6 });
+        if (foe) set(f, foe.id, { pose: 'hit', x: home.foe! }); set(f, 'you', { pose: 'block' }); push(); push();
+        if (saver) set(f, saver.id, { pose: 'stand', x: saver.x - 6 });
+      } else {
+        set(f, 'you', { pose: 'hit', x: home.me - 2 }); push();
+        set(f, 'you', { pose: 'block', x: home.me - (e.big ? 5 : 2) }); push();
+      }
+      set(f, 'you', { pose: 'stand', x: home.me - 2 }); if (foe) set(f, foe.id, { pose: 'stand', x: home.me - 2 + GAP }); push();
+    }
+  } else if (e.t === 'cover') {
+    const m = f.find((a) => a.id === `m${e.who}`);
+    const mf = m && facing(f, m);
+    if (m && mf) {
+      set(f, mf.id, { pose: 'step', x: mf.x - 2 }); push();
+      set(f, mf.id, { pose: 'strike', x: mf.x - 1 }); set(f, m.id, { pose: e.ok ? 'block' : 'hit' }); push();
+      set(f, 'you', { pose: 'strike' }); push();
+      if (e.died) { set(f, m.id, { pose: 'down' }); push(); }
+      else { set(f, m.id, { pose: e.ok ? 'stand' : 'block' }); set(f, mf.id, { pose: 'hit', x: mf.x + 2 }); push(); }
+      set(f, 'you', { pose: 'stand' }); set(f, mf.id, { pose: 'stand' }); push();
+    } else push();
+  } else if (e.t === 'fallen') {
+    const m = f.find((a) => a.id === `m${e.who}`);
+    const mf = m && facing(f, m);
+    if (m) {
+      if (mf) { set(f, mf.id, { pose: 'strike', x: mf.x - 2 }); push(); }
+      set(f, m.id, { pose: 'hit' }); push();
+      set(f, m.id, { pose: 'down' }); if (mf) set(f, mf.id, { pose: 'stand', x: mf.x }); push(); push();
+    } else push();
+  } else if (e.t === 'newman') {
+    // the man in front driven off; another comes up in his place
+    if (foe) { set(f, foe.id, { pose: 'step', x: foe.x + 14, face: 1 }); push(); set(f, foe.id, { gone: true }); }
+    const id = `n${f.length}`, v = f.filter((a) => a.look.body === 'briton').length;
+    f.push({ id, look: { body: 'briton', v }, x: (home.foe ?? home.me + 22) + 16, y: me.y, face: -1, pose: 'step' }); push();
+    set(f, id, { x: home.foe ?? home.me + 22 }); push();
+    set(f, id, { pose: 'stand' }); push();
+  } else if (e.t === 'end') {
+    if (e.result === 'decisive' || e.result === 'won') {
+      // the enemy gives way: the front men break and go, those behind with them
+      for (const a of f) if (a.look.body === 'briton' && a.pose !== 'down') { a.pose = 'step'; a.face = 1; a.x += 8; }
+      push();
+      for (const a of f) if (a.look.body === 'briton' && a.pose !== 'down') a.x += 14;
+      for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') { a.pose = 'step'; a.x += 3; }
+      push();
+      for (const a of f) if (a.look.body === 'briton' && a.pose !== 'down') { a.x += 30; if (e.result === 'decisive') a.gone = true; }
+      push();
+      for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') a.pose = 'stand';
+      push();
+    } else if (e.result === 'lost') {
+      for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') { a.pose = 'block'; a.x -= 4; }
+      for (const a of f) if (a.look.body === 'briton' && a.pose !== 'down') { a.pose = 'step'; a.x -= 3; }
+      push();
+      for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') a.x -= 6;
+      push(); push();
+    } else if (e.result === 'down') {
+      if (foe) set(f, foe.id, { pose: 'strike', x: (home.foe ?? 0) - 2 }); push();
+      set(f, 'you', { pose: 'hit' }); push();
+      set(f, 'you', { pose: 'down' }); if (foe) set(f, foe.id, { pose: 'stand' }); push(); push();
+    } else { back(); push(); }
+  }
+  return out;
+}
+
+/** Every frame of a strip: the opening, then each event's. A screen with no events is the opening. */
+export function clip(s: Strip): Frame[] {
+  const frames: Frame[] = [opening(s)];
+  for (const e of s.events) frames.push(...act(frames[frames.length - 1]!, e));
+  return frames;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pixels
+
+const RGB = new Map<string, readonly [number, number, number]>();
+const hex = (h: string) => { let v = RGB.get(h); if (!v) { v = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] as const; RGB.set(h, v); } return v; };
+const cache = new Map<string, Px>();
+function sprite(look: Look, pose: Pose, face: 1 | -1): Px {
+  const k = `${look.body}:${look.mark ?? ''}:${look.v ?? 0}:${pose}:${face}`;
+  let p = cache.get(k);
+  if (!p) { p = figure(look, pose); if (face < 0) p = mirror(p); cache.set(k, p); }
+  return p;
+}
+/** A small fixed noise, so ground texture is the same on every frame and every device. */
+const noise = (x: number, y: number) => (((x * 374761393 + y * 668265263) ^ (x * y)) >>> 0) % 97;
+
+export class Canvas {
+  data: Uint8ClampedArray<ArrayBuffer>;
+  constructor(public w = W, public h = H) { this.data = new Uint8ClampedArray(new ArrayBuffer(w * h * 4)); }
+  px(x: number, y: number, col: string) {
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    const [r, g, b] = hex(col), i = (y * this.w + x) * 4;
+    this.data[i] = r; this.data[i + 1] = g; this.data[i + 2] = b; this.data[i + 3] = 255;
+  }
+  rect(x: number, y: number, w: number, h: number, col: string) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, col); }
+  blit(p: Px, x: number, y: number, clipBelow = this.h) {
+    for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) { const c = p.c[j * p.w + i]; if (c && y + j < clipBelow) this.px(x + i, y + j, c); }
+  }
+}
+
+const SKY = ['#b0bfb4', '#b0bfb4', '#d4ddd4'];
+const HORIZON = 62; // the Channel's grey-green, lighter at the horizon
+/** The ground behind the men: grey sky, a dark treeline, then grass, or water, or mud and water. */
+function ground(c: Canvas, g: Strip['ground']) {
+  for (let y = 0; y < HORIZON; y++) c.rect(0, y, W, 1, y < 34 ? SKY[0]! : SKY[2]!);
+  // the far bank: a low treeline
+  for (let x = 0; x < W; x++) { const h = 5 + (noise(x >> 2, 1) % 7); c.rect(x, HORIZON - h, 1, h, x % 7 === 0 ? '#3a4226' : '#425654'); }
+  c.rect(0, HORIZON, W, 3, '#3a4226');
+  const g0 = HORIZON + 3;
+  if (g === 'field') {
+    c.rect(0, g0, W, H - g0, '#535e34');
+    for (let y = g0; y < H; y++) for (let x = 0; x < W; x++) { const n = noise(x, y); if (n < 6) c.px(x, y, '#3a4226'); else if (n > 93) c.px(x, y, '#727d48'); }
+  } else {
+    // the water from bank to bank; with the reeds, the mud of the near bank in front
+    c.rect(0, g0, W, H - g0, '#425654');
+    for (let y = g0 + 2; y < H; y += 4) for (let x = 0; x < W; x++) if (noise(x >> 3, y) < 22) c.px(x, y, '#61766f');
+    if (g === 'reeds') { c.rect(0, 148, W, H - 148, '#4d3a29'); for (let x = 0; x < W; x++) if (noise(x, 3) < 20) c.px(x, 148, '#33261b'); }
+  }
+}
+const WADE = 4;
+/** Reeds in front of the men: thin stalks, olive and ochre, the same every frame. */
+function reeds(c: Canvas) {
+  for (let x = 2; x < W; x += 3 + (noise(x, 9) % 6)) {
+    const h = 10 + (noise(x, 11) % 14), col = noise(x, 12) % 3 === 0 ? '#946a35' : noise(x, 12) % 3 === 1 ? '#535e34' : '#727d48';
+    c.rect(x, 156 - h, 1, h, col);
+    if (noise(x, 13) < 25) { c.px(x - 1, 156 - h, col); c.rect(x, 156 - h - 3, 1, 3, '#6c533a'); }
+  }
+}
+
+/** Paint one frame: the ground, the men back to front, then what stands in front of them. */
+const grounds = new Map<string, Uint8ClampedArray>();
+export function paint(s: Strip, f: Frame, c = new Canvas()): Canvas {
+  // the ground is the same on every frame: painted once, then copied
+  let g = grounds.get(s.ground);
+  if (!g) { const gc = new Canvas(); ground(gc, s.ground); g = gc.data; grounds.set(s.ground, g); }
+  c.data.set(g);
+  for (const a of [...f].sort((p, q) => p.y - q.y)) {
+    if (a.gone) continue;
+    const p = sprite(a.look, a.pose, a.face), x0 = Math.round(a.x - FW / 2), y0 = a.y - FOOT;
+    if (s.ground !== 'river' || a.pose === 'down') { c.blit(p, x0, y0); continue; }
+    // in the river the water is at his knees: the legs below it are not drawn, the surface breaks
+    // white-grey against them
+    c.blit(p, x0, y0, a.y - WADE);
+    for (let i = 0; i < FW; i++) if (p.c[(FOOT - WADE) * FW + i]) { c.px(x0 + i - 1, a.y - WADE, '#879a90'); c.px(x0 + i + 1, a.y - WADE, '#879a90'); c.px(x0 + i, a.y - WADE, '#b0bfb4'); }
+  }
+  if (s.ground === 'reeds') reeds(c);
+  // his man, marked: a small blue pointer over the head (the bronze helmet alone is lost in a crowd)
+  const m = f.find((a) => a.id === 'you');
+  if (m && !m.gone && m.pose !== 'down') {
+    const x = Math.round(m.x) - 1, y = m.y - FOOT - 4;
+    c.rect(x - 1, y, 5, 1, '#14181c'); c.rect(x, y + 1, 3, 1, '#a9c9dc'); c.px(x - 1, y + 1, '#14181c'); c.px(x + 3, y + 1, '#14181c');
+    c.px(x + 1, y + 2, '#a9c9dc'); c.px(x, y + 2, '#14181c'); c.px(x + 2, y + 2, '#14181c'); c.px(x + 1, y + 3, '#14181c');
+    c.rect(x, y, 3, 1, '#6fa3c4');
+  }
+  return c;
+}
+
+/** The colours a frame may use: every one is the master palette's (tests hold it). */
+export const STRIP_COLOURS = new Set<string>([...Object.values(C), ...SKY, '#879a90', '#3a4226', '#425654', '#535e34', '#727d48', '#61766f', '#4d3a29', '#33261b', '#946a35', '#6c533a', '#6fa3c4', '#a9c9dc', '#14181c']);

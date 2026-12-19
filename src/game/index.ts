@@ -18,6 +18,7 @@ export { describeDate } from '@engine/calendar';
 export { heroOf } from '@engine/character';
 export type { GameState } from './state';
 export { playedOf, answerId, choiceIdFor } from './module';
+export { stripFor, stripOf, type Strip, type StripEvent, type StripMate } from './strip';
 export * as career from './career/index';
 
 export interface NewGameOptions { start: string; seed: number; name: string; sex?: Sex }

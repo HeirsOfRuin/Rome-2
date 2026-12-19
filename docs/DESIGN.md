@@ -1590,6 +1590,38 @@ The author approved `docs/FRAME-chapter2.md`: "I agree with your recommendations
 - **Measured** (KILLGATE round 18): survival on against off +0.5 ±0.6. The raiders killed 0.14%
   of the careers that met them. No answer is best anywhere.
 
+### The battle strip, calibration round (2026-12-19; screens only, no rules)
+
+The author approved `docs/FRAME-battle-strip.md` ("Go with recommendations and continue") and
+asked for its sample ("Go ahead"): the Romans against the Britons, the river first.
+- **What it is:** on a fight's screens, a 400 × 160 canvas at the top, above what the last answer
+  did, in the scene art's place. Small soldiers, about 21 px tall in the band, act out the
+  exchange the words below tell: who strikes, who is hit and gives ground, a cover, a man down,
+  a new man in front, the end. Then they hold the last frame and nothing runs.
+- **Where it reads from:** `src/game/strip.ts` (`stripFor`) reads the told records and the
+  fights' results since the last answer, the same records the words are made from, so it cannot
+  show what the text does not say. No rule reads it. It shows against the Britons only (43–46 and
+  the garrison and revolt years); other enemies get no strip until their set is drawn.
+- **How it is drawn** (`src/ui/strip/`): `figure.ts` builds each man part by part into a pixel
+  buffer and outlines it, in six poses (stand, step, strike, block, hit, down), in the master
+  palette. `scene.ts` places the men by kind of fight (a line four rows deep with men behind;
+  knots for close work; two men alone with the rest watching; a loose skirmish), turns each
+  event into four to six frames of 250 ms, and paints the ground (field; the river, where the
+  water is at the knee; the reeds and the mud of the bank). The river is the river until the
+  fight turns, then the reeds.
+- **The section:** his man has the bronze helmet and a small blue pointer above it; Celer has a
+  grey beard, Varro a black one, Kaeso a blue neck-cloth. A man dead before the screen is never
+  drawn; a man who falls in it lies still.
+- **Switch:** Menu, The screen, Soldiers on / off (`martial-victorious.strip.v1`, a preference,
+  never renamed). Under reduced motion it shows the last frame only.
+- **Cost:** 0.46 ms to paint a frame on the desktop (the ground is painted once and copied).
+- **Tested** (`tests/strip.test.ts`): each event in each kind of fight has a clip and its outcome
+  matches the event; no dead man drawn and every man an event names is on the ground; master
+  palette only; three careers played through, the strip present on every fight screen in
+  Britain and absent everywhere else.
+- **Waiting on the author:** size and proportion, from the contact sheet and the recorded clip,
+  before the other six sets are drawn.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

@@ -115,3 +115,21 @@ The author's verdict on size and proportion is folded in here before the rest.
 - **Sprites:** about one day for the Romans and the first set. Then about half a day for each
   further set.
 - **Total for all seven sets:** about six days.
+
+## 10. As built: the calibration round (2026-12-19)
+
+- **Built:** the Romans and the Britons, six poses, the four layouts by kind, the three grounds
+  (field, river, reeds), the clip for every told event, the settings switch, reduced motion,
+  the tests. DESIGN, "The battle strip, calibration round", has the detail.
+- **Changed from the frame:**
+  - The strip sits at the top of a fight's screens, above the outcome block, not where the
+    scene art sits (under it). On a phone the outcome block pushed the art below the fold, so
+    the clip played out of sight.
+  - His man needed more than the bronze helmet: in the line's crowd it read as a blond Briton.
+    He has a small blue pointer above the head as well.
+  - Mounted fights are drawn as a skirmish until riders are drawn.
+  - Frames hold 250 ms; an event is four to six frames (1.0–1.5 s), the end up to four.
+- **Not yet:** the other six sets; riders; javelins and sling stones in the skirmish; a
+  measurement on a mid phone profile (the desktop paints a frame in 0.46 ms).
+- **For the author:** the contact sheet (every pose, at 1× and 3×) and the river fight as a
+  clip, frame-exact and as recorded in the game on a phone-sized screen.

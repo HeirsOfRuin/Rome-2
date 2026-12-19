@@ -234,6 +234,7 @@ textarea { width: 100%; font: 12px/1.3 ui-monospace, monospace; background: var(
 /* the look switch: three stones in a row, the chosen one inlaid in blue */
 .look { margin-top: 1.5rem; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.seg.two { grid-template-columns: repeat(2, 1fr); margin-top: .75rem; }
 .seg button { text-align: center; font: .9rem var(--f-caps); letter-spacing: .06em; padding: .55em .4em; }
 .seg button[aria-pressed="true"] { border-color: var(--fill); box-shadow: inset 0 -2px 0 var(--caeruleum); color: var(--caeruleum); }
 
@@ -251,6 +252,6 @@ textarea { width: 100%; font: 12px/1.3 ui-monospace, monospace; background: var(
 /* Scene art (DESIGN §11): pixel art at whole pixels, framed like a panel set into the wall.
    The picture is the same at night; Vigilia changes only the frame around it. */
 .scene-art { margin: 0 0 1rem; border: 1px solid var(--vein); background: var(--slab); line-height: 0; }
-.scene-art img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; image-rendering: pixelated; }
+.scene-art img, .scene-art canvas { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; image-rendering: pixelated; }
 main.title .scene-art { margin: 0 0 1.25rem; }
 .playtest .stack button[aria-pressed="true"] { border-color: var(--caeruleum); box-shadow: inset 3px 0 0 var(--caeruleum); }
