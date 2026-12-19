@@ -252,3 +252,28 @@ the raiders, the talks and which master.** Built as framed, with these changes:
   section's later scenes to read.
 - **Left of chapter 2:** the seasons of 47 and the ways in both postings (G2, G4, R2, R3), the halt
   and the gardens (G6, R5), and the nights in Germany and Rome. About 27,000 words.
+
+**Lower Germany's words, 2026-12-19 (no rule changed; golden unchanged):** G2, G4 and G6 in
+`src/game/chapter2.ts`, about 6,000 words.
+- **The footing of 47** (`INTO_GERMANY`): the Frisii come in, the land marked out, the fort.
+- **The three ways of 48** (`STEPS_GERMANY`), two steps each, among the Chauci's mounds:
+  - force: the mound in the marsh, then the great mound and the green branch;
+  - craft: the salt boat east, then Aldgisl's hall;
+  - people: Corbulo's household or Volusenus's name, then the headman Aldgisl's price.
+- **The talks** on the climax screen (`CLIMAX_GERMANY`, a new `{climax_scene}`) and on the credit
+  screen (`AFTER_GERMANY`, `{after_scene}`).
+- **The posting's end** by result (`TOLD_GERMANY`): the Chauci rise, the letter from Rome,
+  "Happy the Roman generals of old", the canal.
+- The credit's telling names the contact ("Corbulo's household is thanked") in place of "your
+  friend here".
+**Rome's words, the same day:** R2, R3 and R5, about 5,500 words.
+- **The footing of 47** (`INTO_ROME`): the city's eight-hundredth year, the Troy Game, the works.
+- **The three ways of 48** (`STEPS_ROME`):
+  - force: the waystation on the Via Ostiensis, then the warehouse by the Emporium;
+  - craft: the house of Silius, then the day of the wedding;
+  - people: the palace friend or Volusenus in Rome, then the freedman's price.
+- **Dawn at Ostia** on the climax screen (`CLIMAX_ROME`, with a line if he kept out of it).
+- **The gardens of Lucullus** by result (`TOLD_ROME`).
+- The posting is named "Rome and Ostia, at the harbour works".
+- Left of chapter 2: the halt as a scene of its own (folded into the posting's end), and the nights
+  in Germany and Rome. Next: the battle strip (approved 2026-12-19).

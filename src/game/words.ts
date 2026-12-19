@@ -15,7 +15,7 @@ export const KEY_NAMES: Record<Key, string> = {
 };
 export const PLACE_NAMES: Record<string, string> = {
   britannia: 'the invasion of Britain', garrison: 'garrison duty', revolt: 'Britain in revolt', quiet: 'the quiet years', civilwar: 'the civil war',
-  gannascus: 'Lower Germany, against Gannascus', messalina: 'Rome, in the palace', bosporus: 'the Bosporus, with an allied king',
+  gannascus: 'Lower Germany, against Gannascus', messalina: 'Rome and Ostia, at the harbour works', bosporus: 'the Bosporus, with an allied king',
   chatti: 'Upper Germany, after the Chatti', gorneae: 'Armenia, the fortress of Gorneae', cumanus: 'Judaea, under Cumanus',
   felix: 'Judaea, under Felix', artaxata: 'Armenia, with Corbulo',
 };

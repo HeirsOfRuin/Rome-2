@@ -13,7 +13,7 @@ import { OPEN_WORDS, EVENT_WORDS, END_WORDS, OPEN_LINE, ordersFor } from '../src
 import { CROSSING_WORDS, CROSSING_BG } from '../src/game/crossing';
 import { MOMENT_WORDS } from '../src/game/beats';
 import { MOMENT1_WORDS, riverAfter, shoulderOf } from '../src/game/chapter1';
-import { raidersAfter } from '../src/game/chapter2';
+import { raidersAfter, INTO_GERMANY, STEPS_GERMANY, TOLD_GERMANY, INTO_ROME, STEPS_ROME, TOLD_ROME } from '../src/game/chapter2';
 
 const content = loadContent();
 
@@ -548,6 +548,45 @@ describe('chapter 2', () => {
     });
     expect(order).toEqual(['raiders', 'talks']);
     expect(after).toBe(1);
+  });
+  it("Lower Germany's plan is told in its own words: the footing, the way's steps, the talks, the halt", () => {
+    const seen = new Set<string>();
+    let halt = 0;
+    play(1, 'generalist', 'gaul', (s, asked) => {
+      const v = view(content, s), q = playedOf(s.career).pending;
+      if (q?.q === 'into' && q.id === 'gannascus') { expect(v.text).toMatch(/Frisii come in/); seen.add('into'); }
+      if (q?.q === 'step' && q.id === 'gannascus') { expect(v.text).toBe(v.text.replace(/\{[a-z_]+\}/g, '')); expect(v.text).toContain(STEPS_GERMANY[q.way][q.n - 1]!.text.slice(0, 40)); seen.add(`step${q.n}`); }
+      if (q?.q === 'climax' && q.id === 'gannascus') { expect(v.text).toMatch(/Aldgisl's hall/); seen.add('climax'); }
+      if (asked) for (const c of v.outcome?.changes ?? []) if (/Happy the Roman generals of old/.test(c)) halt++;
+    });
+    expect([...seen].sort()).toEqual(['climax', 'into', 'step1', 'step2']);
+    expect(halt).toBe(1);
+  });
+  it("Lower Germany's words cover every answer the rules offer there", () => {
+    for (const a of C.INTO) expect(INTO_GERMANY.answers[a.id], a.id).toBeTruthy();
+    for (const w of ['force', 'craft', 'people'] as const) for (const n of [0, 1]) for (const a of C.STEPS[w][n]!) {
+      const l = STEPS_GERMANY[w][n]!.answers[a.id];
+      expect(l, `${w} ${n} ${a.id}`).toBeTruthy();
+      for (const g of ['label', 'clean', 'price', 'wrong'] as const) expect(l![g].length).toBeGreaterThan(5);
+    }
+    for (const r of ['met', 'part', 'failed'] as const) expect(TOLD_GERMANY[r]).toMatch(/Happy the Roman generals of old/);
+  });
+  it("Rome's words cover every answer, and its plan is told in them from the footing to the gardens", () => {
+    for (const a of C.INTO) expect(INTO_ROME.answers[a.id], a.id).toBeTruthy();
+    for (const w of ['force', 'craft', 'people'] as const) for (const n of [0, 1]) for (const a of C.STEPS[w][n]!) expect(STEPS_ROME[w][n]!.answers[a.id], `${w} ${n} ${a.id}`).toBeTruthy();
+    for (const r of ['met', 'part', 'failed'] as const) expect(TOLD_ROME[r]).toMatch(/gardens of Lucullus/);
+    const seen = new Set<string>();
+    let end = 0;
+    play(6, 'generalist', 'farmer', (s, asked) => {
+      const v = view(content, s), q = playedOf(s.career).pending;
+      if (q?.q === 'into' && q.id === 'messalina') { expect(v.text).toMatch(/eight-hundredth year/); seen.add('into'); }
+      if (q?.q === 'step' && q.id === 'messalina') { expect(v.text).toContain(STEPS_ROME[q.way][q.n - 1]!.text.slice(0, 40)); seen.add(`step${q.n}`); }
+      if (q?.q === 'climax' && q.id === 'messalina') { expect(v.text).toMatch(/Dawn at Ostia/); seen.add('climax'); }
+      if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+      if (asked) for (const c of v.outcome?.changes ?? []) if (/gardens of Lucullus/.test(c)) end++;
+    });
+    expect([...seen].sort()).toEqual(['climax', 'into', 'step1', 'step2']);
+    expect(end).toBe(1);
   });
   it('Rome: which master once in 48, before the climax, read back from the refusal; the objective is the harbour', () => {
     expect(OBJECTIVES.messalina!.official).toMatch(/harbour at Ostia/);

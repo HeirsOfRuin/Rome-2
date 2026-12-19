@@ -61,6 +61,7 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | Claudius's harbour at Ostia, begun in 42: two moles, and a lighthouse on the ship that brought Caligula's obelisk, filled and sunk | Suetonius, Claudius 20; Pliny; Dio 60.11 (the year inferred from Dio) | Rome's posting story and official objective; which master | checked 2026-12-19 through the Ostia Antica site and the Portus project (secondary) |
 | Legionaries guarded or worked on the harbour works at Ostia | not found | Rome's official objective | **not sourced**: plausible (soldiers built and guarded works), the game's invention |
 | The Secular Games for the city's eight-hundredth year; the crowd cheered Domitius (Nero) over Britannicus at the Troy Game | Annals 11.11 | Rome in 47 (framed, not yet written) | checked 2026-12-18 through search results; 47 or 48 disputed |
+| The Chauci lived on mounds raised above the highest tides (the terpen); Pliny the Elder's unit served in Corbulo's campaign of 47 | Pliny, Natural History 16.2; Livius on Pliny (secondary) | Lower Germany in 48 (chapter2.ts): the mounds, the paths across the mud | checked 2026-12-19 through secondary sources; Pliny's details of fuel and water not used |
 
-Invented, not history: the one-eared Canninefas, the Frisian salt trader, the prefect of the
+Invented, not history: the one-eared Canninefas, the Frisian salt trader, the salt boiler Wigbold, the headman Aldgisl and his hall, the prefect of the
 fleet as the man who briefs the section.

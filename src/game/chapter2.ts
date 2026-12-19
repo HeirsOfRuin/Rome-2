@@ -159,3 +159,293 @@ export const KEY_TITLES2: Record<string, string> = { raiders: 'The raiders at da
 
 /** After the tribune's own words (chapter1.ts tribuneAsks): his tribunate is over, and the choice. */
 export const TRIBUNE_HOME = `His tribunate is over. In the spring ${TRIBUNE} goes home to Rome to stand for office, the first rung of the ladder his family has climbed for two hundred years, and he means to have men of his own when he gets there. He has two places for the section. The new legate in Lower Germany, Domitius Corbulo, has written asking for men who know rivers and mud, and a word from ${TRIBUNE.split(' ')[1]} will put the section in his hand. Or the section can come to Rome, where there is work at the Emperor's new harbour at Ostia for men who can be trusted, and where ${TRIBUNE.split(' ')[1]} can keep them in sight.`;
+
+// ---- Lower Germany: the footing of 47, the ways of 48, the talks, the halt (G2, G4, G6) --------
+//
+// The plan's screens told in Lower Germany: the same answers and effects as data.ts INTO and
+// STEPS, words only. History (docs/HISTORY.md): the Frisii settled on land Corbulo marked out,
+// with a senate, magistrates and laws, and a fort among them (Annals 11.19); a fortified post in
+// the Chauci's country, agents among the Greater Chauci (11.18-19); the Chauci living on mounds
+// raised above the highest tides (Pliny, Natural History 16.2, through secondary sources; Pliny's
+// own unit served in this campaign). Invented: the salt boiler Wigbold, the headman Aldgisl's
+// people, the hall on the mound where the talks are held. How the ruse was done is not told by
+// Tacitus, so it is told here only from where the section stood.
+
+type PlanLines = { text: string; answers: Record<string, { label: string; clean: string; price: string; wrong: string }> };
+
+/** Summer 47: a footing on the coast, while Corbulo settles the Frisii. */
+export const INTO_GERMANY: PlanLines = { text: `The raiders' boats have stopped coming into the creeks. The word on the quay is that they have gone back east along the coast to the Chauci, past the river mouths, to wait for the legate to go away the way legates do.
+
+This one does not go away. All summer the army is on the coast, and the Frisii come in: first the headmen in ones and twos with their hands empty, then whole villages with their cattle. Corbulo has surveyors out with the groma, marking land for them on the dry ground behind the dunes, and an officer reading out to the headmen, through an interpreter, the laws they are to keep and the council they are to have. The engineers are already digging the ditch of a fort among them, so that nobody forgets who gave them the land.
+
+The section is to be part of that, the prefect says: on the coast, among the villages, through the summer, until the boats are ready to go east. "Find out who talks to the Chauci," he says. "Somebody always does."
+
+To get anything done here, you need a footing.`, answers: {
+  force: { label: 'Make the coast know the section: go in hard on the villages that still trade with the raiders.',
+    clean: 'There is a village on the last dry ground before the marsh that sells the raiders fish and keeps their nets for the winter. You go in at dawn, by the drill, and you take the nets and burn them on the beach in front of everyone, and nobody is hurt, because nobody tries. After that the coast knows the section. Men step out of your road to say good morning.',
+    price: 'You go in hard on a village that sells fish to the raiders, and get what you came for: the nets, and a boy who will talk. A man of the section takes a fish-spear through the calf from a woman who did not care for any of it. The coast steps aside for you after that. It does not like you.',
+    wrong: 'You go in hard on the wrong village. They were Corbulo\'s new friends, with their land marked out and their laws read to them, and by evening a headman is in the legate\'s tent with his whole family behind him. The coast closes up like a fist.' },
+  skill: { label: 'Learn the coast: the tides, the creeks, the mud, and who lives on what.',
+    clean: 'You spend the summer learning the coast like a farmer learns a field. When the tide comes, how fast, which creeks fill first, where the mud will take a man and where it will hold a cart. You learn that the Frisii eat what the Chauci catch and the Chauci burn what the Frisii cut, and that the two of them talk every week, whatever the legate thinks. By autumn you could find your way along this coast in the dark, and some nights you do.',
+    price: 'You learn some of the coast: the near creeks, the tides on the near beaches, who sells what. It is not much, but it is more than the prefect knows.',
+    wrong: 'You go out on the flats with a boy who says he knows them, and the tide comes in behind you faster than a man can walk. You get back, wet to the neck. The whole coast hears about the soldiers who were nearly drowned on dry land, and laughs, and stops answering your questions.' },
+  people: { label: 'Make friends: the headmen\'s sons, the salt boilers, the women at the market.',
+    clean: 'There is a salt boiler called Wigbold who has a fire going on the shore day and night, and a tongue that goes faster than the fire. You sit by it most evenings, and bring wine, and listen. By the end of the summer half the coast has sat by that fire with you, and you know which headman\'s cousin married into the Chauci, and which one is sorry he did.',
+    price: 'You make a friend or two: a salt boiler, a boy who mends nets. They talk to you. Not about everything.',
+    wrong: 'You bring wine to the wrong fire. The man you drink with is the brother of a man the legate had flogged, and he takes your wine and your questions to everyone who will listen. By autumn you are the soldier who asks things.' },
+} };
+
+/** 48: the ways, two steps each, in the Chauci's country. */
+export const STEPS_GERMANY: Record<'force' | 'craft' | 'people', [PlanLines, PlanLines]> = {
+  force: [
+    { text: `In the spring Corbulo takes the army east along the coast into the country of the Chauci, and builds a fortified post on the dry ground above an estuary, and dares them to do something about it.
+
+They do. The raiders' boats come out of the estuary at night and burn the supply barges at the post's quay, two nights running. They come from a cluster of farmsteads on a mound out in the marsh, a mile off, where the tide makes an island of it twice a day and the paths across the mud are known only to them. Gannascus's men winter there. Take the mound, and he will have to come out, or come to talk.`, answers: {
+      strike: { label: 'Lead the assault on the mound yourself, at low water.',
+        clean: 'You go across the mud at the bottom of the ebb with the water sucking at your knees and the section behind you, and up the side of the mound before the dogs have finished barking. You are first over the fence. By the time the tide turns the mound is yours, and the boats are burning on their own beach.',
+        price: 'You get up the mound first, and it is yours by the turn of the tide. But a man of the section went into the mud to the waist on the way across, and was still there when the spears came.',
+        wrong: 'Half-way across the mud the ebb stops, and turns. They throw from the top of the mound, and the water comes up round you, and you go back the way you came with the section strung out behind you and the Chauci jeering from the fence.' },
+      section: { label: 'Go in as a section, shields together, on the hard path the prisoners showed you.',
+        clean: 'The path is where the prisoners said, a spine of harder ground under the mud, and the section goes along it in a file with shields locked on the left, and nothing they throw gets through. On top it is over in moments. They had not believed anyone could find the path.',
+        price: 'The path holds, mostly. The section goes along it in a file with shields up and takes the mound, with men hurt where the path gave way and they had to drop their shields to get out.',
+        wrong: 'The prisoners lied about the path, or did not know it. It goes nowhere. The section is broken up on the mud in the dark, each man for himself, and comes back by ones and twos.' },
+      lead: { label: 'Plan it: boats round the back at high water, the section across the mud at the ebb.',
+        clean: 'You put six men in two borrowed boats on the flood to lie off the back of the mound, and take the rest across the mud on the ebb. When they look one way, the boats come in the other. It is over before the tide is out.',
+        price: 'The boats are late, and the plan goes ragged, but the mud party gets up and the boats get in, and between them the mound is taken.',
+        wrong: 'The boats go aground on a bank nobody knew about, and sit there in plain sight while the mud party waits for a signal that never comes. In the morning you bring them off, and the Chauci watch you do it.' },
+    } },
+    { text: `The Chauci on the mounds round the estuary have seen what happened to the first one. Their headmen and Gannascus's men have drawn back to the biggest mound of all, out where the estuary widens: a whole village on a hill of turf and dung raised a man's height above the highest tide, with a fence round it, and a hall in the middle with a roof like an upturned boat.
+
+They are not going to give it up. But they are thinking about talking. One more push decides whether they talk because they want to, or because they have to.`, answers: {
+      ground: { label: 'Choose the ground: hold the paths across the mud, and let the tide do the rest.',
+        clean: 'You put the section on the three paths across the mud, the only ways off the mound at low water, and sit there. Two tides, three. Nobody comes out, nothing goes in. On the fourth day a man in a white cloak comes down to the edge of the mud with a green branch.',
+        price: 'You hold two of the three paths. It is enough to make them think. They think slowly.',
+        wrong: 'You hold the paths, and they leave by a fourth that nobody knew about, at night, and are gone into the marsh. You have a mound full of dogs and old women.' },
+      drive: { label: 'Drive them before they can dig in: across the mud at the next ebb.',
+        clean: 'You go at the next ebb, with the section and two more behind it, before the fence can be doubled. They meet you at the top of the mound and break, and that evening they send down a man with a green branch.',
+        price: 'You drive them, and they give the outer fence and hold the hall, and it costs you men hurt on the slope. But they send a man down with a green branch, in the end.',
+        wrong: 'They have doubled the fence already. You get as far as the slope and no further, and lie in the mud below it under their spears until the tide comes and makes you go.' },
+      show: { label: 'Show them the whole army: bring the warships up the estuary on the flood.',
+        clean: 'You put it to the prefect of the fleet, and he likes it. On the next flood tide the warships come up the estuary under oars, one after another, with the sun on the bronze of the rams and the drums going, and anchor in a ring round the mound. Nobody fights. By evening a man comes down with a green branch.',
+        price: 'The prefect sends three ships, not ten. They row up and down, and the Chauci watch. Some of them waver. It takes a while.',
+        wrong: 'The ships come up on the flood, and the tide goes out under them faster than the pilots thought, and two of them sit on the mud with their oars waving like beetles\' legs for the whole of an afternoon. The Chauci come down to the edge of the mound to laugh.' },
+    } },
+  ],
+  craft: [
+    { text: `Corbulo has men among the Greater Chauci already, east beyond the estuaries: traders, interpreters, a freed slave who was born there. They are to bring the headmen round, and find out where Gannascus sleeps. The section is to go among them and be useful, and not be seen to be soldiers.
+
+You go east in a salt boat with a Frisian at the steering oar who asks no questions if he is paid, and with the section in old tunics with their mail in the bilge under the salt, which is the most uncomfortable thing any of you has ever sat on.`, answers: {
+      pass: { label: 'Pass as salt traders, and talk in their own tongue.',
+        clean: 'You do the talking at every landing, in their own tongue, and you haggle like a man whose living depends on it. Nobody looks at you twice. By the fourth landing a headman\'s steward is buying salt from you and telling you which mound the deserter wintered on, because everybody knows, and it is nothing to him.',
+        price: 'Your Germanic is good enough to buy and sell in, if not good enough to gossip in. They take you for traders from somewhere south. Nobody asks where.',
+        wrong: 'At the second landing an old man listens to you haggle for a while and then says something to the boy beside him, and the boy laughs, and runs. You are back in the boat and pulling before he is out of sight.' },
+      watch: { label: 'Lie up in the reeds, and watch the boats come and go until you know the pattern.',
+        clean: 'Six days in the reeds on the edge of an estuary, cold, wet, eating salt fish. By the sixth you know which boats belong to whom, which mounds they come and go from, and which one has a man on it that the others come to, every evening, and go away from looking pleased.',
+        price: 'You watch for four days and learn some of it: which boats are fishing and which are not. Not where they go home to.',
+        wrong: 'On the third day a boy comes into the reeds after a duck and finds you lying there. He does not run. He looks at you for a long time, and then he goes home quite slowly. You leave that night.' },
+      coin: { label: 'Pay your way in: a headman\'s steward will sell you anything.',
+        clean: 'Silver opens the door, as it always does. The steward takes it and tells you what you want to know, and you have no idea if he has told anyone else for silver as well.',
+        price: 'Silver opens the door, as it always does. The steward takes it and tells you what you want to know, and you have no idea if he has told anyone else for silver as well.',
+        wrong: 'Silver opens the door, as it always does. The steward takes it and tells you what you want to know, and you have no idea if he has told anyone else for silver as well.' },
+    } },
+    { text: `You know roughly where he is: a mound in the outer marsh, among the Greater Chauci, where a headman called Aldgisl keeps a hall. What you need is the rest. Who is with him, who he trusts, what would bring him out to talk, and where he will agree to do it.`, answers: {
+      read: { label: 'Work it out from everything you have seen and heard.',
+        clean: 'You sit up one night with the section and lay it all out on the floor of the boat in shells and bits of rope, every mound, every boat, every headman, and in the morning you know. He trusts Aldgisl because Aldgisl owes him. He will come to talk if Aldgisl asks him, in Aldgisl\'s hall, under Aldgisl\'s roof, because he thinks no one will break that. You write it down for the agents. You do not like writing it.',
+        price: 'You work out most of it: the mound, the headman, why he trusts him. Not what would bring him out.',
+        wrong: 'You work it all out, carefully, and you are wrong. The man you thought he trusted is the one he trusts least. The agents waste a month on him.' },
+      follow: { label: 'Follow his men when they go home, and see where it leads.',
+        clean: 'Two of his men come to a landing to buy beer, and you follow their boat home across the flats at a distance in the dusk, and it leads you to Aldgisl\'s mound, and to a lamp lit late in the hall, and to a big man in a Roman mail shirt walking on the fence in the evening, the way an officer walks the rampart.',
+        price: 'You follow his men part of the way home before you lose them among the creeks. It is enough to know which part of the marsh.',
+        wrong: 'You follow his men across the flats, and at the edge of the reeds they stop and turn their boat round and wait for you. They know exactly who you are. You pull away, and they let you, and laugh.' },
+      man: { label: 'Send a man of the section who can pass: he has the tongue, and the face.',
+        clean: 'He goes in alone, in an old tunic with a sack of salt, and comes back four days later thinner, with it all: the mound, the hall, the headman, the man in the mail shirt. He does not say what it cost him to sit in that hall for four days and laugh at their jokes. He knows you know he did you a favour.',
+        price: 'He goes in alone and comes back with some of it. He did you a favour going, and he knows it.',
+        wrong: 'He goes in alone and is found out on the second day. He gets out over the fence at night and swims for it, and comes back with nothing but the cold.' },
+    } },
+  ],
+  people: [
+    { text: `Everything here goes through Corbulo's household, one way or another: his officers, his freedmen, the agents he keeps among the Greater Chauci and pays out of his own purse. If the section is to have a part in what comes next, someone in that household has to want it to.`, answers: {
+      friend: { label: 'Call on your friend in the legate\'s household.',
+        clean: 'He sees you in the evening, in a room off the legate\'s quarters that smells of lamp oil and wax, and he listens, and then he tells you what nobody else will: that the agents have a headman who will bring Gannascus to talk, and that they need men who can be in the hall and not look like soldiers. He puts your name forward that night.',
+        price: 'He sees you, briefly, and tells you a little: there will be talks, and the agents will need men. He will see.',
+        wrong: 'He will not see you. He is busy, says his slave at the door, and the next day, and the day after that.' },
+      patron: { label: 'Use Volusenus\'s name. The legate knows the family.',
+        clean: 'Volusenus\'s letter is enough. Corbulo\'s staff remember the name, and remember that the legate asked for these men particularly, and suddenly the section is wanted for everything.',
+        price: 'The name opens a door. Behind it is a tribune of Corbulo\'s who does not care for being told whose friend you are, but has a place for you all the same.',
+        wrong: 'The name means less here than you thought. A young man in Rome with a name is not Corbulo. The tribune you show the letter to hands it back without reading to the end.' },
+      talk: { label: 'Win them over yourself: the agents, the interpreters, the freedman born among the Chauci.',
+        clean: 'You find the freedman who was born among the Chauci drinking alone in the canteen, and drink with him, and listen to his life, which takes all night. In the morning he takes you to the agents himself and says you are the man they need.',
+        price: 'The agents listen to you, politely. They will think about it. One of them seems to like you.',
+        wrong: 'You talk too much to the wrong agent, who thinks soldiers are for carrying things, and says so to his colleagues, and they agree with him.' },
+    } },
+    { text: `The headman Aldgisl will do it, the agents say: ask Gannascus to his hall to talk with Corbulo's men, under his roof. But Aldgisl wants something for it, and he wants to hear it from a man he can look in the eye.`, answers: {
+      tongue: { label: 'Persuade him yourself, in his own tongue.',
+        clean: 'You sit across the hearth from him in his own hall and talk to him in his own tongue about his cattle, his sons, the land Corbulo marked out for the Frisii, and what land might be marked out for a headman who helped. He does not answer for a long time. Then he puts his hand flat on the bench between you. That is how they do it here.',
+        price: 'He listens to you, and agrees. He agrees too quickly, and does not put his hand on the bench.',
+        wrong: 'You use a word for "help" that means something else among the Chauci, something to do with debts and blood, and the whole hall goes quiet, and he sends you away.' },
+      bribe: { label: 'Pay him.',
+        clean: 'He takes the silver, and counts it, and agrees. A man who can be paid once can be paid twice, but for now he is yours.',
+        price: 'He takes the silver, and counts it, and agrees. A man who can be paid once can be paid twice, but for now he is yours.',
+        wrong: 'He takes the silver, and counts it, and agrees. A man who can be paid once can be paid twice, but for now he is yours.' },
+      man: { label: 'Let a man of the section who has friends among the Chauci do the talking.',
+        clean: 'He has drunk at this hearth before, and Aldgisl knows his face, and they talk for an hour about people you have never heard of, and laugh. In the end Aldgisl agrees for his sake. It has used up something your man had been keeping for himself.',
+        price: 'His friends here help him, a little. Aldgisl will think about it.',
+        wrong: 'His friends here will not help. They have heard what Corbulo did to the last men who trusted Rome.' },
+    } },
+  ],
+};
+
+/** The talks, on the climax screen (autumn 48). */
+export const CLIMAX_GERMANY = `The talks are set for the day after the full moon, in Aldgisl's hall on the mound, at the turn of the tide when nobody can come or go across the mud for half a day. Gannascus is coming with twenty men. Corbulo's agents are going with as many, under a green branch.
+
+The section is to be there. You know what for. Nobody has said it aloud, and nobody is going to.`;
+
+/** The credit, after the talks (a met objective). */
+export const AFTER_GERMANY = 'It is done. Gannascus came to Aldgisl\'s hall under a green branch, and did not go home. The report goes up the river to the legate with somebody\'s name on it. Whose?';
+
+/** The posting's end, by result: the talks, then the halt (Annals 11.19-20). */
+export const TOLD_GERMANY: Record<'met' | 'part' | 'failed', string> = {
+  met: 'Gannascus is dead, as he was meant to be, and the section did it the way it was meant to be done. Within the month the Chauci are up along the whole coast, as angry as men can be who were promised talk. Corbulo is ready for them. Then a letter comes from Rome: the Emperor wants no war beyond the Rhine. Corbulo reads it, and says only, "Happy the Roman generals of old," and gives the signal to go back. The army is to spend the winter digging a canal from the Rhine to the Meuse, twenty-three miles of it, so the boats need not go out on the sea, and so the men have something to do with their anger. The patron thinks better of you.',
+  part: 'Gannascus is dead, but not cleanly: some of his men got away, and are telling it up and down the coast. The Chauci rise. Then a letter comes from Rome: the Emperor wants no war beyond the Rhine. Corbulo says only, "Happy the Roman generals of old," and takes the army back across the river. It is to spend the winter digging a canal from the Rhine to the Meuse. The patron thinks a little better of you.',
+  failed: 'Gannascus is dead, but not by your hand or your plan: Corbulo\'s own men finished it their way, and the section stood by. Then a letter comes from Rome, and Corbulo says, "Happy the Roman generals of old," and takes the army back across the Rhine, where the section will spend the winter digging a canal with everyone else. The patron thinks less of you.',
+};
+
+// ---- Rome: the footing of 47, the ways of 48, Ostia, the gardens (R2, R3, R5) ------------------
+//
+// History (docs/HISTORY.md): the games for the city's eight-hundredth year, and the crowd's
+// louder cheer for the boy Domitius than for Britannicus (Annals 11.11; 47 or 48 disputed, so no
+// year is said); the wedding while Claudius sacrificed at Ostia; Narcissus; Geta set aside;
+// Messalina's death in the gardens of Lucullus by a tribune's blow after her own failed; Claudius,
+// told at dinner, called for a cup (Annals 11.26-38). Not used, unchecked: the concubines'
+// names, Euodus, Asiaticus and how the gardens came to her. Invented: the clerk Philetus, the
+// waystation at the eleventh milestone, the warehouse by the Emporium.
+
+/** 47: a footing in Rome and at Ostia, in the city's eight-hundredth year. */
+export const INTO_ROME: PlanLines = { text: `Rome in its eight-hundredth year is the loudest place you have ever been. There are games for the anniversary, and the whole city goes, and the section goes with it on its day off and stands at the back. The boys of the great families ride in the Troy Game, and when the Emperor's son comes by the crowd cheers, and when the other boy comes by, Domitius, Germanicus's grandson, it cheers louder. Everyone round you notices. Nobody says anything. That is how Rome is.
+
+The works at Ostia are a day's march down the river: two great arms of stone going out into the sea, cranes, barges of stone, a thousand men digging, and the hulk of the obelisk ship lying sunk where the lighthouse will stand. The freedman who has charge of the works answers to the palace, and the palace is a hundred freedmen with Greek names and a thousand clerks, and the section answers to all of them.
+
+To get anything done here, you need a footing.`, answers: {
+  force: { label: 'Make the works know the section: go in hard on the gangs that steal from the barges.',
+    clean: 'Every night stone and timber and lead go off the barges into the dark, and everyone knows which gang takes it. You wait for them on the third night and take them in the act, all of them, and march them up to the freedman in the morning still holding what they took. After that nothing goes off the barges, and the works know your name.',
+    price: 'You break the gang that steals from the barges, and a man of the section takes a crowbar across the shoulder doing it. The works step aside for you after that.',
+    wrong: 'The gang you go in on is not a gang. It is the freedman\'s own men, moving the freedman\'s own lead to the freedman\'s own buyer, and by morning the whole of Ostia knows the soldiers have no idea how anything works.' },
+  skill: { label: 'Learn how the place works: who answers to whom, in the palace and at the port.',
+    clean: 'You learn it the way you learned a new drill: slowly, then all at once. Which freedman has the letters and which the accounts, which clerk to ask and which to avoid, which of the great houses on the Palatine is a friend of which. By the end of the year you could draw the palace on a wax tablet, and once, late at night, you do, and then you scrape it flat again.',
+    price: 'You learn some of how it works: the names at the top, and the clerks who matter at the port. Not what lies between.',
+    wrong: 'You ask the wrong questions in the wrong offices, a soldier asking who answers to whom, and somebody writes your name down. You do not know who.' },
+  people: { label: 'Make friends: the clerks, the foremen, the freedmen\'s freedmen.',
+    clean: 'There is a clerk at the works called Philetus, a Greek from the palace with ink to the wrist and a cough, who has been sent down to Ostia for something he will not talk about. He likes wine and does not like his masters. By winter he tells you everything he hears, and he hears a great deal.',
+    price: 'You make a friend or two at the works, clerks and foremen. They tell you things. Not the things that matter.',
+    wrong: 'You stand a round for the wrong clerks, who take your wine and your questions back to the palace and laugh about the legionary who wants to be a courtier.' },
+} };
+
+/** 48: the ways, two steps each, in Rome and on the road to Ostia. */
+export const STEPS_ROME: Record<'force' | 'craft' | 'people', [PlanLines, PlanLines]> = {
+  force: [
+    { text: `When word goes from the city to the Emperor at Ostia, it will go down the Via Ostiensis, and the road is watched. There is a waystation at the eleventh milestone where the riders change horses, and since the spring it has been held by a crowd of hard men who say they are carters, and who are paid, Philetus says, by friends of the Empress. Whoever holds that station decides which riders get fresh horses, and which get there at all.`, answers: {
+      strike: { label: 'Lead the section in yourself and take the station.',
+        clean: 'You go in at the change of the watch, through the stable yard, and you are in the room with the strongbox before the carters have stood up from their dice. Nobody is killed. Nobody needs to be. By morning the station is yours, and the riders know it.',
+        price: 'You take the station, first through the door. A man of the section takes a cudgel on the head in the stable and is a week remembering his name.',
+        wrong: 'They were waiting for you. You get as far as the yard and no further, and go back up the road with the carters throwing stones after you and laughing.' },
+      section: { label: 'Go in as a section, shields together, in daylight on the open road.',
+        clean: 'You march up to the station in full kit at noon with the shields locked and the sun on the bosses, and halt in front of it, and wait. Nobody in Italy has seen a line of legionaries on the Via Ostiensis in their lives. The carters leave by the back.',
+        price: 'The carters fight, a little, and run. Men are hurt on both sides, and a cart is overturned across the road, and the riders have to go round it for a week.',
+        wrong: 'You march up in full kit and halt in front of the station, and a magistrate\'s man rides out from the city and asks by whose order soldiers under arms are stopping traffic on a public road. You do not have an answer he likes.' },
+      lead: { label: 'Plan it: two men inside as carters first, the section on the road at dusk.',
+        clean: 'Two of the section take work as carters for a week and learn the place, and on the night it is a matter of a door left open and a lamp moved to a window. It is over before the dice game has finished.',
+        price: 'The men inside are late with the door, and it is untidy, but the station is yours by midnight.',
+        wrong: 'One of the men inside drinks too much the night before and talks. The carters are ready. Nothing is gained but bruises.' },
+    } },
+    { text: `The carters have gone back to the city and dug in at a warehouse on the river by the Emporium, among the granaries, where the Empress's friends have more men, and where a fight is a riot, and a riot in Rome is a thing that gets men crucified. Whatever you do next has to be over before anyone important hears of it.`, answers: {
+      ground: { label: 'Choose the ground: the river stairs at night, where they load the boats.',
+        clean: 'They move their men by boat, at night, by the river stairs below the warehouse, where there is room for six men to stand and no more. You wait for them there. They come down to the boats and find you on the stairs, and turn round, and go back up, and do not come down again.',
+        price: 'You hold the stairs, and they cannot use the river. It is enough to make them careful.',
+        wrong: 'They do not come by the stairs at all. They had a door you did not know about, into the next warehouse along. You spend the night guarding nothing.' },
+      drive: { label: 'Drive them out of the warehouse before they can bring more men.',
+        clean: 'You go in at first light, before the granary crews arrive, hard and fast and in silence, and by the time the street wakes up the warehouse is empty and its doors are open and there is nothing to see.',
+        price: 'You drive them out, and it is loud, and men are hurt, and half the street sees it. But they are gone.',
+        wrong: 'They have more men than Philetus said. You are back in the street with the doors shut in your face and a crowd gathering to see what the soldiers will do next.' },
+      show: { label: 'Show them who stands behind you: walk in with the palace\'s seal and nothing else.',
+        clean: 'You walk in alone with the freedman\'s seal on a cord round your neck and stand in the middle of the floor and say who sent you. You do not say who sent him. You do not have to. By noon the carters have found other work.',
+        price: 'Some of them look at the seal and leave. Some of them look at it for a long time and stay.',
+        wrong: 'They look at the seal and laugh. "Which freedman?" one of them says. "There are a hundred of you." It is a fair question.' },
+    } },
+  ],
+  craft: [
+    { text: `Everything that will happen this autumn is being planned in the house of Gaius Silius, the consul-elect, who is the handsomest man in Rome and the Empress's lover, and who has lately put away his own wife. Somebody needs to be inside that house, or near enough to it to see who comes and goes.`, answers: {
+      pass: { label: 'Pass as a Greek clerk, in Greek, with a satchel and an errand.',
+        clean: 'A clerk with a satchel goes anywhere in Rome. You learn to walk like one, which is to say like a man who is late, and to talk like one, and for a month you carry tablets in and out of the house of Silius for a contractor who never asks who you are. You see everyone who comes.',
+        price: 'Your Greek passes in the street and the hall. It does not pass further in. You see who comes to the door.',
+        wrong: 'The steward of the house of Silius asks you a question in Greek that a clerk would know the answer to, and you do not, and he looks at you very carefully, and lets you go.' },
+      watch: { label: 'Watch the house from across the street until you know its days.',
+        clean: 'There is a cookshop across the street with a window and a bench, and you spend a month of evenings on the bench. By the end of it you know every litter that stops at that door, and whose it is, and how long it stays.',
+        price: 'You watch for a week and learn the obvious: who comes, roughly when.',
+        wrong: 'The cookshop belongs to a freedman of Silius. On the fourth night the owner brings you a cup of wine you did not order, on the house, and asks how long you are staying in Rome.' },
+      coin: { label: 'Pay your way in: a slave of the house will sell you anything.',
+        clean: 'Silver opens the door, as it always does in Rome. The slave takes it and tells you what you want to know, and you will never know who else he sells it to.',
+        price: 'Silver opens the door, as it always does in Rome. The slave takes it and tells you what you want to know, and you will never know who else he sells it to.',
+        wrong: 'Silver opens the door, as it always does in Rome. The slave takes it and tells you what you want to know, and you will never know who else he sells it to.' },
+    } },
+    { text: `You know what is coming, more or less. Everyone who matters does, and is pretending not to. What you need is when: the day, so that the word reaches Ostia before her friends can reach the Emperor.`, answers: {
+      read: { label: 'Work it out from what you have seen: the dowry, the auspices, the guests.',
+        clean: 'A marriage needs a dowry counted, witnesses named, auspices taken, and all of it leaves a trace. You put the traces together on a wax tablet one night, and scrape it flat, and you know the day. It is the day the Emperor goes down to Ostia to sacrifice.',
+        price: 'You work out the month, and the reason. Not the day.',
+        wrong: 'You work it out wrong. You fix on a day, and tell the clerk at the works, and the day comes and goes with nothing.' },
+      follow: { label: 'Follow the money: the dowry has to be counted somewhere.',
+        clean: 'A dowry has to be counted out at a banker\'s, and you follow a strongbox from a house on the Esquiline to a banker\'s table by the Forum and hear the banker\'s boy say, to another boy, what it is for and when it is wanted. Boys say things.',
+        price: 'You follow the money some of the way. It is going to Silius. You knew that.',
+        wrong: 'You follow a strongbox across the city all afternoon, and it goes into a temple treasury and does not come out, and it was never anything to do with anything.' },
+      man: { label: 'Send a man of the section who can pass: he has the Greek, and the face.',
+        clean: 'He takes work as a porter in the house for ten days, and comes back with the day, and the guest list, and a look on his face that says he would rather not talk about what he saw. He did you a favour going, and he knows it.',
+        price: 'He goes in as a porter and comes back with part of it. He did you a favour going, and he knows it.',
+        wrong: 'He is found out on the third day, and thrown into the street, and the house of Silius knows there is a soldier who wants to know its business.' },
+    } },
+  ],
+  people: [
+    { text: `Nothing in Rome is done by the man whose name is on it. Everything goes through somebody's freedman. If the word is to reach Narcissus in time, there has to be someone in the palace who wants it to, and wants it to come from you.`, answers: {
+      friend: { label: 'Call on your friend in the palace.',
+        clean: 'He meets you in a wine shop below the Palatine where the freedmen go, and listens, and then he tells you what you need: that Narcissus is watching too, and waiting for someone to bring him something he can carry to the Emperor without its being his own word against the Empress\'s. He will see that the someone is you.',
+        price: 'He meets you, nervously, and tells you a little: Narcissus is watching. He will see what he can do.',
+        wrong: 'He is afraid. He sends word that he is ill, and then that he is out of the city.' },
+      patron: { label: 'Use Volusenus\'s name: he is in Rome, standing for office, and needs friends in the palace.',
+        clean: 'Volusenus is in Rome, canvassing in a new toga, and knows exactly what you are asking him for. He takes you himself to a dinner where one of Narcissus\'s freedmen is a guest, and introduces you as his man. That is enough.',
+        price: 'Volusenus writes a letter for you to a man who knows a man. It opens a door, slowly.',
+        wrong: 'Volusenus will not do it. A young man standing for office does not put his name anywhere near the Empress\'s business this year. He tells you so, quite kindly.' },
+      talk: { label: 'Win them over yourself: the clerks, the freedmen\'s freedmen, the secretaries.',
+        clean: 'Philetus at the works takes you up to the palace with him one day on his own business, and you sit in an anteroom for six hours and talk to everyone who passes through it, and by the end of the day a secretary of Narcissus\'s knows your name and your face and that you are to be trusted.',
+        price: 'You talk your way into a few anterooms. A few people know your face.',
+        wrong: 'You talk to the wrong secretary, who belongs to the Empress, and goes straight to her people with your name.' },
+    } },
+    { text: `There is a freedman in the palace who can put a thing in front of Narcissus in an hour, on any day, by any door. He will do it for you, when the day comes. But he wants something first, and he wants to hear you ask for it properly.`, answers: {
+      tongue: { label: 'Persuade him in Greek, the palace\'s own tongue.',
+        clean: 'You talk to him in Greek, properly, the way the clerks talk: courteous, roundabout, nothing said straight. He answers the same way. At the end of it neither of you has said anything, and both of you know exactly what has been agreed.',
+        price: 'Your Greek is good enough. He agrees, a little too easily.',
+        wrong: 'Your Greek is a soldier\'s Greek, and he answers in Latin, slowly, as if to a child.' },
+      bribe: { label: 'Pay him.',
+        clean: 'He takes the silver without looking at it, as palace men do, and agrees. He will be paid by others too. For now he is yours.',
+        price: 'He takes the silver without looking at it, as palace men do, and agrees. He will be paid by others too. For now he is yours.',
+        wrong: 'He takes the silver without looking at it, as palace men do, and agrees. He will be paid by others too. For now he is yours.' },
+      man: { label: 'Let a man of the section who has friends among the Greeks do the talking.',
+        clean: 'He knows the man\'s brother, it turns out, from the docks at Ostia, and they talk for an hour about the brother. In the end the freedman agrees for his sake. It has used up something your man had been keeping for himself.',
+        price: 'His friends help, a little. The freedman will think about it.',
+        wrong: 'His friends will not help. Nobody wants to be near this, this year.' },
+    } },
+  ],
+};
+
+/** Ostia, on the climax screen (autumn 48, after which master). */
+export const CLIMAX_ROME = `Dawn at Ostia. Somewhere on the river road the Empress's friends are coming, or the Empress herself, to reach the Emperor first and tell him a story he will believe. In the Emperor's house across the harbour the lamps have been burning all night. Whatever is going to be done has to be done before the sun is a hand above the sea.`;
+
+/** Kept out of it (which master, `out`): the most he can do now is help it along from the side; the
+ *  rules let it be met at most in part (postings.ts resolveMission). */
+export const CLIMAX_ROME_OUT = 'You kept the section out of it. Whatever comes of this morning will come by other hands; the most you can do now is see that nothing at the works gets in its way.';
+/** The credit, after Ostia (a met objective). */
+export const AFTER_ROME = 'It is done. The word reached the Emperor in time, by the right mouth, and the Empress\'s friends did not. In Rome they are already being arrested. The report goes up with somebody\'s name on it. Whose?';
+
+/** The posting's end, by result: the gardens of Lucullus (Annals 11.37-38). */
+export const TOLD_ROME: Record<'met' | 'part' | 'failed', string> = {
+  met: 'By night it is over. Silius and her friends are dead or waiting to be. The Empress is found in the gardens of Lucullus, and given a blade, and cannot use it, and a tribune does it for her. Her body is given to her mother. They tell the Emperor at dinner. He does not ask how she died. He asks for more wine, and goes on with his dinner. In the palace, men remember who brought the word. The patron thinks better of you.',
+  part: 'By night it is over, with or without you: the word reached the Emperor, though not all of it by your hand. The Empress dies in the gardens of Lucullus by a tribune\'s blow, after her own hand fails her. The Emperor, told at dinner, asks for more wine. Your part in it is remembered, a little. The patron thinks a little better of you.',
+  failed: 'It is over by night, and not by you: the word reached the Emperor by other mouths, and they will be the ones remembered. The Empress dies in the gardens of Lucullus by a tribune\'s blow, after her own hand fails her. The Emperor, told at dinner, asks for more wine. In the palace men are counting who stood where. The patron thinks less of you.',
+};

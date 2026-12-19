@@ -357,6 +357,8 @@
   chapter: career
   title: The last move
   text: |
+    {climax_scene}
+
     {real_line}
 
     {plan_standing} Now it comes to the end. How do you finish it?
@@ -378,7 +380,7 @@
   chapter: career
   title: The credit
   text: |
-    It is done: the real objective is met. The report goes up with someone's name on it. Whose?
+    {after_scene}
   choices:
     - id: patron
       text: "{after_patron}"

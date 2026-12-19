@@ -14,7 +14,7 @@ import { BRITAIN_DUTIES, REVOLT_DUTIES, BRITAIN_NIGHTS } from './britain';
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
 import { SECTION_WORDS, SECTION_BACK } from './section';
 import { THREADS1_WORDS, THREADS1_BACK, VELVINNA_MET, VELVINNA_HOME, isVelvinna } from './threads1';
-import { CHAPTER2_WORDS, CHAPTER2_BACK, KEY_TITLES2, raidersOpening, raidersExchange, raidersTurn, raidersAfter } from './chapter2';
+import { CHAPTER2_WORDS, CHAPTER2_BACK, KEY_TITLES2, raidersOpening, raidersExchange, raidersTurn, raidersAfter, INTO_GERMANY, STEPS_GERMANY, CLIMAX_GERMANY, AFTER_GERMANY, TOLD_GERMANY, INTO_ROME, STEPS_ROME, CLIMAX_ROME, CLIMAX_ROME_OUT, AFTER_ROME, TOLD_ROME } from './chapter2';
 
 /** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts), chapter 1's (chapter1.ts)
  *  and the section's (section.ts). */
@@ -617,8 +617,18 @@ const EDGE_POSTING: Record<string, typeof EDGE_WORDS> = {
     drilled: { label: 'Go in over the side, the way you drilled it on the sand bar.', clean: 'They do it as drilled, without a word, and you are a fighting line on the mud before the boat has stopped moving.', price: 'Most of them remember the drill. You are ashore and formed, if not quickly.', wrong: 'The mud here is nothing like the sand bar. Nothing lost but time.', opened: 'The drill on the sand bar will be useful later.' },
   },
 };
+/** A posting's own footing and steps, where written (chapter2.ts): the same answers and effects
+ *  as INTO and STEPS, told in that place. */
+const INTO_POSTING: Record<string, PlanLines> = { gannascus: INTO_GERMANY, messalina: INTO_ROME };
+const STEP_POSTING: Record<string, Record<Way, [PlanLines, PlanLines]>> = { gannascus: STEPS_GERMANY, messalina: STEPS_ROME };
+/** The climax's scene and the credit's, and the posting's end, where written. */
+const CLIMAX_POSTING: Record<string, string> = { gannascus: CLIMAX_GERMANY, messalina: CLIMAX_ROME };
+const AFTER_POSTING: Record<string, string> = { gannascus: AFTER_GERMANY, messalina: AFTER_ROME };
+const TOLD_POSTING: Record<string, Record<'met' | 'part' | 'failed', string>> = { gannascus: TOLD_GERMANY, messalina: TOLD_ROME };
 const planWords = (q: 'brief' | 'into' | 'step', way?: Way, n?: number, post?: string) =>
-  (q === 'brief' ? (post ? BRIEF_POSTING[post] : undefined) ?? BRIEF_WORDS : q === 'into' ? INTO_WORDS : STEP_WORDS[way!][(n ?? 1) - 1]!);
+  (q === 'brief' ? (post ? BRIEF_POSTING[post] : undefined) ?? BRIEF_WORDS
+    : q === 'into' ? (post ? INTO_POSTING[post] : undefined) ?? INTO_WORDS
+    : (post ? STEP_POSTING[post]?.[way!]?.[(n ?? 1) - 1] : undefined) ?? STEP_WORDS[way!][(n ?? 1) - 1]!);
 const planList = (q: 'brief' | 'into' | 'step', way?: Way, n?: number): Approach[] =>
   (q === 'brief' ? BRIEF : q === 'into' ? INTO : [...STEPS[way!][(n ?? 1) - 1]!, ...Object.values(EDGE)]);
 /** An approach's words, the briefing's edge included. */
@@ -669,6 +679,8 @@ export function planVar(s: Run, q: Query | null, name: string): string | undefin
     const risk = a.reads === 'none' ? ` ${sentence(good)}` : ` If it goes well: ${good.join(', ') || 'nothing more'}. If not: ${bad.length ? bad.join(', ') : 'nothing gained'}${a.wrong.complication ? `, and ${COMP_HINT[way ?? 'none']}` : ''}.`;
     return `${words.label}${lean}${risk}${a.cost ? ` It costs ${a.cost} sesterces.` : ''}`;
   }
+  if (name === 'climax_scene') return q?.q === 'climax' ? `${CLIMAX_POSTING[q.id] ?? ''}${q.id === 'messalina' && s.said.master === 'out' ? `\n\n${CLIMAX_ROME_OUT}` : ''}` : '';
+  if (name === 'after_scene') return q?.q === 'after' ? AFTER_POSTING[q.id] ?? 'It is done: the real objective is met. The report goes up with someone\'s name on it. Whose?' : '';
   if (name === 'real_line') return q?.q === 'way' || q?.q === 'climax' || q?.q === 'step' ? `The real objective: ${OBJECTIVES[q.id]!.real}` : '';
   if (name.startsWith('climax_')) {
     if (q?.q !== 'climax') return '';
@@ -684,12 +696,12 @@ function planReads(s: Run, r: Reads, kind: Kind, st: Style, id: string) {
   if (r === 'favour') return "the patron's favour";
   return readsWord(r, kind, st);
 }
-export const PLAN_VARS = ['plan_line', 'plan_standing', 'plan_shut', 'pl_1', 'pl_2', 'pl_3', 'pl_4', 'real_line', 'climax_sure', 'climax_all', 'climax_hand', 'after_patron', 'after_friend', 'after_section'];
+export const PLAN_VARS = ['climax_scene', 'after_scene', 'plan_line', 'plan_standing', 'plan_shut', 'pl_1', 'pl_2', 'pl_3', 'pl_4', 'real_line', 'climax_sure', 'climax_all', 'climax_hand', 'after_patron', 'after_friend', 'after_section'];
 
 /** A beat of the plan, told as it fell. */
 export function planTold(t: Extract<Told, { e: 'plan' }>): string {
   if (t.q === 'climax') return `${t.a === 'sure' ? 'You go for what you can be sure of.' : t.a === 'all' ? 'You go for all of it.' : 'You hand it on, and let others finish it.'}`;
-  if (t.q === 'after') return AFTER_WORDS[t.a]?.told ?? '';
+  if (t.q === 'after') return (AFTER_WORDS[t.a]?.told ?? '').replace('Your friend here', CONTACT_NAMES[MISSIONS[t.id]?.contact ?? ''] ?? 'Your friend here').replace(/^([a-z])/, (c) => c.toUpperCase());
   const a = planList(t.q, t.way, t.n).find((x) => x.id === t.a);
   if (!a || !t.grade) return '';
   const what = planFxWords(a[t.grade]).filter((x) => x !== 'some silver');
@@ -815,6 +827,8 @@ export function womanTold(t: Extract<Told, { e: 'woman' }>): string {
   return `She stays in ${city}, where her home is. You go on without her.`;
 }
 export function missionTold(t: Extract<Told, { e: 'mission' }>): string {
+  const own = TOLD_POSTING[t.id]?.[t.result];
+  if (own) return own;
   if (t.result === 'met') return 'The posting is done, and its real objective met. The patron thinks better of you.';
   if (t.result === 'part') return 'The posting is done, and its objective met in part: something to show for it, not all. The patron thinks a little better of you.';
   return 'The posting is done, and its objective not met. The patron thinks less of you.';

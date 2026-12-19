@@ -1,6 +1,8 @@
 # FRAME: the battle strip (small animated soldiers in the header during fights)
 
-> Written 2026-12-19, before any code, for the author's approval. Status: **draft**.
+> Written 2026-12-19, before any code, for the author's approval. Status: **approved 2026-12-19** ("Go with
+> recommendations and continue"), every recommendation: about 20 px, every fight, the named men
+> distinct, built after chapter 2's words.
 > The author: "small animated legionaries fighting various countries of warriors in the header
 > space during battles, acting out the actions taking place. Very fine pixels, like the art,
 > almost cute in their proportions, but not silly."
