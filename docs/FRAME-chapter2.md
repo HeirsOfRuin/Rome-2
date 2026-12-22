@@ -285,3 +285,17 @@ the raiders, the talks and which master.** Built as framed, with these changes:
   cohort; the autumn fever from the marshes; the names read out after the Empress's death). No
   night says how the posting ended. The night's told record carries where it fell
   (`place`, from `where.mission`); no rule reads it, and the golden set is unchanged.
+
+**The halt and the winters, 2026-12-22 (words only; golden unchanged).** The author: "Chariots,
+then finish chapter 2".
+- **The halt is a scene of its own:** the winter of 48 in Lower Germany opens with it
+  (`CHAPTER2_WINTERS`): the letter read to the army, Corbulo's "Happy the Roman generals of old",
+  the march back past the Frisii, the boats left on the shore, the canal and the spades. The
+  posting's end (`TOLD_GERMANY`) now stops at the letter, so the halt is told once.
+- **The winters of 47 and 48 in both places:** the fort among the Frisii and the boats built for
+  the east; the halt; the winter at Ostia and the Saturnalia; Rome quiet after the gardens.
+- **Kept out until read:** Annals 11.38's decrees against Messalina's name and Narcissus's honour,
+  and 12.1's contest of the freedmen for a new wife (the page could not be fetched). Rome's
+  winter of 48 says only that the city waits to see whom the Emperor will marry.
+- **Chapter 2 is complete:** every piece in section 13 is written, with the nights (6,000 words)
+  and the winters (about 1,100).

@@ -303,11 +303,12 @@ The section is to be there. You know what for. Nobody has said it aloud, and nob
 /** The credit, after the talks (a met objective). */
 export const AFTER_GERMANY = 'It is done. Gannascus came to Aldgisl\'s hall under a green branch, and did not go home. The report goes up the river to the legate with somebody\'s name on it. Whose?';
 
-/** The posting's end, by result: the talks, then the halt (Annals 11.19-20). */
+/** The posting's end, by result: the talks, up to the letter; the halt itself opens the winter
+ *  (CHAPTER2_WINTERS, Annals 11.19-20). */
 export const TOLD_GERMANY: Record<'met' | 'part' | 'failed', string> = {
-  met: 'Gannascus is dead, as he was meant to be, and the section did it the way it was meant to be done. Within the month the Chauci are up along the whole coast, as angry as men can be who were promised talk. Corbulo is ready for them. Then a letter comes from Rome: the Emperor wants no war beyond the Rhine. Corbulo reads it, and says only, "Happy the Roman generals of old," and gives the signal to go back. The army is to spend the winter digging a canal from the Rhine to the Meuse, twenty-three miles of it, so the boats need not go out on the sea, and so the men have something to do with their anger. The patron thinks better of you.',
-  part: 'Gannascus is dead, but not cleanly: some of his men got away, and are telling it up and down the coast. The Chauci rise. Then a letter comes from Rome: the Emperor wants no war beyond the Rhine. Corbulo says only, "Happy the Roman generals of old," and takes the army back across the river. It is to spend the winter digging a canal from the Rhine to the Meuse. The patron thinks a little better of you.',
-  failed: 'Gannascus is dead, but not by your hand or your plan: Corbulo\'s own men finished it their way, and the section stood by. Then a letter comes from Rome, and Corbulo says, "Happy the Roman generals of old," and takes the army back across the Rhine, where the section will spend the winter digging a canal with everyone else. The patron thinks less of you.',
+  met: 'Gannascus is dead, as he was meant to be, and the section did it the way it was meant to be done. Within the month the Chauci are up along the whole coast, as angry as men can be who were promised talk, and Corbulo is ready for them. The patron thinks better of you. Then a letter comes up the river from Rome.',
+  part: 'Gannascus is dead, but not cleanly: some of his men got away, and are telling it up and down the coast. The Chauci rise, and Corbulo makes ready. The patron thinks a little better of you. Then a letter comes up the river from Rome.',
+  failed: 'Gannascus is dead, but not by your hand or your plan: Corbulo\'s own men finished it their way, and the section stood by. The Chauci rise, and Corbulo makes ready. The patron thinks less of you. Then a letter comes up the river from Rome.',
 };
 
 // ---- Rome: the footing of 47, the ways of 48, Ostia, the gardens (R2, R3, R5) ------------------
@@ -448,4 +449,46 @@ export const TOLD_ROME: Record<'met' | 'part' | 'failed', string> = {
   met: 'By night it is over. Silius and her friends are dead or waiting to be. The Empress is found in the gardens of Lucullus, and given a blade, and cannot use it, and a tribune does it for her. Her body is given to her mother. They tell the Emperor at dinner. He does not ask how she died. He asks for more wine, and goes on with his dinner. In the palace, men remember who brought the word. The patron thinks better of you.',
   part: 'By night it is over, with or without you: the word reached the Emperor, though not all of it by your hand. The Empress dies in the gardens of Lucullus by a tribune\'s blow, after her own hand fails her. The Emperor, told at dinner, asks for more wine. Your part in it is remembered, a little. The patron thinks a little better of you.',
   failed: 'It is over by night, and not by you: the word reached the Emperor by other mouths, and they will be the ones remembered. The Empress dies in the gardens of Lucullus by a tribune\'s blow, after her own hand fails her. The Emperor, told at dinner, asks for more wine. In the palace men are counting who stood where. The patron thinks less of you.',
+};
+
+// ---- the winters of 47 and 48 (the winter screen's opening), and the halt (G6) ----------------
+//
+// The halt is a scene of its own (FRAME-chapter2 section 14, left of chapter 2): the winter of 48
+// in Lower Germany opens with it, and the posting's end (TOLD_GERMANY) stops at the letter. In Rome
+// the winter of 48 is the city after the gardens. History as above; nothing of Tacitus 11.38 or
+// 12.1 that is not already checked (the senate's decrees and the contest for a new wife are not
+// used until read).
+
+/** The winter screen's opening in chapter 2, by posting and year. */
+export const CHAPTER2_WINTERS: Record<string, Record<number, string>> = {
+  gannascus: {
+    47: `Winter on the coast of the Frisii. The engineers' fort among the villages is finished before the frosts: a ditch, a turf wall, timber towers looking out over a country so flat that a man standing on a cow can see the sea. The section has a barrack in it that smells of new-cut wood and wet wool.
+
+Down at the river mouth the shipwrights are building through the winter, under hide awnings, by the light of fires. Light boats, shallow enough for the creeks, fast enough to catch a raider. Nobody says where they are going. Everybody knows. In the spring they go east, along the coast, to the Chauci.
+
+The Frisian headmen come to the fort to be judged by their new laws, and stand in the yard in the sleet in their best cloaks, and argue about cattle through an interpreter. The section stands guard over it, and learns more of the language than anyone meant it to.`,
+    48: `The letter comes up the river at the start of the winter, in a fast boat, from the Emperor himself.
+
+The army is drawn up to hear it. Not all of it reaches the ranks; the wind off the sea takes half the words. But you hear enough. There is to be no war beyond the Rhine. The legate is to bring the army back to the Roman bank and keep it there. The forts among the Chauci are to be given up. The Emperor thanks the legate for his services.
+
+Corbulo reads it to the end. He is a head taller than anyone on the tribunal and he stands for a long moment with the letter in his hand, looking out over the army, over the mud, east, toward the mounds he will not see again. Then he says, not loudly, so that only the front ranks hear it and the rest of the army has it by nightfall, "Happy the Roman generals of old." And he gives the signal to retire.
+
+That is all. No speech. The army goes back the way it came, through a country that watches it go: past the Frisian villages with their land marked out and their laws read to them, past the creeks the section learned by heart, across the river, onto the Roman bank. The boats that were built to go east are drawn up on the shore and left.
+
+On the Roman bank there is no rest. Corbulo will not have an army sitting in its winter quarters brooding about what it was not allowed to finish. There is to be a canal, from the Rhine to the Meuse, twenty-three miles of it, so that boats need never go out on the open sea again. The section is given spades the next morning.`,
+  },
+  messalina: {
+    47: `Winter at Ostia. The sea goes grey and the ships stop coming, all but the grain ships that come in any weather because Rome must eat, and the works go on regardless: the stone barges, the cranes, the thousand men, and the great hulk of the obelisk ship lying sunk where the lighthouse will stand, filled now to the deck with stone and mortar.
+
+The section is quartered in a storeroom at the back of a grain warehouse by the river, among the rats and the wheat dust. It is dry, which is more than can be said for a tent. In the evenings there is the whole of Ostia: baths, wine shops, sailors from every sea in the world, and a temple on every corner.
+
+At the Saturnalia the town goes mad for five days, and so, for five days, does the section. On the last morning you find the section's oldest hand asleep on the warehouse roof in a borrowed toga and somebody's wig, with a goose.`,
+    48: `Rome is very quiet this winter.
+
+The Empress is dead, and Silius, and the young men who were at the wedding, and a great many others whose names you never heard until they were read out. The Emperor has been seen at the games and in the courts, as if nothing had happened. They say he asked at dinner a few days after why the Empress had not come down. Nobody knows if that is true either.
+
+At Ostia the works go on. The freedmen go on. The section goes on hauling stone, and keeps its head down, and listens. Everyone in the city is listening this winter: to who is seen with whom, to which of the palace freedmen is rising and which is falling, to whom the Emperor will marry next, because a man like that does not stay unmarried, and whoever she is, the whole world will turn round her.
+
+In the warehouse at night the section talks about the Rhine, and Britain, and anywhere that is not here.`,
+  },
 };

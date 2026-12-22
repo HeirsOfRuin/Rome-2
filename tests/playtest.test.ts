@@ -588,9 +588,12 @@ describe('chapter 2', () => {
       if (q?.q === 'into' && q.id === 'gannascus') { expect(v.text).toMatch(/Frisii come in/); seen.add('into'); }
       if (q?.q === 'step' && q.id === 'gannascus') { expect(v.text).toBe(v.text.replace(/\{[a-z_]+\}/g, '')); expect(v.text).toContain(STEPS_GERMANY[q.way][q.n - 1]!.text.slice(0, 40)); seen.add(`step${q.n}`); }
       if (q?.q === 'climax' && q.id === 'gannascus') { expect(v.text).toMatch(/Aldgisl's hall/); seen.add('climax'); }
-      if (asked) for (const c of v.outcome?.changes ?? []) if (/Happy the Roman generals of old/.test(c)) halt++;
+      // the halt is a scene of its own: the winter of 48 opens with it, and the posting's end stops at the letter
+      if (asked) for (const c of v.outcome?.changes ?? []) expect(c).not.toMatch(/Happy the Roman generals of old/);
+      if (q?.q === 'winter' && q.a === 0 && playedOf(s.career).run.year === 48 && /Happy the Roman generals of old/.test(v.text)) halt++;
+      if (q?.q === 'winter' && q.a === 0 && playedOf(s.career).run.year === 47) { expect(v.text).toMatch(/Winter on the coast of the Frisii/); seen.add('winter47'); }
     });
-    expect([...seen].sort()).toEqual(['climax', 'into', 'step1', 'step2']);
+    expect([...seen].sort()).toEqual(['climax', 'into', 'step1', 'step2', 'winter47']);
     expect(halt).toBe(1);
   });
   it("Lower Germany's words cover every answer the rules offer there", () => {
@@ -600,7 +603,7 @@ describe('chapter 2', () => {
       expect(l, `${w} ${n} ${a.id}`).toBeTruthy();
       for (const g of ['label', 'clean', 'price', 'wrong'] as const) expect(l![g].length).toBeGreaterThan(5);
     }
-    for (const r of ['met', 'part', 'failed'] as const) expect(TOLD_GERMANY[r]).toMatch(/Happy the Roman generals of old/);
+    for (const r of ['met', 'part', 'failed'] as const) expect(TOLD_GERMANY[r]).toMatch(/a letter comes up the river from Rome\.$/);
   });
   it("Rome's words cover every answer, and its plan is told in them from the footing to the gardens", () => {
     for (const a of C.INTO) expect(INTO_ROME.answers[a.id], a.id).toBeTruthy();
@@ -615,8 +618,13 @@ describe('chapter 2', () => {
       if (q?.q === 'climax' && q.id === 'messalina') { expect(v.text).toMatch(/Dawn at Ostia/); seen.add('climax'); }
       if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
       if (asked) for (const c of v.outcome?.changes ?? []) if (/gardens of Lucullus/.test(c)) end++;
+      if (q?.q === 'winter' && q.a === 0) {
+        const y = playedOf(s.career).run.year;
+        if (y === 47) { expect(v.text).toMatch(/Winter at Ostia/); seen.add('winter47'); }
+        if (y === 48) { expect(v.text).toMatch(/Rome is very quiet this winter/); seen.add('winter48'); }
+      }
     });
-    expect([...seen].sort()).toEqual(['climax', 'into', 'step1', 'step2']);
+    expect([...seen].sort()).toEqual(['climax', 'into', 'step1', 'step2', 'winter47', 'winter48']);
     expect(end).toBe(1);
   });
   it('Rome: which master once in 48, before the climax, read back from the refusal; the objective is the harbour', () => {

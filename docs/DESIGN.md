@@ -1642,6 +1642,12 @@ pilum by people, and in a skirmish or on horseback the men behind loose a volley
 and cover; it falls between the lines and is gone by the frame the screen holds. FRAME-battle-strip
 section 12 has the detail; HISTORY the sources (Maiden Castle's sling stones; Longinus Sdapeze).
 
+### Chapter 2 finished: the halt and the winters (2026-12-22; words only, no rules)
+
+The winter screen's opening (`first_winter`) now has chapter 2's winters, by posting and year
+(`chapter2.ts` `CHAPTER2_WINTERS`). Lower Germany's winter of 48 is the halt, as a scene of its
+own; the posting's end stops at the letter from Rome. Chapter 2 has no words left to write.
+
 ### The battle strip: chariots (2026-12-22; screens only, no rules)
 
 Britons now field chariots (`src/ui/strip/chariot.ts`): two in a fight on horseback, one in a
