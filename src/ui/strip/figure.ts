@@ -33,18 +33,24 @@ export const BODIES: Body[] = ['roman', 'legion', 'briton', 'german', 'tough', '
 /** A figure's look. `mark`: the player's man (a bronze helmet), or a named man of the section
  *  (Celer grey-bearded, Varro dark-bearded, Kaeso with a blue neck-cloth). `v`: a variant, so a
  *  crowd is not one man repeated. */
-export interface Look { body: Body; mark?: 'you' | 'kaeso' | 'varro' | 'celer' | null; v?: number }
+export interface Look {
+  body: Body; mark?: 'you' | 'kaeso' | 'varro' | 'celer' | null; v?: number;
+  /** on a horse (rider.ts): the section with an ala, or the enemy's horse */
+  ride?: boolean;
+  /** a skirmisher who throws or shoots: a bow, a sling, a javelin or a pilum by people */
+  missile?: boolean;
+}
 
 /** The buffer: 30 wide, 34 high; a man's feet on row FOOT. The top four rows (OY) are
  *  headroom for a spear held upright. */
 export const FW = 30, FH = 34, OY = 4, FOOT = 28 + OY;
 export interface Px { w: number; h: number; c: (string | null)[] }
 
-function buf(): Px { return { w: FW, h: FH, c: new Array(FW * FH).fill(null) }; }
-const put = (b: Px, x: number, y0: number, col: string) => { const y = y0 + OY; if (x >= 0 && y >= 0 && x < b.w && y < b.h) b.c[y * b.w + x] = col; };
-const rect = (b: Px, x: number, y: number, w: number, h: number, col: string) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(b, x + i, y + j, col); };
+export function buf(w = FW, h = FH): Px { return { w, h, c: new Array(w * h).fill(null) }; }
+export const put = (b: Px, x: number, y0: number, col: string) => { const y = y0 + OY; if (x >= 0 && y >= 0 && x < b.w && y < b.h) b.c[y * b.w + x] = col; };
+export const rect = (b: Px, x: number, y: number, w: number, h: number, col: string) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(b, x + i, y + j, col); };
 /** The outline: every empty pixel beside a filled one, so the figure reads against any ground. */
-function outline(b: Px) {
+export function outline(b: Px) {
   const out = b.c.slice();
   for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
     if (b.c[y * b.w + x]) continue;
@@ -63,7 +69,7 @@ type Head =
   | { k: 'hair'; col: string; long: boolean; beard?: string; moust?: string }
   | { k: 'cloth'; col: string; colD: string; beard?: string }
   | { k: 'cap'; col: string; colD: string; beard?: string; hair?: string };
-type Arms = 'gladius' | 'sword' | 'spear' | 'knife' | 'club';
+type Arms = 'gladius' | 'sword' | 'spear' | 'knife' | 'club' | 'bow' | 'sling';
 interface Shield { k: 'scutum' | 'oval' | 'board' | 'round'; col: string; colD: string; colH?: string; boss: string }
 interface Kit {
   leg: string; legD: string; foot: string;
@@ -81,7 +87,26 @@ interface Kit {
 
 const pick = <T,>(a: readonly T[], v: number) => a[((v % a.length) + a.length) % a.length]!;
 
+/** What each people throws or shoots in a skirmish. Britons and Judaeans the sling, the East and
+ *  the steppe the bow, Germans the spear thrown, legionaries the pilum (a spear here), the
+ *  streets stones (thrown as a sling is). HISTORY has the sources. */
+const MISSILE: Record<Body, Arms> = { roman: 'spear', legion: 'spear', briton: 'sling', german: 'spear', tough: 'sling', judaean: 'sling', eastern: 'bow', steppe: 'bow' };
+
+/** The kit, with what changes for a rider or a skirmisher: a rider of the section carries the
+ *  cavalry's flat oval shield and a spear, not the scutum; a man who shoots carries no shield. */
 export function kitOf(look: Look): Kit {
+  const k = baseKit(look);
+  if (look.ride && (look.body === 'roman' || look.body === 'legion') && k.shield) {
+    k.shield = { ...k.shield, k: 'oval' }; k.arms = 'spear';
+  }
+  if (look.missile) {
+    k.arms = MISSILE[look.body];
+    if (k.arms === 'bow' || k.arms === 'sling') { k.shield = null; k.wrap = undefined; }
+  }
+  return k;
+}
+
+function baseKit(look: Look): Kit {
   const v = look.v ?? 0;
   switch (look.body) {
     case 'roman': case 'legion': {
@@ -241,6 +266,37 @@ function head(b: Px, h: Head, hx: number, look: Look) {
   }
 }
 
+/** A line of single pixels from one point to another. */
+export function line(b: Px, x0: number, y0: number, x1: number, y1: number, col: string) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let i = 0; i <= n; i++) put(b, Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), col);
+}
+/** A bow, held low in front, or drawn: the bow arm out, the string to the cheek, the arrow on it. */
+function bow(b: Px, t: number, drawn: boolean, arm: string) {
+  const bx = drawn ? t + 11 : t + 8, top = drawn ? 9 : 11;
+  const curve = [0, 1, 1, 2, 2, 2, 2, 1, 1, 0];
+  curve.forEach((d, i) => put(b, bx + d, top + i, C.earthL));
+  if (drawn) {
+    rect(b, t + 4, 14, 7, 1, arm); // the bow arm, out
+    line(b, bx, top, t + 5, 13, C.stoneL); line(b, t + 5, 13, bx, top + 9, C.stoneL); // the string pulled back
+    rect(b, t + 5, 13, 9, 1, C.earthH); put(b, t + 14, 13, C.steel); // the arrow
+  } else {
+    rect(b, t + 5, 15, 3, 2, arm); rect(b, bx, top, 1, 10, C.stoneL); // the bow arm and the string
+    for (const [i, d] of curve.entries()) put(b, bx + d, top + i, C.earthL);
+  }
+}
+/** A sling: hanging from the hand, or whirled above the head with the stone in it. */
+function sling(b: Px, ax: number, whirl: boolean, arm: string) {
+  if (whirl) {
+    rect(b, ax + 1, 9, 2, 6, arm); put(b, ax + 1, 8, C.skinL); put(b, ax + 2, 8, C.skinL);
+    put(b, ax + 3, 7, C.earthH); put(b, ax + 4, 6, C.earthH); put(b, ax + 5, 6, C.earthH); put(b, ax + 6, 7, C.earthH);
+    rect(b, ax + 6, 8, 2, 2, C.stoneD);
+  } else {
+    rect(b, ax + 1, 15, 2, 4, arm); put(b, ax + 1, 18, C.skinL); put(b, ax + 2, 18, C.skinL);
+    put(b, ax + 2, 19, C.earthH); put(b, ax + 2, 20, C.earthH); put(b, ax + 3, 21, C.earthH); rect(b, ax + 3, 22, 2, 2, C.stoneD);
+  }
+}
+
 /** One figure, in one pose, facing right, feet on row FOOT. */
 export function figure(look: Look, pose: Pose): Px {
   const b = buf();
@@ -275,7 +331,9 @@ export function figure(look: Look, pose: Pose): Px {
   if (k.neck) { rect(b, hx + 1, 12, 6, 1, k.neck); rect(b, hx, 13, 1, 3, k.neck); put(b, hx + 6, 12, C.blue); }
   // the weapon arm and weapon
   const ax = t + 4, arm = k.sleeve ?? C.skin;
-  if (p.arm === 'thrust') {
+  if (k.arms === 'bow') bow(b, t, p.arm === 'thrust', arm);
+  else if (k.arms === 'sling') sling(b, ax, p.arm === 'thrust', arm);
+  else if (p.arm === 'thrust') {
     rect(b, ax, 15, 5, 2, arm); put(b, ax + 4, 16, C.skinL);
     if (k.arms === 'spear') { rect(b, ax - 6, 15, 17, 1, C.earthL); rect(b, ax + 11, 15, 3, 1, C.steel); put(b, ax + 11, 14, C.ironL); put(b, ax + 11, 16, C.ironL); }
     else if (k.arms === 'club') { rect(b, ax + 5, 14, 5, 2, C.earthL); rect(b, ax + 9, 13, 2, 3, C.earth); }

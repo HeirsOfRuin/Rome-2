@@ -8,6 +8,7 @@ import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, stripFor, type GameState, type Strip, type StripEvent } from '../src/game/index';
 import { clip, act, opening, paint, STRIP_COLOURS, FOE_BODY, type Frame } from '../src/ui/strip/scene';
 import { figure, BODIES } from '../src/ui/strip/figure';
+import { rider } from '../src/ui/strip/rider';
 import { MASTER } from '../src/ui/scene/palette';
 
 const content = loadContent();
@@ -16,11 +17,11 @@ const strip = (events: StripEvent[], kind: Strip['kind'] = 'line', m = mates()):
 const last = (fs: Frame[]) => fs[fs.length - 1]!;
 const me = (f: Frame) => f.find((a) => a.id === 'you')!;
 const poses = (fs: Frame[], id: string) => fs.map((f) => f.find((a) => a.id === id)?.pose);
-const foeOf = (f: Frame) => f.filter((a) => a.look.body !== 'roman' && a.y === me(f).y && a.x > me(f).x).sort((a, b) => a.x - b.x)[0]!;
+const foeOf = (f: Frame) => f.filter((a) => !a.shot && a.look.body !== 'roman' && a.y === me(f).y && a.x > me(f).x).sort((a, b) => a.x - b.x)[0]!;
 
 describe('the battle strip', () => {
   const ex = (won: boolean, big = false, saved: number | null = null): StripEvent => ({ t: 'ex', won, big, mine: 'press', theirs: 'press', saved });
-  for (const kind of ['line', 'close', 'single', 'skirmish'] as const) {
+  for (const kind of ['line', 'close', 'single', 'skirmish', 'mounted'] as const) {
     it(`acts out each told event, ${kind}`, () => {
       const f0 = opening(strip([], kind));
       expect(f0.filter((a) => a.id === 'you')).toHaveLength(1);
@@ -57,10 +58,33 @@ describe('the battle strip', () => {
     });
   }
 
+  it('puts everyone on a horse in a mounted fight, and the volleys of a skirmish are over when it holds', () => {
+    const evs: StripEvent[] = [{ t: 'ex', won: true, big: false, mine: 'press', theirs: 'press', saved: null }, { t: 'cover', who: 1, ok: true, died: false }, { t: 'ex', won: false, big: true, mine: 'guard', theirs: 'press', saved: null }];
+    for (const foe of ['britons', 'steppe', 'easterns'] as const) {
+      const m = clip({ ...strip(evs, 'mounted'), foe });
+      expect(m[0]!.every((a) => a.look.ride)).toBe(true);
+      if (foe !== 'britons') expect(m[0]!.some((a) => a.look.missile)).toBe(true); // horse archers
+    }
+    for (const foe of ['britons', 'germans', 'judaeans', 'easterns'] as const) {
+      const st = { ...strip(evs, 'skirmish'), foe };
+      const fs = clip(st);
+      expect(fs.some((f) => f.some((a) => a.shot))).toBe(true); // something flies
+      let f = opening(st);
+      for (const e of st.events) {
+        const n = act(f, e);
+        expect(last(n).some((a) => a.shot)).toBe(false);
+        expect(last(n).some((a) => a.look.missile && a.pose === 'strike')).toBe(false);
+        f = last(n);
+      }
+    }
+    // no volley in a line or a close fight
+    for (const kind of ['line', 'close', 'single'] as const) expect(clip(strip(evs, kind)).some((f) => f.some((a) => a.shot))).toBe(false);
+  });
+
   it('never draws a dead man, and puts the men the events name on the ground', () => {
     const m = mates();
     m[1]!.alive = false; m[4]!.alive = false;
-    for (const kind of ['line', 'close', 'single', 'skirmish'] as const) {
+    for (const kind of ['line', 'close', 'single', 'skirmish', 'mounted'] as const) {
       const f = opening(strip([{ t: 'fallen', who: 6 }, { t: 'cover', who: 5, ok: true, died: false }], kind, m));
       const ids = f.map((a) => a.id);
       expect(ids).not.toContain('m1');
@@ -75,7 +99,8 @@ describe('the battle strip', () => {
     for (const c of STRIP_COLOURS) expect(master.has(c), c).toBe(true);
     for (const body of BODIES) for (const mark of ['you', 'kaeso', 'varro', 'celer', null] as const) for (let v = 0; v < 4; v++)
       for (const pose of ['stand', 'step', 'strike', 'block', 'hit', 'down'] as const)
-        for (const c of figure({ body, mark, v }, pose).c) if (c) expect(master.has(c), c).toBe(true);
+        for (const extra of [{}, { ride: true }, { missile: true }, { ride: true, missile: true }])
+          for (const c of (('ride' in extra) ? rider : figure)({ body, mark, v, ...extra }, pose).c) if (c) expect(master.has(c), c).toBe(true);
     const s = strip([{ t: 'ex', won: true, big: true, mine: 'press', theirs: 'guard', saved: null }, { t: 'end', result: 'decisive' }]);
     for (const g of ['field', 'river', 'reeds', 'mud', 'forest', 'street', 'town', 'hills', 'steppe'] as const) {
       const c = paint({ ...s, ground: g }, clip(s)[3]!);

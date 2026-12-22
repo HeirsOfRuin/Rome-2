@@ -5,28 +5,35 @@
 // The view is from the side. The section stands on the left facing right, the enemy on the right.
 // A line fight is three files deep in the picture (three rows, back to front), each file's front
 // man engaged; a close fight is knots across the width; a single fight is two men alone with the
-// section watching; a skirmish is loose and wide.
+// section watching; a skirmish is loose and wide, with men who throw and shoot; a mounted fight
+// is riders on both sides.
 
 import type { Strip, StripEvent } from '../../game/strip';
-import { figure, mirror, FW, FOOT, C, type Body, type Look, type Pose, type Px } from './figure';
+import { figure, mirror, FOOT, C, type Body, type Look, type Pose, type Px } from './figure';
+import { rider, RFOOT } from './rider';
 
 export const W = 400, H = 160;
 /** One frame is held this long; an event is about five frames (FRAME section 3: about 1.5 s). */
 export const FRAME_MS = 250;
 
-export interface Actor { id: string; look: Look; x: number; y: number; face: 1 | -1; pose: Pose; gone?: boolean }
+export interface Actor {
+  id: string; look: Look; x: number; y: number; face: 1 | -1; pose: Pose; gone?: boolean;
+  /** a thing in the air, not a man: an arrow, a sling stone or a thrown spear, flying `face`-ward */
+  shot?: 'arrow' | 'stone' | 'spear';
+}
 export type Frame = Actor[];
 
 const ROWS = [97, 112, 127, 143]; // feet, back row to front
-const GAP = 21; // two men engaged, shield to shield
+const GAP = 21, RIDE_GAP = 30; // two men engaged, shield to shield; two riders
 const you = (f: Frame) => f.find((a) => a.id === 'you')!;
 /** The other side: every body but the section's (the civil war's other legion included). */
-const theirs = (a: Actor) => a.look.body !== 'roman';
+const theirs = (a: Actor) => !a.shot && a.look.body !== 'roman';
+const ours = (a: Actor) => !a.shot && a.look.body === 'roman';
 /** Who the enemy is, drawn: one body for each set (FRAME section 4). */
 export const FOE_BODY: Record<Strip['foe'], Body> = {
   britons: 'briton', germans: 'german', toughs: 'tough', judaeans: 'judaean', easterns: 'eastern', steppe: 'steppe', legion: 'legion',
 };
-const clone = (f: Frame): Frame => f.map((a) => ({ ...a }));
+const clone = (f: Frame): Frame => f.map((a) => ({ ...a, look: { ...a.look } }));
 
 /** Where everyone stands when the screen opens. Mates are the living men of the section, those
  *  the events name first, so a man who covers or falls is on screen. */
@@ -40,15 +47,21 @@ export function opening(s: Strip): Frame {
   const mate = (k: number): Actor | null => {
     const i = order[k];
     if (i === undefined) return null;
-    return { id: `m${i}`, look: { body: 'roman', mark: s.mates[i]!.mark }, x: 0, y: 0, face: 1, pose: 'stand' };
+    return { id: `m${i}`, look: { body: 'roman', mark: s.mates[i]!.mark, ride: s.kind === 'mounted' }, x: 0, y: 0, face: 1, pose: 'stand' };
   };
   let foeN = 0;
   const body = FOE_BODY[s.foe];
-  const foe = (x: number, y: number): Actor => ({ id: `f${foeN}`, look: { body, v: foeN++ }, x, y, face: -1, pose: 'stand' });
-  const me: Actor = { id: 'you', look: { body: 'roman', mark: 'you' }, x: 0, y: 0, face: 1, pose: 'stand' };
+  const ride = s.kind === 'mounted';
+  const foe = (x: number, y: number, missile = false): Actor => ({ id: `f${foeN}`, look: { body, v: foeN++, ride, missile }, x, y, face: -1, pose: 'stand' });
+  const me: Actor = { id: 'you', look: { body: 'roman', mark: 'you', ride }, x: 0, y: 0, face: 1, pose: 'stand' };
   // men of the section first, then men of the other sections: the legion beyond his own eight
   let k = 0, r = 0;
-  const ours = (x: number, y: number): Actor[] => { const m = mate(k++); return [m ? { ...m, x, y } : { id: `r${r++}`, look: { body: 'roman' }, x, y, face: 1, pose: 'stand' }]; };
+  const ours = (x: number, y: number, missile = false): Actor[] => {
+    const m = mate(k++);
+    const a: Actor = m ? { ...m, x, y } : { id: `r${r++}`, look: { body: 'roman', ride }, x, y, face: 1, pose: 'stand' };
+    if (missile) a.look = { ...a.look, missile: true };
+    return [a];
+  };
   const [R0, R1, R2, R3] = ROWS as [number, number, number, number];
   const f: Frame = [];
   if (s.kind === 'line') {
@@ -69,11 +82,20 @@ export function opening(s: Strip): Frame {
     for (const [x, y] of [[60, R1], [76, R2], [92, R1], [52, R3], [108, R2], [124, R1], [84, R0]] as const) f.push(...ours(x, y));
     f.push({ ...me, x: 190, y: R3 }, foe(211, R3));
     for (const [x, y] of [[296, R1], [314, R2], [330, R1], [348, R0], [344, R3]] as const) f.push(foe(x, y));
+  } else if (s.kind === 'mounted') {
+    // riders: the section with the ala on the left, their horse on the right; in the East and on
+    // the steppe some of theirs are archers
+    // (a horse is twice a man's height: the rows sit lower so the riders keep to the ground)
+    const archers = body === 'eastern' || body === 'steppe';
+    const [M0, M1, M2, M3] = [108, 123, 138, 154] as const;
+    f.push(...ours(118, M0), ...ours(84, M1), ...ours(140, M2), ...ours(46, M2));
+    f.push({ ...me, x: 180, y: M3 }, foe(180 + RIDE_GAP, M3));
+    for (const [x, y, m] of [[262, M0, archers], [300, M1, false], [340, M2, archers], [372, M0, archers]] as const) f.push(foe(x, y, m));
   } else {
-    // a skirmish: loose and wide
-    f.push(...ours(80, R0), ...ours(128, R1), ...ours(52, R2), ...ours(110, R3));
+    // a skirmish: loose and wide; the men behind throw and shoot
+    f.push(...ours(80, R0, true), ...ours(128, R1, true), ...ours(52, R2, true), ...ours(110, R3));
     f.push({ ...me, x: 176, y: R3 }, foe(203, R3));
-    for (const [x, y] of [[262, R0], [244, R1], [306, R1], [338, R2], [362, R0]] as const) f.push(foe(x, y));
+    for (const [x, y, m] of [[262, R0, true], [244, R1, false], [306, R1, true], [338, R2, true], [362, R0, false]] as const) f.push(foe(x, y, m));
   }
   // draw back to front
   return f.sort((a, b) => a.y - b.y);
@@ -90,8 +112,28 @@ const set = (f: Frame, id: string | undefined, d: Partial<Actor>) => { const a =
 export function act(f0: Frame, e: StripEvent): Frame[] {
   const out: Frame[] = [];
   const f = clone(f0);
-  const push = () => out.push(clone(f));
+  // in a skirmish or a fight on horseback the men behind loose at each exchange and cover: a
+  // volley across the gap, which falls between the lines
+  const shooters = e.t === 'ex' || e.t === 'cover' ? f.filter((a) => a.look.missile && !a.gone && a.pose !== 'down') : [];
+  let tick = 0;
+  const volley = () => {
+    tick++;
+    for (let i = f.length - 1; i >= 0; i--) {
+      const a = f[i]!;
+      if (!a.shot) continue;
+      a.x += a.face * 36; a.y += tick === 3 ? 3 : 0;
+      if (tick >= 4) f.splice(i, 1);
+    }
+    if (tick === 1) for (const a of shooters) {
+      a.pose = 'strike';
+      const shot: Actor['shot'] = a.look.body === 'roman' || a.look.body === 'legion' || a.look.body === 'german' ? 'spear' : a.look.body === 'eastern' || a.look.body === 'steppe' ? 'arrow' : 'stone';
+      f.push({ id: `s${a.id}`, look: a.look, x: a.x + a.face * 12, y: a.y - (a.look.ride ? 26 : 16), face: a.face, pose: 'stand', shot });
+    }
+    if (tick === 2) for (const a of shooters) a.pose = 'stand';
+  };
+  const push = () => { out.push(clone(f)); if (shooters.length) volley(); };
   const me = you(f), foe = facing(f, me);
+  const GAP_ = me.look.ride ? RIDE_GAP : GAP;
   const home = { me: me.x, foe: foe?.x };
   const back = () => { set(f, 'you', { x: home.me, pose: 'stand' }); if (foe && foe.pose !== 'down' && !foe.gone) set(f, foe.id, { x: home.foe, pose: 'stand' }); };
   if (e.t === 'ex') {
@@ -102,13 +144,13 @@ export function act(f0: Frame, e: StripEvent): Frame[] {
       if (foe && e.big) { set(f, foe.id, { x: home.foe! + 6 }); push(); }
       else push();
       // he has gained a step; the man in front stands off, further after a big blow
-      set(f, 'you', { pose: 'stand', x: home.me + 2 }); if (foe) set(f, foe.id, { pose: 'stand', x: home.me + 2 + GAP + (e.big ? 4 : 0) }); push();
+      set(f, 'you', { pose: 'stand', x: home.me + 2 }); if (foe) set(f, foe.id, { pose: 'stand', x: home.me + 2 + GAP_ + (e.big ? 4 : 0) }); push();
     } else {
       if (foe) set(f, foe.id, { pose: 'step', x: home.foe! - 2 }); push();
       if (foe) set(f, foe.id, { pose: 'strike', x: home.foe! - 3 }); set(f, 'you', { pose: e.mine === 'guard' ? 'block' : 'strike' }); push();
       if (e.saved !== null) {
         // a man of the section took the blow for him: he steps in from behind and strikes
-        const saver = f.find((a) => a.id === `m${e.saved}`) ?? f.find((a) => a.look.body === 'roman' && a.id !== 'you' && a.pose !== 'down');
+        const saver = f.find((a) => a.id === `m${e.saved}`) ?? f.find((a) => ours(a) && a.id !== 'you' && a.pose !== 'down');
         if (saver) set(f, saver.id, { pose: 'strike', x: saver.x + 6 });
         if (foe) set(f, foe.id, { pose: 'hit', x: home.foe! }); set(f, 'you', { pose: 'block' }); push(); push();
         if (saver) set(f, saver.id, { pose: 'stand', x: saver.x - 6 });
@@ -116,7 +158,7 @@ export function act(f0: Frame, e: StripEvent): Frame[] {
         set(f, 'you', { pose: 'hit', x: home.me - 2 }); push();
         set(f, 'you', { pose: 'block', x: home.me - (e.big ? 5 : 2) }); push();
       }
-      set(f, 'you', { pose: 'stand', x: home.me - 2 }); if (foe) set(f, foe.id, { pose: 'stand', x: home.me - 2 + GAP }); push();
+      set(f, 'you', { pose: 'stand', x: home.me - 2 }); if (foe) set(f, foe.id, { pose: 'stand', x: home.me - 2 + GAP_ }); push();
     }
   } else if (e.t === 'cover') {
     const m = f.find((a) => a.id === `m${e.who}`);
@@ -141,9 +183,9 @@ export function act(f0: Frame, e: StripEvent): Frame[] {
     // the man in front driven off; another comes up in his place
     if (foe) { set(f, foe.id, { pose: 'step', x: foe.x + 14, face: 1 }); push(); set(f, foe.id, { gone: true }); }
     const id = `n${f.length}`, v = f.filter((a) => theirs(a)).length;
-    const body = (foe ?? f.find(theirs))?.look.body ?? 'briton';
-    f.push({ id, look: { body, v }, x: (home.foe ?? home.me + 22) + 16, y: me.y, face: -1, pose: 'step' }); push();
-    set(f, id, { x: home.foe ?? home.me + 22 }); push();
+    const like = (foe ?? f.find(theirs))?.look ?? { body: 'briton' as Body };
+    f.push({ id, look: { body: like.body, ride: like.ride, v }, x: (home.foe ?? home.me + GAP_) + 16, y: me.y, face: -1, pose: 'step' }); push();
+    set(f, id, { x: home.foe ?? home.me + GAP_ }); push();
     set(f, id, { pose: 'stand' }); push();
   } else if (e.t === 'end') {
     if (e.result === 'decisive' || e.result === 'won') {
@@ -151,17 +193,17 @@ export function act(f0: Frame, e: StripEvent): Frame[] {
       for (const a of f) if (theirs(a) && a.pose !== 'down') { a.pose = 'step'; a.face = 1; a.x += 8; }
       push();
       for (const a of f) if (theirs(a) && a.pose !== 'down') a.x += 14;
-      for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') { a.pose = 'step'; a.x += 3; }
+      for (const a of f) if (ours(a) && a.pose !== 'down') { a.pose = 'step'; a.x += 3; }
       push();
       for (const a of f) if (theirs(a) && a.pose !== 'down') { a.x += 30; if (e.result === 'decisive') a.gone = true; }
       push();
-      for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') a.pose = 'stand';
+      for (const a of f) if (ours(a) && a.pose !== 'down') a.pose = 'stand';
       push();
     } else if (e.result === 'lost') {
-      for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') { a.pose = 'block'; a.x -= 4; }
+      for (const a of f) if (ours(a) && a.pose !== 'down') { a.pose = 'block'; a.x -= 4; }
       for (const a of f) if (theirs(a) && a.pose !== 'down') { a.pose = 'step'; a.x -= 3; }
       push();
-      for (const a of f) if (a.look.body === 'roman' && a.pose !== 'down') a.x -= 6;
+      for (const a of f) if (ours(a) && a.pose !== 'down') a.x -= 6;
       push(); push();
     } else if (e.result === 'down') {
       if (foe) set(f, foe.id, { pose: 'strike', x: (home.foe ?? 0) - 2 }); push();
@@ -169,6 +211,9 @@ export function act(f0: Frame, e: StripEvent): Frame[] {
       set(f, 'you', { pose: 'down' }); if (foe) set(f, foe.id, { pose: 'stand' }); push(); push();
     } else { back(); push(); }
   }
+  // the volley is over by the time the screen holds: no shot hangs in the air, no one mid-throw
+  const hold = out[out.length - 1];
+  if (hold && shooters.length) { const h = hold.filter((a) => !a.shot); for (const a of h) if (a.look.missile && a.pose === 'strike') a.pose = 'stand'; out[out.length - 1] = h; }
   return out;
 }
 
@@ -186,9 +231,9 @@ const RGB = new Map<string, readonly [number, number, number]>();
 const hex = (h: string) => { let v = RGB.get(h); if (!v) { v = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] as const; RGB.set(h, v); } return v; };
 const cache = new Map<string, Px>();
 function sprite(look: Look, pose: Pose, face: 1 | -1): Px {
-  const k = `${look.body}:${look.mark ?? ''}:${look.v ?? 0}:${pose}:${face}`;
+  const k = `${look.body}:${look.mark ?? ''}:${look.v ?? 0}:${look.ride ? 'r' : ''}${look.missile ? 'm' : ''}:${pose}:${face}`;
   let p = cache.get(k);
-  if (!p) { p = figure(look, pose); if (face < 0) p = mirror(p); cache.set(k, p); }
+  if (!p) { p = look.ride ? rider(look, pose) : figure(look, pose); if (face < 0) p = mirror(p); cache.set(k, p); }
   return p;
 }
 /** A small fixed noise, so ground texture is the same on every frame and every device. */
@@ -314,6 +359,14 @@ function reeds(c: Canvas) {
   }
 }
 
+/** A thing in the air: an arrow, a sling stone, a thrown spear, pointing the way it flies. */
+function shot(c: Canvas, a: Actor) {
+  const x = Math.round(a.x), y = a.y, d = a.face;
+  if (a.shot === 'stone') { c.rect(x - 1, y - 1, 4, 4, C.line); c.rect(x, y, 2, 2, C.stoneD); return; }
+  const n = a.shot === 'arrow' ? 6 : 10;
+  for (let i = 0; i < n; i++) c.px(x - d * i, y, i < 2 ? C.steel : C.earthH);
+  if (a.shot === 'arrow') { c.px(x - d * (n - 1), y - 1, C.stoneL); c.px(x - d * (n - 1), y + 1, C.stoneL); }
+}
 /** Paint one frame: the ground, the men back to front, then what stands in front of them. */
 const grounds = new Map<string, Uint8ClampedArray>();
 export function paint(s: Strip, f: Frame, c = new Canvas()): Canvas {
@@ -323,18 +376,20 @@ export function paint(s: Strip, f: Frame, c = new Canvas()): Canvas {
   c.data.set(g);
   for (const a of [...f].sort((p, q) => p.y - q.y)) {
     if (a.gone) continue;
-    const p = sprite(a.look, a.pose, a.face), x0 = Math.round(a.x - FW / 2), y0 = a.y - FOOT;
+    if (a.shot) { shot(c, a); continue; }
+    const foot = a.look.ride ? RFOOT : FOOT;
+    const p = sprite(a.look, a.pose, a.face), x0 = Math.round(a.x - p.w / 2), y0 = a.y - foot;
     if (!WADING.has(s.ground) || a.pose === 'down') { c.blit(p, x0, y0); continue; }
     // in the river the water is at his knees: the legs below it are not drawn, the surface breaks
     // white-grey against them
     c.blit(p, x0, y0, a.y - WADE);
-    for (let i = 0; i < FW; i++) if (p.c[(FOOT - WADE) * FW + i]) { c.px(x0 + i - 1, a.y - WADE, C.seaL); c.px(x0 + i + 1, a.y - WADE, C.seaL); c.px(x0 + i, a.y - WADE, C.mist); }
+    for (let i = 0; i < p.w; i++) if (p.c[(foot - WADE) * p.w + i]) { c.px(x0 + i - 1, a.y - WADE, C.seaL); c.px(x0 + i + 1, a.y - WADE, C.seaL); c.px(x0 + i, a.y - WADE, C.mist); }
   }
   if (s.ground === 'reeds') reeds(c);
   // his man, marked: a small blue pointer over the head (the bronze helmet alone is lost in a crowd)
   const m = f.find((a) => a.id === 'you');
   if (m && !m.gone && m.pose !== 'down') {
-    const x = Math.round(m.x) - 1, y = m.y - FOOT;
+    const x = Math.round(m.x) - 1, y = m.y - (m.look.ride ? RFOOT - 2 : FOOT);
     c.rect(x - 1, y, 5, 1, C.line); c.rect(x, y + 1, 3, 1, C.blueP); c.px(x - 1, y + 1, C.line); c.px(x + 3, y + 1, C.line);
     c.px(x + 1, y + 2, C.blueP); c.px(x, y + 2, C.line); c.px(x + 2, y + 2, C.line); c.px(x + 1, y + 3, C.line);
     c.rect(x, y, 3, 1, C.blueH);

@@ -75,7 +75,7 @@ export function stripOf(p: Played, before: Played | null): Strip | null {
   const key = p.run.keyFight ?? before?.run.keyFight ?? null;
   // the river: the water, then the reeds once the fight has turned (its turn is to close work)
   const ground: Ground = key === 'river' ? (kind === 'close' ? 'reeds' : 'river') : home;
-  return { kind: kind === 'mounted' ? 'skirmish' : kind, foe, ground, mates, events };
+  return { kind, foe, ground, mates, events };
 }
 
 /** The strip for a game state. `fresh`: the screen shows what the last answer did (its outcome

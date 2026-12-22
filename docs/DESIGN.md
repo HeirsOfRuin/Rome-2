@@ -1634,6 +1634,14 @@ mounted fight shows as a skirmish on foot. Tested (`tests/strip.test.ts`): five 
 through; on every fight screen the strip shows, with the set of the place, every enemy of that set,
 every event with a clip; every body, pose and ground in the master palette.
 
+### The battle strip: riders and volleys (2026-12-22; screens only, no rules)
+
+Mounted fights are drawn on horseback (`src/ui/strip/rider.ts`): both sides ride, the section with
+the cavalry's oval shield and spear. Skirmishers carry the sling, the bow, the thrown spear or the
+pilum by people, and in a skirmish or on horseback the men behind loose a volley at each exchange
+and cover; it falls between the lines and is gone by the frame the screen holds. FRAME-battle-strip
+section 12 has the detail; HISTORY the sources (Maiden Castle's sling stones; Longinus Sdapeze).
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

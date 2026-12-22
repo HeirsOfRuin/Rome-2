@@ -159,3 +159,21 @@ The author accepted the sample: "It looks so good! Amazing! Keep going!"
 - **The buffer** grew four rows (30 × 34) so a spear held upright stands clear above the head.
 - **Not yet:** riders. A mounted fight (Britain's alae, the Bosporus, Artaxata) is drawn as a
   skirmish on foot until horses are drawn. Bows and slings are carried by no one yet.
+
+## 12. As built: riders, bows and slings (2026-12-22)
+
+The author: "Do 1, then 2" (riders and missiles first, then chapter 2's nights).
+- **Riders** (`rider.ts`): a horse drawn part by part (four coats: bay, chestnut, grey, black),
+  with the man's upper body on the saddle and his leg down its side. The six poses: standing, the
+  gallop (step and strike), checked (block), shying with its head up (hit), and down, where the man
+  lies on the ground and the horse has gone. A mounted fight puts everyone on a horse: the section
+  with the ala, with the cavalry's flat oval shield and a spear in place of the scutum (the
+  Colchester tombstone of Longinus Sdapeze), and the enemy's horse, archers among them in the East
+  and on the steppe. A mounted fight is no longer drawn as a skirmish.
+- **Missiles** (`figure.ts` `MISSILE`): a skirmisher throws or shoots by people. Britons, Judaeans
+  and the streets the sling (stones, for the streets); the East and the steppe the bow; Germans the
+  spear thrown; legionaries the pilum. A man who shoots carries no shield.
+- **Volleys** (`scene.ts` `act`): in a skirmish or on horseback the men behind loose at each
+  exchange and each cover; the shots fly across and fall between the lines. Nothing is hit by
+  them: the words do not say so. The frame the screen holds has nothing in the air.
+- **Not yet:** chariots (Britain's are shown in no fight: the frame drew them only at a distance).
