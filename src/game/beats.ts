@@ -11,6 +11,7 @@ import { postingKind } from './career/postings';
 import { craftKeys } from './career/fight';
 import { CROSSING_WORDS, CROSSING_BG } from './crossing';
 import { BRITAIN_DUTIES, REVOLT_DUTIES, BRITAIN_NIGHTS } from './britain';
+import { CHAPTER2_NIGHTS } from './chapter2nights';
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
 import { SECTION_WORDS, SECTION_BACK } from './section';
 import { THREADS1_WORDS, THREADS1_BACK, VELVINNA_MET, VELVINNA_HOME, isVelvinna } from './threads1';
@@ -419,11 +420,12 @@ export const NIGHT_WORDS: Record<string, { text: string; answers: Record<string,
 type SeasonQ = 'duty' | 'camp' | 'moment';
 const seasonWords = (q: SeasonQ, id: string, place?: string | null) =>
   (q === 'duty' ? (place ? DUTY_PLACE_WORDS[id]?.[place] : undefined) ?? DUTY_WORDS[id] : q === 'moment' ? MOMENT_WORDS[id]
-    : (place === 'britannia' ? BRITAIN_NIGHTS[id] : undefined) ?? NIGHT_WORDS[id]);
+    : (place === 'britannia' ? BRITAIN_NIGHTS[id] : place ? CHAPTER2_NIGHTS[place]?.[id] : undefined) ?? NIGHT_WORDS[id]);
 /** Where a season beat is told: a duty's own place; a night in camp in chapter 1's years is
- *  Britain's (britain.ts BRITAIN_NIGHTS), else the general words. */
-const nightPlace = (year: number) => (year >= 43 && year <= 46 ? 'britannia' : null);
-const placeOf = (s: Run, q: Query) => (q.q === 'duty' ? q.place : q.q === 'camp' ? nightPlace(s.year) : null);
+ *  Britain's (britain.ts BRITAIN_NIGHTS), one in chapter 2's posting is Lower Germany's or
+ *  Ostia's (chapter2nights.ts), else the general words. */
+const nightPlace = (year: number, mission?: string | null) => (year >= 43 && year <= 46 ? 'britannia' : mission && CHAPTER2_NIGHTS[mission] ? mission : null);
+const placeOf = (s: Run, q: Query) => (q.q === 'duty' ? q.place : q.q === 'camp' ? nightPlace(s.year, s.where.mission) : null);
 const seasonList = (q: SeasonQ, id: string) => (q === 'duty' ? DUTIES.find((d) => d.id === id)! : q === 'moment' ? MOMENTS[id]! : NIGHTS.find((d) => d.id === id)!).answers;
 /** The men a season beat's words name: the man it is about, and the section's other veteran. */
 const manOf = (s: Run, q: Query) => (q.q === 'camp' || q.q === 'moment' ? s.lads[q.lad]?.name ?? '' : '');
@@ -486,7 +488,7 @@ export const SEASON_VARS = ['orders_line', 'season_line', 'season_shut', 'sea_1'
 
 /** A duty or a night, told as it fell. */
 export function dutyTold(t: Extract<Told, { e: 'duty' }>): string {
-  const w = seasonWords(t.q, t.id, t.q === 'camp' ? nightPlace(t.year ?? 0) : t.place), a = seasonList(t.q, t.id).find((x) => x.id === t.a);
+  const w = seasonWords(t.q, t.id, t.q === 'camp' ? nightPlace(t.year ?? 0, t.place) : t.place), a = seasonList(t.q, t.id).find((x) => x.id === t.a);
   if (!w || !a) return '';
   const what = seasonFxWords(t.nofavour ? { ...a[t.grade], favour: undefined } : a[t.grade], t.q === 'moment' && t.id in SECTION_WORDS).filter((x) => x !== 'some silver');
   const man = t.man ?? 'he';

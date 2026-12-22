@@ -483,11 +483,42 @@ describe("Britain's nights", () => {
       const { pending, run } = playedOf(s.career);
       if (pending?.q !== 'camp') return;
       const text = JSON.stringify(view(content, s));
+      if (run.year > 46 && run.year <= 48) return; // chapter 2's own nights (below)
       const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
       expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
       if (run.year <= 46) britain++; else general++;
     });
     expect(britain).toBeGreaterThan(0); expect(general).toBeGreaterThan(0);
+  });
+});
+
+// Chapter 2's nights (FRAME-chapter2 section 5): the night of 48 told where the posting was, in
+// Lower Germany or at Ostia, answer for answer; any man may be the night's, so none is named.
+describe("Chapter 2's nights", () => {
+  it('every night has words in both places, answer for answer, naming no man', async () => {
+    const { CHAPTER2_NIGHTS } = await import('../src/game/chapter2nights');
+    for (const place of ['gannascus', 'messalina']) for (const n of C.NIGHTS) {
+      const w = CHAPTER2_NIGHTS[place]![n.id];
+      expect(w, `${place} ${n.id}`).toBeTruthy();
+      expect(Object.keys(w!.answers).sort()).toEqual(n.answers.map((a) => a.id).sort());
+      for (const x of [w!.text, ...Object.values(w!.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) {
+        expect(x.replace(/\{man\}/g, '')).not.toMatch(/\{|Celer|Kaeso|Varro/);
+      }
+    }
+  });
+  it("a night in 48 is told in the posting's place, on its screen and in the record", async () => {
+    const { CHAPTER2_NIGHTS } = await import('../src/game/chapter2nights');
+    const head = (x: string) => JSON.stringify(x.replace(/\{man\}/g, '').slice(0, 40)).slice(1, -1);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 30 && seen.size < 2; seed++) for (const policy of ['mates', 'generalist', 'specialist'] as const) play(seed, policy, 'farmer', (s) => {
+      if (s.scene !== 'q_camp') return;
+      const { pending, run } = playedOf(s.career);
+      if (pending?.q !== 'camp' || run.year !== 48 || !run.where.mission) return;
+      const own = CHAPTER2_NIGHTS[run.where.mission]![pending.id]!;
+      expect(JSON.stringify(view(content, s)), `${seed} ${run.where.mission} ${pending.id}`).toContain(head(own.text));
+      seen.add(run.where.mission);
+    });
+    expect([...seen].sort()).toEqual(['gannascus', 'messalina']);
   });
 });
 

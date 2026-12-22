@@ -1642,6 +1642,16 @@ pilum by people, and in a skirmish or on horseback the men behind loose a volley
 and cover; it falls between the lines and is gone by the frame the screen holds. FRAME-battle-strip
 section 12 has the detail; HISTORY the sources (Maiden Castle's sling stones; Longinus Sdapeze).
 
+### Chapter 2's nights (2026-12-22; words only, no rules)
+
+The night in camp of 48 is told in the posting's place: `src/game/chapter2nights.ts` holds the
+six nights for Lower Germany and the six for Ostia, the same answers and effects as data.ts
+NIGHTS. beats.ts picks them by the posting under way (`where.mission`) when asking, and by the
+told record's `place` afterwards; season.ts now writes that `place` on the night's record (told
+only: the golden set does not hash it, and is unchanged). Tests: every night has both places'
+words answer for answer, naming no man; a night of 48 on a posting shows its place's words.
+Chapter 2's words are now complete except the halt as a scene of its own.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

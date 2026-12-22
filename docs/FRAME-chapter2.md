@@ -277,3 +277,11 @@ the raiders, the talks and which master.** Built as framed, with these changes:
 - The posting is named "Rome and Ostia, at the harbour works".
 - Left of chapter 2: the halt as a scene of its own (folded into the posting's end), and the nights
   in Germany and Rome. Next: the battle strip (approved 2026-12-19).
+- **The nights of 48** (`chapter2nights.ts`, 2026-12-22; the author: "Do 1, then 2"): the six
+  nights in camp told where the posting was. In Lower Germany the army is back on the Roman bank
+  by the Emperor's order, digging Corbulo's canal (the hut, the peat, the fever from the cut, the
+  Chauci looking for revenge, "Happy the Roman generals of old" as camp talk). At Ostia the section
+  sleeps in a warehouse storeroom (dice against the law, and the Emperor's book on them; the fire
+  cohort; the autumn fever from the marshes; the names read out after the Empress's death). No
+  night says how the posting ended. The night's told record carries where it fell
+  (`place`, from `where.mission`); no rule reads it, and the golden set is unchanged.

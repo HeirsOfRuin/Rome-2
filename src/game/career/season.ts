@@ -90,7 +90,8 @@ function night(s: Run) {
   if (ap.cost) purse(s, -ap.cost, 'camp');
   const g = gradeOf(s, beatChance(s, ap, 'line', bestStyle(s, 'line'), 1), 'season');
   s.stats.nights++;
-  tell(s, { e: 'duty', q: 'camp', id: nt.id, a, grade: g, man: man.name, year: s.year });
+  // where the night fell, for its words (the posting under way, if any); no rule reads it
+  tell(s, { e: 'duty', q: 'camp', id: nt.id, a, grade: g, man: man.name, year: s.year, place: s.where.mission });
   runFx(s, ap[g], 'camp', man);
 }
 
