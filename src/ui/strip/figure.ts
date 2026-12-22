@@ -39,6 +39,8 @@ export interface Look {
   ride?: boolean;
   /** a skirmisher who throws or shoots: a bow, a sling, a javelin or a pilum by people */
   missile?: boolean;
+  /** a British war chariot (chariot.ts): two ponies, a driver and a warrior who throws */
+  chariot?: boolean;
 }
 
 /** The buffer: 30 wide, 34 high; a man's feet on row FOOT. The top four rows (OY) are

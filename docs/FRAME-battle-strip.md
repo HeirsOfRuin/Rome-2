@@ -176,4 +176,18 @@ The author: "Do 1, then 2" (riders and missiles first, then chapter 2's nights).
 - **Volleys** (`scene.ts` `act`): in a skirmish or on horseback the men behind loose at each
   exchange and each cover; the shots fly across and fall between the lines. Nothing is hit by
   them: the words do not say so. The frame the screen holds has nothing in the air.
-- **Not yet:** chariots (Britain's are shown in no fight: the frame drew them only at a distance).
+- Chariots: built in section 13.
+
+## 13. As built: British chariots (2026-12-22)
+
+The author: "Chariots, then finish chapter 2".
+- **The chariot** (`chariot.ts`): two ponies under a yoke (the riders' horse without a saddle, the
+  far one a shade darker), a low wicker car on two spoked wheels, a driver in front holding the
+  reins and a warrior behind with a javelin, held upright or drawn back to throw.
+- **Where:** Britons only (43-46 and 60-61). On horseback, two of their horse are chariots; in a
+  skirmish, one; in a battle line, one stands off behind their crowd. Caesar's account (Gallic
+  War 4.33) is the model: they drive about throwing javelins, and the driver keeps the car near
+  for the warrior's retreat. So a chariot throws a javelin in the volleys, is never the man in
+  front of you, and is never drawn down: no told event says a chariot was taken.
+- **Not used:** the warriors leaping down to fight on foot (Caesar), and Tacitus's note that the
+  driver was the nobler man (Agricola 12): neither shows at this size.

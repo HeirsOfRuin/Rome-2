@@ -11,6 +11,7 @@
 import type { Strip, StripEvent } from '../../game/strip';
 import { figure, mirror, FOOT, C, type Body, type Look, type Pose, type Px } from './figure';
 import { rider, RFOOT } from './rider';
+import { chariot, CFOOT } from './chariot';
 
 export const W = 400, H = 160;
 /** One frame is held this long; an event is about five frames (FRAME section 3: about 1.5 s). */
@@ -52,6 +53,7 @@ export function opening(s: Strip): Frame {
   let foeN = 0;
   const body = FOE_BODY[s.foe];
   const ride = s.kind === 'mounted';
+  const car = (x: number, y: number, missile: boolean): Actor => { const a = foe(x, y, missile); a.look = { ...a.look, chariot: true }; return a; };
   const foe = (x: number, y: number, missile = false): Actor => ({ id: `f${foeN}`, look: { body, v: foeN++, ride, missile }, x, y, face: -1, pose: 'stand' });
   const me: Actor = { id: 'you', look: { body: 'roman', mark: 'you', ride }, x: 0, y: 0, face: 1, pose: 'stand' };
   // men of the section first, then men of the other sections: the legion beyond his own eight
@@ -71,7 +73,9 @@ export function opening(s: Strip): Frame {
     f.push({ ...me, x: 190, y: R3 });
     for (const [x, y] of [[211, R3], [228, R3], [203, R2], [220, R2], [238, R2], [207, R1], [224, R1], [215, R0], [232, R0], [250, R1], [256, R3]] as const) f.push(foe(x, y));
     for (const [x, y] of [[96, R0], [80, R1], [64, R0], [112, R1]] as const) f.push(...ours(x, y)); // the reserve
-    for (const [x, y] of [[300, R0], [318, R1], [336, R0], [352, R2], [372, R1]] as const) f.push(foe(x, y)); // their crowd
+    // their crowd; Britons have a chariot standing off behind it
+    for (const [x, y] of [[300, R0], [318, R1], [336, R0], [352, R2], [372, R1]] as const) if (!(body === 'briton' && x === 336)) f.push(foe(x, y));
+    if (body === 'briton') f.push(car(366, R0 - 6, false));
   } else if (s.kind === 'close') {
     // knots across the ground
     f.push(...ours(90, R1), foe(111, R1), ...ours(250, R0), foe(271, R0), foe(287, R0));
@@ -90,12 +94,15 @@ export function opening(s: Strip): Frame {
     const [M0, M1, M2, M3] = [108, 123, 138, 154] as const;
     f.push(...ours(118, M0), ...ours(84, M1), ...ours(140, M2), ...ours(46, M2));
     f.push({ ...me, x: 180, y: M3 }, foe(180 + RIDE_GAP, M3));
-    for (const [x, y, m] of [[262, M0, archers], [300, M1, false], [340, M2, archers], [372, M0, archers]] as const) f.push(foe(x, y, m));
+    // British horse rides with the chariots (Caesar, Gallic War 4.33: the two fight together)
+    for (const [x, y, m] of [[262, M0, archers], [300, M1, false], [340, M2, archers], [372, M0, archers]] as const)
+      f.push(body === 'briton' && (x === 300 || x === 372) ? car(x === 300 ? 304 : 356, y, true) : foe(x, y, m));
   } else {
     // a skirmish: loose and wide; the men behind throw and shoot
     f.push(...ours(80, R0, true), ...ours(128, R1, true), ...ours(52, R2, true), ...ours(110, R3));
     f.push({ ...me, x: 176, y: R3 }, foe(203, R3));
-    for (const [x, y, m] of [[262, R0, true], [244, R1, false], [306, R1, true], [338, R2, true], [362, R0, false]] as const) f.push(foe(x, y, m));
+    for (const [x, y, m] of [[262, R0, true], [244, R1, false], [306, R1, true], [338, R2, true], [362, R0, false]] as const)
+      f.push(body === 'briton' && x === 338 ? car(350, y, true) : foe(x, y, m));
   }
   // draw back to front
   return f.sort((a, b) => a.y - b.y);
@@ -103,7 +110,8 @@ export function opening(s: Strip): Frame {
 
 /** The enemy facing a man: the nearest living foe on his right in his row. */
 function facing(f: Frame, a: Actor): Actor | undefined {
-  return f.filter((o) => theirs(o) && !o.gone && o.pose !== 'down' && o.y === a.y && o.x > a.x)
+  // a chariot is never the man in front: it throws from the back and stands off (chariot.ts)
+  return f.filter((o) => theirs(o) && !o.look.chariot && !o.gone && o.pose !== 'down' && o.y === a.y && o.x > a.x)
     .sort((p, q) => p.x - q.x)[0];
 }
 const set = (f: Frame, id: string | undefined, d: Partial<Actor>) => { const a = f.find((x) => x.id === id); if (a) Object.assign(a, d); };
@@ -126,7 +134,7 @@ export function act(f0: Frame, e: StripEvent): Frame[] {
     }
     if (tick === 1) for (const a of shooters) {
       a.pose = 'strike';
-      const shot: Actor['shot'] = a.look.body === 'roman' || a.look.body === 'legion' || a.look.body === 'german' ? 'spear' : a.look.body === 'eastern' || a.look.body === 'steppe' ? 'arrow' : 'stone';
+      const shot: Actor['shot'] = a.look.chariot || a.look.body === 'roman' || a.look.body === 'legion' || a.look.body === 'german' ? 'spear' : a.look.body === 'eastern' || a.look.body === 'steppe' ? 'arrow' : 'stone';
       f.push({ id: `s${a.id}`, look: a.look, x: a.x + a.face * 12, y: a.y - (a.look.ride ? 26 : 16), face: a.face, pose: 'stand', shot });
     }
     if (tick === 2) for (const a of shooters) a.pose = 'stand';
@@ -231,9 +239,9 @@ const RGB = new Map<string, readonly [number, number, number]>();
 const hex = (h: string) => { let v = RGB.get(h); if (!v) { v = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] as const; RGB.set(h, v); } return v; };
 const cache = new Map<string, Px>();
 function sprite(look: Look, pose: Pose, face: 1 | -1): Px {
-  const k = `${look.body}:${look.mark ?? ''}:${look.v ?? 0}:${look.ride ? 'r' : ''}${look.missile ? 'm' : ''}:${pose}:${face}`;
+  const k = `${look.body}:${look.mark ?? ''}:${look.v ?? 0}:${look.ride ? 'r' : ''}${look.missile ? 'm' : ''}${look.chariot ? 'c' : ''}:${pose}:${face}`;
   let p = cache.get(k);
-  if (!p) { p = look.ride ? rider(look, pose) : figure(look, pose); if (face < 0) p = mirror(p); cache.set(k, p); }
+  if (!p) { p = look.chariot ? chariot(look, pose) : look.ride ? rider(look, pose) : figure(look, pose); if (face < 0) p = mirror(p); cache.set(k, p); }
   return p;
 }
 /** A small fixed noise, so ground texture is the same on every frame and every device. */
@@ -377,7 +385,7 @@ export function paint(s: Strip, f: Frame, c = new Canvas()): Canvas {
   for (const a of [...f].sort((p, q) => p.y - q.y)) {
     if (a.gone) continue;
     if (a.shot) { shot(c, a); continue; }
-    const foot = a.look.ride ? RFOOT : FOOT;
+    const foot = a.look.chariot ? CFOOT : a.look.ride ? RFOOT : FOOT;
     const p = sprite(a.look, a.pose, a.face), x0 = Math.round(a.x - p.w / 2), y0 = a.y - foot;
     if (!WADING.has(s.ground) || a.pose === 'down') { c.blit(p, x0, y0); continue; }
     // in the river the water is at his knees: the legs below it are not drawn, the surface breaks

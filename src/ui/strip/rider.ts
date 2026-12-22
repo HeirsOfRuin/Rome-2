@@ -14,11 +14,11 @@ export const RW = 44, RH = 42, RFOOT = 40;
 const COATS: [string, string, string][] = [
   [C.earthL, C.earth, C.earthD], [C.ochre, C.ochreD, C.earthM], [C.stoneL, C.stone, C.stoneD], [C.earthM, C.earthD, C.ironK],
 ];
-type Gait = 'stand' | 'gallop' | 'shy';
-const GAIT: Record<Exclude<Pose, 'down'>, Gait> = { stand: 'stand', step: 'gallop', strike: 'gallop', block: 'stand', hit: 'shy' };
+export type Gait = 'stand' | 'gallop' | 'shy';
+export const GAIT: Record<Exclude<Pose, 'down'>, Gait> = { stand: 'stand', step: 'gallop', strike: 'gallop', block: 'stand', hit: 'shy' };
 
 /** The horse, facing right; its back on row 26, its hooves on row RFOOT. */
-function horse(b: Px, v: number, gait: Gait) {
+export function horse(b: Px, v: number, gait: Gait, saddle = true) {
   const [col, colD, mane] = COATS[((v % 4) + 4) % 4]!;
   const R = (x: number, y: number, w: number, h: number, c: string) => rect(b, x, y - OY, w, h, c); // rider rows, not a man's
   const P = (x: number, y: number, c: string) => put(b, x, y - OY, c);
@@ -46,7 +46,7 @@ function horse(b: Px, v: number, gait: Gait) {
   P(32, 14 - up, col); P(32, 15 - up, col); P(34, 17 - up, C.line); // the ear, the eye
   R(28, 17 - up, 2, 8, mane); // the mane
   // the saddle cloth
-  R(17, 25, 8, 4, C.redM); R(17, 28, 8, 1, C.red);
+  if (saddle) { R(17, 25, 8, 4, C.redM); R(17, 28, 8, 1, C.red); }
 }
 
 /** A man on a horse, facing right. */

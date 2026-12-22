@@ -9,6 +9,7 @@ import { newGame, view, choose, playedOf, choiceIdFor, career as C, stripFor, ty
 import { clip, act, opening, paint, STRIP_COLOURS, FOE_BODY, type Frame } from '../src/ui/strip/scene';
 import { figure, BODIES } from '../src/ui/strip/figure';
 import { rider } from '../src/ui/strip/rider';
+import { chariot } from '../src/ui/strip/chariot';
 import { MASTER } from '../src/ui/scene/palette';
 
 const content = loadContent();
@@ -81,6 +82,17 @@ describe('the battle strip', () => {
     for (const kind of ['line', 'close', 'single'] as const) expect(clip(strip(evs, kind)).some((f) => f.some((a) => a.shot))).toBe(false);
   });
 
+  it('gives Britons chariots, which throw and stand off and are never cut down', () => {
+    const evs: StripEvent[] = [{ t: 'ex', won: true, big: false, mine: 'press', theirs: 'press', saved: null }, { t: 'cover', who: 1, ok: true, died: true }, { t: 'fallen', who: 2 }, { t: 'newman' }, { t: 'end', result: 'decisive' }];
+    for (const kind of ['line', 'skirmish', 'mounted'] as const) {
+      const fs = clip({ ...strip(evs, kind), foe: 'britons' });
+      expect(fs[0]!.some((a) => a.look.chariot), kind).toBe(true);
+      for (const f of fs) for (const a of f) if (a.look.chariot) expect(a.pose, kind).not.toBe('down');
+      if (kind !== 'line') expect(fs.some((f) => f.some((a) => a.shot === 'spear' && a.look.chariot))).toBe(true);
+      for (const foe of ['germans', 'easterns', 'steppe'] as const) expect(clip({ ...strip(evs, kind), foe })[0]!.some((a) => a.look.chariot)).toBe(false);
+    }
+  });
+
   it('never draws a dead man, and puts the men the events name on the ground', () => {
     const m = mates();
     m[1]!.alive = false; m[4]!.alive = false;
@@ -98,9 +110,11 @@ describe('the battle strip', () => {
     const master = new Set<string>(MASTER);
     for (const c of STRIP_COLOURS) expect(master.has(c), c).toBe(true);
     for (const body of BODIES) for (const mark of ['you', 'kaeso', 'varro', 'celer', null] as const) for (let v = 0; v < 4; v++)
-      for (const pose of ['stand', 'step', 'strike', 'block', 'hit', 'down'] as const)
+      for (const pose of ['stand', 'step', 'strike', 'block', 'hit', 'down'] as const) {
+        for (const c of chariot({ body, mark, v }, pose).c) if (c) expect(master.has(c), c).toBe(true);
         for (const extra of [{}, { ride: true }, { missile: true }, { ride: true, missile: true }])
           for (const c of (('ride' in extra) ? rider : figure)({ body, mark, v, ...extra }, pose).c) if (c) expect(master.has(c), c).toBe(true);
+      }
     const s = strip([{ t: 'ex', won: true, big: true, mine: 'press', theirs: 'guard', saved: null }, { t: 'end', result: 'decisive' }]);
     for (const g of ['field', 'river', 'reeds', 'mud', 'forest', 'street', 'town', 'hills', 'steppe'] as const) {
       const c = paint({ ...s, ground: g }, clip(s)[3]!);

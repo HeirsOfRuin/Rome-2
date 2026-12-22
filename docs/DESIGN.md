@@ -1642,6 +1642,12 @@ pilum by people, and in a skirmish or on horseback the men behind loose a volley
 and cover; it falls between the lines and is gone by the frame the screen holds. FRAME-battle-strip
 section 12 has the detail; HISTORY the sources (Maiden Castle's sling stones; Longinus Sdapeze).
 
+### The battle strip: chariots (2026-12-22; screens only, no rules)
+
+Britons now field chariots (`src/ui/strip/chariot.ts`): two in a fight on horseback, one in a
+skirmish, one standing off behind a battle line. A chariot throws a javelin in the volleys and is
+never the man in front of you, so it is never drawn down. FRAME-battle-strip section 13.
+
 ### Chapter 2's nights (2026-12-22; words only, no rules)
 
 The night in camp of 48 is told in the posting's place: `src/game/chapter2nights.ts` holds the
