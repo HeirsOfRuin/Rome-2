@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, disgrace, type Run } from './state';
@@ -278,12 +278,16 @@ export function campaign(s: Run, t: Step) {
   const ch3 = missionId === 'bosporus' && !off(s, 'chapter3');
   if (ch3 && t.mission === 1 && !s.ending && !s.outNow) { s.levies = 0; moment(s, CHAPTER3.levies); }
   const aorsiAt = ch3 && t.mission === 1 && extraAt !== 0 ? 0 : -1;
+  // Gorneae and Judaea (rules 18, FRAME-chapter4 A3, J3): the wall and the cloisters, fixed, the
+  // first fight of 51, in place of one drawn
+  const ch4 = (missionId === 'gorneae' || missionId === 'cumanus') && !off(s, 'chapter4');
+  const ch4At = ch4 && t.mission === 1 && extraAt !== 0 ? 0 : -1;
   for (let i = 0; i < n && !s.ending && !s.outNow; i++) {
     if (i === dutyAt && i > 0) { onDuty(); if (s.ending || s.outNow || i >= n) break; }
     if (i === dutyAt && i > 0) onInto();
     if (i === n - 1 && i >= 2) onStep();
     if (i === riverAt) { riverDone = true; river(s, next); next = 0; fought++; continue; }
-    const key = i === raidersAt ? 'raiders' : i === aorsiAt ? 'aorsi' : null;
+    const key = i === raidersAt ? 'raiders' : i === aorsiAt ? 'aorsi' : i === ch4At ? (missionId === 'gorneae' ? 'wall' : 'cloisters') : null;
     const kf = key ? KEYFIGHTS[key]! : null;
     const kind = kf ? kf.kind : weightedKind(s, r, seg.kinds);
     // the levies stand in the line beside the section on the Bosporus (rules 17)
@@ -301,6 +305,8 @@ export function campaign(s: Run, t: Step) {
   chooseNow(); // he went down in the first fight: the section still chooses
   onDuty(); // a season with one fight or none: the second duty after it
   onInto(); onStep(); onStep(); // the plan's beats the fights left no room for
+  // the scroll (rules 18, FRAME-chapter4 J5): Judaea, after the fights of 51
+  if (ch4 && missionId === 'cumanus' && t.mission === 1 && !s.ending && !s.outNow && alive(s).length) { s.phase = 'autumn'; moment(s, CHAPTER4.scroll); }
 
   if (t.battle && !s.ending && !s.outNow) {
     const res = fight(s, 'line', 1.5);
@@ -322,6 +328,8 @@ export function campaign(s: Run, t: Step) {
     // Uspe and the men of Varus (rules 17, FRAME-chapter3 B5, C5): whatever the result
     if (missionId === 'bosporus' && !s.ending && !off(s, 'chapter3') && alive(s).length) { s.phase = 'autumn'; moment(s, CHAPTER3.uspe); }
     if (missionId === 'chatti' && !s.ending && !off(s, 'chapter3')) { s.phase = 'autumn'; moment(s, CHAPTER3.varus); }
+    // the prefect's silver (rules 18, FRAME-chapter4 A6): Gorneae, whatever the result
+    if (missionId === 'gorneae' && !s.ending && !off(s, 'chapter4')) { s.phase = 'autumn'; moment(s, CHAPTER4.silver); }
   }
   if (s.ending) return;
   // Camulodunum (FRAME-chapter1 C5): the emperor's day, the season's last, in the autumn. A man who

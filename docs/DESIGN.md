@@ -1695,6 +1695,34 @@ each posting's end before its moment and the history after it into the winter of
 73.9, loneblade 66.5, climber 53.3, quiet 73.5, moneymaker 65.8 (±1.6-1.8); disgraced at most
 1.0±0.4 (loneblade). No Uspe answer best in any cell (choices, 800 a cell). Golden unchanged.
 
+### Rules 18: chapter 4 (2026-12-22)
+
+FRAME-chapter4, approved with every recommendation ("1. i agree. 2. sure 3. ok 4. sure 5. yes").
+The rules: `data.ts` KEYFIGHTS.wall (line, danger 1.0) and KEYFIGHTS.cloisters (close, danger
+1.5), the first fight of 51 in Gorneae and in Judaea; CHAPTER4 (two moments: the prefect's silver
+after Gorneae's climax, contact armenia; the scroll after Judaea's steps of 51, contact judaea).
+The silver's "proof" reads letters (a written report sent after Casperius). Switch `chapter4`
+(inert, ablations) takes all of it away. Gorneae's real objective is reworded (SPEC row of
+2026-12-22). The words: `chapter4.ts` (the key fights and the moments), `chapter4armenia.ts` and
+`chapter4judaea.ts` (the plan from briefing to end), `chapter4nights.ts` (the nights and the
+winters of 51-52). History checked against the Perseus translations of the Annals and of Josephus
+(HISTORY rows of 2026-12-22).
+
+Danger set by the key-fight rate (scratch, 40 seeds x 28 cells): the wall won or decisive 72.5%
+(245/338) at 1.0, down 4.4%; the cloisters 80% (555/690) at 1.5, down 4.3%; both inside the
+70-90% the key fights aim at (FRAME-chapter4 section 12).
+
+Measured (rules 18): the gate (200 a background, 5,600 careers) alive at 69 specialist 66.5,
+generalist 64.1, mates 72.8, loneblade 68.1, climber 56.1, quiet 71.6, moneymaker 65.5 (each
+±1.6-1.8; rules 17 after Uspe: 69.1, 66.4, 73.9, 66.5, 53.3, 73.5, 65.8), every change within two
+standard errors of the difference; disgraced at most 0.9±0.3 (loneblade). inert: chapter 4 moves
+alive at 69 by -0.9 (within noise) and changes 498 of 560 end states. No answer to the silver or
+the scroll is best in any cell (choices, 800 a cell); forcing Gorneae (posting A) is best in one
+cell of seven; chapter 4 off against each policy's own play moves the grade from +2.6
+(moneymaker) to -3.0 (specialist). gate:check deterministic on 3,960 runs; career-bot 280
+careers, none differed; slice 2,016, no faults; golden rewritten (rules moved). A read of one career in each posting
+fixed four lines of words (FRAME-chapter4 section 12).
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

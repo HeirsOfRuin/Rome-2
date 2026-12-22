@@ -19,7 +19,8 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 17;
+export const RULES = 18;
+// 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -865,8 +866,33 @@ export const CHAPTER3: Record<'levies' | 'uspe' | 'varus', Moment> = {
     { id: 'families', reads: 'section', clean: { bond: 0.04, fame: 1 }, price: { bond: 0.02 }, wrong: { ambush: true } },
   ] },
 };
+
+/** Chapter 4's moments (rules 18, FRAME-chapter4 R1; approved 2026-12-22, "i agree").
+ *  - `silver` (A6), Gorneae: after the climax, whatever its result. The camp-prefect Caelius
+ *    Pollio "by secret corruption induced the soldiers to demand peace and to threaten that they
+ *    would abandon the garrison" (Annals 12.46). The section is offered the silver: refuse it
+ *    where the garrison can see; take it, and take it to the centurion Casperius's men as proof
+ *    (if Pollio hears first, a report with his name on it: `disgrace`); or take it and keep it.
+ *    No answer saves the king. Warmth goes to the Armenian lord.
+ *  - `scroll` (J5), Judaea: after the fights of 51. In a village near Beth-horon, during the
+ *    punishment for the robbery of Caesar's servant, a soldier of the cohort tears a scroll of the
+ *    Law (Josephus, War 2.229, Antiquities 20.115): stop him (a fight with his own side), take it to
+ *    the centurion (Cumanus later had the man beheaded), or look away. Warmth goes to the merchant
+ *    of Caesarea. */
+export const CHAPTER4: Record<'silver' | 'scroll', Moment> = {
+  silver: { id: 'silver', man: 'any', danger: 1, contact: 'armenia', answers: [
+    { id: 'refuse', reads: 'presence', clean: { bond: 0.03, fame: 1 }, price: { bond: 0.01 }, wrong: { favour: -0.2 } },
+    { id: 'proof', reads: 'letters', clean: { favour: 0.4, warmth: 0.5 }, price: { favour: 0.2 }, wrong: { favour: -0.2, disgrace: 0.3 } },
+    { id: 'keep', reads: 'none', clean: { money: 500, bond: -0.03 }, price: { money: 500, bond: -0.03 }, wrong: { money: 500, bond: -0.03 } },
+  ] },
+  scroll: { id: 'scroll', man: 'any', danger: 1, contact: 'judaea', answers: [
+    { id: 'stop', reads: 'presence', hard: 0.3, clean: { fame: 1, warmth: 0.5, man: 0.2 }, price: { warmth: 0.3, hurt: 1 }, wrong: { hurt: 1, favour: -0.2 } },
+    { id: 'report', reads: 'command', clean: { favour: 0.3, warmth: 0.3 }, price: { favour: 0.1, bond: -0.02 }, wrong: { bond: -0.03 } },
+    { id: 'away', reads: 'none', clean: { man: -0.2 }, price: { man: -0.2 }, wrong: { man: -0.2 } }, // warmth cannot go down here: a negative warmth would make the merchant a contact
+  ] },
+};
 /** Every moment by id: the crossing's, the river's, the section's, Britain's threads' and chapters 2 and 3's. */
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3)].map((m) => [m.id, m]));
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4)].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than
@@ -878,7 +904,11 @@ export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, 
 // mounted fight, written by exchange. A step below the posting's 1.2: at 1.2 it was decisive or won
 // 65% and down 13% (946 postings); at 1.0, 77% and 7% (550), the frame's 70-90%. Eunones's horse "should engage the
 // enemy with his cavalry, and the Romans undertake the siege of towns" (Annals 12.15).
-export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river: { kind: 'line', danger: 1.0 }, raiders: { kind: 'close', danger: 1.1 }, aorsi: { kind: 'mounted', danger: 1.0 } };
+export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river: { kind: 'line', danger: 1.0 }, raiders: { kind: 'close', danger: 1.1 }, aorsi: { kind: 'mounted', danger: 1.0 },
+  // rules 18 (FRAME-chapter4 R1): the first fight of 51 at Gorneae and in Judaea, written by exchange.
+  // Set by the key-fight rate (70-90% won): the wall 72.5% (245/338) at 1.0 (69% at 1.1); the
+  // cloisters 80% (555/690) at 1.5 (97.5% at 0.9, 94.8% at 1.2)
+  wall: { kind: 'line', danger: 1.0 }, cloisters: { kind: 'close', danger: 1.5 } };
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 

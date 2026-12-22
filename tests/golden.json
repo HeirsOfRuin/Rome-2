@@ -1,50 +1,50 @@
 {
   "specialist/farmer/1": [
-    "1924c3eff5afd0e7",
-    "8f6baf80d408d7df"
+    "6ab0f38b808f257e",
+    "32be4d4666bd48c4"
   ],
   "generalist/gaul/2": [
-    "d53944accc7c0258",
-    "7c2bbefda67a03ed"
+    "4f7fc9f406a40f73",
+    "1aa08aa1136e18f9"
   ],
   "mates/camp/3": [
-    "0167afac9ee0459e",
-    "7608c48adc07d46c"
+    "2c3bfdfc3335eb8b",
+    "7dc6456e7bacd168"
   ],
   "loneblade/freedman/4": [
-    "10109729a397b03b",
-    "1a5a25035c345a98"
+    "a417182da84da18b",
+    "a5fc191976ddd92d"
   ],
   "climber/farmer/5": [
-    "d324d2e46830991a",
-    "e26d439a66f7571f"
+    "96508d7bad1ae69a",
+    "881e21cbeef94e22"
   ],
   "quiet/gaul/6": [
-    "01f4c81fd0de19ad",
-    "9be434e687e73124"
+    "8a3351e10d7cc7b6",
+    "a312923f562ef267"
   ],
   "moneymaker/camp/7": [
-    "1252a78493298584",
-    "9628dc0b35613227"
+    "6b5ac80a2a0e9c45",
+    "46b3479c348abc6a"
   ],
   "specialist/freedman/8": [
-    "db1d3ed11d441cd7",
-    "bb15e41bd320f752"
+    "3a813b231c519f90",
+    "00bf7e8682069f20"
   ],
   "mates/farmer/9": [
-    "1afcc5833c02be6e",
-    "bfb9e8c12615b869"
+    "62e40d007898c6d2",
+    "576d66426e1bb7b7"
   ],
   "climber/gaul/10": [
-    "895667ea899d6640",
-    "422fdc97aaa15e58"
+    "6a180fddc996da45",
+    "c55c13f6779357f1"
   ],
   "quiet/camp/11": [
-    "dea69f98f888b25d",
-    "0bc5d2101084e306"
+    "7650708b8f7955f3",
+    "8da8e460c8f3ebf9"
   ],
   "generalist/freedman/12": [
-    "6539c059e06c27d4",
-    "761d3bfd3d6c690d"
+    "bdd05eead8e0a4af",
+    "244a4cecbb322f6a"
   ]
 }

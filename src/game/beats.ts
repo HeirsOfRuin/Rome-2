@@ -13,21 +13,25 @@ import { CROSSING_WORDS, CROSSING_BG } from './crossing';
 import { BRITAIN_DUTIES, REVOLT_DUTIES, BRITAIN_NIGHTS } from './britain';
 import { CHAPTER2_NIGHTS as NIGHTS2 } from './chapter2nights';
 import { CHAPTER3_NIGHTS } from './chapter3nights';
+import { CHAPTER4_NIGHTS } from './chapter4nights';
 /** the nights told by place, chapters 2 and 3 (the posting's id) */
-const CHAPTER2_NIGHTS = { ...NIGHTS2, ...CHAPTER3_NIGHTS };
+const CHAPTER2_NIGHTS = { ...NIGHTS2, ...CHAPTER3_NIGHTS, ...CHAPTER4_NIGHTS };
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
 import { SECTION_WORDS, SECTION_BACK } from './section';
 import { THREADS1_WORDS, THREADS1_BACK, VELVINNA_MET, VELVINNA_HOME, isVelvinna } from './threads1';
 import { BRIEF_BOSPORUS, EDGE_BOSPORUS, INTO_BOSPORUS, STEPS_BOSPORUS, CLIMAX_BOSPORUS, AFTER_BOSPORUS, TOLD_BOSPORUS } from './chapter3bosporus';
 import { BRIEF_CHATTI, EDGE_CHATTI, INTO_CHATTI, STEPS_CHATTI, CLIMAX_CHATTI, AFTER_CHATTI, TOLD_CHATTI } from './chapter3chatti';
 import { CHAPTER3_WORDS, CHAPTER3_BACK, KEY_TITLES3, aorsiOpening, aorsiExchange, aorsiTurn, aorsiAfter } from './chapter3';
+import { BRIEF_ARMENIA, EDGE_ARMENIA, INTO_ARMENIA, STEPS_ARMENIA, CLIMAX_ARMENIA, AFTER_ARMENIA, TOLD_ARMENIA } from './chapter4armenia';
+import { BRIEF_JUDAEA, EDGE_JUDAEA, INTO_JUDAEA, STEPS_JUDAEA, CLIMAX_JUDAEA, AFTER_JUDAEA, TOLD_JUDAEA } from './chapter4judaea';
+import { CHAPTER4_WORDS, CHAPTER4_BACK, KEY_TITLES4, wallOpening, wallExchange, wallTurn, wallAfter, cloistersOpening, cloistersExchange, cloistersTurn, cloistersAfter } from './chapter4';
 import { CHAPTER2_WORDS, CHAPTER2_BACK, KEY_TITLES2, raidersOpening, raidersExchange, raidersTurn, raidersAfter, INTO_GERMANY, STEPS_GERMANY, CLIMAX_GERMANY, AFTER_GERMANY, TOLD_GERMANY, INTO_ROME, STEPS_ROME, CLIMAX_ROME, CLIMAX_ROME_OUT, AFTER_ROME, TOLD_ROME } from './chapter2';
 
 /** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts), chapter 1's (chapter1.ts)
  *  and the section's (section.ts). */
-export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS, ...CHAPTER3_WORDS };
+export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS };
 /** A section moment's read-back line: what the earlier scene's answer left behind. */
-const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id] ?? CHAPTER2_BACK[id] ?? CHAPTER3_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
+const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id] ?? CHAPTER2_BACK[id] ?? CHAPTER3_BACK[id] ?? CHAPTER4_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
 /** A moment's approach as it stands for him: the tribune's favour is not given by a moment whose
  *  `favourFrom` he is below (rules 14: the centurion's errand, not the tribune's). */
 const asKnown = (s: Run, id: string, a: Approach): Approach => {
@@ -233,6 +237,16 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
       if (q?.q === 'move') return aorsiExchange(q.ex.i, q.ex.n);
       if (q?.q === 'turn') return aorsiTurn(s);
     }
+    if (s.keyFight === 'wall') {
+      if (q?.q === 'style') return wallOpening(s);
+      if (q?.q === 'move') return wallExchange(q.ex.i, q.ex.n);
+      if (q?.q === 'turn') return wallTurn(s);
+    }
+    if (s.keyFight === 'cloisters') {
+      if (q?.q === 'style') return cloistersOpening(s);
+      if (q?.q === 'move') return cloistersExchange(q.ex.i, q.ex.n);
+      if (q?.q === 'turn') return cloistersTurn(s);
+    }
     if (s.keyFight === 'raiders') {
       if (q?.q === 'style') return raidersOpening(s);
       if (q?.q === 'move') return raidersExchange(q.ex.i, q.ex.n);
@@ -240,7 +254,7 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
     }
     return '';
   }
-  if (name === 'fight_title') return (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight] ?? KEY_TITLES3[s.keyFight])) || 'A fight';
+  if (name === 'fight_title') return (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight] ?? KEY_TITLES3[s.keyFight] ?? KEY_TITLES4[s.keyFight])) || 'A fight';
   if (name === 'shut_line') {
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
@@ -299,7 +313,7 @@ export function told(t: Told): string {
   if (t.e === 'plan') return planTold(t);
   if (t.e === 'thread') return threadTold(t);
   if (t.e === 'woman') return womanTold(t);
-  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : '';
+  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : t.name === 'wall' ? wallAfter(t.result, t.rescued, t.men) : t.name === 'cloisters' ? cloistersAfter(t.result, t.rescued, t.men) : '';
   if (t.e === 'mission') return missionTold(t);
   if (t.e === 'saved') return savedTold(t.contact);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
@@ -528,7 +542,7 @@ export const OBJECTIVES: Record<string, { official: string; real: string }> = {
   messalina: { official: 'Guard the works at the Emperor\'s new harbour at Ostia, under a freedman of the palace.', real: 'Get word of what the Empress is doing to Narcissus before her friends can stop it.' },
   bosporus: { official: "Escort the allied king's column east.", real: "Keep the steppe horsemen from going over to the deposed king." },
   chatti: { official: 'Pursue the Chatti raiders back across the Rhine.', real: "Find the men of Varus's legions still held among the Chatti, forty years on, and bring them out." },
-  gorneae: { official: 'Reinforce the garrison of Gorneae.', real: 'Keep the prefect from selling the fortress, and the king who has taken refuge in it.' },
+  gorneae: { official: 'Reinforce the garrison of Gorneae.', real: 'Get word of the prefect\'s dealing to the governor of Syria before the fortress is sold.' }, // reworded 2026-12-22 (FRAME-chapter4 R2): the king dies whatever the section does
   cumanus: { official: 'Keep order in Jerusalem at the Passover.', real: 'Find who is buying blades for the Galileans before the feud becomes a massacre.' },
   felix: { official: 'Hunt the bandits in the hills of Judaea.', real: 'Find the daggermen inside the city before they kill again at a feast.' },
   artaxata: { official: 'March with Corbulo on Artaxata.', real: 'Take the city without a siege the army cannot afford.' },
@@ -620,7 +634,7 @@ const COMP_WORDS: Record<string, string> = {
  *  complication is always a man hurt (PLAN.complication), and the screen says so after it: the
  *  guide gone wrong is a knife drawn, not a spy. */
 export const BRIEF_POSTING: Record<string, PlanLines> = {
-  bosporus: BRIEF_BOSPORUS, chatti: BRIEF_CHATTI,
+  bosporus: BRIEF_BOSPORUS, chatti: BRIEF_CHATTI, gorneae: BRIEF_ARMENIA, cumanus: BRIEF_JUDAEA,
   gannascus: { text: `Ara Ubiorum stinks of tar and river. The quay is crowded with warships brought up from the sea, and men are caulking hulls on the mud while the river is low. On the way in you pass a fresh grave by the road. The lads have it from the ferrymen: a soldier, put to death because the new legate found him digging at the rampart without his sword.
 
 You see Corbulo once, at the end of the quay: a head taller than anyone round him, talking with his hands, and every officer within reach of his voice standing straighter.
@@ -634,7 +648,7 @@ Your orders: {official} How do you make ready?`, answers: {
   } },
 };
 const EDGE_POSTING: Record<string, typeof EDGE_WORDS> = {
-  bosporus: EDGE_BOSPORUS, chatti: EDGE_CHATTI,
+  bosporus: EDGE_BOSPORUS, chatti: EDGE_CHATTI, gorneae: EDGE_ARMENIA, cumanus: EDGE_JUDAEA,
   gannascus: {
     scouted: { label: "Use the creek you marked on the prefect's board: the one with hard mud at low water.", clean: 'It is just as you marked it. The boat runs up on hard mud, and you are in the reeds before anyone on the bank has looked round.', price: 'The creek has silted since the report was written, but the mud still holds, near enough.', wrong: 'The tide is wrong for it. You lose half a day waiting, and nothing else.', opened: 'What you learned of the coast will be useful later.' },
     guided: { label: 'Ask the one-eared man: he knows where Gannascus sleeps.', clean: 'He takes you there himself, through the marsh, by paths only a man born here could find.', price: 'He knows where Gannascus slept last year. It is a start.', wrong: 'He shrugs. Gannascus has moved, and nobody has told him where. Nothing lost but time.', opened: 'The one-eared man will be useful later.' },
@@ -643,12 +657,12 @@ const EDGE_POSTING: Record<string, typeof EDGE_WORDS> = {
 };
 /** A posting's own footing and steps, where written (chapter2.ts): the same answers and effects
  *  as INTO and STEPS, told in that place. */
-const INTO_POSTING: Record<string, PlanLines> = { gannascus: INTO_GERMANY, messalina: INTO_ROME, bosporus: INTO_BOSPORUS, chatti: INTO_CHATTI };
-const STEP_POSTING: Record<string, Record<Way, [PlanLines, PlanLines]>> = { gannascus: STEPS_GERMANY, messalina: STEPS_ROME, bosporus: STEPS_BOSPORUS, chatti: STEPS_CHATTI };
+const INTO_POSTING: Record<string, PlanLines> = { gannascus: INTO_GERMANY, messalina: INTO_ROME, bosporus: INTO_BOSPORUS, chatti: INTO_CHATTI, gorneae: INTO_ARMENIA, cumanus: INTO_JUDAEA };
+const STEP_POSTING: Record<string, Record<Way, [PlanLines, PlanLines]>> = { gannascus: STEPS_GERMANY, messalina: STEPS_ROME, bosporus: STEPS_BOSPORUS, chatti: STEPS_CHATTI, gorneae: STEPS_ARMENIA, cumanus: STEPS_JUDAEA };
 /** The climax's scene and the credit's, and the posting's end, where written. */
-const CLIMAX_POSTING: Record<string, string> = { gannascus: CLIMAX_GERMANY, messalina: CLIMAX_ROME, bosporus: CLIMAX_BOSPORUS, chatti: CLIMAX_CHATTI };
-const AFTER_POSTING: Record<string, string> = { gannascus: AFTER_GERMANY, messalina: AFTER_ROME, bosporus: AFTER_BOSPORUS, chatti: AFTER_CHATTI };
-const TOLD_POSTING: Record<string, Record<'met' | 'part' | 'failed', string>> = { gannascus: TOLD_GERMANY, messalina: TOLD_ROME, bosporus: TOLD_BOSPORUS, chatti: TOLD_CHATTI };
+const CLIMAX_POSTING: Record<string, string> = { gannascus: CLIMAX_GERMANY, messalina: CLIMAX_ROME, bosporus: CLIMAX_BOSPORUS, chatti: CLIMAX_CHATTI, gorneae: CLIMAX_ARMENIA, cumanus: CLIMAX_JUDAEA };
+const AFTER_POSTING: Record<string, string> = { gannascus: AFTER_GERMANY, messalina: AFTER_ROME, bosporus: AFTER_BOSPORUS, chatti: AFTER_CHATTI, gorneae: AFTER_ARMENIA, cumanus: AFTER_JUDAEA };
+const TOLD_POSTING: Record<string, Record<'met' | 'part' | 'failed', string>> = { gannascus: TOLD_GERMANY, messalina: TOLD_ROME, bosporus: TOLD_BOSPORUS, chatti: TOLD_CHATTI, gorneae: TOLD_ARMENIA, cumanus: TOLD_JUDAEA };
 const planWords = (q: 'brief' | 'into' | 'step', way?: Way, n?: number, post?: string) =>
   (q === 'brief' ? (post ? BRIEF_POSTING[post] : undefined) ?? BRIEF_WORDS
     : q === 'into' ? (post ? INTO_POSTING[post] : undefined) ?? INTO_WORDS

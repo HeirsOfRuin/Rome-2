@@ -483,7 +483,7 @@ describe("Britain's nights", () => {
       const { pending, run } = playedOf(s.career);
       if (pending?.q !== 'camp') return;
       const text = JSON.stringify(view(content, s));
-      if (run.year > 46 && run.year <= 50) return; // chapters 2 and 3's own nights (below)
+      if (run.year > 46 && run.year <= 52) return; // chapters 2, 3 and 4's own nights (below)
       const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
       expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
       if (run.year <= 46) britain++; else general++;
@@ -600,6 +600,99 @@ describe("Chapter 3's nights and winters", () => {
       }
     });
     expect([...nights].sort()).toEqual(['bosporus', 'chatti']);
+    expect(winters.size).toBeGreaterThan(1);
+  });
+});
+
+// Chapter 4's postings (FRAME-chapter4 A2-A7, J2-J7): the briefing, the footing, the ways, the
+// climax and the end in each place's words, answer for answer, and shown in play; the key fights
+// and the moments told on their screens.
+describe("Chapter 4's postings", () => {
+  it('the words cover every answer the rules offer in both places', async () => {
+    const A = await import('../src/game/chapter4armenia'), J = await import('../src/game/chapter4judaea');
+    for (const [brief, edge, into, steps, told] of [[A.BRIEF_ARMENIA, A.EDGE_ARMENIA, A.INTO_ARMENIA, A.STEPS_ARMENIA, A.TOLD_ARMENIA], [J.BRIEF_JUDAEA, J.EDGE_JUDAEA, J.INTO_JUDAEA, J.STEPS_JUDAEA, J.TOLD_JUDAEA]] as const) {
+      for (const a of C.BRIEF) expect(brief.answers[a.id], a.id).toBeTruthy();
+      for (const e of Object.values(C.EDGE)) expect(edge[e.id], e.id).toBeTruthy();
+      for (const a of C.INTO) expect(into.answers[a.id], a.id).toBeTruthy();
+      for (const w of ['force', 'craft', 'people'] as const) for (const n of [0, 1]) for (const a of C.STEPS[w][n]!) {
+        const l = steps[w][n]!.answers[a.id];
+        expect(l, `${w} ${n} ${a.id}`).toBeTruthy();
+        for (const g of ['label', 'clean', 'price', 'wrong'] as const) expect(l![g].length).toBeGreaterThan(5);
+      }
+      // the end comes before the silver and the winter of 52: it must not tell what follows it
+      for (const r of ['met', 'part', 'failed'] as const) { expect(told[r]).toMatch(/patron/); expect(told[r]).not.toMatch(/grove|smother|Quadratus|crucif|Felix/); }
+    }
+  });
+  it('the moments cover every answer, and the key fights every result', async () => {
+    const W = await import('../src/game/chapter4');
+    for (const m of Object.values(C.CHAPTER4)) {
+      expect(Object.keys(W.CHAPTER4_WORDS[m.id]!.answers).sort()).toEqual(m.answers.map((a) => a.id).sort());
+    }
+    for (const after of [W.wallAfter, W.cloistersAfter]) for (const r of ['decisive', 'won', 'lost', 'down']) for (const rescued of [true, false]) {
+      expect(after(r, rescued, [null, null, null] as never).length, r).toBeGreaterThan(50);
+    }
+    expect(W.wallExchange(5, 4)).toBe(W.wallExchange(3, 4));
+  });
+  it("each place's plan, key fight and moment are told in its own words in play", async () => {
+    const A = await import('../src/game/chapter4armenia'), J = await import('../src/game/chapter4judaea');
+    const steps: Record<string, typeof A.STEPS_ARMENIA> = { gorneae: A.STEPS_ARMENIA, cumanus: J.STEPS_JUDAEA };
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 12 && seen.size < 12; seed++) for (const policy of ['generalist', 'mates'] as const) play(seed, policy, 'farmer', (s) => {
+      const { pending: q, run } = playedOf(s.career);
+      if (run.year < 50 || run.year > 52) return;
+      const v = view(content, s);
+      if (run.keyFight === 'wall' && q?.q === 'style') { expect(v.text).toMatch(/Gorneae stands on a rock/); seen.add('wall'); }
+      if (run.keyFight === 'cloisters' && q?.q === 'style') { expect(v.text).toMatch(/fourth day of the feast/); seen.add('cloisters'); }
+      if (q?.q === 'moment' && (q.id === 'silver' || q.id === 'scroll')) { expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/); expect(v.text).toMatch(q.id === 'silver' ? /Casperius went out under the truce/ : /servant of Caesar/); seen.add(q.id); }
+      if (!q || !('id' in q) || !steps[q.id as string]) return;
+      const id = q.id as string;
+      if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+      if (q.q === 'brief') { expect(v.text).toMatch(id === 'gorneae' ? /Antioch is the biggest city/ : /Caesarea is a Greek city/); seen.add(`${id} brief`); }
+      if (q.q === 'into') { expect(v.text).toMatch(id === 'gorneae' ? /After the wall the Iberians/ : /After the Passover nothing/); seen.add(`${id} into`); }
+      if (q.q === 'step') { expect(v.text).toContain(steps[id]![q.way][q.n - 1]!.text.slice(0, 40)); seen.add(`${id} step`); }
+      if (q.q === 'climax') { expect(v.text).toMatch(id === 'gorneae' ? /last night before Casperius/ : /Eleazar's camp is in the hills/); seen.add(`${id} climax`); }
+    });
+    expect([...seen].sort()).toEqual(['cloisters', 'cumanus brief', 'cumanus climax', 'cumanus into', 'cumanus step', 'gorneae brief', 'gorneae climax', 'gorneae into', 'gorneae step', 'scroll', 'silver', 'wall']);
+  });
+});
+
+// Chapter 4's nights and winters: the nights of 51-52 told in Gorneae or in Judaea, answer for
+// answer, naming no man; the winters of 51-52 told in the posting's place.
+describe("Chapter 4's nights and winters", () => {
+  it('every night has words in both places, answer for answer, naming no man', async () => {
+    const { CHAPTER4_NIGHTS, CHAPTER4_WINTERS } = await import('../src/game/chapter4nights');
+    for (const place of ['gorneae', 'cumanus']) {
+      for (const n of C.NIGHTS) {
+        const w = CHAPTER4_NIGHTS[place]![n.id];
+        expect(w, `${place} ${n.id}`).toBeTruthy();
+        expect(Object.keys(w!.answers).sort()).toEqual(n.answers.map((a) => a.id).sort());
+        for (const x of [w!.text, ...Object.values(w!.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) {
+          expect(x.replace(/\{man\}/g, '')).not.toMatch(/\{|Celer|Kaeso|Varro/);
+        }
+      }
+      for (const y of [51, 52]) expect(CHAPTER4_WINTERS[place]![y], `${place} ${y}`).toBeTruthy();
+    }
+  });
+  it("a night and a winter in 51-52 are told in the posting's place", async () => {
+    const { CHAPTER4_NIGHTS, CHAPTER4_WINTERS } = await import('../src/game/chapter4nights');
+    const head = (x: string) => JSON.stringify(x.split('{man}')[0]!.slice(0, 40)).slice(1, -1);
+    const nights = new Set<string>(), winters = new Set<string>();
+    for (let seed = 1; seed <= 40 && (nights.size < 2 || winters.size < 4); seed++) for (const policy of ['mates', 'generalist', 'specialist'] as const) play(seed, policy, 'farmer', (s) => {
+      const { pending, run } = playedOf(s.career);
+      const post = run.where.mission;
+      if (run.year < 51 || run.year > 52) return;
+      const text = JSON.stringify(view(content, s));
+      if (post && CHAPTER4_NIGHTS[post] && s.scene === 'q_camp' && pending?.q === 'camp') {
+        expect(text, `${seed} ${post} ${pending.id}`).toContain(head(CHAPTER4_NIGHTS[post]![pending.id]!.text));
+        nights.add(post);
+      }
+      const ch = run.chosen[4];
+      if (ch && pending?.q === 'winter' && pending.a === 0) {
+        expect(text, `${seed} ${ch} ${run.year}`).toContain(head(CHAPTER4_WINTERS[ch]![run.year]!));
+        winters.add(`${ch} ${run.year}`);
+      }
+    });
+    expect([...nights].sort()).toEqual(['cumanus', 'gorneae']);
     expect(winters.size).toBeGreaterThan(1);
   });
 });

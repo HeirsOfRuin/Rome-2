@@ -207,4 +207,33 @@ answer; inert; career-bot; slice.
 
 ## 11. Status
 
-Waiting for the author. Nothing built.
+Approved 2026-12-22 with every recommendation ("1. i agree. 2. sure 3. ok 4. sure 5. yes";
+SPEC row of that date). Built as rules 18 the same day.
+
+## 12. As built (rules 18, 2026-12-22)
+
+- **Rules** (`career/data.ts`, `season.ts`): KEYFIGHTS `wall` (line, danger 1.0) and `cloisters`
+  (close, danger 1.5) take the place of the first fight of each posting's first mission year
+  (51); CHAPTER4 `silver` (after Gorneae's climax and the men of Varus, autumn 52, contact
+  armenia) and `scroll` (after the steps of Judaea's first mission year, autumn 51, contact
+  judaea). Switch: `chapter4`.
+- **Danger, measured** (scratch, 40 seeds x 28 cells, about 340 Gorneae and 690 Judaea
+  postings): the wall at 1.1 was won or decisive 69%, at 1.0 72.5% (245/338), down 4.4%; the
+  cloisters at 0.9 were 97.5%, at 1.2 94.8%, at 1.5 80% (555/690), down 4.3%. Both are kept
+  inside the 70-90% the key fights aim at.
+- **Words:** `src/game/chapter4.ts` (the two fights by exchange, their turns and endings, the
+  two moments and the silver's opening by the posting's result); `chapter4armenia.ts` and
+  `chapter4judaea.ts` (briefing, edges, footing, ways, climax, credit, end: the end stops before
+  the silver and before the winter's history); `chapter4nights.ts` (six nights in each place,
+  the winters of 51 and 52: Gorneae's grove and Quadratus's council told in the winter of 52, in
+  Cappadocia; Judaea's crosses, Lydda, the trial in Rome, Cumanus banished, the tribune unnamed
+  and Felix).
+- **Invented:** Vahan, the governor's tribune and the procurator's secretary as the men who
+  brief, the clerk, the goat path and the shepherd, the Syrian with loaded bones, the merchant
+  of Caesarea's cousin, the dealer at Ptolemais, the village of the scroll, the steward's seal,
+  the garrison marching out to Cappadocia, and Pollio afterwards in Antioch.
+- **Read through** (one generalist career in each posting, 51-52): Casperius rides for Iberia
+  first, then Syria (the silver said "south"); the silver's proof is sent after Casperius, who has
+  gone; the king's thanks after the wall no longer hand over a gold ring the purse never sees;
+  the winter of 52 in Judaea no longer runs into the spring, and no longer names Tyre, which is
+  unchecked. A briefing done in part now shows in each key fight's opening.
