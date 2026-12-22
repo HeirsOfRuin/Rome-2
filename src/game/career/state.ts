@@ -137,7 +137,10 @@ export type Told =
   /** `place` (where the season was) and `year` only vary the telling of how he died (words.ts) */
   | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign' | 'late'; kind?: Kind; place?: string | null; year?: number }
   /** what a lost fight cost him (data.ts LOSS); `n` the amount: bond, fame, blood or sesterces */
-  | { e: 'loss'; cost: LossCost; n: number };
+  | { e: 'loss'; cost: LossCost; n: number }
+  /** a friend spoke for him and saved him from disgrace, once a career, and was spent (FRAME 2);
+   *  told so the player knows the friend is gone (2026-12-22: it was silent) */
+  | { e: 'saved'; contact: string; why: string; year: number };
 export interface ReadShown { how: 'sure' | 'likely' | 'two'; moves: Move[] }
 /** Where a fight stands, as the screens show it. `marks` are the beats' lasting effects (FightFx). */
 export interface ExchangeState { blood: number; breath: number; footing: number; i: number; n: number; marks?: FightMarks }
@@ -407,6 +410,7 @@ export function disgrace(s: Run, why: string): boolean {
   const c = s.rescued ? undefined : Object.keys(s.warmth).find((k) => s.warmth[k]! >= CONTACT.rescueFrom);
   if (c) {
     s.rescued = true; s.warmth[c] = 0; thread(s, 'rescue');
+    tell(s, { e: 'saved', contact: c, why, year: s.year });
     say(s, `saved from disgrace by his friend in ${c} (${why})`);
     return false;
   }

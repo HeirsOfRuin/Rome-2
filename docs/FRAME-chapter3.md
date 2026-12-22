@@ -191,3 +191,14 @@ the same day:
   `chapter3chatti.ts`); the six nights and the winters of 49-50 in each place
   (`chapter3nights.ts`). D2 (the offer at the end of 48) is the shared posting screen, as in
   chapter 2.
+
+**After the read-through (2026-12-22, "Do all 3, yes").** Uspe's "out", gone wrong, is reported
+at an even chance (was 0.1): forced on every Bosporus posting it went wrong 258 times in 751, and
+at 0.1 no career was disgraced, because a warm contact speaks for him once a career and nearly
+every career has one by 50. At 0.5 the rescue was spent in 164 of 751 careers (35 when holding the
+gate instead), and 2 ended disgraced. The rescue was silent until now; it is told (`saved` in the
+told record, beats.ts `savedTold`), and the button says the risk. Read in play: the posting's end
+was shown before Uspe and the men of Varus and told what followed them; it now stops at the
+morning, and the winter of 50 tells the rest (Zorsines, the Tauric shore, Aquila's honours; the
+right-hand column, the Taunus, the envoys, Pomponius's triumphal honours).
+

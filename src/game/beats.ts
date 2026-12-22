@@ -285,6 +285,12 @@ export function coverWayTold(t: Extract<Told, { e: 'cover' }>): string {
   return `You shouted too late: the blow landed on ${n}.${fate}`;
 }
 
+/** A friend's word saved him from disgrace, and the friend is spent (state.ts disgrace). */
+const savedTold = (c: string) => {
+  const who = (CONTACT_NAMES[c] ?? 'a friend').replace(/^a /, 'A ').replace(/^the /, 'The ').replace(/^([a-z])/, (x) => x.toUpperCase());
+  return `It should have been the end of you. A report was written, and it had your name in it. ${who}${who.includes(',') ? ',' : ''} heard of it in time, and spoke for you to the men who read such things, and the report went no further. That was a debt paid in full, and more: you will not be able to ask again.`;
+};
+
 /** Every told record in words: the fight's beats here, the rest in words.ts. */
 export function told(t: Told): string {
   if (t.e === 'beat') return beatTold(t);
@@ -295,6 +301,7 @@ export function told(t: Told): string {
   if (t.e === 'woman') return womanTold(t);
   if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : '';
   if (t.e === 'mission') return missionTold(t);
+  if (t.e === 'saved') return savedTold(t.contact);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
   return toldLine(t);
 }
@@ -457,6 +464,8 @@ export function seasonFxWords(fx: FightFx, autumn = false): string[] {
   if (fx.learn) w.push(`something learned of ${Object.keys(fx.learn).map((k) => KEY_NAMES[k as Key]).join(' and ')}`);
   if (fx.man) w.push(fx.man > 0 ? 'his trust in you grows' : 'his trust in you falls');
   if (fx.manSkill) w.push(fx.manSkill > 0 ? 'he is a better soldier for it' : 'he is the weaker for it');
+  if (fx.levies) w.push(fx.levies > 0 ? "the king's levies steadier in the line" : "the king's levies shakier in the line"); // rules 17
+  if (fx.disgrace) w.push(fx.disgrace >= 0.5 ? 'an even chance you are reported, and disgraced unless a friend speaks for you' : 'a chance you are reported'); // rules 17
   if (fx.standing) w.push(fx.standing >= 2 ? 'the plan goes forward' : fx.standing > 0 ? 'the plan goes forward a little' : 'the plan goes back'); // a posting's moment (rules 16)
   return w;
 }

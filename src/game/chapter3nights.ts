@@ -233,11 +233,13 @@ The news that came on the last ship is a season old: the Emperor has married aga
 Up at the palace, the boy king Cotys gives a feast at the turn of the year, and the Aorsi come in to be paid, and get drunk, and ride their horses up the palace steps. Aquila says nothing about it. The section stands guard at the gate in the cold, and watches the war wait.`,
     50: `Winter at Panticapaeum, the war over. The section is back in the fish-salting yard, and it seems smaller than it did a year ago.
 
-The news comes north on the first ship of the spring, but the section has it before that, from the Aorsi: Mithridates, the old king, rode alone into Eunones's hall after Uspe and threw himself on his knees, and Eunones has sent him to Rome. They say he will be led through the city. They say he told the Emperor he had not been brought back but had come back, and if the Emperor did not believe it, he could let him go and try to catch him.
+After Uspe it was over in a week. Zorsines of the Siraci sent hostages, and lay down on his face before the Emperor's image, three days' march from the Tanais, and the column turned for home. Some of it went by sea, and a storm drove ships onto the shore of the Tauri, who came down to the beach and killed a prefect of the cohorts and the men with him. The section was on a ship that did not founder. It watched the smoke on the beach until the headland hid it.
+
+The rest of the news comes from the Aorsi: Mithridates, the old king, rode alone into Eunones's hall and threw himself on his knees, and Eunones has sent him to Rome. They say he will be led through the city. They say he told the Emperor he had not been brought back but had come back, and if the Emperor did not believe it, he could let him go and try to catch him.
 
 Other news: the Emperor has adopted his wife's son, a boy of twelve, and called him Nero, and given him a place ahead of his own son. The Greeks have an opinion about that too.
 
-In the spring the cohorts are going home, and nobody knows where the section will be sent. The boy king gives another feast. This time the Aorsi stay off the steps.`,
+Aquila, they say, is to be given a praetor's honours for it. In the spring the cohorts are going home, and nobody knows where the section will be sent. The boy king gives another feast. This time the Aorsi stay off the steps.`,
   },
   chatti: {
     49: `Winter on the Rhine. The fort is shut up against the cold, and the river runs black between banks of ice, and the forest on the far side is grey and silent and full of snow.
@@ -247,7 +249,7 @@ There are no raids in winter. The Chatti are at home by their fires, like everyo
 The news comes up from Mogontiacum, a month stale: the Emperor has married his niece, Agrippina, the daughter of Germanicus. Germanicus. The old soldiers in the camp remember him. He came into these forests and found the bones of Varus's legions and buried them. Now his daughter is the Emperor's wife.
 
 The legate, they say, has written a tragedy about it. Nobody has heard it yet. The section hopes nobody ever does.`,
-    50: `Winter on the Rhine, after the raids. The legions are back in Mogontiacum, and the legate has gone to Rome to have his triumph, and the fort is quiet.
+    50: `Winter on the Rhine, after the raids. The right-hand column met a band that chose to fight, and beat it, and both columns came back to the Taunus, where Pomponius was waiting with the legions in case the Chatti wanted a battle. They did not. With Rome on one side and the Cherusci on the other, they sent envoys to Rome, and hostages. The legate has been voted the honours of a triumph for it. People say he will be remembered longer for his poems. The legions are back in Mogontiacum, and the fort is quiet.
 
 The old men from the forest are at Mogontiacum, too, those who lived, in the hospital and then in a house the legate found for them. They sit in the sun when there is sun, and the soldiers come to look at them, and to ask them things. Some of them talk. Some of them do not, and the soldiers learn not to ask.
 

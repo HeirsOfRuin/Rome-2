@@ -1685,6 +1685,16 @@ generalist 6.5 points alive (the harder posting, as framed). gate:check determin
 runs; inert: chapter 3 changes 504 of 560 end states; career-bot 280 careers, none differed;
 slice 2,016, no faults.
 
+### Chapter 3 read through, Uspe's risk (2026-12-22; rules 17, one number)
+
+Uspe's "out" gone wrong: disgrace chance 0.1 to 0.5 (`data.ts` CHAPTER3.uspe). The rescue from
+disgrace by a warm contact, until now silent, is told (`Told` `saved`; beats.ts `savedTold`), and
+the moment's buttons name the levies and the risk. The read of one career in each posting moved
+each posting's end before its moment and the history after it into the winter of 50
+(FRAME-chapter3, section 11). Gate (5,600): alive at 69 specialist 69.1, generalist 66.4, mates
+73.9, loneblade 66.5, climber 53.3, quiet 73.5, moneymaker 65.8 (±1.6-1.8); disgraced at most
+1.0±0.4 (loneblade). No Uspe answer best in any cell (choices, 800 a cell). Golden unchanged.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

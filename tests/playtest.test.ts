@@ -536,8 +536,15 @@ describe("Chapter 3's postings", () => {
         expect(l, `${w} ${n} ${a.id}`).toBeTruthy();
         for (const g of ['label', 'clean', 'price', 'wrong'] as const) expect(l![g].length).toBeGreaterThan(5);
       }
-      for (const r of ['met', 'part', 'failed'] as const) expect(told[r].length).toBeGreaterThan(100);
+      // the end comes before the moment (Uspe, the men of Varus): it must not tell what follows it
+      for (const r of ['met', 'part', 'failed'] as const) { expect(told[r]).toMatch(/patron/); expect(told[r]).not.toMatch(/Zorsines|Tauri|triumph|Taunus|hostages/); }
     }
+  });
+  it('a friend who saves him from disgrace is told, and named', () => {
+    const t = toldLine({ e: 'saved', contact: 'britain', why: 'uspe: seen doing it', year: 50 });
+    expect(t).toMatch(/^It should have been the end of you\./);
+    expect(t).toContain('Camulorix, the hide trader, heard of it in time');
+    expect(toldLine({ e: 'saved', contact: 'bosporus', why: 'x', year: 50 })).toContain("The allied king's steward heard");
   });
   it("each place's plan is told in its own words in play", async () => {
     const B = await import('../src/game/chapter3bosporus'), G = await import('../src/game/chapter3chatti');

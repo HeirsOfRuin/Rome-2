@@ -857,7 +857,7 @@ export const CHAPTER3: Record<'levies' | 'uspe' | 'varus', Moment> = {
   uspe: { id: 'uspe', man: 'vet', orAny: true, danger: 1, answers: [
     { id: 'carry', reads: 'command', clean: { favour: 0.3, man: -0.2 }, price: { favour: 0.1, man: -0.3, bond: -0.02 }, wrong: { man: -0.4, bond: -0.03 } },
     { id: 'gate', reads: 'section', clean: { bond: 0.03, man: 0.3 }, price: { bond: 0.01 }, wrong: { favour: -0.2 } },
-    { id: 'out', reads: 'knife', hard: 0.3, clean: { man: 0.5, bond: 0.04 }, price: { man: 0.3 }, wrong: { favour: -0.3, disgrace: 0.1 } },
+    { id: 'out', reads: 'knife', hard: 0.3, clean: { man: 0.5, bond: 0.04 }, price: { man: 0.3 }, wrong: { favour: -0.3, disgrace: 0.5 } },
   ] },
   varus: { id: 'varus', man: 'any', danger: 1, contact: 'germany', answers: [
     { id: 'order', reads: 'command', clean: { fame: 1, favour: 0.2 }, price: { fame: 0.5 }, wrong: { man: -0.2 } },

@@ -134,7 +134,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';
   if (name === 'posting_a_name' || name === 'posting_b_name') return q?.q === 'posting' ? PLACE_NAMES[q.ids[name === 'posting_a_name' ? 0 : 1]]! : '';
   if (name.startsWith('way_') && name !== 'way_place') return q?.q === 'way' ? wayLine(run, q.id, name.slice(4) as Way) : '';
-  if (name === 'way_place') return q?.q === 'way' ? PLACE_NAMES[q.id]! : '';
+  if (name === 'way_place') return q?.q === 'way' ? PLACE_NAMES[q.id]! + (PLACE_NAMES[q.id]!.includes(',') ? ',' : '') : ''; // "the Bosporus, with an allied king," mid-sentence
   if (name.startsWith('write_')) { const c = name.slice(6); return `${CONTACT_NAMES[c]} (${warmthWord(run.warmth[c] ?? 0)})`; }
   if (name === 'rival_line') return `The patron's favour ${run.favour.patron}; his rival's ${run.favour.rival}.`;
   if (name === 'style_now') return q?.q === 'turn' ? `${KEY_NAMES[q.style]}, ${fitWord(run, q.style, q.to)}` : '';

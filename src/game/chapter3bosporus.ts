@@ -176,9 +176,11 @@ The section is to see that they stay.`;
 /** The credit, after the climax (a met objective). */
 export const AFTER_BOSPORUS = 'It is done. In the morning the Aorsi are still in their camp, and Mithridates\'s envoy is riding east alone with his silver. The report goes back to Aquila with somebody\'s name on it. Whose?';
 
-/** The posting's end, by result: Zorsines, the Tauric shore, Mithridates (Annals 12.17-21). */
+/** The posting's end, by result: the night before Uspe, told up to the morning. The moment
+ *  (CHAPTER3.uspe) follows, then the winter of 50 tells the rest (Annals 12.17-21). */
 export const TOLD_BOSPORUS: Record<'met' | 'part' | 'failed', string> = {
-  met: 'After Uspe, Zorsines gives up. He sends hostages and lies down on his face before the Emperor\'s image, three days\' march from the Tanais, and the war is over without another battle. On the way home by sea a storm drives some of the ships onto the shore of the Tauri, who kill a prefect of the cohorts and the auxiliaries with him, and the section stands on the deck of a ship that did not founder and watches the smoke on the beach. In the winter word comes that Mithridates has walked into Eunones\'s hall and thrown himself at his feet, and been given up to Rome. The patron thinks better of you.',
-  part: 'After Uspe, Zorsines gives up, and the war is over. Not all of the Aorsi stayed to see it; but enough did. On the way home a storm drives ships onto the shore of the Tauri, and men of the cohorts die on the beach. In the winter Mithridates gives himself up to Eunones, and is sent to Rome. The patron thinks a little better of you.',
-  failed: 'Uspe falls, and Zorsines gives up, and the war is over, but the Aorsi were held by others, and some of them rode away in the night before the end and were not seen again. On the way home a storm drives ships onto the shore of the Tauri, and men of the cohorts die on the beach. In the winter Mithridates gives himself up to Eunones. The patron thinks less of you.',
+  met: 'Not one band of the Aorsi rides away in the night. The patron thinks better of you.',
+  part: 'In the morning most of the Aorsi are still in their camp; a band rode off in the night with the envoy\'s silver. The patron thinks a little better of you.',
+  failed: 'In the morning the Aorsi are still in their camp, most of them, but the section had no hand in it. The patron thinks less of you.',
 };
+

@@ -175,11 +175,13 @@ export const CLIMAX_CHATTI = `The clearing is below you in the first grey light:
 The left-hand column is spread round the clearing in the trees, Vangiones and Nemetes and the allied horse, waiting for the signal. The section is nearest the slaves. Whatever happens in the next hour, the people tied at the edge of the trees are in the middle of it.`;
 
 /** The credit, after the climax (a met objective). */
-export const AFTER_CHATTI = 'It is done. The band is broken in its sleep and the slaves are cut loose, every one of them alive. The report goes back to the legate at the Taunus with somebody\'s name on it. Whose?';
+export const AFTER_CHATTI = 'It is done. The band is broken in its sleep and the slaves are cut loose. The report goes back to the legate at the Taunus with somebody\'s name on it. Whose?';
 
-/** The posting's end, by result: the right-hand column, the Taunus, the envoys (Annals 12.27-28). */
+/** The posting's end, by result: the dawn in the clearing, told up to the slaves cut loose. The
+ *  moment (CHAPTER3.varus) follows, then the winter of 50 tells the rest (Annals 12.27-28). */
 export const TOLD_CHATTI: Record<'met' | 'part' | 'failed', string> = {
-  met: 'The right-hand column, by the shorter road, met a band that chose to fight, and beat it. Both columns come back to the Taunus with their spoil, where Pomponius has been waiting with the legions in case the Chatti want a battle. They do not. With Rome on one side of them and the Cherusci on the other, they send envoys, and hostages, to Rome. In the winter the legate is voted a triumph. They say he will be remembered longer for his poems. The patron thinks better of you.',
-  part: 'The right-hand column met a band that chose to fight, and beat it. Both columns come back to the Taunus, and the Chatti send envoys and hostages to Rome rather than face the legions and the Cherusci together. Pomponius is voted a triumph. The patron thinks a little better of you.',
-  failed: 'The column freed the slaves without you; the section was in the wrong place at the dawn, or too late to it. Both columns come back to the Taunus, and the Chatti send envoys and hostages to Rome, and Pomponius is voted a triumph. The patron thinks less of you.',
+  met: 'The column goes in at the first grey, and the section is at the slaves before the guards are awake. The patron thinks better of you.',
+  part: 'The column goes in at the first grey, and some of the raiders get away into the trees. The patron thinks a little better of you.',
+  failed: 'The column goes in without you: the section was in the wrong place at the dawn, or too late to it. The patron thinks less of you.',
 };
+
