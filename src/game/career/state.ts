@@ -219,6 +219,8 @@ export interface Run {
   tqueue: { id: string; who: string }[]; tdone: Record<string, number>; rivalSince: number | null;
   /** each moment's answer, by its id (rules 13): what a later moment reads back (data.ts Moment `after`) */
   said: Record<string, string>;
+  /** rules 17: the allied levies' footing in the Bosporus's line fights (data.ts CHAPTER3.levies) */
+  levies: number;
   lasting: number; outNow: boolean; fights: number; chosen: Record<number, string>;
   /** the duties done at each place since its deck was last spent (data.ts DUTIES) */
   dutiesDone: Record<string, string[]>;
@@ -286,7 +288,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     lv, year: 42, ch: 0, lang: 'germanic', abroad: false, ala: false,
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
     favour: { patron: B.favour || 0, corbulo: 0, rival: 0 }, money: 0, contacts: [], decorations: 0,
-    warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {}, tqueue: [], tdone: {}, rivalSince: null, said: {},
+    warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {}, tqueue: [], tdone: {}, rivalSince: null, said: {}, levies: 0,
     lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, plan: null, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0, hurtOver: 0,
     lads: [],
     household: null, equestrian: null, woman: null, nextWoman: WOMAN.from, post: null, womenMet: 0,

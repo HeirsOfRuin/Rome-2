@@ -17,8 +17,9 @@
  *  44-46, and the freedman's endurance (2026-12-17); 14: the slice's last threads, the tribune's
  *  errand, Camulorix the Briton and Velvinna's want, and the rumours of 60 heard through him
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
- *  talks and which master in Rome (2026-12-19). */
-export const RULES = 16;
+ *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
+ *  of Varus (2026-12-22). */
+export const RULES = 17;
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -149,6 +150,9 @@ export interface FightFx {
   deed?: boolean;
   /** a moment's only (rules 14): the woman he has met is gone (data.ts WOMAN, winter.ts) */
   gone?: boolean;
+  /** a moment's only (rules 17): the allied levies' footing in the posting's line fights
+   *  (CHAPTER3.levies); a chance of disgrace (CHAPTER3.uspe) */
+  levies?: number; disgrace?: number;
 }
 /** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
@@ -828,8 +832,41 @@ export const CHAPTER2: Record<'talks' | 'master', Moment> = {
  *  has nothing to answer for. Geta is the easier read (command, not presence made harder), so the
  *  choice is odds against risk; keeping out is safety against the objective. */
 export const MASTER_RISK: Record<string, number> = { narcissus: 1, geta: 2, out: 0 };
-/** Every moment by id: the crossing's, the river's, the section's, Britain's threads' and chapter 2's. */
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2)].map((m) => [m.id, m]));
+// ---- chapter 3: far from home (FRAME-chapter3, approved 2026-12-22, rules 17) ---------------
+
+/** Three moments, and a key fight (KEYFIGHTS.aorsi).
+ *  - `levies` (B2), the Bosporus: summer 49, before the first fight. How the section stiffens
+ *    the allied king's levies: the Roman drill, in their ranks their way, or leading from the
+ *    front. Its `levies` is the footing they give the posting's line fights (Run.levies): the
+ *    SPEC's first "build them up" mission, built up. Warmth goes to the king's steward.
+ *  - `uspe` (B5), the Bosporus: after the climax, whatever its result. Uspe offered ten thousand
+ *    slaves for its freeborn, was refused, and was put to the sword (Annals 12.17). What the
+ *    section does: carries out the order, keeps its men at the gate and out of it, or gets some
+ *    out by the back of the town; if that goes wrong he was seen (`disgrace`). The section's
+ *    veteran is the man it is about, or any man left.
+ *  - `varus` (C5), Upper Germany: after the climax, whatever its result. The old men of Varus's
+ *    legions, freed after forty years (Annals 12.27): every man by order, only those who choose
+ *    (through his German), or the men and their families too, which slows the column in the
+ *    forest (an ambush, if it goes wrong). Warmth goes to the Rhine contact. */
+export const CHAPTER3: Record<'levies' | 'uspe' | 'varus', Moment> = {
+  levies: { id: 'levies', danger: 1, contact: 'bosporus', answers: [
+    { id: 'drill', reads: 'drill', clean: { levies: 1, standing: 1 }, price: { standing: 1 }, wrong: { levies: -1 } },
+    { id: 'ranks', reads: 'section', clean: { levies: 1, warmth: 0.5, bond: 0.02 }, price: { warmth: 0.3 }, wrong: { levies: -1, mateHurt: 1 } },
+    { id: 'front', reads: 'presence', clean: { levies: 1, fame: 1 }, price: { fame: 0.5 }, wrong: { levies: -1, hurt: 1 } },
+  ] },
+  uspe: { id: 'uspe', man: 'vet', orAny: true, danger: 1, answers: [
+    { id: 'carry', reads: 'command', clean: { favour: 0.3, man: -0.2 }, price: { favour: 0.1, man: -0.3, bond: -0.02 }, wrong: { man: -0.4, bond: -0.03 } },
+    { id: 'gate', reads: 'section', clean: { bond: 0.03, man: 0.3 }, price: { bond: 0.01 }, wrong: { favour: -0.2 } },
+    { id: 'out', reads: 'knife', hard: 0.3, clean: { man: 0.5, bond: 0.04 }, price: { man: 0.3 }, wrong: { favour: -0.3, disgrace: 0.1 } },
+  ] },
+  varus: { id: 'varus', man: 'any', danger: 1, contact: 'germany', answers: [
+    { id: 'order', reads: 'command', clean: { fame: 1, favour: 0.2 }, price: { fame: 0.5 }, wrong: { man: -0.2 } },
+    { id: 'choose', reads: 'germanic', clean: { man: 0.3, warmth: 0.5 }, price: { warmth: 0.2 }, wrong: {} },
+    { id: 'families', reads: 'section', clean: { bond: 0.04, fame: 1 }, price: { bond: 0.02 }, wrong: { ambush: true } },
+  ] },
+};
+/** Every moment by id: the crossing's, the river's, the section's, Britain's threads' and chapters 2 and 3's. */
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3)].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than
@@ -837,7 +874,11 @@ export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, 
 // gap the turn into close work, which every key fight takes.
 // The raiders at dawn (rules 16, FRAME-chapter2 G3): Lower Germany's first fight of 47, close work
 // on the mud, turning to single combat; the posting's own danger.
-export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river: { kind: 'line', danger: 1.0 }, raiders: { kind: 'close', danger: 1.1 } };
+// With the Aorsi (rules 17, FRAME-chapter3 B3): the Bosporus's first fight of 49, the game's first
+// mounted fight, written by exchange. A step below the posting's 1.2: at 1.2 it was decisive or won
+// 65% and down 13% (946 postings); at 1.0, 77% and 7% (550), the frame's 70-90%. Eunones's horse "should engage the
+// enemy with his cavalry, and the Romans undertake the siege of towns" (Annals 12.15).
+export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river: { kind: 'line', danger: 1.0 }, raiders: { kind: 'close', danger: 1.1 }, aorsi: { kind: 'mounted', danger: 1.0 } };
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 

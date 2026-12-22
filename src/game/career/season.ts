@@ -4,10 +4,10 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
-import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, type Run } from './state';
+import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, disgrace, type Run } from './state';
 import { fight, down, openOf, gradeOf, beatChance, bestStyle } from './fight';
 import { chooseMission, chooseWay, resolveMission, brief, into, step, climax } from './postings';
 import { threadBeat } from './threads';
@@ -120,6 +120,8 @@ function moment(s: Run, m: Moment, n = 0): FightFx {
   runFx(s, known ? fx : { ...fx, favour: undefined }, 'duty', man);
   if (m.contact && fx.warmth) { const had = s.contacts.includes(m.contact); warm(s, m.contact, fx.warmth); thread(s, had ? 'contact:moment' : `contact:${m.contact}`); }
   if (fx.standing && s.plan && !off(s, 'plan')) s.plan.standing += fx.standing; // a posting's moment moves its plan (rules 16)
+  if (fx.levies) s.levies += fx.levies; // the levies' footing in the posting's line fights (rules 17)
+  if (fx.disgrace && s.rng.season.chance(fx.disgrace)) disgrace(s, `${m.id}: seen doing it`);
   if (fx.gone && s.woman) { s.woman = null; s.nextWoman = s.year + WOMAN.gap; thread(s, 'woman:gone'); }
   if (fx.hurt && s.phase === 'autumn') s.hurtOver = Math.min(LOSS.woundMax, s.hurtOver + fx.hurt);
   if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', danger, DUTY.ambushFooting); }
@@ -271,13 +273,22 @@ export function campaign(s: Run, t: Step) {
   // the raiders at dawn (rules 16, FRAME-chapter2 G3): Lower Germany's first fight of 47, fixed,
   // in place of one drawn; it starts at the footing the briefing gave
   const raidersAt = missionId === 'gannascus' && t.mission === 1 && !off(s, 'chapter2') && extraAt !== 0 ? 0 : -1;
+  // the Bosporus (rules 17, FRAME-chapter3 B2-B3): the levies before the first fight of 49, then
+  // the ride with the Aorsi, fixed, in place of one drawn
+  const ch3 = missionId === 'bosporus' && !off(s, 'chapter3');
+  if (ch3 && t.mission === 1 && !s.ending && !s.outNow) { s.levies = 0; moment(s, CHAPTER3.levies); }
+  const aorsiAt = ch3 && t.mission === 1 && extraAt !== 0 ? 0 : -1;
   for (let i = 0; i < n && !s.ending && !s.outNow; i++) {
     if (i === dutyAt && i > 0) { onDuty(); if (s.ending || s.outNow || i >= n) break; }
     if (i === dutyAt && i > 0) onInto();
     if (i === n - 1 && i >= 2) onStep();
     if (i === riverAt) { riverDone = true; river(s, next); next = 0; fought++; continue; }
-    const raiders = i === raidersAt ? KEYFIGHTS.raiders! : null;
-    const res = raiders ? fight(s, raiders.kind, raiders.danger, next, 'raiders') : fight(s, weightedKind(s, r, seg.kinds), danger, next);
+    const key = i === raidersAt ? 'raiders' : i === aorsiAt ? 'aorsi' : null;
+    const kf = key ? KEYFIGHTS[key]! : null;
+    const kind = kf ? kf.kind : weightedKind(s, r, seg.kinds);
+    // the levies stand in the line beside the section on the Bosporus (rules 17)
+    const levies = ch3 && kind === 'line' ? s.levies : 0;
+    const res = fight(s, kind, kf ? kf.danger : danger, next + levies, key);
     next = 0; fought++;
     // an extra job done well pays in favour and a friend, not only in fame (FRAME 4)
     if (i === extraAt && (res === 'won' || res === 'decisive')) {
@@ -308,6 +319,9 @@ export function campaign(s: Run, t: Step) {
     if (!s.ending) resolveMission(s, missionId, way!);
     // the talks (rules 16, G5): in Lower Germany, what you tell the section, whatever the result
     if (missionId === 'gannascus' && !s.ending && !off(s, 'chapter2') && alive(s).length) { s.phase = 'autumn'; moment(s, CHAPTER2.talks); }
+    // Uspe and the men of Varus (rules 17, FRAME-chapter3 B5, C5): whatever the result
+    if (missionId === 'bosporus' && !s.ending && !off(s, 'chapter3') && alive(s).length) { s.phase = 'autumn'; moment(s, CHAPTER3.uspe); }
+    if (missionId === 'chatti' && !s.ending && !off(s, 'chapter3')) { s.phase = 'autumn'; moment(s, CHAPTER3.varus); }
   }
   if (s.ending) return;
   // Camulodunum (FRAME-chapter1 C5): the emperor's day, the season's last, in the autumn. A man who

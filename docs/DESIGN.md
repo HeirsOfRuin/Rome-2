@@ -1664,6 +1664,27 @@ only: the golden set does not hash it, and is unchanged). Tests: every night has
 words answer for answer, naming no man; a night of 48 on a posting shows its place's words.
 Chapter 2's words are now complete except the halt as a scene of its own.
 
+### Rules 17: chapter 3 (2026-12-22)
+
+FRAME-chapter3, approved with every recommendation. The rules: `data.ts` CHAPTER3 (three moments:
+the levies, Uspe, the men of Varus), KEYFIGHTS.aorsi (mounted, danger 1.0), `Run.levies`; in
+`season.ts` the levies are asked before the Bosporus's fights of 49 and add their footing to each
+line fight of the posting, the first fight of 49 there is the ride with the Aorsi, and the two
+moments follow each posting's climax. Switch `chapter3` (inert, ablations) takes all of it away.
+The words: `chapter3.ts` (the key fight and the moments), `chapter3bosporus.ts` and
+`chapter3chatti.ts` (the plan from briefing to end), `chapter3nights.ts` (the nights and the
+winters of 49-50). History checked against the Perseus translation of the Annals (HISTORY rows of
+2026-12-22).
+
+Measured (rules 17): the gate (200 a background, 5,600 careers) alive at 69 specialist 69.1,
+generalist 66.8, mates 73.9, loneblade 66.5, climber 53.0, quiet 73.5, moneymaker 65.9 (each
+±1.6-1.8; rules 16: 70.4, 65.4, 73.4, 69.3, 52.3, 68.9, 64.8). Paired on the same seeds, chapter 3
+on against off moves alive at 69 by +0.9 ±2.1 (2,800 pairs), every policy within noise. No
+moment answer is best in any cell (choices, 800 a cell); forcing the Bosporus costs the
+generalist 6.5 points alive (the harder posting, as framed). gate:check deterministic on 3,960
+runs; inert: chapter 3 changes 504 of 560 end states; career-bot 280 careers, none differed;
+slice 2,016, no faults.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

@@ -3,7 +3,8 @@
 > Written 2026-12-22, before the chapter's scenes, for the author's approval. It follows
 > chapter 2 (`docs/FRAME-chapter2.md`, built and finished). The author, 2026-12-22: "Go ahead"
 > (after "Chariots, then finish chapter 2"; the next step named was chapter 3's frame).
-> Status: **waiting for the author.**
+> Status: **approved 2026-12-22** ("Go with recommendations and continue"), every
+> recommendation; rules 17 built (section 11).
 
 ## 1. What the chapter is for
 
@@ -58,8 +59,11 @@ What is missing is the words (about 34,000, none written) and three gaps in the 
   send envoys and hostages. Pomponius is voted the triumphal honours, a small part of the fame
   his poems won him.
 
-**To check before a word is written** (I remember them from Tacitus and could not read the text
-today; the two translations are on hosts this session cannot reach):
+**Checked after the frame, 2026-12-22** (the Perseus translation of the Annals through
+raw.githubusercontent.com; docs/HISTORY.md): all five hold. The text adds two things: the levies
+are "native troops of Bosporus with Roman arms" (12.16), and the men of Varus were freed from
+the raiders' own camp, the left-hand column falling on them asleep on their way home (12.27), not
+from a village in the forest. C5 is set there. The five, as first listed:
 1. That among the freed captives were survivors of Varus's disaster, freed after forty years
    (Annals 12.27). The SPEC already says it; it is the Chatti posting's real objective.
 2. Uspe's walls and the end of the siege: that the defenders offered ten thousand slaves; that
@@ -173,4 +177,17 @@ version rises, and the commit carries the gate with run counts.
 
 ## 11. Status
 
-Waiting for the author. Nothing built.
+Approved 2026-12-22 with every recommendation ("Go with recommendations and continue"). Built
+the same day:
+
+- **Rules 17** (`data.ts` CHAPTER3, KEYFIGHTS.aorsi; `season.ts` campaign): the levies before the
+  Bosporus's first fight of 49 (their footing, -1 to +1, joins the section's own in each line
+  fight of the posting); the ride with the Aorsi as that fight, mounted, written by exchange in
+  `chapter3.ts`; Uspe after the Bosporus's climax; the men of Varus after Upper Germany's. The
+  Aorsi's danger is a step below the posting's: at the posting's 1.2 the fight was decisive or
+  won 65% and lost down 13% (946 Bosporus postings); at 1.0, 77% and 7% (550), with 0.5% killed.
+- **The words**: the briefing at Byzantium and at Mogontiacum and their edges, the footing of 49,
+  the three ways of 50, the climax, the credit and the end (`chapter3bosporus.ts`,
+  `chapter3chatti.ts`); the six nights and the winters of 49-50 in each place
+  (`chapter3nights.ts`). D2 (the offer at the end of 48) is the shared posting screen, as in
+  chapter 2.

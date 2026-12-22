@@ -483,7 +483,7 @@ describe("Britain's nights", () => {
       const { pending, run } = playedOf(s.career);
       if (pending?.q !== 'camp') return;
       const text = JSON.stringify(view(content, s));
-      if (run.year > 46 && run.year <= 48) return; // chapter 2's own nights (below)
+      if (run.year > 46 && run.year <= 50) return; // chapters 2 and 3's own nights (below)
       const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
       expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
       if (run.year <= 46) britain++; else general++;
@@ -519,6 +519,81 @@ describe("Chapter 2's nights", () => {
       seen.add(run.where.mission);
     });
     expect([...seen].sort()).toEqual(['gannascus', 'messalina']);
+  });
+});
+
+// Chapter 3's postings (FRAME-chapter3 B1, B4, B6, C1-C4, C6): the briefing, the footing, the
+// ways, the climax and the end in each place's words, answer for answer, and shown in play.
+describe("Chapter 3's postings", () => {
+  it('the words cover every answer the rules offer in both places', async () => {
+    const B = await import('../src/game/chapter3bosporus'), G = await import('../src/game/chapter3chatti');
+    for (const [brief, edge, into, steps, told] of [[B.BRIEF_BOSPORUS, B.EDGE_BOSPORUS, B.INTO_BOSPORUS, B.STEPS_BOSPORUS, B.TOLD_BOSPORUS], [G.BRIEF_CHATTI, G.EDGE_CHATTI, G.INTO_CHATTI, G.STEPS_CHATTI, G.TOLD_CHATTI]] as const) {
+      for (const a of C.BRIEF) expect(brief.answers[a.id], a.id).toBeTruthy();
+      for (const e of Object.values(C.EDGE)) expect(edge[e.id], e.id).toBeTruthy();
+      for (const a of C.INTO) expect(into.answers[a.id], a.id).toBeTruthy();
+      for (const w of ['force', 'craft', 'people'] as const) for (const n of [0, 1]) for (const a of C.STEPS[w][n]!) {
+        const l = steps[w][n]!.answers[a.id];
+        expect(l, `${w} ${n} ${a.id}`).toBeTruthy();
+        for (const g of ['label', 'clean', 'price', 'wrong'] as const) expect(l![g].length).toBeGreaterThan(5);
+      }
+      for (const r of ['met', 'part', 'failed'] as const) expect(told[r].length).toBeGreaterThan(100);
+    }
+  });
+  it("each place's plan is told in its own words in play", async () => {
+    const B = await import('../src/game/chapter3bosporus'), G = await import('../src/game/chapter3chatti');
+    const steps: Record<string, typeof B.STEPS_BOSPORUS> = { bosporus: B.STEPS_BOSPORUS, chatti: G.STEPS_CHATTI };
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 20 && seen.size < 8; seed++) play(seed, 'generalist', 'farmer', (s) => {
+      const v = view(content, s), q = playedOf(s.career).pending;
+      if (!q || !('id' in q) || !steps[q.id as string]) return;
+      const id = q.id as string;
+      if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+      if (q.q === 'brief') { expect(v.text).toMatch(id === 'bosporus' ? /Byzantium sits on its hill/ : /Mogontiacum is two legions/); seen.add(`${id} brief`); }
+      if (q.q === 'into') { expect(v.text).toMatch(id === 'bosporus' ? /Bosporan kingdom is a string/ : /Vangiones and the Nemetes are Germans/); seen.add(`${id} into`); }
+      if (q.q === 'step') { expect(v.text).toContain(steps[id]![q.way][q.n - 1]!.text.slice(0, 40)); seen.add(`${id} step`); }
+      if (q.q === 'climax') { expect(v.text).toMatch(id === 'bosporus' ? /Uspe stands on its hill/ : /The clearing is below you/); seen.add(`${id} climax`); }
+    });
+    expect([...seen].sort()).toEqual(['bosporus brief', 'bosporus climax', 'bosporus into', 'bosporus step', 'chatti brief', 'chatti climax', 'chatti into', 'chatti step']);
+  });
+});
+
+// Chapter 3's nights and winters: the nights of 49-50 told on the Bosporus or in Upper Germany,
+// answer for answer, naming no man; the winters of 49-50 told in the posting's place.
+describe("Chapter 3's nights and winters", () => {
+  it('every night has words in both places, answer for answer, naming no man', async () => {
+    const { CHAPTER3_NIGHTS, CHAPTER3_WINTERS } = await import('../src/game/chapter3nights');
+    for (const place of ['bosporus', 'chatti']) {
+      for (const n of C.NIGHTS) {
+        const w = CHAPTER3_NIGHTS[place]![n.id];
+        expect(w, `${place} ${n.id}`).toBeTruthy();
+        expect(Object.keys(w!.answers).sort()).toEqual(n.answers.map((a) => a.id).sort());
+        for (const x of [w!.text, ...Object.values(w!.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) {
+          expect(x.replace(/\{man\}/g, '')).not.toMatch(/\{|Celer|Kaeso|Varro/);
+        }
+      }
+      for (const y of [49, 50]) expect(CHAPTER3_WINTERS[place]![y], `${place} ${y}`).toBeTruthy();
+    }
+  });
+  it("a night and a winter in 49-50 are told in the posting's place", async () => {
+    const { CHAPTER3_NIGHTS, CHAPTER3_WINTERS } = await import('../src/game/chapter3nights');
+    const head = (x: string) => JSON.stringify(x.replace(/\{man\}/g, '').slice(0, 40)).slice(1, -1);
+    const nights = new Set<string>(), winters = new Set<string>();
+    for (let seed = 1; seed <= 30 && (nights.size < 2 || winters.size < 4); seed++) for (const policy of ['mates', 'generalist', 'specialist'] as const) play(seed, policy, 'farmer', (s) => {
+      const { pending, run } = playedOf(s.career);
+      const post = run.where.mission;
+      if (run.year < 49 || run.year > 50 || !post || !CHAPTER3_NIGHTS[post]) return;
+      const text = JSON.stringify(view(content, s));
+      if (s.scene === 'q_camp' && pending?.q === 'camp') {
+        expect(text, `${seed} ${post} ${pending.id}`).toContain(head(CHAPTER3_NIGHTS[post]![pending.id]!.text));
+        nights.add(post);
+      }
+      if (pending?.q === 'winter' && pending.a === 0 && run.chosen[3] === post) {
+        expect(text, `${seed} ${post} ${run.year}`).toContain(head(CHAPTER3_WINTERS[post]![run.year]!));
+        winters.add(`${post} ${run.year}`);
+      }
+    });
+    expect([...nights].sort()).toEqual(['bosporus', 'chatti']);
+    expect(winters.size).toBeGreaterThan(1);
   });
 });
 
