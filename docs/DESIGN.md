@@ -67,8 +67,9 @@ game-narrative.
 
 **No calendar spike this time.** The engine counts time in seasons, four to a year, and this
 game's turn is a season. In the Trenches proved the pattern for the date (the war layer owns
-it, the engine's season count follows) and it carries over. The two time skips (53–55 and the
-interlude, 61–68) move the season count forward in one step; a test holds that ages and
+it, the engine's season count follows) and it carries over. The interlude's time skip (61–68)
+moves the season count forward in one step (the garrison years, 53–56, are played: SPEC
+2026-12-23); a test holds that ages and
 cooldowns come out right across both.
 
 ## 3. Architecture
@@ -143,12 +144,15 @@ reseed(state, salt): GameState   // a load from a save gives new luck (§8)
   |---|---|---|
   | Prologue | 42–43 | 4 |
   | 1. Britannia | 43–47 | about 16 |
-  | 2–5. Two years each, the posting taken in each | 47–48, 49–50, 51–52, 56–59 | 8 to 12 each |
+  | 2–5. Two years each, the posting taken in each | 47–48, 49–50, 51–52, 57–59 | 8 to 12 each |
+  | The garrison years (played) | 53–56 | about 60 questions |
   | 6. The revolt | 60–61 | 6 |
   | Interlude | 61–68 | one sitting |
   | 7. The year of four emperors | 68–69 | 6 |
 
-- **Time skips** are told, not played: 53–55 (one scene of garrison years) and the interlude.
+- **Time skips** are told, not played: the interlude. (Until 2026-12-23 this said 53–55 too, as
+  "one scene of garrison years"; the timeline played them as four seasons from the first, and the
+  author kept that: "4 played seasons". FRAME-garrison.)
   Each skip applies the career layer's quiet-season rules in bulk (age, pay, the lads' own
   lives), so a skip never changes the odds compared with playing the seasons.
 - **Real dates** (the Medway, Mona, the battle against Boudica, Bedriacum, the fall of Rome in
@@ -366,7 +370,7 @@ Knight of Adalia's target (400,000–500,000), and three and a half times In the
 | Chapter 1, Britannia (shared) | The landings, the Medway, the Thames, Camulodunum, the push west, the detachment | 28,000 |
 | Postings | 8 × 16,000: the frame 5,000, three ways 3,000 each, the climax and aftermath 2,000 | 128,000 |
 | Chapter 6, the revolt | Rumours, the return, Mona, the march, the battle | 24,000 |
-| The 53–55 skip and the interlude | 2 | 8,000 |
+| The garrison years 53–56 (FRAME-garrison) and the interlude | 2 | 13,000 |
 | Chapter 7 | A shared opening 8,000, three roads × 14,000, changing sides 4,000 | 54,000 |
 | Key fights, written by exchange | About 30 × 600 | 18,000 |
 | Fight fragments | 5 kinds × 5 styles × 4 moves × 3 outcomes, with variants | 10,000 |
@@ -1722,6 +1726,37 @@ cell of seven; chapter 4 off against each policy's own play moves the grade from
 (moneymaker) to -3.0 (specialist). gate:check deterministic on 3,960 runs; career-bot 280
 careers, none differed; slice 2,016, no faults; golden rewritten (rules moved). A read of one career in each posting
 fixed four lines of words (FRAME-chapter4 section 12).
+
+### Rules 19: the garrison years (2026-12-23)
+
+FRAME-garrison, approved ("1. 4 played seasons 2. Yes 3. Yes it should 4. Sure"). The garrison
+years stay four played seasons, 53-56; chapter 5 is 57-59 (this document's "one scene of garrison
+years" is withdrawn). The rules: `data.ts` GARRISON.oath (1 January 55, the year's first beat:
+hush Senecio, take his name, or let it lie), KEYFIGHTS.queen (line, danger 1.25: the first fight
+of 55, the cohorts sent to hold Cartimandua's throne, Annals 12.40) and GARRISON.farm (autumn 56,
+contact britain: help the veterans put a Trinovantian family off its land, stop them, or walk on).
+Stopping it, whatever the grade, has the family hide his household in 60 (GARRISON_FARM.hidden
+0.5). The author asked that the farm feed the rumours of 60 through Camulorix's warmth; measured
+first that way it moved the rumours heard in time from 84.5% to 85.3% and the household's loss
+not at all (about 900 careers an answer), because most households are already warned; so the
+family hides it. Households in Britain lost in 60, by the farm answer: help 55.0%, stop 32.0%,
+walk 55.2% (scratch, about 900 careers an answer). Switch `garrison` takes all of it away. The
+words: `garrison.ts` (the orders of each year, the homecoming of 53, the queen's war, the two
+moments), `garrisonnights.ts` (the nights on the Welsh march and the winters of 53-56: Didius,
+Claudius's death, Nero, Britannicus, the temple). Venutius's captured kin are left for chapter 7.
+
+Measured: the queen's war won or decisive 80.9% of 687, the section member down 4.1%, the man
+killed in 55 never (0/687); 840 paired careers on and off, alive at 69 -1.4 ±3.4. Gate (5,600
+careers, alive at 69, ±1.6-1.8): specialist 69.3, generalist 62.5, mates 74.0, loneblade 67.6,
+climber 55.6, quiet 71.5, moneymaker 64.1, all within two errors of rules 18. Inert: `garrison`
+changes 493 of 560 cells, alive at 69 +0.5 (noise). Choices (800 a cell): no answer to the oath
+or the farm is best in any cell for the grade; stop moves the household's loss down 4.4 to 14.5
+points by policy; the garrison off against each policy's own play moves the grade from +1.0
+(climber) to -1.9 (moneymaker). The bots always hush or name, and always help: the farm's stop is
+a player's choice the bots never make. gate:check deterministic on 3,960 runs; career-bot 280
+careers, none differed; slice 2,016, no faults; reach: every step reached; golden rewritten
+(rules moved). A read of one career's 53-56 moved the oath ahead of the year's first duty and
+took "in the spring" out of the winter of 53.
 
 ### The slice soak (2026-12-17; a tool, no rules)
 

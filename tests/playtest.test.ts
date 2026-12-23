@@ -483,7 +483,7 @@ describe("Britain's nights", () => {
       const { pending, run } = playedOf(s.career);
       if (pending?.q !== 'camp') return;
       const text = JSON.stringify(view(content, s));
-      if (run.year > 46 && run.year <= 52) return; // chapters 2, 3 and 4's own nights (below)
+      if (run.year > 46 && run.year <= 56) return; // chapters 2-4's and the garrison years' own nights (below)
       const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
       expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
       if (run.year <= 46) britain++; else general++;
@@ -694,6 +694,43 @@ describe("Chapter 4's nights and winters", () => {
     });
     expect([...nights].sort()).toEqual(['cumanus', 'gorneae']);
     expect(winters.size).toBeGreaterThan(1);
+  });
+});
+
+// The garrison years (FRAME-garrison, rules 19): the queen's war, the oath and the farm in their
+// own words; the nights and winters of 53-56 on the Welsh march; the homecoming in place of a
+// posting's household line.
+describe('The garrison years', () => {
+  it('the words cover every answer, every result, every night and every winter', async () => {
+    const W = await import('../src/game/garrison'), N = await import('../src/game/garrisonnights');
+    for (const m of Object.values(C.GARRISON)) expect(Object.keys(W.GARRISON_WORDS[m.id]!.answers).sort()).toEqual(m.answers.map((a) => a.id).sort());
+    for (const r of ['decisive', 'won', 'lost', 'down']) for (const rescued of [true, false]) expect(W.queenAfter(r, rescued, [null, null, null] as never).length, r).toBeGreaterThan(50);
+    for (const n of C.NIGHTS) {
+      const w = N.GARRISON_NIGHTS[n.id];
+      expect(w, n.id).toBeTruthy();
+      expect(Object.keys(w!.answers).sort()).toEqual(n.answers.map((a) => a.id).sort());
+      for (const x of [w!.text, ...Object.values(w!.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) expect(x.replace(/\{man\}/g, '')).not.toMatch(/\{|Celer|Kaeso|Varro/);
+    }
+    for (const y of [53, 54, 55, 56]) { expect(N.GARRISON_WINTERS[y], `${y}`).toBeTruthy(); expect(W.GARRISON_ORDERS[y], `${y}`).toBeTruthy(); }
+  });
+  it('the key fight, the moments, the nights, the winters and the orders are told in play', async () => {
+    const W = await import('../src/game/garrison'), N = await import('../src/game/garrisonnights');
+    const head = (x: string) => JSON.stringify(x.split('{man}')[0]!.slice(0, 40)).slice(1, -1);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 20 && seen.size < 7; seed++) for (const policy of ['generalist', 'mates'] as const) play(seed, policy, 'farmer', (s) => {
+      const { pending: q, run } = playedOf(s.career);
+      if (run.year < 53 || run.year > 56) return;
+      const v = view(content, s), text = JSON.stringify(v);
+      if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+      if (run.keyFight === 'queen' && q?.q === 'style') { expect(v.text).toMatch(/The queen's country is moor/); seen.add('queen'); }
+      if (q?.q === 'moment' && q.id === 'oath') { expect(v.text).toMatch(/swears its oath again/); seen.add('oath'); }
+      if (q?.q === 'moment' && q.id === 'farm') { expect(v.text).toMatch(/In the autumn of 56/); seen.add('farm'); }
+      if (q?.q === 'duty') { expect(v.text).toContain(W.GARRISON_ORDERS[run.year]!.slice(0, 40)); seen.add('orders'); }
+      if (s.scene === 'q_camp' && q?.q === 'camp') { expect(text).toContain(head(N.GARRISON_NIGHTS[q.id]!.text)); seen.add('night'); }
+      if (q?.q === 'winter' && q.a === 0) { expect(text).toContain(head(N.GARRISON_WINTERS[run.year]!)); seen.add('winter'); }
+      if (q?.q === 'follow') { expect(v.text).toMatch(/comes home from the East/); seen.add('home'); }
+    });
+    expect([...seen].sort()).toEqual(['farm', 'home', 'night', 'oath', 'orders', 'queen', 'winter']);
   });
 });
 

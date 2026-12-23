@@ -19,8 +19,9 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 18;
+export const RULES = 19;
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
+// 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -892,7 +893,37 @@ export const CHAPTER4: Record<'silver' | 'scroll', Moment> = {
   ] },
 };
 /** Every moment by id: the crossing's, the river's, the section's, Britain's threads' and chapters 2 and 3's. */
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4)].map((m) => [m.id, m]));
+/** The garrison years (rules 19, FRAME-garrison, approved 2026-12-23: "1. 4 played seasons 2. Yes
+ *  3. Yes it should 4. Sure"). Tuned, not sourced.
+ *  - oath, 1 January 55: the legion swears its yearly oath (Histories 1.55, "annually
+ *    administered on the first of January"), the first to Nero; a man of the section asks aloud
+ *    where Britannicus is, as men did at the palace gate (Annals 12.69). Hush him (presence),
+ *    take his name to the centurion (command), or let it lie (he is flogged, and nobody spoke).
+ *  - farm, 56: at Camulodunum, veterans of the colony put a Trinovantian family off its land
+ *    (Annals 14.31: "the lawlessness of the veterans was encouraged by the soldiers"). Help them
+ *    (silver), stop it (presence, hard: Camulorix hears of it, and his warmth counts toward the
+ *    rumours of 60, RUMOURS.contact), or walk on. Stopped, whatever the grade, the family hides
+ *    his household in 60 (GARRISON_FARM; the author: "Yes it should"). Through Camulorix's warmth
+ *    alone, stopping it moved the rumours heard in time from 84.5% to 85.3% and the household's
+ *    loss not at all; as a second warning, 55.2% to 53.1% (scratch, about 900 careers an answer,
+ *    within noise): most households are warned already, and a warned one is lost half the time. */
+export const GARRISON: Record<'oath' | 'farm', Moment> = {
+  oath: { id: 'oath', man: 'any', danger: 1, answers: [
+    { id: 'hush', reads: 'presence', clean: { man: 0.2, bond: 0.02 }, price: { man: 0.1 }, wrong: { man: 0.1, favour: -0.2 } },
+    { id: 'name', reads: 'command', clean: { favour: 0.3, bond: -0.03 }, price: { favour: 0.1, bond: -0.03 }, wrong: { bond: -0.05 } },
+    { id: 'lie', reads: 'none', clean: { man: -0.1 }, price: { man: -0.1 }, wrong: { man: -0.1 } },
+  ] },
+  farm: { id: 'farm', man: 'any', danger: 1, contact: 'britain', answers: [
+    { id: 'help', reads: 'none', clean: { money: 300, man: -0.1 }, price: { money: 300, man: -0.1 }, wrong: { money: 300, man: -0.1 } },
+    { id: 'stop', reads: 'presence', hard: 0.3, clean: { warmth: 1, fame: 1, man: 0.2 }, price: { warmth: 0.5, hurt: 1 }, wrong: { favour: -0.3, hurt: 1 } },
+    { id: 'walk', reads: 'none', clean: { man: -0.2 }, price: { man: -0.2 }, wrong: { man: -0.2 } },
+  ] },
+};
+
+/** `hidden`: the household's loss in 60, multiplied, if he stopped the veterans at the farm. Tuned, not sourced. */
+export const GARRISON_FARM = { hidden: 0.5 };
+
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON)].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than
@@ -908,7 +939,10 @@ export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river
   // rules 18 (FRAME-chapter4 R1): the first fight of 51 at Gorneae and in Judaea, written by exchange.
   // Set by the key-fight rate (70-90% won): the wall 72.5% (245/338) at 1.0 (69% at 1.1); the
   // cloisters 80% (555/690) at 1.5 (97.5% at 0.9, 94.8% at 1.2)
-  wall: { kind: 'line', danger: 1.0 }, cloisters: { kind: 'close', danger: 1.5 } };
+  wall: { kind: 'line', danger: 1.0 }, cloisters: { kind: 'close', danger: 1.5 },
+  // rules 19 (FRAME-garrison G5): the cohorts sent to Cartimandua, the first fight of 55. Won or
+  // decisive 84.8% (581/685) at 1.1, 81.0% (553/683) at 1.25, down 4.8%: "at first doubtful"
+  queen: { kind: 'line', danger: 1.25 } };
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 

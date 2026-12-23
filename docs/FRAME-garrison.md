@@ -2,7 +2,7 @@
 
 > Written 2026-12-22 for the author's approval. It follows chapter 4 (`docs/FRAME-chapter4.md`,
 > built as rules 18 the same day). The author, 2026-12-22: "Frame the garrison years 53-56".
-> Status: **waiting for the author.**
+> Status: **approved 2026-12-23 and built (rules 19).** See section 12.
 
 ## 1. What the garrison years are for
 
@@ -222,4 +222,17 @@ where the Fourteenth was.
 
 ## 11. Status
 
-Waiting for the author. Nothing built.
+Approved 2026-12-23: "1. 4 played seasons 2. Yes 3. Yes it should 4. Sure". Built as rules 19.
+
+## 12. As built
+
+- R1/R5: four played seasons, 53-56; SPEC and DESIGN corrected (chapter 5 is 57-59).
+- R2: the oath (1 January 55, before anything else that year), the queen's war (the first fight
+  of 55, danger 1.25: at 1.1 it was won or decisive 84.8%, at 1.25 80.9%), the farm (autumn 56).
+- Q3: the farm reaches 60. Through Camulorix's warmth alone it moved nothing measurable (rumours
+  heard in time 84.5% to 85.3%); built instead as the family hiding his household, halving its
+  loss: households in Britain lost in 60, help 55.0%, stop 32.0%, walk 55.2%.
+- R4: Venutius's kin left for chapter 7.
+- Read-through fixes: the oath moved ahead of the year's first duty; "in the spring" taken out of
+  the winter of 53; the elephants, the white stone and the old fort's market taken out of the words.
+- Measured: DESIGN, "Rules 19".

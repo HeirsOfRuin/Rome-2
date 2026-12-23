@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, GARRISON, GARRISON_FARM, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, disgrace, type Run } from './state';
@@ -235,8 +235,15 @@ export function campaign(s: Run, t: Step) {
     let lost = HOUSEHOLD.revoltLost;
     if (go) { const res = fight(s, 'close', 1.4); lost = res === 'down' || res === 'lost' ? HOUSEHOLD.revoltLost : HOUSEHOLD.revoltGoLost; }
     if (warned) lost *= RUMOURS.warned;
+    // the farm (rules 19, FRAME-garrison G6): the family he stood in front of in 56 hides his
+    // household, warned or not (a warning alone moved 60 by under two points: most are warned)
+    if (s.said.farm === 'stop' && !off(s, 'garrison')) { lost *= GARRISON_FARM.hidden; say(s, 'his household hidden by the family at the farm'); }
     if (!s.ending && s.rng.home.chance(lost)) { s.household.alive = false; s.stats.householdLost = true; householdEnds(s); say(s, 'his household lost at Camulodunum'); }
   }
+
+  // the garrison years (rules 19, FRAME-garrison G4): the oath on 1 January 55, the year's first beat
+  const gar = t.seg === 'garrison' && !off(s, 'garrison');
+  if (gar && t.y === 55 && !s.ending && alive(s).length) { s.phase = 'spring'; moment(s, GARRISON.oath); s.phase = 'campaign'; if (s.ending) return; }
 
   let n = Math.floor(seg.fights) + (r.chance(seg.fights % 1) ? 1 : 0);
   let extraAt = -1;
@@ -282,12 +289,14 @@ export function campaign(s: Run, t: Step) {
   // first fight of 51, in place of one drawn
   const ch4 = (missionId === 'gorneae' || missionId === 'cumanus') && !off(s, 'chapter4');
   const ch4At = ch4 && t.mission === 1 && extraAt !== 0 ? 0 : -1;
+  // the queen's war (rules 19, FRAME-garrison G5): the first fight of 55, in place of one drawn
+  const queenAt = gar && t.y === 55 && extraAt !== 0 ? 0 : -1;
   for (let i = 0; i < n && !s.ending && !s.outNow; i++) {
     if (i === dutyAt && i > 0) { onDuty(); if (s.ending || s.outNow || i >= n) break; }
     if (i === dutyAt && i > 0) onInto();
     if (i === n - 1 && i >= 2) onStep();
     if (i === riverAt) { riverDone = true; river(s, next); next = 0; fought++; continue; }
-    const key = i === raidersAt ? 'raiders' : i === aorsiAt ? 'aorsi' : i === ch4At ? (missionId === 'gorneae' ? 'wall' : 'cloisters') : null;
+    const key = i === raidersAt ? 'raiders' : i === aorsiAt ? 'aorsi' : i === ch4At ? (missionId === 'gorneae' ? 'wall' : 'cloisters') : i === queenAt ? 'queen' : null;
     const kf = key ? KEYFIGHTS[key]! : null;
     const kind = kf ? kf.kind : weightedKind(s, r, seg.kinds);
     // the levies stand in the line beside the section on the Bosporus (rules 17)
@@ -307,6 +316,8 @@ export function campaign(s: Run, t: Step) {
   onInto(); onStep(); onStep(); // the plan's beats the fights left no room for
   // the scroll (rules 18, FRAME-chapter4 J5): Judaea, after the fights of 51
   if (ch4 && missionId === 'cumanus' && t.mission === 1 && !s.ending && !s.outNow && alive(s).length) { s.phase = 'autumn'; moment(s, CHAPTER4.scroll); }
+  // the farm at Camulodunum (rules 19, FRAME-garrison G6): after the fights of 56
+  if (gar && t.y === 56 && !s.ending && !s.outNow && alive(s).length) { s.phase = 'autumn'; moment(s, GARRISON.farm); }
 
   if (t.battle && !s.ending && !s.outNow) {
     const res = fight(s, 'line', 1.5);

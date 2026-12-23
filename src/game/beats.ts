@@ -14,8 +14,10 @@ import { BRITAIN_DUTIES, REVOLT_DUTIES, BRITAIN_NIGHTS } from './britain';
 import { CHAPTER2_NIGHTS as NIGHTS2 } from './chapter2nights';
 import { CHAPTER3_NIGHTS } from './chapter3nights';
 import { CHAPTER4_NIGHTS } from './chapter4nights';
+import { GARRISON_NIGHTS } from './garrisonnights';
+import { GARRISON_WORDS, GARRISON_BACK, GARRISON_ORDERS, KEY_TITLES_GARRISON, homecoming, queenOpening, queenExchange, queenTurn, queenAfter } from './garrison';
 /** the nights told by place, chapters 2 and 3 (the posting's id) */
-const CHAPTER2_NIGHTS = { ...NIGHTS2, ...CHAPTER3_NIGHTS, ...CHAPTER4_NIGHTS };
+const CHAPTER2_NIGHTS: typeof CHAPTER3_NIGHTS = { ...NIGHTS2, ...CHAPTER3_NIGHTS, ...CHAPTER4_NIGHTS, garrison: GARRISON_NIGHTS };
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
 import { SECTION_WORDS, SECTION_BACK } from './section';
 import { THREADS1_WORDS, THREADS1_BACK, VELVINNA_MET, VELVINNA_HOME, isVelvinna } from './threads1';
@@ -29,9 +31,9 @@ import { CHAPTER2_WORDS, CHAPTER2_BACK, KEY_TITLES2, raidersOpening, raidersExch
 
 /** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts), chapter 1's (chapter1.ts)
  *  and the section's (section.ts). */
-export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS };
+export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...GARRISON_WORDS };
 /** A section moment's read-back line: what the earlier scene's answer left behind. */
-const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id] ?? CHAPTER2_BACK[id] ?? CHAPTER3_BACK[id] ?? CHAPTER4_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
+const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id] ?? CHAPTER2_BACK[id] ?? CHAPTER3_BACK[id] ?? CHAPTER4_BACK[id] ?? GARRISON_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
 /** A moment's approach as it stands for him: the tribune's favour is not given by a moment whose
  *  `favourFrom` he is below (rules 14: the centurion's errand, not the tribune's). */
 const asKnown = (s: Run, id: string, a: Approach): Approach => {
@@ -247,6 +249,11 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
       if (q?.q === 'move') return cloistersExchange(q.ex.i, q.ex.n);
       if (q?.q === 'turn') return cloistersTurn(s);
     }
+    if (s.keyFight === 'queen') {
+      if (q?.q === 'style') return queenOpening(s);
+      if (q?.q === 'move') return queenExchange(q.ex.i, q.ex.n);
+      if (q?.q === 'turn') return queenTurn(s);
+    }
     if (s.keyFight === 'raiders') {
       if (q?.q === 'style') return raidersOpening(s);
       if (q?.q === 'move') return raidersExchange(q.ex.i, q.ex.n);
@@ -254,7 +261,7 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
     }
     return '';
   }
-  if (name === 'fight_title') return (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight] ?? KEY_TITLES3[s.keyFight] ?? KEY_TITLES4[s.keyFight])) || 'A fight';
+  if (name === 'fight_title') return (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight] ?? KEY_TITLES3[s.keyFight] ?? KEY_TITLES4[s.keyFight] ?? KEY_TITLES_GARRISON[s.keyFight])) || 'A fight';
   if (name === 'shut_line') {
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
@@ -313,7 +320,7 @@ export function told(t: Told): string {
   if (t.e === 'plan') return planTold(t);
   if (t.e === 'thread') return threadTold(t);
   if (t.e === 'woman') return womanTold(t);
-  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : t.name === 'wall' ? wallAfter(t.result, t.rescued, t.men) : t.name === 'cloisters' ? cloistersAfter(t.result, t.rescued, t.men) : '';
+  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : t.name === 'wall' ? wallAfter(t.result, t.rescued, t.men) : t.name === 'cloisters' ? cloistersAfter(t.result, t.rescued, t.men) : t.name === 'queen' ? queenAfter(t.result, t.rescued, t.men) : '';
   if (t.e === 'mission') return missionTold(t);
   if (t.e === 'saved') return savedTold(t.contact);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
@@ -326,7 +333,7 @@ export function told(t: Told): string {
  *  the Thames, against the sons of Cunobelinus (Dio 60.20; docs/HISTORY.md). Until rules 11 every
  *  year in Britain said "west from the Thames", two months and a river too early for 43. */
 const ORDERS_43 = 'The army is ashore and going inland, after the sons of Cunobelinus, toward a great river and the Thames beyond it.';
-export const ordersFor = (place: string, year: number) => (place === 'britannia' && year === 43 ? ORDERS_43 : ORDERS[place] ?? '');
+export const ordersFor = (place: string, year: number) => (place === 'britannia' && year === 43 ? ORDERS_43 : place === 'garrison' ? GARRISON_ORDERS[year] ?? ORDERS.garrison! : ORDERS[place] ?? '');
 /** The orders: one line, where the legion is going and why, by place (DESIGN 4). */
 export const ORDERS: Record<string, string> = {
   britannia: 'The legion pushes north and west from the Thames, fort by fort, against the tribes that have not yet come in.',
@@ -456,7 +463,7 @@ const seasonWords = (q: SeasonQ, id: string, place?: string | null) =>
 /** Where a season beat is told: a duty's own place; a night in camp in chapter 1's years is
  *  Britain's (britain.ts BRITAIN_NIGHTS), one in chapter 2's posting is Lower Germany's or
  *  Ostia's (chapter2nights.ts), else the general words. */
-const nightPlace = (year: number, mission?: string | null) => (year >= 43 && year <= 46 ? 'britannia' : mission && CHAPTER2_NIGHTS[mission] ? mission : null);
+const nightPlace = (year: number, mission?: string | null) => (year >= 43 && year <= 46 ? 'britannia' : year >= 53 && year <= 56 ? 'garrison' : mission && CHAPTER2_NIGHTS[mission] ? mission : null);
 const placeOf = (s: Run, q: Query) => (q.q === 'duty' ? q.place : q.q === 'camp' ? nightPlace(s.year, s.where.mission) : null);
 const seasonList = (q: SeasonQ, id: string) => (q === 'duty' ? DUTIES.find((d) => d.id === id)! : q === 'moment' ? MOMENTS[id]! : NIGHTS.find((d) => d.id === id)!).answers;
 /** The men a season beat's words name: the man it is about, and the section's other veteran. */
@@ -882,6 +889,7 @@ export function womanVar(s: Run, q: Query | null, name: string): string | undefi
   }
   if (name === 'woman_not') return q?.q === 'household' && q.last ? 'Let her go.' : 'Not this winter.';
   if (q?.q !== 'follow') return name === 'follow_line' || name === 'follow_go' || name === 'follow_home' ? '' : undefined;
+  if (name === 'follow_line' && q.to === 'britain' && s.year >= 53 && s.year <= 56) return homecoming(cityOf(q.from), cityOf(q.to));
   if (name === 'follow_line') return `You are posted to ${q.to === 'britain' ? 'Britain again' : PLACE_NAMES[q.to] ?? cityOf(q.to)}. She is in ${cityOf(q.from)}. She cannot go with you on the posting itself, but she could follow, and wait for you in ${cityOf(q.to)}.`;
   if (name === 'follow_go') return `Bring her to ${cityOf(q.to)}. The journey costs, and a city is dearer to live in; but she will be near.`;
   if (name === 'follow_home') return `Leave her to make her home in ${cityOf(q.from)}. Cheaper, and out of whatever is coming where you go; but you will be apart, no child will come of it, and she may not wait.`;
