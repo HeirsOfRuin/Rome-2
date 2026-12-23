@@ -483,7 +483,7 @@ describe("Britain's nights", () => {
       const { pending, run } = playedOf(s.career);
       if (pending?.q !== 'camp') return;
       const text = JSON.stringify(view(content, s));
-      if (run.year > 46 && run.year <= 56) return; // chapters 2-4's and the garrison years' own nights (below)
+      if (run.year > 46 && run.year <= 59) return; // chapters 2-5's and the garrison years' own nights (below)
       const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
       expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
       if (run.year <= 46) britain++; else general++;
@@ -695,6 +695,66 @@ describe("Chapter 4's nights and winters", () => {
     expect([...nights].sort()).toEqual(['cumanus', 'gorneae']);
     expect(winters.size).toBeGreaterThan(1);
   });
+});
+
+// Chapter 5 (FRAME-chapter5, rules 20): both postings' plans, the Mount of Olives and Volandum, the
+// four moments, the nights of 58 and the winters of 57-59, each in its own place's words.
+describe("Chapter 5's postings", () => {
+  it('the words cover every answer, every result, every night and every winter', async () => {
+    const A = await import('../src/game/chapter5armenia'), J = await import('../src/game/chapter5judaea'), W = await import('../src/game/chapter5'), N = await import('../src/game/chapter5nights');
+    for (const [brief, edge, into, steps, told] of [[A.BRIEF_ARTAXATA, A.EDGE_ARTAXATA, A.INTO_ARTAXATA, A.STEPS_ARTAXATA, A.TOLD_ARTAXATA], [J.BRIEF_FELIX, J.EDGE_FELIX, J.INTO_FELIX, J.STEPS_FELIX, J.TOLD_FELIX]] as const) {
+      for (const a of C.BRIEF) expect(brief.answers[a.id], a.id).toBeTruthy();
+      for (const e of Object.values(C.EDGE)) expect(edge[e.id], e.id).toBeTruthy();
+      for (const a of C.INTO) expect(into.answers[a.id], a.id).toBeTruthy();
+      for (const w of ['force', 'craft', 'people'] as const) for (const n of [0, 1]) for (const a of C.STEPS[w][n]!) {
+        const l = steps[w][n]!.answers[a.id];
+        expect(l, `${w} ${n} ${a.id}`).toBeTruthy();
+        for (const g of ['label', 'clean', 'price', 'wrong'] as const) expect(l![g].length).toBeGreaterThan(5);
+      }
+      // the end comes before the winter of 59: it must not tell what follows it
+      for (const r of ['met', 'part', 'failed'] as const) { expect(told[r]).toMatch(/patron/); expect(told[r]).not.toMatch(/Festus|Tigranes|citadel|mother/); }
+    }
+    for (const m of Object.values(C.CHAPTER5)) expect(Object.keys(W.CHAPTER5_WORDS[m.id]!.answers).sort()).toEqual(m.answers.map((a) => a.id).sort());
+    for (const after of [W.olivesAfter, W.volandumAfter]) for (const r of ['decisive', 'won', 'lost', 'down']) for (const rescued of [true, false]) {
+      expect(after(r, rescued, [null, null, null] as never).length, r).toBeGreaterThan(50);
+    }
+    for (const place of ['felix', 'artaxata']) {
+      for (const n of C.NIGHTS) {
+        const w = N.CHAPTER5_NIGHTS[place]![n.id];
+        expect(w, `${place} ${n.id}`).toBeTruthy();
+        expect(Object.keys(w!.answers).sort()).toEqual(n.answers.map((a) => a.id).sort());
+        for (const x of [w!.text, ...Object.values(w!.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) expect(x.replace(/\{man\}/g, '')).not.toMatch(/\{|Celer|Kaeso|Varro/);
+      }
+      for (const y of [57, 58, 59]) expect(N.CHAPTER5_WINTERS[place]![y], `${place} ${y}`).toBeTruthy();
+    }
+  });
+  it("each place's plan, key fight, moments, night and winters are told in its own words in play", async () => {
+    const A = await import('../src/game/chapter5armenia'), J = await import('../src/game/chapter5judaea'), N = await import('../src/game/chapter5nights');
+    const steps: Record<string, typeof A.STEPS_ARTAXATA> = { artaxata: A.STEPS_ARTAXATA, felix: J.STEPS_FELIX };
+    const head = (x: string) => JSON.stringify(x.split('{man}')[0]!.slice(0, 40)).slice(1, -1);
+    const moments: Record<string, RegExp> = { prisoner: /third hour of the night/, caesarea: /whose city it is/, deserter: /under canvas all winter/, caves: /The general's order for the caves/ };
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 12 && seen.size < 18; seed++) for (const policy of ['mates', 'quiet'] as const) play(seed, policy, 'farmer', (s) => {
+      const { pending: q, run } = playedOf(s.career);
+      if (run.year < 56 || run.year > 59) return;
+      const v = view(content, s), text = JSON.stringify(v);
+      if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+      if (run.keyFight === 'olives' && q?.q === 'style') { expect(v.text).toMatch(/Mount of Olives, the hill/); seen.add('olives'); }
+      if (run.keyFight === 'volandum' && q?.q === 'style') { expect(v.text).toMatch(/Volandum is the strongest fort/); seen.add('volandum'); }
+      if (q?.q === 'moment' && moments[q.id]) { expect(v.text).toMatch(moments[q.id]!); seen.add(q.id); }
+      const post = run.where.mission;
+      if (post && N.CHAPTER5_NIGHTS[post] && s.scene === 'q_camp' && q?.q === 'camp') { expect(text).toContain(head(N.CHAPTER5_NIGHTS[post]![q.id]!.text)); seen.add(`${post} night`); }
+      const ch = run.chosen[5];
+      if (ch && run.year >= 57 && q?.q === 'winter' && q.a === 0) { expect(text).toContain(head(N.CHAPTER5_WINTERS[ch]![run.year]!)); seen.add(`${ch} winter`); }
+      if (!q || !('id' in q) || !steps[q.id as string]) return;
+      const id = q.id as string;
+      if (q.q === 'brief') { expect(v.text).toMatch(id === 'artaxata' ? /high plain of Cappadocia/ : /freedman's brother/); seen.add(`${id} brief`); }
+      if (q.q === 'into') { expect(v.text).toMatch(id === 'artaxata' ? /marching like an army/ : /After the Egyptian/); seen.add(`${id} into`); }
+      if (q.q === 'step') { expect(v.text).toContain(steps[id]![q.way][q.n - 1]!.text.slice(0, 40)); seen.add(`${id} step`); }
+      if (q.q === 'climax') { expect(v.text).toMatch(id === 'artaxata' ? /in sight of Tigranocerta/ : /feast of Tabernacles/); seen.add(`${id} climax`); }
+    });
+    expect([...seen].sort()).toEqual(['artaxata brief', 'artaxata climax', 'artaxata into', 'artaxata night', 'artaxata step', 'artaxata winter', 'caesarea', 'caves', 'deserter', 'felix brief', 'felix climax', 'felix into', 'felix night', 'felix step', 'felix winter', 'olives', 'prisoner', 'volandum']);
+  }, 120000); // a dozen careers played scene by scene to 59
 });
 
 // The garrison years (FRAME-garrison, rules 19): the queen's war, the oath and the farm in their

@@ -26,6 +26,7 @@ import { TRIBUNE_HOME, CHAPTER2_WINTERS } from './chapter2';
 import { CHAPTER3_WINTERS } from './chapter3nights';
 import { CHAPTER4_WINTERS } from './chapter4nights';
 import { GARRISON_WINTERS } from './garrisonnights';
+import { CHAPTER5_WINTERS } from './chapter5nights';
 import { BRITAIN_WINTERS } from './threads1';
 import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, planVar, PLAN_VARS, threadVar, THREAD_VARS, womanVar, WOMAN_VARS, told as toldOf } from './beats';
 
@@ -103,6 +104,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   const { run, pending: q } = runOf(s);
   if (name === 'place') return placeLine(run);
   if (name === 'rank_name') return rankName(run);
+  if (name === 'rank_line') { const n = rankName(run); return `You are ${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}.`; } // "an immunis", not "a immunis"
   if (name === 'burden_line') return burdenLine(run);
   if (name === 'kind_name') return q && 'kind' in q ? KIND_NAMES[q.kind] : q?.q === 'turn' ? KIND_NAMES[q.to] : '';
   if (name === 'record_line') return `${rankName(run)}; ${alive(run).length} of the section alive, ${namedAlive(run)} of the named men; fame tier ${run.fameTier}; ${run.money.toLocaleString('en-GB')} sesterces.`;
@@ -130,7 +132,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'cover_lad') return q?.q === 'cover' ? ladName(run, q.lad) : '';
   if (name === 'cover_bond') return q?.q === 'cover' ? bondWord(run.lads[q.lad]!.bond) : '';
   if (name === 'rescue_line') return q?.q === 'winter' ? rescueLine(run) : '';
-  if (name === 'first_winter') return q?.q === 'winter' && q.a === 0 ? (run.year === 42 ? firstWinter(run) : BRITAIN_WINTERS[run.year] ?? CHAPTER2_WINTERS[run.chosen[2] ?? '']?.[run.year] ?? CHAPTER3_WINTERS[run.chosen[3] ?? '']?.[run.year] ?? CHAPTER4_WINTERS[run.chosen[4] ?? '']?.[run.year] ?? (run.year >= 53 && run.year <= 56 ? GARRISON_WINTERS[run.year] : undefined) ?? '') : ''; // the winters of 43-46 in Britain (threads1.ts), of 47-48 in chapter 2's posting (chapter2.ts), of 49-50 in chapter 3's (chapter3nights.ts), of 51-52 in chapter 4's (chapter4nights.ts), of 53-56 on the Welsh march (garrisonnights.ts)
+  if (name === 'first_winter') return q?.q === 'winter' && q.a === 0 ? (run.year === 42 ? firstWinter(run) : BRITAIN_WINTERS[run.year] ?? CHAPTER2_WINTERS[run.chosen[2] ?? '']?.[run.year] ?? CHAPTER3_WINTERS[run.chosen[3] ?? '']?.[run.year] ?? CHAPTER4_WINTERS[run.chosen[4] ?? '']?.[run.year] ?? (run.year >= 53 && run.year <= 56 ? GARRISON_WINTERS[run.year] : undefined) ?? CHAPTER5_WINTERS[run.chosen[5] ?? '']?.[run.year] ?? '') : ''; // the winters of 43-46 in Britain (threads1.ts), of 47-48 in chapter 2's posting (chapter2.ts), of 49-50 in chapter 3's (chapter3nights.ts), of 51-52 in chapter 4's (chapter4nights.ts), of 53-56 on the Welsh march (garrisonnights.ts), of 57-59 in chapter 5's (chapter5nights.ts)
   if (name === 'winter_line') return q?.q === 'winter' ? `Winter quarters. Action ${q.a + 1} of ${q.of}${run.rank >= 1 ? ' (an immunis is excused fatigues: three actions)' : ' (a miles has two; an immunis is excused fatigues and has three)'}.` : '';
   if (name === 'posting_intro') return q?.q === 'posting' && q.ch === 2 ? `${tribuneAsks(run)}\n\n${TRIBUNE_HOME}` : ''; // chapter 1's end (C7): the tribune asks, and goes home (FRAME-chapter2 D1)
   if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';
@@ -149,7 +151,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   return undefined;
 }
 const VARS = [
-  'place', 'rank_name', 'burden_line', 'kind_name', 'record_line', 'grade_line', 'ending_line', 'household_line',
+  'place', 'rank_name', 'rank_line', 'burden_line', 'kind_name', 'record_line', 'grade_line', 'ending_line', 'household_line',
   'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'rescue_line', 'first_winter', 'bribe_cost', 'switch_line', 'fight_last', 'posting_intro',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),

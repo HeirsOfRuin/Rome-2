@@ -15,9 +15,13 @@ import { CHAPTER2_NIGHTS as NIGHTS2 } from './chapter2nights';
 import { CHAPTER3_NIGHTS } from './chapter3nights';
 import { CHAPTER4_NIGHTS } from './chapter4nights';
 import { GARRISON_NIGHTS } from './garrisonnights';
+import { CHAPTER5_NIGHTS } from './chapter5nights';
+import { CHAPTER5_WORDS, CHAPTER5_BACK, KEY_TITLES5, olivesOpening, olivesExchange, olivesTurn, olivesAfter, volandumOpening, volandumExchange, volandumTurn, volandumAfter } from './chapter5';
+import { BRIEF_FELIX, EDGE_FELIX, INTO_FELIX, STEPS_FELIX, CLIMAX_FELIX, AFTER_FELIX, TOLD_FELIX } from './chapter5judaea';
+import { BRIEF_ARTAXATA, EDGE_ARTAXATA, INTO_ARTAXATA, STEPS_ARTAXATA, CLIMAX_ARTAXATA, AFTER_ARTAXATA, TOLD_ARTAXATA } from './chapter5armenia';
 import { GARRISON_WORDS, GARRISON_BACK, GARRISON_ORDERS, KEY_TITLES_GARRISON, homecoming, queenOpening, queenExchange, queenTurn, queenAfter } from './garrison';
 /** the nights told by place, chapters 2 and 3 (the posting's id) */
-const CHAPTER2_NIGHTS: typeof CHAPTER3_NIGHTS = { ...NIGHTS2, ...CHAPTER3_NIGHTS, ...CHAPTER4_NIGHTS, garrison: GARRISON_NIGHTS };
+const CHAPTER2_NIGHTS: typeof CHAPTER3_NIGHTS = { ...NIGHTS2, ...CHAPTER3_NIGHTS, ...CHAPTER4_NIGHTS, ...CHAPTER5_NIGHTS, garrison: GARRISON_NIGHTS };
 import { MOMENT1_WORDS, riverOpening, riverExchange, riverTurn, riverAfter, KEY_TITLES } from './chapter1';
 import { SECTION_WORDS, SECTION_BACK } from './section';
 import { THREADS1_WORDS, THREADS1_BACK, VELVINNA_MET, VELVINNA_HOME, isVelvinna } from './threads1';
@@ -31,9 +35,9 @@ import { CHAPTER2_WORDS, CHAPTER2_BACK, KEY_TITLES2, raidersOpening, raidersExch
 
 /** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts), chapter 1's (chapter1.ts)
  *  and the section's (section.ts). */
-export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...GARRISON_WORDS };
+export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...GARRISON_WORDS, ...CHAPTER5_WORDS };
 /** A section moment's read-back line: what the earlier scene's answer left behind. */
-const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id] ?? CHAPTER2_BACK[id] ?? CHAPTER3_BACK[id] ?? CHAPTER4_BACK[id] ?? GARRISON_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
+const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id] ?? CHAPTER2_BACK[id] ?? CHAPTER3_BACK[id] ?? CHAPTER4_BACK[id] ?? GARRISON_BACK[id] ?? CHAPTER5_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
 /** A moment's approach as it stands for him: the tribune's favour is not given by a moment whose
  *  `favourFrom` he is below (rules 14: the centurion's errand, not the tribune's). */
 const asKnown = (s: Run, id: string, a: Approach): Approach => {
@@ -249,6 +253,16 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
       if (q?.q === 'move') return cloistersExchange(q.ex.i, q.ex.n);
       if (q?.q === 'turn') return cloistersTurn(s);
     }
+    if (s.keyFight === 'olives') {
+      if (q?.q === 'style') return olivesOpening(s);
+      if (q?.q === 'move') return olivesExchange(q.ex.i, q.ex.n);
+      if (q?.q === 'turn') return olivesTurn(s);
+    }
+    if (s.keyFight === 'volandum') {
+      if (q?.q === 'style') return volandumOpening(s);
+      if (q?.q === 'move') return volandumExchange(q.ex.i, q.ex.n);
+      if (q?.q === 'turn') return volandumTurn(s);
+    }
     if (s.keyFight === 'queen') {
       if (q?.q === 'style') return queenOpening(s);
       if (q?.q === 'move') return queenExchange(q.ex.i, q.ex.n);
@@ -261,7 +275,7 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
     }
     return '';
   }
-  if (name === 'fight_title') return (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight] ?? KEY_TITLES3[s.keyFight] ?? KEY_TITLES4[s.keyFight] ?? KEY_TITLES_GARRISON[s.keyFight])) || 'A fight';
+  if (name === 'fight_title') return (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight] ?? KEY_TITLES3[s.keyFight] ?? KEY_TITLES4[s.keyFight] ?? KEY_TITLES_GARRISON[s.keyFight] ?? KEY_TITLES5[s.keyFight])) || 'A fight';
   if (name === 'shut_line') {
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
@@ -320,7 +334,7 @@ export function told(t: Told): string {
   if (t.e === 'plan') return planTold(t);
   if (t.e === 'thread') return threadTold(t);
   if (t.e === 'woman') return womanTold(t);
-  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : t.name === 'wall' ? wallAfter(t.result, t.rescued, t.men) : t.name === 'cloisters' ? cloistersAfter(t.result, t.rescued, t.men) : t.name === 'queen' ? queenAfter(t.result, t.rescued, t.men) : '';
+  if (t.e === 'key') return t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : t.name === 'wall' ? wallAfter(t.result, t.rescued, t.men) : t.name === 'cloisters' ? cloistersAfter(t.result, t.rescued, t.men) : t.name === 'queen' ? queenAfter(t.result, t.rescued, t.men) : t.name === 'olives' ? olivesAfter(t.result, t.rescued, t.men) : t.name === 'volandum' ? volandumAfter(t.result, t.rescued, t.men) : '';
   if (t.e === 'mission') return missionTold(t);
   if (t.e === 'saved') return savedTold(t.contact);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);
@@ -552,7 +566,7 @@ export const OBJECTIVES: Record<string, { official: string; real: string }> = {
   gorneae: { official: 'Reinforce the garrison of Gorneae.', real: 'Get word of the prefect\'s dealing to the governor of Syria before the fortress is sold.' }, // reworded 2026-12-22 (FRAME-chapter4 R2): the king dies whatever the section does
   cumanus: { official: 'Keep order in Jerusalem at the Passover.', real: 'Find who is buying blades for the Galileans before the feud becomes a massacre.' },
   felix: { official: 'Hunt the bandits in the hills of Judaea.', real: 'Find the daggermen inside the city before they kill again at a feast.' },
-  artaxata: { official: 'March with Corbulo on Artaxata.', real: 'Take the city without a siege the army cannot afford.' },
+  artaxata: { official: 'March with Corbulo on Artaxata and Tigranocerta.', real: 'Take Tigranocerta without a siege the army cannot afford.' }, // reworded 2026-12-23 (FRAME-chapter5 R2): the climax falls in 59, after Artaxata fell
 };
 const HAND_TO: Record<string, string> = {
   gannascus: "Corbulo's own officers", messalina: "Narcissus's freedmen", bosporus: "the allied king's men", chatti: 'the legate',
@@ -641,7 +655,7 @@ const COMP_WORDS: Record<string, string> = {
  *  complication is always a man hurt (PLAN.complication), and the screen says so after it: the
  *  guide gone wrong is a knife drawn, not a spy. */
 export const BRIEF_POSTING: Record<string, PlanLines> = {
-  bosporus: BRIEF_BOSPORUS, chatti: BRIEF_CHATTI, gorneae: BRIEF_ARMENIA, cumanus: BRIEF_JUDAEA,
+  bosporus: BRIEF_BOSPORUS, chatti: BRIEF_CHATTI, gorneae: BRIEF_ARMENIA, cumanus: BRIEF_JUDAEA, felix: BRIEF_FELIX, artaxata: BRIEF_ARTAXATA,
   gannascus: { text: `Ara Ubiorum stinks of tar and river. The quay is crowded with warships brought up from the sea, and men are caulking hulls on the mud while the river is low. On the way in you pass a fresh grave by the road. The lads have it from the ferrymen: a soldier, put to death because the new legate found him digging at the rampart without his sword.
 
 You see Corbulo once, at the end of the quay: a head taller than anyone round him, talking with his hands, and every officer within reach of his voice standing straighter.
@@ -655,7 +669,7 @@ Your orders: {official} How do you make ready?`, answers: {
   } },
 };
 const EDGE_POSTING: Record<string, typeof EDGE_WORDS> = {
-  bosporus: EDGE_BOSPORUS, chatti: EDGE_CHATTI, gorneae: EDGE_ARMENIA, cumanus: EDGE_JUDAEA,
+  bosporus: EDGE_BOSPORUS, chatti: EDGE_CHATTI, gorneae: EDGE_ARMENIA, cumanus: EDGE_JUDAEA, felix: EDGE_FELIX, artaxata: EDGE_ARTAXATA,
   gannascus: {
     scouted: { label: "Use the creek you marked on the prefect's board: the one with hard mud at low water.", clean: 'It is just as you marked it. The boat runs up on hard mud, and you are in the reeds before anyone on the bank has looked round.', price: 'The creek has silted since the report was written, but the mud still holds, near enough.', wrong: 'The tide is wrong for it. You lose half a day waiting, and nothing else.', opened: 'What you learned of the coast will be useful later.' },
     guided: { label: 'Ask the one-eared man: he knows where Gannascus sleeps.', clean: 'He takes you there himself, through the marsh, by paths only a man born here could find.', price: 'He knows where Gannascus slept last year. It is a start.', wrong: 'He shrugs. Gannascus has moved, and nobody has told him where. Nothing lost but time.', opened: 'The one-eared man will be useful later.' },
@@ -664,12 +678,12 @@ const EDGE_POSTING: Record<string, typeof EDGE_WORDS> = {
 };
 /** A posting's own footing and steps, where written (chapter2.ts): the same answers and effects
  *  as INTO and STEPS, told in that place. */
-const INTO_POSTING: Record<string, PlanLines> = { gannascus: INTO_GERMANY, messalina: INTO_ROME, bosporus: INTO_BOSPORUS, chatti: INTO_CHATTI, gorneae: INTO_ARMENIA, cumanus: INTO_JUDAEA };
-const STEP_POSTING: Record<string, Record<Way, [PlanLines, PlanLines]>> = { gannascus: STEPS_GERMANY, messalina: STEPS_ROME, bosporus: STEPS_BOSPORUS, chatti: STEPS_CHATTI, gorneae: STEPS_ARMENIA, cumanus: STEPS_JUDAEA };
+const INTO_POSTING: Record<string, PlanLines> = { gannascus: INTO_GERMANY, messalina: INTO_ROME, bosporus: INTO_BOSPORUS, chatti: INTO_CHATTI, gorneae: INTO_ARMENIA, cumanus: INTO_JUDAEA, felix: INTO_FELIX, artaxata: INTO_ARTAXATA };
+const STEP_POSTING: Record<string, Record<Way, [PlanLines, PlanLines]>> = { gannascus: STEPS_GERMANY, messalina: STEPS_ROME, bosporus: STEPS_BOSPORUS, chatti: STEPS_CHATTI, gorneae: STEPS_ARMENIA, cumanus: STEPS_JUDAEA, felix: STEPS_FELIX, artaxata: STEPS_ARTAXATA };
 /** The climax's scene and the credit's, and the posting's end, where written. */
-const CLIMAX_POSTING: Record<string, string> = { gannascus: CLIMAX_GERMANY, messalina: CLIMAX_ROME, bosporus: CLIMAX_BOSPORUS, chatti: CLIMAX_CHATTI, gorneae: CLIMAX_ARMENIA, cumanus: CLIMAX_JUDAEA };
-const AFTER_POSTING: Record<string, string> = { gannascus: AFTER_GERMANY, messalina: AFTER_ROME, bosporus: AFTER_BOSPORUS, chatti: AFTER_CHATTI, gorneae: AFTER_ARMENIA, cumanus: AFTER_JUDAEA };
-const TOLD_POSTING: Record<string, Record<'met' | 'part' | 'failed', string>> = { gannascus: TOLD_GERMANY, messalina: TOLD_ROME, bosporus: TOLD_BOSPORUS, chatti: TOLD_CHATTI, gorneae: TOLD_ARMENIA, cumanus: TOLD_JUDAEA };
+const CLIMAX_POSTING: Record<string, string> = { gannascus: CLIMAX_GERMANY, messalina: CLIMAX_ROME, bosporus: CLIMAX_BOSPORUS, chatti: CLIMAX_CHATTI, gorneae: CLIMAX_ARMENIA, cumanus: CLIMAX_JUDAEA, felix: CLIMAX_FELIX, artaxata: CLIMAX_ARTAXATA };
+const AFTER_POSTING: Record<string, string> = { gannascus: AFTER_GERMANY, messalina: AFTER_ROME, bosporus: AFTER_BOSPORUS, chatti: AFTER_CHATTI, gorneae: AFTER_ARMENIA, cumanus: AFTER_JUDAEA, felix: AFTER_FELIX, artaxata: AFTER_ARTAXATA };
+const TOLD_POSTING: Record<string, Record<'met' | 'part' | 'failed', string>> = { gannascus: TOLD_GERMANY, messalina: TOLD_ROME, bosporus: TOLD_BOSPORUS, chatti: TOLD_CHATTI, gorneae: TOLD_ARMENIA, cumanus: TOLD_JUDAEA, felix: TOLD_FELIX, artaxata: TOLD_ARTAXATA };
 const planWords = (q: 'brief' | 'into' | 'step', way?: Way, n?: number, post?: string) =>
   (q === 'brief' ? (post ? BRIEF_POSTING[post] : undefined) ?? BRIEF_WORDS
     : q === 'into' ? (post ? INTO_POSTING[post] : undefined) ?? INTO_WORDS

@@ -1758,6 +1758,47 @@ careers, none differed; slice 2,016, no faults; reach: every step reached; golde
 (rules moved). A read of one career's 53-56 moved the oath ahead of the year's first duty and
 took "in the spring" out of the winter of 53.
 
+### Rules 20: chapter 5, the knife and the general (2026-12-23)
+
+FRAME-chapter5, approved ("1. yes 2. yes 3. escort as a moment 4. yes"). 57-59 is chapter 5: the
+posting is Judaea under Felix (`felix`) or Armenia with Corbulo (`artaxata`), and 59 is its last
+season (the plan's ways, steps and climax). The rules (`data.ts`, `season.ts`): KEYFIGHTS.olives
+(line, danger 1.3: the Egyptian on the Mount of Olives, Judaea's first fight of 57) and
+KEYFIGHTS.volandum (line, danger 1.0: the fort taken in a day, Armenia's first fight of 58);
+CHAPTER5.prisoner (the escort, 58 in Judaea, after the fights: the prisoner of Tarsus taken by
+night to Caesarea, named once as "a Jew of Tarsus, a citizen"), CHAPTER5.caesarea (the market, 59,
+before the climax: the plunder of the Jews' houses; contact judaea), CHAPTER5.deserter (the snow,
+spring 58 in Armenia: a man of the section with his boots on; contact corbulo) and CHAPTER5.caves
+(59, before the climax: the general's order to fire the caves; contact armenia). Armenia's climax
+and objective are Tigranocerta, put in 59 (Tacitus tells it under 60). New in the rules: a moment
+can lose a man without a fight (`FightFx.manGone`: `executed` or `deserted`, told among the
+fallen); the bots count a man lost as -2 (`policies.ts` fxValue), because without it they reported
+the deserter half the time and 205 men of 378 careers were executed. Switch `chapter5` takes all of
+it away. The moment ids are `prisoner` and `caesarea`: `market` was already a Britain moment and
+`escort` an answer id, and the collision crashed the bots. The words: `chapter5.ts` (the two key
+fights and four moments), `chapter5judaea.ts`, `chapter5armenia.ts` (each posting's plan),
+`chapter5nights.ts` (the night of 58 in each place and the winters of 57-59: the Egyptian gone,
+Drusilla, the amphitheatre, the prisoner kept for money, Festus and Pallas; the winter under canvas,
+Artaxata burned, Tigranocerta's citadel, Tigranes; Agrippina's murder in both). The artaxata
+objective is reworded to Tigranocerta. A words fault met in the read: "You are a immunis" (all
+winters since the first) now reads "an immunis" (`rank_line`).
+
+Measured: the Mount of Olives won or decisive 84.4% (319/378) at 1.3 (91.3% at 1.0); Volandum 75.5%
+(277/367), the section member down 1.3% and 4.1%; careers ending in 57-59, Judaea 15/378, Armenia
+38/378; 420 paired careers on and off each posting, alive at 69 +1.7 ±5.1 (Judaea) and -1.9 ±5.0
+(Armenia). Gate (5,600 careers, alive at 69, ±1.6-1.8): specialist 69.1, generalist 66.5, mates
+73.3, loneblade 65.6, climber 55.3, quiet 70.3, moneymaker 65.6, all within two errors of rules 19
+(generalist +4.0, the largest, against ±2.4). The posting is chosen in 44.8% (Judaea) and 43.7%
+(Armenia) of careers (the rest ended before 57); the objective met in 69.8% and 72.7% of those who
+finished it. Inert: `chapter5` changes 483 of 560 cells, alive at 69 +1.2 (noise). Choices (800 a
+cell, each moment forced on its own posting): the escort, the market and the caves are best in no
+cell for the grade; the deserter's answers fall hold, report, let, by 1 to 4 grade points a step
+(report and let each lose the man), and hold is best in 2 of 7 cells, noise in the rest. The
+caves' refuse disgraces the loneblade 7.6% (base 1.6%). Chapter 5 off against each policy's own
+play: +1.2 (loneblade) to -1.4 (climber). The bots always take the market's plunder, always hold the
+deserter and open the caves; the escort splits close 85, talk 109, scout 51. gate:check
+deterministic on 3,960 runs; reach: every step reached; golden rewritten (rules moved).
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

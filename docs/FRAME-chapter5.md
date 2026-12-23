@@ -3,7 +3,7 @@
 > Written 2026-12-23, before the chapter's scenes, for the author's approval. It follows the
 > garrison years (`docs/FRAME-garrison.md`, built 2026-12-23 as rules 19). The author,
 > 2026-12-23: "Keep the farm as built, then frame chapter 5".
-> Status: **waiting for the author.**
+> Status: **approved 2026-12-23** ("1. yes 2. yes 3. escort as a moment 4. yes"); built as rules 20 (section 12).
 
 ## 1. What the chapter is for
 
@@ -393,4 +393,12 @@ As in chapter 4:
 
 ## 11. Status
 
-Waiting for the author. Nothing built.
+Approved 2026-12-23: "1. yes 2. yes 3. escort as a moment 4. yes". R1 and R2 as recommended;
+the prisoner from Tarsus is a moment (the escort), named once as "a Jew of Tarsus, a citizen";
+Tigranocerta falls in 59. Built as rules 20.
+
+## 12. As built (rules 20)
+
+See DESIGN, "Rules 20". The fights, moments and words are as section 5 and 6 set them out, with
+one change met in the building: the moment ids are `prisoner` and `caesarea`, because `market` was
+already a Britain moment and `escort` an answer id, and the bots crashed on the collision.

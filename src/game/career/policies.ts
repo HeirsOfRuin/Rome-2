@@ -215,7 +215,9 @@ function fxValue(fx: FightFx, s: Run, footing = 0): number {
     // the posting's plan: a point of standing is worth about a step; a complication costs one
     + 0.8 * (fx.standing ?? 0) - (fx.complication ? 1 : 0)
     // the threads: a contact's warmth, a slight to the woman, the rival's favour, a man owed
-    + 0.5 * (fx.warmth ?? 0) - 0.4 * (fx.slight ?? 0) + 0.2 * (fx.rival ?? 0) + (fx.owed ? 1.2 : 0);
+    + 0.5 * (fx.warmth ?? 0) - 0.4 * (fx.slight ?? 0) + 0.2 * (fx.rival ?? 0) + (fx.owed ? 1.2 : 0)
+    // a man of the section gone (rules 20): about what a man's trust and skill are worth together
+    - (fx.manGone ? 2 : 0);
 }
 /** What a policy cares for in the threads, on top of fxValue: the letter-writers their friends,
  *  the men who keep a woman her, the rival's courtiers the rival. */

@@ -135,7 +135,7 @@ export type Told =
   /** the women (rules 8): one met, one gone who waited, and where she went at a change of posting */
   | { e: 'woman'; stage: 'met' | 'gone' | 'follow' | 'home'; post: string; n: number; year: number }
   /** `place` (where the season was) and `year` only vary the telling of how he died (words.ts) */
-  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign' | 'late'; kind?: Kind; place?: string | null; year?: number }
+  | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign' | 'late' | 'executed' | 'deserted'; kind?: Kind; place?: string | null; year?: number }
   /** what a lost fight cost him (data.ts LOSS); `n` the amount: bond, fame, blood or sesterces */
   | { e: 'loss'; cost: LossCost; n: number }
   /** a friend spoke for him and saved him from disgrace, once a career, and was spent (FRAME 2);

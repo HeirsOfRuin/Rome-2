@@ -225,9 +225,11 @@ export function fallenTold(t: Extract<Told, { e: 'fallen' }>) {
   const how = t.how === 'uncovered'
     ? `${pickBy(key, UNCOVERED_DEATH[t.kind ?? 'line'] ?? UNCOVERED_DEATH.line!)}: you did not step across for him`
     : t.how === 'late' ? 'killed by the blow you were too late to stop'
+    : t.how === 'executed' ? 'put to death by the general\'s order, for leaving his colours'
+    : t.how === 'deserted' ? 'gone over the snow in the night, and not dead, as far as anyone knows; but gone'
     : pickBy(key, CAMPAIGN_DEATH[t.place ?? ''] ?? ['lost on campaign']);
   const first = t.named && (t.year ?? 99) <= 46 ? FIRST_DEATHS[t.name]?.[t.how === 'campaign' ? 'campaign' : 'fight'] : undefined;
-  return `${DEAD_MARK} ${t.name} is dead, ${how}.${first ? ` ${first}` : t.named ? ' His story ends here.' : ''}`;
+  return t.how === 'deserted' ? `${t.name} is gone from the section, ${how.replace(/^gone over/, 'over')}.` : `${DEAD_MARK} ${t.name} is dead, ${how}.${first ? ` ${first}` : t.named ? ' His story ends here.' : ''}`;
 }
 /** What a lost fight cost him (data.ts LOSS): one thing, said plainly, with how long it lasts. */
 export function lossTold(t: Extract<Told, { e: 'loss' }>) {

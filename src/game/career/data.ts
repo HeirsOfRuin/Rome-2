@@ -19,9 +19,10 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 19;
+export const RULES = 20;
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 // 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
+// 20: chapter 5: the Mount of Olives and Volandum; the escort, the market, the deserter and the caves (2026-12-23)
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -155,6 +156,9 @@ export interface FightFx {
   /** a moment's only (rules 17): the allied levies' footing in the posting's line fights
    *  (CHAPTER3.levies); a chance of disgrace (CHAPTER3.uspe) */
   levies?: number; disgrace?: number;
+  /** a moment's only (rules 20): the moment's man leaves the section, put to death for deserting
+   *  (Annals 13.35) or gone over the snow */
+  manGone?: 'executed' | 'deserted';
 }
 /** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
@@ -923,7 +927,51 @@ export const GARRISON: Record<'oath' | 'farm', Moment> = {
 /** `hidden`: the household's loss in 60, multiplied, if he stopped the veterans at the farm. Tuned, not sourced. */
 export const GARRISON_FARM = { hidden: 0.5 };
 
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON)].map((m) => [m.id, m]));
+/** Chapter 5's moments (rules 20, FRAME-chapter5 R1; approved 2026-12-23: "1. yes 2. yes 3. escort
+ *  as a moment 4. yes"). Tuned, not sourced.
+ *  - `prisoner` (J5, the escort), Judaea, after the fights of 58: the prisoner more than forty men swore to kill
+ *    sent to Felix at Caesarea by night with 470 men (Acts 23:12-33). Scout the road ahead
+ *    (fieldcraft: the sworn men's faces, the plan's standing; wrong, an ambush), keep the column
+ *    tight (drill), or ride beside the prisoner and listen (Greek: who in Jerusalem wants him dead,
+ *    the plan's standing).
+ *  - `caesarea` (J7, the market), Judaea, 59, before the climax: Felix sends the garrison, Syrians of Caesarea and
+ *    Sebaste, in on the Jews of the market-place and lets it plunder (Antiquities 20.177). Take
+ *    what the others take; stand in a house's door (presence, hard: a fight with his own side);
+ *    get word to the leading Jews to ask for the retreat, as they did (Aramaic). Warmth goes to
+ *    the merchant of Caesarea, whose people live there.
+ *  - `deserter` (A3), Armenia, spring 58, before the fights: the winter under canvas (Annals
+ *    13.35), and a man of the section means to go; Corbulo kills deserters on the first offence.
+ *    Stop him (the section; gone wrong, he goes and is caught), report him (he is put to death;
+ *    favour), or show him the way past the pickets (fieldcraft: he is gone; gone wrong, caught,
+ *    and the section seen helping him). Warmth goes to Corbulo's household.
+ *  - `caves` (A7), Armenia, 59, before the climax: Corbulo "pitiless towards those who had crept
+ *    into hiding-places, burning them out after filling up the entrances and exits with brushwood"
+ *    (Annals 14.23). Obey; leave a way out in the dark (fieldcraft, hard: lives saved, an Armenian
+ *    lord hears of it; disgrace if seen); or refuse (presence: the centurion's notice). */
+export const CHAPTER5: Record<'prisoner' | 'caesarea' | 'deserter' | 'caves', Moment> = {
+  prisoner: { id: 'prisoner', man: 'any', danger: 1, answers: [
+    { id: 'scout', reads: 'fieldcraft', clean: { fame: 1, standing: 0.6 }, price: { standing: 0.2 }, wrong: { ambush: true } },
+    { id: 'close', reads: 'drill', clean: { bond: 0.03, man: 0.2 }, price: { bond: 0.01 }, wrong: { mateHurt: 0.5 } },
+    { id: 'talk', reads: 'greek', clean: { standing: 0.8 }, price: { standing: 0.3 }, wrong: { favour: -0.1 } },
+  ] },
+  caesarea: { id: 'caesarea', man: 'any', danger: 1, contact: 'judaea', answers: [
+    { id: 'take', reads: 'none', clean: { money: 600, man: -0.2 }, price: { money: 600, man: -0.2 }, wrong: { money: 600, man: -0.2 } }, // warmth cannot go down: a negative warmth would make the merchant a contact
+    { id: 'door', reads: 'presence', hard: 0.3, clean: { warmth: 1, fame: 1, man: 0.2 }, price: { warmth: 0.5, hurt: 1 }, wrong: { hurt: 1, favour: -0.2 } },
+    { id: 'word', reads: 'aramaic', clean: { warmth: 0.6, favour: 0.2 }, price: { warmth: 0.3 }, wrong: { favour: -0.1 } },
+  ] },
+  deserter: { id: 'deserter', man: 'any', danger: 1, contact: 'corbulo', answers: [
+    { id: 'hold', reads: 'section', clean: { man: 0.4, bond: 0.02 }, price: { man: 0.1 }, wrong: { manGone: 'executed', bond: -0.02 } },
+    { id: 'report', reads: 'command', clean: { favour: 0.3, warmth: 0.5, manGone: 'executed', bond: -0.04 }, price: { favour: 0.1, manGone: 'executed', bond: -0.04 }, wrong: { manGone: 'executed', bond: -0.05 } },
+    { id: 'let', reads: 'fieldcraft', clean: { manGone: 'deserted', bond: 0.02 }, price: { manGone: 'deserted', favour: -0.2 }, wrong: { manGone: 'executed', disgrace: 0.3 } },
+  ] },
+  caves: { id: 'caves', man: 'any', danger: 1, contact: 'armenia', answers: [
+    { id: 'obey', reads: 'none', clean: { man: -0.2 }, price: { man: -0.2 }, wrong: { man: -0.2 } },
+    { id: 'open', reads: 'fieldcraft', hard: 0.3, clean: { warmth: 1, man: 0.3 }, price: { warmth: 0.5, favour: -0.1 }, wrong: { favour: -0.2, disgrace: 0.4 } },
+    { id: 'refuse', reads: 'presence', clean: { bond: 0.03, favour: -0.2 }, price: { favour: -0.3 }, wrong: { favour: -0.4, disgrace: 0.2 } },
+  ] },
+};
+
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON), ...Object.values(CHAPTER5)].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than
@@ -942,7 +990,11 @@ export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river
   wall: { kind: 'line', danger: 1.0 }, cloisters: { kind: 'close', danger: 1.5 },
   // rules 19 (FRAME-garrison G5): the cohorts sent to Cartimandua, the first fight of 55. Won or
   // decisive 84.8% (581/685) at 1.1, 81.0% (553/683) at 1.25, down 4.8%: "at first doubtful"
-  queen: { kind: 'line', danger: 1.25 } };
+  queen: { kind: 'line', danger: 1.25 },
+  // rules 20 (FRAME-chapter5 R1): the Mount of Olives, Judaea's first fight of 57; Volandum,
+  // Armenia's first fight of 58. Set by the key-fight rate (70-90% won): the Mount of Olives 84.4%
+  // (319/378) at 1.3 (91.3% at 1.0); Volandum 75.5% (277/367) at 1.0
+  olives: { kind: 'line', danger: 1.3 }, volandum: { kind: 'line', danger: 1.0 } };
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 
