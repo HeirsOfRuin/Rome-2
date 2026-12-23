@@ -29,6 +29,7 @@ export const WAY_WHAT: Record<Way, string> = {
 export const CONTACT_NAMES: Record<string, string> = {
   corbulo: "Corbulo's household", rome: 'a freedman in the palace', bosporus: "the allied king's steward",
   germany: 'a Ubian headman', armenia: 'an Armenian lord', judaea: 'a merchant of Caesarea',
+  paulinus: "Suetonius Paulinus's household", // rules 22 (FRAME-chapter6 R6): the governor of 60, Otho's general in 69
   britain: 'Camulorix, the hide trader', // rules 14 (FRAME-britain-threads): made at the fort's market in 46
 };
 export const warmthWord = (w: number) => (w >= 3 ? 'a friend' : w >= 2 ? 'warm' : w >= 1 ? 'remembers you' : 'cold');
@@ -319,6 +320,11 @@ export function placeLine(s: Run) {
 }
 
 /** Log lines the player hears another way: the fallen and a debt paid come as Told lines. */
+/** The household's end in the revolt, told as itself (rules 22, FRAME-chapter6 R3). */
+const REVOLT_NEWS: Record<string, string> = {
+  'his household lost at Camulodunum': 'Your household did not get out of Camulodunum. You ask everyone who came away from it, for as long as there is anyone to ask, and nobody saw them on the road.',
+  'his household got out of Camulodunum before the end': 'Your household got out of Camulodunum. They are found on the road, in the crowd, with what they could carry, alive.',
+};
 const TOLD_ELSEWHERE = [/^a mate lost on campaign/, /^a mate killed beside him/, / takes a blow meant for him: the debt paid$/, /^meets a woman /];
 /** Ids in the rules' log, as the player names them. */
 const LOG_NAMES: Record<string, string> = {
@@ -331,6 +337,7 @@ const LOG_NAMES: Record<string, string> = {
 export function newsWord(line: string): string | null {
   let t = line.replace(/^\d+ \| /, '').replace(/^ENDING \w+: /, '').replace(/ \(p [\d.]+\)$/, '').replace(/ \(impact [\d.]+\)$/, '');
   if (TOLD_ELSEWHERE.some((r) => r.test(t))) return null;
+  if (REVOLT_NEWS[t]) return REVOLT_NEWS[t]!;
   t = t.replace(/\bby (people|force|craft)\b/g, (_m, w: string) => LOG_NAMES[w]!)
     .replace(/^(\w+):/, (m, id: string) => (PLACE_NAMES[id] ? `${PLACE_NAMES[id]}:` : m))
     .replace(/posted to (\w+)/, (m, id: string) => (PLACE_NAMES[id] ? `posted to ${PLACE_NAMES[id]}` : m))

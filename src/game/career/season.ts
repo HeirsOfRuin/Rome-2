@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, GARRISON, GARRISON_FARM, CHAPTER5, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, GARRISON, GARRISON_FARM, CHAPTER5, CHAPTER6, BATTLE, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, disgrace, type Run } from './state';
@@ -197,7 +197,8 @@ export function campaign(s: Run, t: Step) {
     if (MISSIONS[missionId]!.ala) s.ala = true;
     s.where = { seg: null, mission: missionId };
   } else {
-    seg = SEGMENTS[t.seg!]!;
+    // 61, the reckoning (rules 22): the revolt's place, its own numbers
+    seg = SEGMENTS[t.seg === 'revolt' && t.battle && !off(s, 'chapter6') ? 'reckoning' : t.seg!]!;
     s.abroad = false;
     s.where = { seg: t.seg!, mission: null };
   }
@@ -212,7 +213,11 @@ export function campaign(s: Run, t: Step) {
   // the crossing (rules 11): the road to the sea, the refusal, the Ocean, the beach
   if (t.crossing && !off(s, 'crossing')) { s.phase = 'spring'; next += crossing(s); s.phase = 'campaign'; if (s.ending) return; }
 
-  if (t.deed) {
+  // chapter 6 (rules 22, FRAME-chapter6): 60 is the war, Mona to the battle, in the order Tacitus
+  // tells it; 61 is the reckoning (the timeline's `battle` of 61 is fought only with it off)
+  const ch6 = t.seg === 'revolt' && !off(s, 'chapter6');
+  const war = ch6 && !!t.revolt;
+  if (t.deed && !war) {
     const k = DEEDS[t.deed]!;
     if (lvl(s, k) >= 1) {
       if (r.chance(DEED.risk)) down(s, 'skirmish', danger);
@@ -233,10 +238,24 @@ export function campaign(s: Run, t: Step) {
       say(s, 'heard the rumours in the Britons\' own words, and in time');
     }
   }
+  if (war) {
+    const home = !!s.household?.alive && s.household.post === 'britain' && !off(s, 'household');
+    s.phase = 'spring';
+    if (warned && home) warned = !!moment(s, CHAPTER6.warning).warned;
+    if (s.ending) return;
+    next += moment(s, CHAPTER6.strait).next ?? 0;
+    if (s.ending) return;
+    s.phase = 'campaign';
+    fight(s, KEYFIGHTS.mona!.kind, KEYFIGHTS.mona!.danger, next, 'mona'); next = 0;
+    if (s.ending) return;
+    if (!s.outNow && alive(s).length) { moment(s, CHAPTER6.groves); if (s.ending) return; }
+  }
   // the revolt reaches a household in the province: one that followed him there, or made its
   // home there (rules 8), not one he left in the East
   if (t.revolt && s.household && s.household.alive && s.household.post === 'britain' && !off(s, 'household')) {
-    const go = ask(s, { q: 'family', options: ['go', 'stay'] }) === 'go';
+    // a man carried off the shore of Mona rides nowhere (rules 22)
+    const go = !s.outNow && ask(s, { q: 'family', options: ['go', 'stay'] }) === 'go';
+    if (war) s.said.rode = go ? 'go' : 'stay'; // for the words of Londinium
     let lost = HOUSEHOLD.revoltLost;
     if (go) { const res = fight(s, 'close', 1.4); lost = res === 'down' || res === 'lost' ? HOUSEHOLD.revoltLost : HOUSEHOLD.revoltGoLost; }
     if (warned) lost *= RUMOURS.warned;
@@ -244,7 +263,11 @@ export function campaign(s: Run, t: Step) {
     // household, warned or not (a warning alone moved 60 by under two points: most are warned)
     if (s.said.farm === 'stop' && !off(s, 'garrison')) { lost *= GARRISON_FARM.hidden; say(s, 'his household hidden by the family at the farm'); }
     if (!s.ending && s.rng.home.chance(lost)) { s.household.alive = false; s.stats.householdLost = true; householdEnds(s); say(s, 'his household lost at Camulodunum'); }
+    else if (war && !s.ending) say(s, 'his household got out of Camulodunum before the end'); // rules 22: told either way
   }
+
+  if (war && !s.ending && !s.outNow && alive(s).length) { next += moment(s, CHAPTER6.londinium).next ?? 0; }
+  if (s.ending) return;
 
   // the garrison years (rules 19, FRAME-garrison G4): the oath on 1 January 55, the year's first beat
   const gar = t.seg === 'garrison' && !off(s, 'garrison');
@@ -254,6 +277,7 @@ export function campaign(s: Run, t: Step) {
   if (ch5 && missionId === 'artaxata' && t.mission === 2 && !s.ending && alive(s).length) { s.phase = 'spring'; moment(s, CHAPTER5.deserter); s.phase = 'campaign'; if (s.ending) return; }
 
   let n = Math.floor(seg.fights) + (r.chance(seg.fights % 1) ? 1 : 0);
+  if (war) n--; // Mona was one of the season's fights
   let extraAt = -1;
   if (r.chance(0.3 + 0.1 * s.fameTier)) {
     const f = s.force.extras;
@@ -332,9 +356,24 @@ export function campaign(s: Run, t: Step) {
   // the escort to Caesarea (rules 20, FRAME-chapter5 J5): Judaea, after the fights of 58
   if (ch5 && missionId === 'felix' && t.mission === 2 && !s.ending && !s.outNow && alive(s).length) { s.phase = 'autumn'; moment(s, CHAPTER5.prisoner); }
 
-  if (t.battle && !s.ending && !s.outNow) {
+  if (war && !s.ending) {
+    // the battle (rules 22, R1-R2): the war's last fight, a key fight; then the wagons. Every man who
+    // can stand is in the line: one put down earlier in the season fights it a wound worse (left
+    // out of it, 310 of 666 careers missed the battle the career leads to)
+    s.said.battle = s.outNow ? 'hurt' : 'whole';
+    if (s.outNow) { s.outNow = false; s.hurt = Math.min(LOSS.woundMax, s.hurt + 1); }
+    const res = fight(s, KEYFIGHTS.battle!.kind, KEYFIGHTS.battle!.danger, next, 'battle'); next = 0;
+    if (res !== 'down') { addFame(s, BATTLE.fame); fieldPromotion(s); }
+    if (BATTLE.warmth[res]) { const had = s.contacts.includes('paulinus'); warm(s, 'paulinus', BATTLE.warmth[res]!); thread(s, had ? 'contact:moment' : 'contact:paulinus'); }
+    if (!s.ending && res !== 'down' && alive(s).length) moment(s, CHAPTER6.wagons);
+  } else if (t.battle && !ch6 && !s.ending && !s.outNow) {
     const res = fight(s, 'line', 1.5);
     if (res !== 'down') { addFame(s, 4); fieldPromotion(s); }
+  }
+  // Camulorix (rules 22, R4): after the fights of 61. Handed over, he is nobody's friend any more
+  if (ch6 && t.battle && !s.ending && !s.outNow && alive(s).length) {
+    s.phase = 'autumn'; moment(s, CHAPTER6.hunted);
+    if (s.said.hunted === 'hand') { s.contacts = s.contacts.filter((c) => c !== 'britain'); s.warmth.britain = 0; }
   }
   if (s.ending) return;
   // a night in camp, every second year (FRAME 5)

@@ -5,7 +5,11 @@ rules:
     allow: "career.household == 1"
     why: The household is spoken of as his only while it is alive.
   - match: "Martia Victrix"
+    allow: "career.year >= 60"
+    why: The Fourteenth earned the title against Boudica (DESIGN 7.4), fought in 60 since rules 22.
+  - match: "Martia Victrix"
     allow: "career.year >= 61"
-    why: The Fourteenth earned the title against Boudica (DESIGN 7.4).
+    except: [q_winter]
+    why: In 60 the battle is the year's last fight, so only that winter's screen may name it (FRAME-chapter6 R7).
 dead_names_ok: {}
 memorial: []

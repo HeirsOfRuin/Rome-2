@@ -74,7 +74,7 @@ export function stripOf(p: Played, before: Played | null): Strip | null {
   // the fight's end is acted out on the screen after it, where the key fight is already over
   const key = p.run.keyFight ?? before?.run.keyFight ?? null;
   // the river: the water, then the reeds once the fight has turned (its turn is to close work)
-  const ground: Ground = key === 'river' ? (kind === 'close' ? 'reeds' : 'river') : home;
+  const ground: Ground = key === 'river' ? (kind === 'close' ? 'reeds' : 'river') : key === 'mona' ? 'mud' : home; // Mona's shore: the tide flats
   return { kind, foe, ground, mates, events };
 }
 

@@ -3,7 +3,7 @@
 > Written 2026-12-23, before the chapter's scenes, for the author's approval. It follows chapter 5
 > (`docs/FRAME-chapter5.md`, built as rules 20; the deserter's favour as rules 21). The author,
 > 2026-12-23, on the next step: "Go ahead".
-> Status: **waiting for the author.**
+> Status: **approved 2026-12-23** ("1. yes 2. yes 3. yes 4. yes"); built as rules 22 (section 12).
 
 ## 1. What the chapter is for
 
@@ -303,4 +303,16 @@ and Londinium are told as Tacitus tells them, without relish and without looking
 
 ## 11. Status
 
-Waiting for the author. Nothing built.
+Approved 2026-12-23: "1. yes 2. yes 3. yes 4. yes". R2, R5 and R7 stand as recommended.
+
+## 12. As built (rules 22)
+
+See DESIGN, "Rules 22". Four things met in the building:
+
+- A man put down earlier in 60 still fights the battle, a wound worse. Left out of it, as the rule
+  for a downed man had it, 310 of 666 careers missed the battle the career leads to.
+- The battle's danger is 1.2, not the old hidden fight's 1.5: at 1.5 it was won 54.9% of the time.
+- Paulinus reaches nearly every career that survives, because letters and quiet years warm any
+  contact. Otho's threshold rises by the point he is worth (8.5 to 9.5).
+- The spring warning is a moment of its own (`warning`), and a third answer takes the news to the
+  governor's staff and does not warn her.

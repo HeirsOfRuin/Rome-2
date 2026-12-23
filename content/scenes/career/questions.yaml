@@ -487,10 +487,10 @@
   chapter: career
   title: Camulodunum
   text: |
-    The colony at Camulodunum is burning, and your household is there. The column will not wait for you.
+    {family_line}
   choices:
     - id: go
-      text: "Go for them."
+      text: "Ask to ride with the governor's horse, and look for them on the roads."
       effects: [ { career: "go" } ]
       next: "@career"
     - id: stay
@@ -640,6 +640,11 @@
       text: "Write to {write_britain}."
       visible_if: career.can.write_britain
       effects: [ { career: "write:britain" } ]
+      next: "@career"
+    - id: write_paulinus
+      text: "Write to {write_paulinus}."
+      visible_if: career.can.write_paulinus
+      effects: [ { career: "write:paulinus" } ]
       next: "@career"
     - id: train_drill
       text: "Train legion drill (now {lv_drill})."

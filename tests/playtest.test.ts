@@ -483,7 +483,7 @@ describe("Britain's nights", () => {
       const { pending, run } = playedOf(s.career);
       if (pending?.q !== 'camp') return;
       const text = JSON.stringify(view(content, s));
-      if (run.year > 46 && run.year <= 59) return; // chapters 2-5's and the garrison years' own nights (below)
+      if (run.year > 46 && run.year <= 60) return; // chapters 2-6's and the garrison years' own nights (below)
       const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
       expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
       if (run.year <= 46) britain++; else general++;
@@ -755,6 +755,49 @@ describe("Chapter 5's postings", () => {
     });
     expect([...seen].sort()).toEqual(['artaxata brief', 'artaxata climax', 'artaxata into', 'artaxata night', 'artaxata step', 'artaxata winter', 'caesarea', 'caves', 'deserter', 'felix brief', 'felix climax', 'felix into', 'felix night', 'felix step', 'felix winter', 'olives', 'prisoner', 'volandum']);
   }, 120000); // a dozen careers played scene by scene to 59
+});
+
+// Chapter 6 (FRAME-chapter6, rules 22): the war of 60 in order, the reckoning of 61.
+describe('Chapter 6, the revolt', () => {
+  it('the words cover every answer, every result, every night and both winters', async () => {
+    const W = await import('../src/game/chapter6'), N = await import('../src/game/chapter6nights');
+    for (const m of Object.values(C.CHAPTER6)) expect(Object.keys(W.CHAPTER6_WORDS[m.id]!.answers).sort()).toEqual(m.answers.map((a) => a.id).sort());
+    for (const after of [W.monaAfter, W.battleAfter]) for (const r of ['decisive', 'won', 'lost', 'down']) for (const rescued of [true, false]) expect(after(r, rescued, [null, null, null] as never).length, r).toBeGreaterThan(50);
+    for (const n of C.NIGHTS) {
+      const w = N.REVOLT_NIGHTS[n.id];
+      expect(Object.keys(w!.answers).sort(), n.id).toEqual(n.answers.map((a) => a.id).sort());
+      for (const x of [w!.text, ...Object.values(w!.answers).flatMap((l) => [l.label, l.clean, l.price, l.wrong])]) expect(x.replace(/\{man\}/g, '')).not.toMatch(/\{|Celer|Kaeso|Varro/);
+    }
+    for (const y of [60, 61]) expect(N.CHAPTER6_WINTERS[y], `${y}`).toBeTruthy();
+    expect(ordersFor('revolt', 61)).not.toBe(ordersFor('revolt', 60));
+  });
+  it('60 runs from Mona to the battle in order; 61 has Camulorix and no battle; every screen is filled', () => {
+    const seen = new Set<string>();
+    const all = ['battle', 'family', 'groves', 'hunted', 'londinium', 'mona', 'night', 'roads', 'strait', 'wagons', 'warning', 'winter 60', 'winter 61'];
+    for (let seed = 1; seed <= 12 && seen.size < all.length; seed++) for (const policy of ['mates', 'quiet'] as const) {
+      const order: string[] = [];
+      play(seed, policy, 'farmer', (s, asked) => {
+        const { pending: q, run } = playedOf(s.career);
+        if (run.year < 60 || run.year > 61 || !s.scene.startsWith('q_')) return;
+        const v = view(content, s);
+        expect(v.text, s.scene).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+        for (const c of v.choices) expect(c.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+        if (asked) for (const c of v.outcome?.changes ?? []) expect(c).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+        const at = (k: string, re: RegExp) => { expect(v.text).toMatch(re); seen.add(k); if (run.year === 60) order.push(k); };
+        if (q?.q === 'style' && run.keyFight === 'mona') at('mona', /top of the beach/);
+        if (q?.q === 'style' && run.keyFight === 'battle') at('battle', /cork in a bottle/);
+        if (q?.q === 'style' && asked === 'family') at('roads', /a dead man's horse/);
+        if (q?.q === 'family') at('family', /Camulodunum has no wall/);
+        if (q?.q === 'moment') at(q.id, { warning: /only talk/, strait: /end of the land/i, groves: /wood is oak/, londinium: /rang bells/, wagons: /wagons stopped them/, hunted: /buy a hide/ }[q.id]!);
+        if (q?.q === 'camp') at('night', /./);
+        if (q?.q === 'winter' && q.a === 0) at(`winter ${run.year}`, run.year === 60 ? /Martia Victrix/ : /Polyclitus/);
+        if (run.year === 61) expect(run.keyFight).toBeNull();
+      });
+      const want = ['warning', 'strait', 'mona', 'groves', 'family', 'roads', 'londinium', 'battle', 'wagons', 'night', 'winter 60'];
+      expect(order).toEqual(want.filter((k) => order.includes(k)));
+    }
+    expect([...seen].sort()).toEqual(all);
+  }, 120000);
 });
 
 // The garrison years (FRAME-garrison, rules 19): the queen's war, the oath and the farm in their

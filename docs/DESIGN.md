@@ -510,7 +510,7 @@ A way through a mission, and a thread scene:
 - a later named man is not named before he joins, and the fallen are not spoken of as present
 - ranks and titles in text come from state
 - a lad left behind on a posting is not in its scenes
-- *Martia Victrix* is never named before 61
+- *Martia Victrix* is never named before the winter of 60 (61 until rules 22 moved the battle)
 - Corbulo is alive until 67
 - the children's ages come from their birth season
 - a woman he left, or who left him, is not spoken of as his
@@ -1821,6 +1821,44 @@ specialist 69.3, generalist 66.5, mates 73.3, loneblade 65.8, climber 51.0, quie
 moneymaker falls 2.1. Armenia's objective met rises from 72.7% to 77.5% (Corbulo's warmth). Inert:
 `chapter5` changes 483 of 560 cells. gate:check deterministic on 3,960 runs; career-bot 280
 careers, none differed; reach: every step reached; golden rewritten.
+
+### Rules 22: chapter 6, the revolt (2026-12-23)
+
+FRAME-chapter6, approved "1. yes 2. yes 3. yes 4. yes". The year 60 is now the war in Tacitus's
+order, and 61 the reckoning. Switch `chapter6`; off restores the old 60 (a hidden swimming roll at
+Mona) and 61 (the battle, unnamed).
+
+- **60.** The rumours; the spring warning, only if they were heard and his household is in Britain;
+  the strait; Mona (key fight, line, danger 1.2); the groves; the news of the colony and the question
+  to ride for Londinium or stay; Londinium; the march's duty and fights; the battle (key fight,
+  line, danger 1.2); the wagons; the night; the winter.
+- **61.** `SEGMENTS.reckoning`: danger 1.1, 2.4 fights; its own openings for the revolt's duties; then
+  Camulorix. Handed over, he is no contact any more.
+- **The warning.** The household's loss is halved only if word reached her: a rider always, a letter
+  unless it goes wrong, the governor's staff never. Before, hearing the rumours was enough.
+- **The battle takes every man who can stand.** One put down earlier in 60 fights it a wound worse.
+  As first built he sat it out, and 310 of 666 careers missed the battle.
+- **The battle's danger is 1.2.** At 1.5, the old fight's, it was won 54.9% (344 of 627), a man in
+  four down. At 1.2 it is won 75.8% (1,644 of 2,169), 10.7% down; Mona 87.4% (1,982 of 2,267), 2.7%.
+- **Paulinus and Otho.** `paulinus` is Otho's second contact. Letters and quiet years warm any contact,
+  so 1,647 of 2,057 careers past 61 ended with him warm, and at Otho's old threshold of 8.5 the
+  specialist changed history in 58.9% of careers against 44.4% with the chapter off. Smaller thanks
+  for the battle did not move it (400 careers a policy at three sizes). The threshold is now 9.5: the
+  point he is worth is needed. Otho's road, rules 20 to rules 22: specialist 40.0 to 37.5, generalist
+  32.6 to 30.8, mates 25.0 to 23.4, loneblade 9.9 to 0.6 (it keeps no contacts), climber 30.3 to
+  24.1, quiet 21.0 to 15.4, moneymaker 38.1 to 31.1. The SPEC's 15-30% for strong play is still
+  exceeded by the best styles, as it was before this chapter.
+
+Measured. Gate (5,600 careers, alive at 69, rules 21 to 22): specialist 69.3 to 68.9, generalist
+66.5 to 64.5, mates 73.3 to 73.5, loneblade 65.8 to 69.8, climber 51.0 to 49.4, quiet 70.1 to 66.3,
+moneymaker 63.5 to 59.1 (each +-1.6 to 1.8). Grade: 73.2, 63.3, 66.3, 63.2, 56.0, 64.5, 70.9. No
+change passes two errors of the difference (+-2.4 one error). Chapter on against off, paired at the
+old threshold: alive at 69 -0.8 +-1.8 (95%, 2,800 pairs); careers ending in 60-61 215 of 2,272
+against 163; households lost 552 of 1,453 against 500 of 1,500. Choices (800 careers a cell, seven
+policies, at the old threshold): no answer of the six moments moves the grade beyond noise in any
+cell; the warning moves the household (rider 5.8 points fewer lost, staff 16.8 more, largest cells).
+Inert: `chapter6` changes 445 of 560. gate:check deterministic, invariants hold; reach: every step
+reached; career-bot 280 careers, none differed; slice no faults; golden rewritten.
 
 ### The slice soak (2026-12-17; a tool, no rules)
 

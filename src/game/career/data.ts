@@ -19,11 +19,12 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 21;
+export const RULES = 22;
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 // 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
 // 20: chapter 5: the Mount of Olives and Volandum; the escort, the market, the deserter and the caves (2026-12-23)
 // 21: reporting the deserter pays in favour: the patron's favour 2 / 1.2 / 0.6, Corbulo's warmth 2 / 1.5 / 1 (2026-12-23)
+// 22: chapter 6: Mona and the battle as key fights, the battle in 60 and the reckoning in 61, six moments, Paulinus a contact for Otho (2026-12-23)
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -160,6 +161,8 @@ export interface FightFx {
   /** a moment's only (rules 20): the moment's man leaves the section, put to death for deserting
    *  (Annals 13.35) or gone over the snow */
   manGone?: 'executed' | 'deserted';
+  /** a moment's only (rules 22): his household at Camulodunum warned in time (RUMOURS.warned) */
+  warned?: boolean;
 }
 /** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
@@ -414,7 +417,7 @@ export const WAY_SHIFT: Record<string, Record<Way, number>> = {
  *  way, back to 0. In 69 a contact counts at warmth >= impactFrom. Once a career a warm contact
  *  saves him from disgrace, and is spent. */
 /** The places a posting goes, each with one man who can open a door there. */
-export const CONTACT_IDS = ['corbulo', 'rome', 'bosporus', 'germany', 'armenia', 'judaea'];
+export const CONTACT_IDS = ['corbulo', 'rome', 'bosporus', 'germany', 'armenia', 'judaea', 'paulinus'];
 export const CONTACT = { met: 1, letter: 1, max: 3, impactFrom: 2, rescueFrom: 2 };
 
 /** The men's own threads (FRAME 2): a man at bond wantFrom wants something of him; tending him
@@ -451,6 +454,10 @@ export const SEGMENTS: Record<string, Segment> = {
   britannia: { lang: 'celtic', danger: 0.9, fights: 3.4, kinds: { line: 0.45, single: 0.15, close: 0.15, skirmish: 0.15, mounted: 0.10 }, plunder: true },
   garrison:  { lang: 'celtic', danger: 0.8, fights: 1.7, kinds: { line: 0.3, close: 0.2, skirmish: 0.4, single: 0.1 } },
   revolt:    { lang: 'celtic', danger: 1.3, fights: 3.3, kinds: { line: 0.6, close: 0.2, single: 0.1, skirmish: 0.1 }, plunder: true },
+  // 61, the season after the battle (rules 22, FRAME-chapter6 R1): fire and sword against tribes that
+  // will not come in, and the famine (Annals 14.38). Read in place of `revolt`'s numbers in 61; the
+  // place, its duties and its words stay the revolt's
+  reckoning: { lang: 'celtic', danger: 1.1, fights: 2.4, kinds: { skirmish: 0.5, close: 0.4, single: 0.1 }, plunder: true },
   quiet:     { lang: 'celtic', danger: 0.5, fights: 0.6, kinds: { close: 0.4, skirmish: 0.4, line: 0.2 } },
   civilwar:  { lang: null, danger: 1.1, fights: 2.2, kinds: { line: 0.6, close: 0.3, single: 0.1 } },
 };
@@ -516,8 +523,10 @@ export const FINALE: {
   loserDeath: Record<'otho' | 'patron', number>; loserDisgrace: Record<'otho' | 'patron', number>; contactShield: number;
 } = {
   impact: { famePer: 40, veteran: 0.45, rank: 0.35, contact: 1.0, keyFight: 1.0, patronFavour: 0.35, presence: 0.3, command: 0.2, owed: 0.4, grownChild: 0.5 },
-  contacts: { otho: ['rome'], vespasian: ['judaea', 'bosporus'], patron: ['corbulo', 'armenia'] },
-  threshold: { otho: 8.5, patron: 12.0, vespasianPart: 7.0 }, slope: 1.5,
+  contacts: { otho: ['rome', 'paulinus'], vespasian: ['judaea', 'bosporus'], patron: ['corbulo', 'armenia'] },
+  // otho 8.5 until rules 22: Paulinus made a second contact for him in about nine careers in ten, worth
+  // a point, and took the road from 40% to over 50% for its best style; the point is now needed
+  threshold: { otho: 9.5, patron: 12.0, vespasianPart: 7.0 }, slope: 1.5,
   keyFight: { otho: ['line', 1.4], vespasian: ['line', 1.3], patron: ['close', 1.5] },
   switchRisk: 0.10, switchImpact: -1,
   loserDeath: { otho: 0.12, patron: 0.40 }, loserDisgrace: { otho: 0.05, patron: 0.30 }, contactShield: 0.10,
@@ -972,7 +981,58 @@ export const CHAPTER5: Record<'prisoner' | 'caesarea' | 'deserter' | 'caves', Mo
   ] },
 };
 
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON), ...Object.values(CHAPTER5)].map((m) => [m.id, m]));
+/** Chapter 6's moments (rules 22, FRAME-chapter6 R3-R4; approved 2026-12-23: "1. yes 2. yes 3. yes
+ *  4. yes"). Tuned, not sourced.
+ *  - `warning` (R3), spring 60, only if the rumours were heard in time and his household is in
+ *    Britain: send a rider (money, and it is sure), trust a letter to the army's post (letters: gone
+ *    wrong, it does not reach her), or give what you know to the governor's staff and no one else.
+ *    Warned, her loss is halved (RUMOURS.warned), as the hidden roll alone did before.
+ *  - `strait`, 60, before Mona: "the infantry crossed [in flat-bottomed boats], while the cavalry
+ *    followed by fording, or ... swam by the side of their horses" (Annals 14.29). The hidden
+ *    swimming roll (DEEDS.mona) made a choice, as the river's night was.
+ *  - `groves`, 60, after Mona: "their groves, devoted to inhuman superstitions, were destroyed" (14.30).
+ *  - `londinium`, 60: the governor gives up the town, "receiving into his army all who would go with
+ *    him" (14.33). `next` is the first fight of the march after it.
+ *  - `wagons`, 60, after the battle: "our soldiers spared not to slay even the women" (14.37).
+ *  - `hunted`, 61: Camulorix among the hungry and the hunted. Handed over, he is no contact any more
+ *    (season.ts). */
+export const CHAPTER6: Record<'warning' | 'strait' | 'groves' | 'londinium' | 'wagons' | 'hunted', Moment> = {
+  warning: { id: 'warning', danger: 1, contact: 'paulinus', answers: [
+    { id: 'rider', reads: 'none', cost: 300, clean: { warned: true }, price: { warned: true }, wrong: { warned: true } },
+    { id: 'letter', reads: 'letters', clean: { warned: true }, price: { warned: true }, wrong: {} },
+    { id: 'staff', reads: 'none', clean: { warmth: 1, favour: 0.3 }, price: { warmth: 1, favour: 0.3 }, wrong: { warmth: 1, favour: 0.3 } },
+  ] },
+  strait: { id: 'strait', man: 'any', danger: 1.2, answers: [
+    { id: 'swim', reads: 'swimming', clean: { deed: true }, price: { fame: 0.5 }, wrong: { hurt: 1 } },
+    { id: 'boats', reads: 'command', clean: { next: 1, bond: 0.02 }, price: { next: 1 }, wrong: {} },
+    { id: 'steady', reads: 'section', clean: { bond: 0.03, man: 0.3 }, price: { man: 0.2 }, wrong: {} },
+  ] },
+  groves: { id: 'groves', man: 'any', danger: 1, contact: 'paulinus', answers: [
+    { id: 'burn', reads: 'none', clean: { warmth: 0.5, man: -0.2 }, price: { warmth: 0.5, man: -0.2 }, wrong: { warmth: 0.5, man: -0.2 } },
+    { id: 'spare', reads: 'presence', hard: 0.3, clean: { fame: 1, bond: 0.03, man: 0.3 }, price: { bond: 0.02, man: 0.2, favour: -0.1 }, wrong: { favour: -0.3, disgrace: 0.2 } },
+    { id: 'take', reads: 'fieldcraft', clean: { money: 800, bond: 0.01 }, price: { money: 400 }, wrong: { favour: -0.2, disgrace: 0.3 } },
+  ] },
+  londinium: { id: 'londinium', man: 'any', danger: 1.1, contact: 'paulinus', answers: [
+    { id: 'march', reads: 'drill', clean: { warmth: 0.6, next: 1, man: -0.2 }, price: { warmth: 0.5, man: -0.2 }, wrong: { warmth: 0.3, man: -0.3 } },
+    { id: 'gather', reads: 'command', clean: { bond: 0.04, fame: 1, man: 0.3 }, price: { bond: 0.03, man: 0.2, next: -1 }, wrong: { next: -1, mateHurt: 0.5 } },
+    { id: 'back', reads: 'fieldcraft', hard: 0.2, clean: { fame: 1.5, man: 0.5 }, price: { man: 0.4, hurt: 1 }, wrong: { ambush: true, favour: -0.2 } },
+  ] },
+  wagons: { id: 'wagons', man: 'any', danger: 1.1, answers: [
+    { id: 'kill', reads: 'none', clean: { fame: 1, man: -0.4 }, price: { fame: 1, man: -0.4 }, wrong: { fame: 1, man: -0.4 } },
+    { id: 'stop', reads: 'command', clean: { bond: 0.04, man: 0.4 }, price: { bond: 0.02, man: 0.3, favour: -0.2 }, wrong: { bond: -0.02, favour: -0.3 } },
+    { id: 'plunder', reads: 'none', clean: { money: 800, bond: -0.01 }, price: { money: 800, bond: -0.01 }, wrong: { money: 800, bond: -0.01 } },
+  ] },
+  hunted: { id: 'hunted', man: 'any', danger: 1, contact: 'britain', answers: [
+    { id: 'hand', reads: 'none', clean: { favour: 0.5, fame: 0.5, man: -0.3 }, price: { favour: 0.5, fame: 0.5, man: -0.3 }, wrong: { favour: 0.5, fame: 0.5, man: -0.3 } },
+    { id: 'hide', reads: 'fieldcraft', hard: 0.2, clean: { warmth: 1.5, bond: 0.02, man: 0.2 }, price: { warmth: 1, favour: -0.1 }, wrong: { favour: -0.3, disgrace: 0.3 } },
+    { id: 'buy', reads: 'none', cost: 800, clean: { warmth: 1.5, man: 0.2 }, price: { warmth: 1.5, man: 0.2 }, wrong: { warmth: 1.5, man: 0.2 } },
+  ] },
+};
+/** The battle's thanks (rules 22, FRAME-chapter6 R6): Suetonius Paulinus's warmth by its result. In 69
+ *  he is Otho's general (Histories 1.87, 2.24-26), and counts for him (FINALE.contacts). */
+export const BATTLE = { fame: 4, warmth: { decisive: 1, won: 1, lost: 0.5, down: 0 } as Record<string, number> };
+
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON), ...Object.values(CHAPTER5), ...Object.values(CHAPTER6)].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than
@@ -995,7 +1055,11 @@ export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river
   // rules 20 (FRAME-chapter5 R1): the Mount of Olives, Judaea's first fight of 57; Volandum,
   // Armenia's first fight of 58. Set by the key-fight rate (70-90% won): the Mount of Olives 84.4%
   // (319/378) at 1.3 (91.3% at 1.0); Volandum 75.5% (277/367) at 1.0
-  olives: { kind: 'line', danger: 1.3 }, volandum: { kind: 'line', danger: 1.0 } };
+  olives: { kind: 'line', danger: 1.3 }, volandum: { kind: 'line', danger: 1.0 },
+  // rules 22 (FRAME-chapter6 R2): the shore of Mona, the first fight of 60; the battle, its last.
+  // Won 87.4% (1,982 of 2,267) and 75.8% (1,644 of 2,169); down 2.7% and 10.7%. The battle at 1.5, the
+  // old hidden fight's danger, was won 54.9% (344 of 627) and put a man in four down.
+  mona: { kind: 'line', danger: 1.2 }, battle: { kind: 'line', danger: 1.2 } };
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 
