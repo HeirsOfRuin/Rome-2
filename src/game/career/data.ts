@@ -19,10 +19,11 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 20;
+export const RULES = 21;
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 // 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
 // 20: chapter 5: the Mount of Olives and Volandum; the escort, the market, the deserter and the caves (2026-12-23)
+// 21: reporting the deserter pays in favour: the patron's favour 2 / 1.2 / 0.6, Corbulo's warmth 2 / 1.5 / 1 (2026-12-23)
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -961,7 +962,7 @@ export const CHAPTER5: Record<'prisoner' | 'caesarea' | 'deserter' | 'caves', Mo
   ] },
   deserter: { id: 'deserter', man: 'any', danger: 1, contact: 'corbulo', answers: [
     { id: 'hold', reads: 'section', clean: { man: 0.4, bond: 0.02 }, price: { man: 0.1 }, wrong: { manGone: 'executed', bond: -0.02 } },
-    { id: 'report', reads: 'command', clean: { favour: 0.3, warmth: 0.5, manGone: 'executed', bond: -0.04 }, price: { favour: 0.1, manGone: 'executed', bond: -0.04 }, wrong: { manGone: 'executed', bond: -0.05 } },
+    { id: 'report', reads: 'command', clean: { favour: 2, warmth: 2, manGone: 'executed', bond: -0.04 }, price: { favour: 1.2, warmth: 1.5, manGone: 'executed', bond: -0.04 }, wrong: { favour: 0.6, warmth: 1, manGone: 'executed', bond: -0.05 } },
     { id: 'let', reads: 'fieldcraft', clean: { manGone: 'deserted', bond: 0.02 }, price: { manGone: 'deserted', favour: -0.2 }, wrong: { manGone: 'executed', disgrace: 0.3 } },
   ] },
   caves: { id: 'caves', man: 'any', danger: 1, contact: 'armenia', answers: [

@@ -1799,6 +1799,29 @@ play: +1.2 (loneblade) to -1.4 (climber). The bots always take the market's plun
 deserter and open the caves; the escort splits close 85, talk 109, scout 51. gate:check
 deterministic on 3,960 runs; reach: every step reached; golden rewritten (rules moved).
 
+### Rules 21: the deserter pays in favour (2026-12-23)
+
+The author, on rules 20's deserter, where holding him was best for the grade in every cell that
+differed: "Pay off in favour." Reporting him now raises the patron's favour by 2, 1.2 or 0.6 and
+Corbulo's household's warmth by 2, 1.5 or 1 (clean, price, wrong); the man is still put to death.
+The words of each outcome say the general's household took his name and the patron heard. Favour 1
+was tried first and moved reporting's grade by 0.2 at most (forced, 800 careers a cell): a man lost
+costs more than a step of favour, because he is one fewer man to cover you (about 3 points alive at
+69). At favour 2, forced on Armenia (800 a cell, grade): hold, report, let = specialist 76.6, 72.2,
+71.6; generalist 63.6, 60.1, 59.7; mates 65.7, 64.4, 62.3; loneblade 64.4, 67.4, 61.1; climber 67.1,
+64.8, 62.0; quiet 72.0, 70.8, 68.8; moneymaker 79.2, 78.3, 76.9. Reporting is now best for the
+loneblade and within about a point of holding for mates, quiet and moneymaker; holding stays best
+for the specialist and generalist.
+
+The bots now report (400 careers a policy): climber 309 of 312, quiet 216 of 345, moneymaker 226 of
+333, loneblade 52 of 163; the others rarely reach the moment. Gate (5,600 careers, alive at 69):
+specialist 69.3, generalist 66.5, mates 73.3, loneblade 65.8, climber 51.0, quiet 70.1, moneymaker
+63.5. The climber falls 4.3 from rules 20 (55.3), beyond two errors (±2.5), and its grade 3.0
+(60.5 to 57.5): it trades the man for the favour, and the trade is worse for it than holding. The
+moneymaker falls 2.1. Armenia's objective met rises from 72.7% to 77.5% (Corbulo's warmth). Inert:
+`chapter5` changes 483 of 560 cells. gate:check deterministic on 3,960 runs; career-bot 280
+careers, none differed; reach: every step reached; golden rewritten.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by
