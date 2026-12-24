@@ -4,7 +4,7 @@
 //   npm run gate [runsPerBackground=200]
 // @ts-nocheck  (a port of gate.js; the tables' arithmetic is untyped on purpose, to stay line for line)
 
-import { grade, writtenAlive, POLICIES, BACKGROUNDS, STYLES, KINDS, MISSIONS } from '../src/game/career/index';
+import { grade, writtenLived, POLICIES, BACKGROUNDS, STYLES, KINDS, MISSIONS } from '../src/game/career/index';
 import { seRate } from './stats.js';
 import { progress, play } from './adapter';
 
@@ -40,7 +40,7 @@ for (const p of policies) {
   const r = all[p];
   row([p.padEnd(10), rate(r, (x) => x.s.ending === 'alive'), rate(r, (x) => x.s.ending === 'killed'), rate(r, (x) => x.s.ending === 'broken'),
     rate(r, (x) => x.s.ending === 'disgraced'), gm(r), rate(r, (x) => x.s.rank >= 4), rate(r, (x) => !!x.s.equestrian),
-    rate(r, (x) => x.s.equestrian === 'rank'), rate(r, (x) => x.s.equestrian === 'wealth'), rate(r, (x) => writtenAlive(x.s) >= 2),
+    rate(r, (x) => x.s.equestrian === 'rank'), rate(r, (x) => x.s.equestrian === 'wealth'), rate(r, (x) => writtenLived(x.s) >= 2),
     rate(r, (x) => x.s.household && x.s.household.alive), rate(r, (x) => x.s.finale.changed), mean(r.map((x) => x.s.stats.missionsWon)).toFixed(2)]);
 }
 
@@ -80,7 +80,7 @@ console.log('\nCOVERING THE LADS: each policy as written, then forced always and
 row(['policy    ', 'cover as written: alive / 2+ lads / grade', 'always: alive / 2+ lads / grade', 'never: alive / 2+ lads / grade']);
 for (const p of policies) {
   const cells = [all[p], batch({ policy: p, force: { cover: 'always' } }), batch({ policy: p, force: { cover: 'never' } })]
-    .map((r) => `${rate(r, (x) => x.s.ending === 'alive')} / ${rate(r, (x) => writtenAlive(x.s) >= 2)} / ${gm(r)}`);
+    .map((r) => `${rate(r, (x) => x.s.ending === 'alive')} / ${rate(r, (x) => writtenLived(x.s) >= 2)} / ${gm(r)}`);
   row([p.padEnd(10), ...cells]);
 }
 

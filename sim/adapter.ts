@@ -11,6 +11,7 @@
 
 import { bestApproach } from '../src/game/career/policies';
 import { OPENINGS, EVENTS, DUTIES, NIGHTS, MOMENTS, BRIEF, INTO, CONTACT } from '../src/game/career/data';
+import { writtenLived } from '../src/game/career/state';
 import { beatOf } from '../src/game/career/threads';
 import { postingKind, stepList } from '../src/game/career/postings';
 import { playPolicy, policySource, bestStyle, grade, writtenAlive, veterans, POLICIES, BACKGROUNDS, STYLES, KINDS, type Run, type CareerOptions, type Query, type Source } from '../src/game/career/index';
@@ -20,7 +21,7 @@ export const axes = {
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
-const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch'];
 
 /** a question kind, or `posting2`..`posting5` for one chapter's posting */
 type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}` | `thread:${string}` | `moment:${string}`, string>>;
@@ -99,7 +100,7 @@ export function metrics(s: Run) {
     tier3Before47: s.stats.tierYear[2] !== null && s.stats.tierYear[2]! < 47,
     tier4By58: s.stats.tierYear[3] !== null && s.stats.tierYear[3]! <= 58,
     tier5: s.stats.tierYear[4] !== null,
-    writtenHalf: writtenAlive(s) >= 2, writtenAlive: writtenAlive(s), veterans: veterans(s),
+    writtenHalf: writtenLived(s) >= 2, writtenAlive: writtenLived(s), retired: s.retired.length, veterans: veterans(s),
     household: !!(s.household && s.household.alive), householdLost: s.stats.householdLost,
     changedHistory: s.finale.changed, throneWon: s.finale.won, part: s.finale.part, switched: s.finale.switched,
     impact: Math.round(s.finale.impact * 10) / 10,

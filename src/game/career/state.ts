@@ -11,11 +11,11 @@ import { makeRng, hashString, type Rng } from './rng';
 import { NAMED, NAME_POOL, VOICES } from './names';
 import { LADS, CONTACT, RIVAL, LOSS, WOMAN, MISSIONS, type Lang, type Way, type LossCost, type Grade, type FightFx } from './data';
 import {
-  STYLES, SKILLS, LANGS, SECTION, FAME, CAP, TRAIN, BACKGROUNDS, DEED,
+  STYLES, SKILLS, LANGS, SECTION, SERVICE, FAME, CAP, TRAIN, BACKGROUNDS, DEED,
   type Key, type Kind, type Cand, type Style,
 } from './data';
 
-export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat', 'season', 'plan', 'thread'] as const;
+export const STREAMS = ['fight', 'section', 'career', 'mission', 'finale', 'money', 'home', 'loss', 'beat', 'season', 'plan', 'thread', 'service'] as const;
 /** The model's seven streams; `read`: what the player is shown of a read that is not sure;
  *  `names`: each new man's name and voice. No rule draws from `read` or `names`. */
 export type StreamName = (typeof STREAMS)[number] | 'read' | 'names';
@@ -35,7 +35,14 @@ export interface Lad {
   voice: string | null;
   /** the year he joined the section */
   joined: number;
+  /** the year he took the oath (rules 23): his years in the legions count from it */
+  enlisted: number;
+  /** the hero pressed him to sign on, and he did, for the term he is serving */
+  pressed: boolean;
 }
+export type Lean = 'go' | 'torn' | 'stay';
+/** A man who served his time and left the section alive (rules 23). */
+export interface Retired { name: string; named: number | null; written: boolean; skill: number; joined: number; year: number; served: number }
 /** A man of the section who fell: for the record and the continuity rules. */
 export interface Fallen { name: string; named: number | null; year: number }
 /** A woman he lives with, unofficially (SPEC section 9). One at a time; `alive` while kept. */
@@ -133,6 +140,7 @@ export type Told =
   /** a posting's result (rules 8): the objective met, met in part, or failed */
   | { e: 'mission'; id: string; result: 'met' | 'part' | 'failed'; year: number }
   /** the women (rules 8): one met, one gone who waited, and where she went at a change of posting */
+  | { e: 'service'; name: string; named: boolean; stage: 'due' | 'signed' | 'retired'; a?: 'stay' | 'go' | 'leave'; served: number; year: number }
   | { e: 'woman'; stage: 'met' | 'gone' | 'follow' | 'home'; post: string; n: number; year: number }
   /** `place` (where the season was) and `year` only vary the telling of how he died (words.ts) */
   | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign' | 'late' | 'executed' | 'deserted'; kind?: Kind; place?: string | null; year?: number }
@@ -190,6 +198,9 @@ export type Query =
   /** a change of posting, with her: follow him to `to`'s safe city, or make her home where she is */
   | { q: 'follow'; from: string; to: string; options: ['follow', 'home'] }
   | { q: 'winter'; a: number; of: number; options: string[] }
+  /** a man's term is up (rules 23): `lad` who, `served` his years, `lean` how he leans; press him to
+   *  sign on, tell him to go, or leave it to him */
+  | { q: 'service'; lad: number; served: number; lean: Lean; options: ['stay', 'go', 'leave'] }
   | { q: 'bribe'; cost: number; options: ['pay', 'not'] }
   | { q: 'buyin'; options: ['buy', 'not'] }
   | { q: 'candidate'; options: Cand[] }
@@ -264,6 +275,8 @@ export interface Run {
   phase: 'enlist' | 'spring' | 'campaign' | 'autumn' | 'winter' | 'finale'; // spring and autumn: dates only, no rule reads them
   /** the men who fell, and the newcomers among the named men: story, never read by the rules */
   fallen: Fallen[];
+  /** the men who served their time and went home */
+  retired: Retired[];
   /** the year each of the first named men fell: each makes room for one newcomer */
   namedDue: number[];
   namedJoined: number;
@@ -307,14 +320,15 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     },
     log: [], told: [], rng: seedStreams(seed),
     asked: 0, career, src, where: { seg: null, mission: null }, lastFight: null, keyFight: null, results: [], phase: 'enlist',
-    fallen: [], namedDue: [], namedJoined: 0,
+    fallen: [], retired: [], namedDue: [], namedJoined: 0,
   };
   for (let i = 0; i < SECTION.size; i++) {
     const written = i < SECTION.written;
     const vet = SECTION.startVeterans.includes(i);
     s.lads.push({
       alive: true, skill: vet ? SECTION.veteranSkill : SECTION.startSkill, bond: i === SECTION.rival ? SECTION.rivalBond : SECTION.startBond,
-      written, ...newLink(s), ...newMan(s, written ? i : null),
+      written, ...newLink(s), ...newMan(s, written ? i : null), pressed: false,
+      enlisted: SERVICE.enlisted[i] ?? 42 - s.rng.service.int(SERVICE.founding[1] - SERVICE.founding[0] + 1) - SERVICE.founding[0],
     });
     // the unnamed veteran speaks as one (a voice is story: no rule reads it)
     if (vet && !written) s.lads[i]!.voice = 'the old hand';
@@ -337,7 +351,7 @@ export function newMan(s: Run, named: number | null): Pick<Lad, 'name' | 'named'
   if (named !== null) return { name: NAMED[named]!, named, voice: null, joined: s.year };
   const r = s.rng.names;
   const living = s.lads.filter((l) => l.alive);
-  const used = new Set<string>([...NAMED, ...living.map((l) => l.name), ...s.fallen.map((f) => f.name)]);
+  const used = new Set<string>([...NAMED, ...living.map((l) => l.name), ...s.fallen.map((f) => f.name), ...s.retired.map((f) => f.name)]);
   const free = NAME_POOL.filter((n) => !used.has(n));
   const pool = free.length ? free : NAME_POOL.filter((n) => !living.some((l) => l.name === n));
   const heard = new Set(living.map((l) => l.voice));
@@ -389,6 +403,13 @@ export const alive = (s: Run) => s.lads.filter((l) => l.alive);
 export const writtenAlive = (s: Run) => s.lads.filter((l) => l.alive && l.written).length;
 /** The named men alive: the first three and any of the later three who joined (FRAME question 7). */
 export const namedAlive = (s: Run) => s.lads.filter((l) => l.alive && l.named !== null).length;
+/** A man's years in the legions. */
+export const served = (s: Run, l: Lad) => s.year - l.enlisted;
+/** His term is up this winter: 25 years, and every 5 after. */
+export const termUp = (s: Run, l: Lad) => l.alive && !off(s, 'service') && s.year < SERVICE.heldFrom && served(s, l) >= SERVICE.term && (served(s, l) - SERVICE.term) % SERVICE.more === 0;
+/** The named men who lived: with him still, or home with their time served (rules 23). */
+export const namedLived = (s: Run) => namedAlive(s) + s.retired.filter((l) => l.named !== null).length;
+export const writtenLived = (s: Run) => writtenAlive(s) + s.retired.filter((l) => l.written).length;
 export const veterans = (s: Run) => s.lads.filter((l) => l.alive && l.skill >= SECTION.veteranSkill).length;
 export const bondFactor = (l: Lad) => 0.5 + 0.25 * Math.min(l.bond, 2);
 export const sectionStrength = (s: Run) => alive(s).reduce((a, l) => a + l.skill * bondFactor(l), 0) / SECTION.size;

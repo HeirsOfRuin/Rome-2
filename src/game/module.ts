@@ -5,6 +5,7 @@
 // (career.* paths and {text} variables), drive it (the `career` effect: the answer to the question
 // it is asking) and date it. Every question scene's choices run one `career:` effect and then
 // route on career.q (content/route.yaml), so the engine shows the next question the career asks.
+import { serviceVar, SERVICE_VARS } from './service';
 import { registerGame, STAKES_RANK, type GameModule } from '@engine/game';
 import { advanceSeasons } from '@engine/calendar';
 import type { CoreContent } from '@engine/schema';
@@ -71,7 +72,7 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 // ---- paths -----------------------------------------------------------------------------------------
 
 const FIELDS = ['q', 'n', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
-const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'bribe', 'buyin', 'candidate', 'switch'];
+const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
 function value(s: CoreState, path: string): string | number | boolean | undefined {
@@ -126,7 +127,7 @@ function textVar(name: string, s: CoreState): string | undefined {
     if (name === 'ex_line') return exchangeLine(q);
     if (name === 'temper_line' || name === 'read_line' || name === 'temper') return '';
   }
-  const bv = beatVar(run, q, name) ?? seasonVar(run, q, name) ?? planVar(run, q, name) ?? threadVar(run, q, name) ?? womanVar(run, q, name);
+  const bv = beatVar(run, q, name) ?? seasonVar(run, q, name) ?? planVar(run, q, name) ?? threadVar(run, q, name) ?? womanVar(run, q, name) ?? serviceVar(run, q, name);
   if (bv !== undefined) return bv;
   if (q?.q === 'style' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.kind);
   if (q?.q === 'turn' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.to);
@@ -156,7 +157,7 @@ const VARS = [
   'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'rescue_line', 'first_winter', 'bribe_cost', 'switch_line', 'fight_last', 'posting_intro',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
-  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS,
+  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS, ...SERVICE_VARS,
   'way_force', 'way_craft', 'way_people', 'way_place', 'rival_line', ...Object.keys(CONTACT_NAMES).map((c) => `write_${c}`),
 ];
 
@@ -216,6 +217,10 @@ export const module: GameModule = {
     if (q?.q === 'cover' && a === 'cover') put('lad', `Covers ${ladName(runOf(s).run, q.lad)}`, STAKES_RANK.rel, 1);
     if (q?.q === 'cover' && (a === 'strike' || a === 'shout')) put('lad', `Tries to save ${ladName(runOf(s).run, q.lad)}`, STAKES_RANK.rel, 1);
     if (q?.q === 'cover' && a === 'hold') put('lad', `Leaves ${ladName(runOf(s).run, q.lad)} to it`, STAKES_RANK.rel, -1);
+    if (q?.q === 'service') {
+      const man = ladName(runOf(s).run, q.lad);
+      put('lad', a === 'stay' ? `Your word, for ${man} staying; if he then falls, the others will remember it` : a === 'go' ? `Your word, for ${man} going home alive; if he goes, the others think the better of you` : `${man} chooses; if he stays, he trusts you more for it`, STAKES_RANK.rel, a === 'stay' ? -1 : 1);
+    }
     if (q?.q === 'extras' && a === 'go') put('life', 'Another fight', STAKES_RANK.life, -1);
     if (q?.q === 'buyin' && a === 'buy') put('lads', 'The lads see a man leaving them', STAKES_RANK.rel, -1);
   },

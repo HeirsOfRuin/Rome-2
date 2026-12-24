@@ -132,6 +132,10 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | The army kept under canvas, two thousand legionaries from Germany for the Ninth; fire and sword; famine, for they had not sown; Classicanus against Suetonius; Polyclitus and his train; Suetonius recalled after losing a few ships; Petronius Turpilianus | Annals 14.38-39 | the duties, orders and winter of 61; the hunted man | checked 2026-12-23 (translation, tertiary) |
 | The Fourteenth's title Martia Victrix came from the revolt | from memory; Histories 2.11 says only that the Fourteenth were famed for quelling it | the winter of 60, told as a name men begin to use, not a grant | unchecked |
 | Suetonius Paulinus one of Otho's generals in 69 | Histories 1.87, 2.23-26, 2.31-32 | the contact `paulinus` and its tie to 69 | checked 2026-12-23 (translation, tertiary) |
+| Service of twenty-five years or so, then discharge | from memory; Annals 1.17 has men of thirty and forty campaigns complaining in 14, and 1.17 again of discharged men kept "under a legion's standard" | rules 23: a term of 25 | unchecked |
+| Men stayed on past their term | Annals 1.17 (kept on, against their will); signing on again of a man's own choice, in fives, is the author's rule | rules 23: five more years | partly checked 2026-12-24 (translation, tertiary) |
+| Discharged men settled where they had served, many without families | Annals 14.27, told of 60 | the words of the scene | checked 2026-12-24 (translation, tertiary) |
+| Men moved between legions with years served | from memory | rules 23: transfers | unchecked |
 
 Invented, not history: the one-eared Canninefas, the Frisian salt trader, the salt boiler Wigbold, the headman Aldgisl and his hall, the prefect of the
 fleet as the man who briefs the section.

@@ -12,6 +12,8 @@ import { beatOf } from './threads';
 import type { Run, Lad, Query, Source, Move } from './state';
 
 export interface Policy {
+  /** what he says to a man whose term is up (rules 23) */
+  term: 'stay' | 'go' | 'leave';
   train: (s: Run) => [Key, number][];
   langFirst: boolean;
   cover: (s: Run, mate: Lad, kind: Kind) => boolean;
@@ -61,13 +63,13 @@ const base: Omit<Policy, 'train'> = {
   climax: (_s, q) => (q.chances.all! >= 0.8 ? 'all' : 'sure'),
   // credit to the friend there until he would count in 69, then the patron
   credit: (s, id) => ((s.warmth[MISSIONS[id]!.contact] ?? 0) < CONTACT.impactFrom ? 'friend' : 'patron'),
-  threads: {},
+  threads: {}, term: 'leave',
 };
 
 export const POLICIES: Record<string, Policy> = {
   // One style, all the way. Which style is opts.focus (default drill).
   specialist: {
-    ...base, langFirst: false, lean: 'force', leans: ['style'], rout: (s) => (s.hurt ? 'tend' : 'pursue'),
+    ...base, term: 'stay', langFirst: false, lean: 'force', leans: ['style'], rout: (s) => (s.hurt ? 'tend' : 'pursue'),
     train: (s) => [[s.focus, 2], ['letters', 1], [s.focus, 3], ['command', 1], [s.focus, 4], ['command', 2], [s.focus, 5], ['letters', 2], ['command', 3], ['presence', 2], ['command', 5]],
     mission: (s, ids, fit) => {
       const lean = (id: string) => MISSIONS[id]!.kinds[s.focus as Kind] ?? 0;
@@ -84,7 +86,7 @@ export const POLICIES: Record<string, Policy> = {
   },
   // The lads first: always covers, learns medicine, tends to them.
   mates: {
-    ...base, cover: () => true, tend: true, lean: 'people', leans: ['section', 'medicine'], coverHow: () => 'cover', rout: () => 'tend', credit: () => 'section',
+    ...base, term: 'go', cover: () => true, tend: true, lean: 'people', leans: ['section', 'medicine'], coverHow: () => 'cover', rout: () => 'tend', credit: () => 'section',
     // the section first: its secret is not told, a man owed is lied for
     threads: { contact_test: 'refuse', man_test: 'lie' },
     train: () => [['medicine', 2], ['drill', 2], ['letters', 1], ['medicine', 3], ['drill', 3], ['command', 2], ['letters', 2], ['knife', 2], ['command', 3], ['drill', 4], ['presence', 2], ['command', 4]],
@@ -92,7 +94,7 @@ export const POLICIES: Record<string, Policy> = {
   },
   // Never covers; trains to win his own fights.
   loneblade: {
-    ...base, langFirst: false, cover: () => false, household: null, goToFamily: false, write: false, lean: 'force',
+    ...base, term: 'stay', langFirst: false, cover: () => false, household: null, goToFamily: false, write: false, lean: 'force',
     leans: ['style', 'knife', 'drill'], rout: (s) => (s.hurt ? 'best' : 'pursue'),
     // owes no one and keeps no one: a friend's want refused, a man's put off, his own word to
     // both patrons
@@ -102,7 +104,7 @@ export const POLICIES: Record<string, Policy> = {
   },
   // Covers where officers can see it; seeks the most dangerous posting; bribes and courts.
   climber: {
-    ...base, cover: (_s, _mate, kind) => kind === 'line', extras: () => true, household: 50, goToFamily: false, follow: () => 'home',
+    ...base, term: 'stay', cover: (_s, _mate, kind) => kind === 'line', extras: () => true, household: 50, goToFamily: false, follow: () => 'home',
     leans: ['presence', 'command'], coverHow: (_s, q) => (q.kind === 'line' ? 'cover' : 'shout'), rout: () => 'pursue',
     climax: (_s, q) => (q.chances.all! >= 0.5 ? 'all' : 'hand'), credit: () => 'patron',
     // the patron first: he pays rather than spend his name, goes on the errand, gives up the man
@@ -116,7 +118,7 @@ export const POLICIES: Record<string, Policy> = {
   },
   // Declines the extras; takes the safer posting; saves.
   quiet: {
-    ...base, extras: () => false, leans: ['drill', 'fieldcraft', 'section'], rout: () => 'tend', climax: () => 'sure',
+    ...base, term: 'go', extras: () => false, leans: ['drill', 'fieldcraft', 'section'], rout: () => 'tend', climax: () => 'sure',
     // keeps out of it: something true and useless, money where money ends a matter, none for
     // her family's (he saves)
     threads: { contact_test: 'half', woman_want: 'refuse', man_test: 'pay' },
@@ -191,6 +193,7 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'woman': return p.household !== null ? 'speak' : 'pass';
     case 'household': return p.household !== null && s.year >= p.household ? 'take' : 'not';
     case 'winter': return winterAnswer(p, s, q.a, q.options);
+    case 'service': return p.term;
     case 'bribe': return p.bribe ? 'pay' : 'not';
     case 'buyin': return p.buyIn ? 'buy' : 'not';
     case 'candidate': return s.cand;

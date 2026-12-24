@@ -46,6 +46,7 @@ export const JUMPS: Jump[] = [
   { id: 'winter43', group: 'Chapter 1: Britannia, 43-46', label: 'The first winter in Britain', at: asked('winter', 43), by: 43 },
   { id: 'duty44', group: 'Chapter 1: Britannia, 43-46', label: 'A duty in Britain, 44', at: asked('duty', 44), by: 44 },
   { id: 'posting47', group: 'Chapter 2 on: the postings', label: 'The tribune asks: the first posting, 47', at: (s, p) => s.scene === 'q_posting' && p.run.year >= 47, by: 47 },
+  { id: 'service', group: 'Chapter 2 on: the postings', label: 'A man\'s time is up, 48 on', at: (s) => s.scene === 'q_service' },
   { id: 'brief', group: 'Chapter 2 on: the postings', label: "A posting's briefing", at: asked('brief') },
   { id: 'climax', group: 'Chapter 2 on: the postings', label: "A posting's climax", at: asked('climax') },
   { id: 'woman', group: 'Whenever they first come', label: 'A woman met (not before 45)', at: asked('woman') },

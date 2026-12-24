@@ -1860,6 +1860,44 @@ cell; the warning moves the household (rider 5.8 points fewer lost, staff 16.8 m
 Inert: `chapter6` changes 445 of 560. gate:check deterministic, invariants hold; reach: every step
 reached; career-bot 280 careers, none differed; slice no faults; golden rewritten.
 
+### Rules 23: a man's time in the legions (2026-12-24)
+
+The author's rule (SPEC 2026-12-24). `SERVICE` in data.ts, `terms` in winter.ts, the words in
+`src/game/service.ts`, the counter on the Section tab, a playtest jump ("A man's time is up").
+
+- **The counter** runs from each man's oath. Kaeso and Varro 42, with the hero; Celer 23 ("twenty years
+  on the Rhine" by 43); the old hand 27; the other three 1 to 6 years before 42.
+- **At 25, and every 5 after**, he leans to go, to stay, or neither, and says so. The hero asks him to
+  stay, tells him to go, or leaves it to him. His word moves the chance by 0.15 a point of trust, and
+  against him under a grudge. Each later term a man is 0.15 less likely to sign. He is told at the start of
+  that winter, so he can be sat with first.
+- **Each answer costs or pays.** Asked to stay and then falls: every other man's trust falls 0.25. Told
+  to go, and goes: every other man's rises 0.25. Left to choose, and stays: his own rises 0.5.
+- **A man who retires counts as one who lived** in the grade (a named man always; another if he was a
+  veteran five years beside the hero). He does not make room for a later named man: that still takes a
+  death (the author, 2026-12-09).
+- **Transfers.** Half of all new men arrive with 2 to 16 years served, and the skill of them, to 2.
+- **Nobody is let go in 68 or 69** (a judgement). The question stops before the empire breaks.
+- The draws are on a stream of their own: with `service` off, rules 23 plays exactly as rules 22.
+
+Measured. Gate (5,600 careers, rules 22 to 23). Alive at 69: specialist 68.9 to 64.0, generalist 64.5
+to 62.8, mates 73.5 to 70.9, loneblade 69.8 to 66.6, climber 49.4 to 48.1, quiet 66.3 to 62.8, moneymaker
+59.1 to 54.0 (each +-1.6 to 1.8). Every style falls, the specialist and moneymaker by about two errors of
+the difference (one is 2.4): men leave in 67, the last winter before the war. Grade: 70.6, 63.4, 65.7, 62.8,
+56.4, 64.0, 68.8 (from 73.2, 63.3, 66.3, 63.2, 56.0, 64.5, 70.9). History changed: 33.0, 21.5, 11.5, 40.4,
+41.4 (from 37.5, 26.1, 23.4, 41.5, 42.8): nearer the SPEC's 15-30% for two styles, under it for mates, who tells
+every man to go. A career is asked 3.5 to 5.7 times and sends 1.4 to 3.2 men home.
+
+Each answer forced on every man (800 careers a cell, before the last tuning of the third answer): asking
+men to stay is best for the specialist (grade 70.6, against 68.0 go and 67.2 left alone) and the climber;
+telling them to go is as good or better for generalist, loneblade and quiet; mates and moneymaker see no
+difference. As first tuned (transfers fewer and greener, no gain from a send-off) the specialist lost 7
+points of grade by letting men go. Leaving it to the man is never clearly best.
+
+Inert: `service` changes 507 of 560. gate:check deterministic, invariants hold; reach: every step reached;
+career-bot 280 careers, none differed; slice no faults; golden rewritten. The scene was first built with no line in `content/route.yaml`, and careers stopped at
+it: six tests failed, `validate` warned.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

@@ -731,6 +731,27 @@
       effects: [ { career: "rest" } ]
       next: "@career"
 
+- id: q_service
+  chapter: career
+  title: His time is up
+  text: |
+    {service_line}
+
+    {service_trust}
+  choices:
+    - id: stay
+      text: "Ask {service_man} to stay. Five more years, beside you."
+      effects: [ { career: "stay" } ]
+      next: "@career"
+    - id: go
+      text: "Tell him to go, while he can walk out of the gate."
+      effects: [ { career: "go" } ]
+      next: "@career"
+    - id: leave
+      text: "Say it is his to decide, and mean it."
+      effects: [ { career: "leave" } ]
+      next: "@career"
+
 - id: q_bribe
   chapter: career
   title: A word in the right ear

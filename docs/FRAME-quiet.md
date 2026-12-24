@@ -3,7 +3,7 @@
 > Written 2026-12-24, before any scene of these years, for the author's approval. It follows
 > chapter 6 (`docs/FRAME-chapter6.md`, built as rules 22). The author, 2026-12-24, on framing these
 > years next and leaving the changed-history target to chapter 7's frame: "Yes".
-> Status: **waiting for the author.**
+> Status: **approved 2026-12-24**, with R2 replaced by the author's own rule (section 11).
 
 ## 1. What these years are for
 
@@ -218,4 +218,11 @@ Corbulo's scene leans on a source I have not been able to read; if you have a Di
 
 ## 11. Status
 
-Waiting for the author. Nothing built.
+Approved 2026-12-24: "1. Yes", "3. Yes", "4. Yes". On question 2 the author asked for more than R2: years
+of service counted for every man, a choice at 25 to sign on for five more or retire, moved by the hero's
+word as far as the man trusts him, and transfers who arrive with years behind them. That is rules 23, built
+first and on its own (DESIGN, rules 23), so its effect is not confused with these years'. R2's scene is
+dropped. Kaeso and Varro took the oath with the hero, so their time is up in 67: section 6's R6 (his own
+discharge, due and not given) has to be told beside theirs.
+
+The rest is not built yet (rules 24).

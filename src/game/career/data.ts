@@ -19,12 +19,13 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 22;
+export const RULES = 23;
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 // 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
 // 20: chapter 5: the Mount of Olives and Volandum; the escort, the market, the deserter and the caves (2026-12-23)
 // 21: reporting the deserter pays in favour: the patron's favour 2 / 1.2 / 0.6, Corbulo's warmth 2 / 1.5 / 1 (2026-12-23)
 // 22: chapter 6: Mona and the battle as key fights, the battle in 60 and the reckoning in 61, six moments, Paulinus a contact for Otho (2026-12-23)
+// 23: every man's years in the legions counted; at 25, and every 5 after, he signs on or retires; men transferred in with years behind them (2026-12-24)
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -308,6 +309,34 @@ export const SECTION = {
    *  he starts with by place in the section. Celer (2) and the first unnamed man (3, "the old
    *  hand") start as veterans; Varro (1), the rival, starts cool ("barely knows you"). */
   startVeterans: [2, 3], rival: 1, rivalBond: 0,
+};
+
+/** Years in the legions (rules 23; the author, 2026-12-24: "a counter for the length of time served in
+ *  the legions for every soldier in the section ... anytime one hits 25, he gets the choice to sign on
+ *  for 5 more years, or retire, and that is something you can help influence, depending how much trust
+ *  you have with him"). Drawn from their own stream (`service`). Tuned, not sourced. */
+export const SERVICE = {
+  term: 25, more: 5,
+  /** the year each founding man enlisted, by place in the section: Kaeso and Varro with the hero;
+   *  Celer with "twenty years on the Rhine" by 43; the old hand; the rest 1 to 6 years in, drawn */
+  enlisted: <(number | null)[]>[42, 42, 23, 27, null, null, null], founding: [1, 6] as [number, number],
+  /** a replacement is a transfer, not a recruit, this often; the years behind him; the skill they
+   *  brought him (as SECTION.skillPerSeason would, to a cap) */
+  transfer: 0.5, transferYears: [2, 16] as [number, number], transferSkillCap: 2,
+  /** how he leans when his term is up, and how likely he is then to sign on if left to himself */
+  leans: { go: 0.4, torn: 0.35, stay: 0.25 } as Record<'go' | 'torn' | 'stay', number>,
+  signs: { go: 0.2, torn: 0.5, stay: 0.8 } as Record<'go' | 'torn' | 'stay', number>,
+  /** the hero's word moves it by this for each point of the man's trust (below nothing, against him) */
+  perBond: 0.15, floor: 0.05,
+  /** each later term, he is this much less likely to sign */
+  tired: 0.15,
+  /** left to choose and he stays: his trust; pressed to stay and he then falls: every
+   *  other man's; told to go, and he goes home: every other man's (they see it can be done) */
+  ownChoice: 0.5, pressedFell: -0.25, wentHome: 0.25,
+  /** years beside the hero that make a retired man count, as a living one does, in the grade */
+  stood: 5,
+  /** no man is let go once the empire breaks */
+  heldFrom: 68,
 };
 
 // Rank (SPEC section 8): miles, immunis, tesserarius, optio, centurion, primus pilus.

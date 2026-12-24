@@ -3,8 +3,8 @@
 // winter(). Where the model's policy chose (the household, each action, a bribe, buying in), the
 // player is asked; a bot answers as the policy did (policies.ts).
 
-import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, WOMAN, SAFE_CITY, type Key } from './data';
-import { ask, lvl, off, say, purse, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, tell, postOf, regionOf, householdEnds, type Run } from './state';
+import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, SERVICE, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, WOMAN, SAFE_CITY, type Key } from './data';
+import { served, termUp, type Lean, ask, lvl, off, say, purse, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, tell, postOf, regionOf, householdEnds, type Lad, type Run } from './state';
 import { ladThreads } from './season';
 import { threadBeat } from './threads';
 
@@ -88,6 +88,9 @@ export function winter(s: Run) {
   threadBeat(s);
   if (s.ending) return;
 
+  // whose time is up this winter: said before the actions, so he can still be sat with (rules 23)
+  for (const l of s.lads) if (termUp(s, l)) tell(s, { e: 'service', name: l.name, named: l.named !== null, stage: 'due', served: served(s, l), year: s.year });
+
   // winter actions
   const actions = s.rank >= 1 ? TRAIN.actionsImmunis : TRAIN.actions;
   let traded = false;
@@ -140,6 +143,7 @@ export function winter(s: Run) {
   }
 
   ladThreads(s);
+  terms(s);
 
   // replacements: green men in dead men's places
   // Story only (the rules never read who he is): each of the first named men to fall makes room
@@ -147,13 +151,50 @@ export function winter(s: Run) {
   // after that death, one a winter (the author, 2026-12-09).
   for (const l of s.lads) if (!l.alive) {
     s.fallen.push({ name: l.name, named: l.named, year: s.year });
+    if (l.pressed) for (const o of s.lads) if (o !== l && o.alive) o.bond += SERVICE.pressedFell; // he stayed because he was asked to
     if (l.named !== null && l.named < NAMED_START) s.namedDue.push(s.year);
   }
   let newcomer = false;
   for (const l of s.lads) if (!l.alive) {
     const due = !newcomer && s.namedJoined < s.namedDue.length && s.year >= s.namedDue[s.namedJoined]! + NAMED_DELAY;
     if (due) newcomer = true;
-    Object.assign(l, { alive: true, skill: 0, bond: 0, written: false }, newLink(s));
-    Object.assign(l, newMan(s, due ? NAMED_START + s.namedJoined++ : null));
+    replace(s, l, due ? NAMED_START + s.namedJoined++ : null);
+  }
+}
+
+/** A new man in a place left empty: a green recruit, or a man transferred in with years behind him. */
+function replace(s: Run, l: Lad, named: number | null) {
+  const r = s.rng.service;
+  const back = !off(s, 'service') && named === null && r.chance(SERVICE.transfer) ? SERVICE.transferYears[0] + r.int(SERVICE.transferYears[1] - SERVICE.transferYears[0] + 1) : 0;
+  Object.assign(l, { alive: true, skill: Math.min(SERVICE.transferSkillCap, back * SECTION.skillPerSeason), bond: 0, written: false }, newLink(s));
+  Object.assign(l, newMan(s, named), { enlisted: s.year - back, pressed: false });
+}
+
+/** How likely a man is to sign on, given how he leans and what the hero says to him. */
+export function signChance(s: Run, l: Lad, lean: Lean, a: 'stay' | 'go' | 'leave') {
+  const later = (served(s, l) - SERVICE.term) / SERVICE.more;
+  const word = a === 'leave' ? 0 : (a === 'stay' ? 1 : -1) * SERVICE.perBond * l.bond;
+  return Math.max(SERVICE.floor, Math.min(1 - SERVICE.floor, SERVICE.signs[lean] - SERVICE.tired * later + word));
+}
+
+/** The men whose time is up sign on for five years or go home (rules 23). */
+function terms(s: Run) {
+  const r = s.rng.service;
+  for (const [i, l] of s.lads.entries()) {
+    if (!termUp(s, l)) continue;
+    const roll = r.float(0, 1);
+    const lean: Lean = roll < SERVICE.leans.go ? 'go' : roll < SERVICE.leans.go + SERVICE.leans.torn ? 'torn' : 'stay';
+    const n = served(s, l);
+    const a = ask(s, { q: 'service', lad: i, served: n, lean, options: ['stay', 'go', 'leave'] }) as 'stay' | 'go' | 'leave';
+    const signs = r.chance(signChance(s, l, lean, a));
+    tell(s, { e: 'service', name: l.name, named: l.named !== null, stage: signs ? 'signed' : 'retired', a, served: n, year: s.year });
+    if (signs) {
+      l.pressed = a === 'stay';
+      if (a === 'leave') l.bond = Math.min(SECTION.bondMax, l.bond + SERVICE.ownChoice);
+      continue;
+    }
+    s.retired.push({ name: l.name, named: l.named, written: l.written, skill: l.skill, joined: l.joined, year: s.year, served: n });
+    if (a === 'go') for (const o of s.lads) if (o !== l && o.alive) o.bond = Math.min(SECTION.bondMax, o.bond + SERVICE.wentHome);
+    replace(s, l, null);
   }
 }

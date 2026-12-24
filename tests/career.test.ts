@@ -1,5 +1,7 @@
 // The replay (src/game/career/machine.ts): answering one question at a time is the same career as
 // a policy playing straight through; a load gives new luck from the load on, and none before it.
+import { SERVICE } from '../src/game/career/data';
+import { signChance } from '../src/game/career/winter';
 import { describe, it, expect } from 'vitest';
 import { play, answer, reseed, newCareer, playPolicy, policySource, answerFor, POLICIES, AnswerError, NAMED_START, type Career } from '../src/game/career/index';
 
@@ -28,7 +30,7 @@ describe('the replay', () => {
       const src = policySource(policy);
       playPolicy(seed, { policy, background: 'camp' }, (q, s) => { kinds.add(q.q); return src(q, s); });
     }
-    expect([...kinds].sort()).toEqual(['after', 'bribe', 'brief', 'buyin', 'camp', 'candidate', 'climax', 'cover', 'duty', 'end', 'event', 'extras', 'family', 'follow', 'household', 'into', 'moment', 'move', 'open', 'posting', 'step', 'style', 'switch', 'thread', 'turn', 'way', 'winter', 'woman']);
+    expect([...kinds].sort()).toEqual(['after', 'bribe', 'brief', 'buyin', 'camp', 'candidate', 'climax', 'cover', 'duty', 'end', 'event', 'extras', 'family', 'follow', 'household', 'into', 'moment', 'move', 'open', 'posting', 'service', 'step', 'style', 'switch', 'thread', 'turn', 'way', 'winter', 'woman']);
   });
 
   it('refuses an answer that is not on offer', () => {
@@ -69,6 +71,38 @@ describe('the named men', () => {
         expect(l.voice === null).toBe(l.named !== null);
       }
     }
+  });
+
+  it('every man\'s years are counted; at 25, and every 5 after, he signs on or goes home (rules 23)', () => {
+    let signed = 0, home = 0, transfers = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const src = policySource('generalist');
+      const r = playPolicy(seed, { policy: 'generalist', background: 'gaul' }, (q, s) => {
+        if (q.q === 'service') {
+          expect((q.served - SERVICE.term) % SERVICE.more).toBe(0);
+          expect(q.served).toBe(s.year - s.lads[q.lad]!.enlisted);
+          expect(s.year).toBeLessThan(SERVICE.heldFrom);
+        }
+        return src(q, s);
+      });
+      const terms = r.told.filter((t) => t.e === 'service');
+      for (const t of terms) if (t.e === 'service' && t.stage === 'signed') signed++;
+      home += r.retired.length;
+      expect(r.retired.length).toBe(terms.filter((t) => t.e === 'service' && t.stage === 'retired').length);
+      for (const l of r.lads) { expect(l.enlisted).toBeLessThanOrEqual(l.joined); if (l.joined > 42 && l.enlisted < l.joined) transfers++; }
+      const fell = new Set(r.fallen.map((f) => `${f.name}:${f.year}`));
+      for (const m of r.retired) expect(fell.has(`${m.name}:${m.year}`)).toBe(false);
+    }
+    expect(signed).toBeGreaterThan(0); expect(home).toBeGreaterThan(0); expect(transfers).toBeGreaterThan(0);
+  });
+
+  it('the hero\'s word moves a man by how far he trusts him, and against him if he holds a grudge', () => {
+    const r = playPolicy(3, { policy: 'mates', background: 'farmer' }, policySource('mates'));
+    const l = { ...r.lads[0]!, enlisted: r.year - 25 };
+    const p = (bond: number, a: 'stay' | 'go' | 'leave') => signChance(r, { ...l, bond }, 'torn', a);
+    expect(p(3, 'stay')).toBeGreaterThan(p(1, 'stay')); expect(p(1, 'stay')).toBeGreaterThan(p(1, 'leave'));
+    expect(p(1, 'go')).toBeLessThan(p(1, 'leave')); expect(p(0, 'stay')).toBe(p(0, 'leave'));
+    expect(p(-1, 'stay')).toBeLessThan(p(-1, 'leave'));
   });
 
   it('a later named man joins only after one of the first three falls, a year on at least, one a winter, in order', () => {

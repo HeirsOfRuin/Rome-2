@@ -1,6 +1,8 @@
 // The side screens' words (DESIGN 10: the section, the soldier, the household, the record).
 // Everything the screens show is computed here from the career's run, so the screens compute
 // nothing. Placeholder wording for Phase 1; every empty or locked state says why (F35).
+import { SERVICE } from './career/data';
+import { served, termUp, namedLived, type Lad } from './career/state';
 import type { GameState } from './state';
 import { playedOf } from './module';
 import {
@@ -29,6 +31,13 @@ function needLine(s: Run, n: Need | null | undefined): string {
   return `${cap(RANKS[s.rank + 1]!)} needs ${bits.join('; ')}.`;
 }
 
+/** A man's years in the legions, and when he is next free to go (rules 23). */
+function serviceLine(s: Run, l: Lad): string {
+  const n = served(s, l), over = Math.max(0, n - SERVICE.term);
+  if (n < 1) return 'a recruit, in his first year';
+  const left = n < SERVICE.term ? SERVICE.term - n : (SERVICE.more - over % SERVICE.more) % SERVICE.more;
+  return `${n} ${n === 1 ? 'year' : 'years'} served${termUp(s, l) ? ', his time up this winter' : left <= 3 && s.year + left < SERVICE.heldFrom ? `, ${left} to go` : ''}`;
+}
 function sectionOf(s: Run): Block[] {
   // the named men first, in the order they joined; then the others
   const order = s.lads.map((_, i) => i).sort((a, b) => {
@@ -43,10 +52,15 @@ function sectionOf(s: Run): Block[] {
       const since = l.joined > 42 && s.year > l.joined ? `; with you since ${l.joined}` : l.joined > 42 ? '; new this year' : '';
       const thread = l.owed ? '; owes you, and knows it' : l.want === 'open' ? '; wants something of you (sit with him in winter)' : l.grudge ? '; holds a grudge' : '';
       const link = l.link ? `; speaks ${KEY_NAMES[l.link]}` : '';
-      return [l.name, l.alive ? `${who}${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}${link}${thread}${since}` : `${DEAD_MARK} dead this year; a new man takes his place in winter`] as Row;
+      return [l.name, l.alive ? `${who}${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}; ${serviceLine(s, l)}${link}${thread}${since}` : `${DEAD_MARK} dead this year; a new man takes his place in winter`] as Row;
     }),
-    note: `${namedAlive(s)} of the men whose stories you follow are with you.`,
+    note: `${namedAlive(s)} of the men whose stories you follow are with you. At ${SERVICE.term} years a man signs on for ${SERVICE.more} more, or goes; the more he trusts you, the more your word weighs.`,
   }];
+  if (s.retired.length) out.push({
+    title: 'Home, with their time served',
+    rows: s.retired.map((f) => [f.name, `left in AD ${f.year}, after ${f.served} years`] as Row),
+    note: 'Alive, and out of it. The named men count in the end as if they stood beside you; so does any veteran who served five years with you.',
+  });
   if (s.fallen.length) out.push({
     title: 'The fallen',
     rows: s.fallen.map((f) => [f.name, `${DEAD_MARK} AD ${f.year}`] as Row),
@@ -60,6 +74,7 @@ function soldierOf(s: Run): Block[] {
   return [
     { title: `${cap(rankName(s))}, ${s.year < 43 ? 'not yet sworn' : `AD ${s.year}`}`, rows: [
       ['Where', placeLine(s)],
+      ['Served', s.year <= 42 ? 'newly sworn' : `${s.year - 42} of ${SERVICE.term} years`],
       ['Fame', `tier ${s.fameTier} (${Math.round(s.fame)})`],
       ['Wounds that stayed', s.lasting ? `${s.lasting}` : 'none'],
       ['Decorations', s.decorations ? `${s.decorations}` : 'none yet'],
@@ -127,7 +142,7 @@ function recordOf(s: Run): Block[] {
       ['How it ended', s.ending === 'alive' ? 'alive at the end of 69' : `${s.ending} in AD ${s.endYear}`],
       ['Grade', g.toFixed(1)],
       ['Rank', cap(rankName(s))],
-      ['The named men', `${namedAlive(s)} lived; ${s.fallen.filter((f) => f.named !== null).length + s.lads.filter((l) => !l.alive && l.named !== null).length} fell`],
+      ['The named men', `${namedLived(s)} lived; ${s.fallen.filter((f) => f.named !== null).length + s.lads.filter((l) => !l.alive && l.named !== null).length} fell`],
       ['The section', `${alive(s).length} of ${s.lads.length}`],
       ['Household', s.household ? (s.household.alive ? `kept, ${s.household.children} children` : s.household.estranged ? 'she gave you up' : 'lost') : 'none'],
       ['Friends who count in 69', `${s.contacts.filter((c) => (s.warmth[c] ?? 0) >= 2).length} of ${s.contacts.length}`],

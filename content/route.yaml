@@ -29,6 +29,7 @@ switch:
   - { if: "career.q == follow", go: q_follow }
   - { if: "career.q == woman", go: q_woman }
   - { if: "career.q == winter", go: q_winter }
+  - { if: "career.q == service", go: q_service }
   - { if: "career.q == bribe", go: q_bribe }
   - { if: "career.q == buyin", go: q_buyin }
   - { if: "career.q == candidate", go: q_candidate }
