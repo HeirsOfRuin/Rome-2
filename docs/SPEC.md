@@ -88,6 +88,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-24 | The changed-history target (strong play 15–30%, now 38–43% for the best styles) is settled in the chapter 7 frame, not before; the quiet years (62–67) are framed next (`docs/FRAME-quiet.md`) | "Yes" |
 | 2026-12-24 | The quiet years are approved (`docs/FRAME-quiet.md`): three played years (62, 66, 67) and three told; Corbulo's death told to every career, with a choice for those who served him, in place of the hidden roll; the patron's letter and the last evening in Britain | "1. Yes ... 3. Yes 4. Yes" |
 | 2026-12-24 | Every man of the section has his years in the legions counted, from his oath and not from joining the section; at 25 he signs on for five more or retires, and the hero's word moves him by his trust; men can be transferred in with years behind them (rules 23, in place of the frame's one discharge scene in 62) | "I want a counter for the length of time served in the legions for every soldier in the section. So anytime one hits 25, he gets the choice to sign on for 5 more years, or retire, and that is something you can help influence, depending how much trust you have with him. And the counters don't just start when they reach the section unless they are brand new green recruits. Soldiers can get transfered and arrive to the section with a few years already under their belts." |
+| 2026-12-24 | From 67 no man whose time is up is released. He asks, he is refused, and the hero answers him: a scene, not a silent rule (rules 24) | "Have any trying to retire at 25 years in the years 67 onward get held back, so it's a story point, not just mechanical forced non-choice" |
 
 ---
 
@@ -149,7 +150,7 @@ personal nemesis (also the novels' device).
 | 1. Britannia | 43–47 | The Medway, the Thames, Camulodunum, the push north-west | The invasion. His first fights and first deed of note. The section forms around him. It ends with the section detached: the original patron, then a young tribune, asks for them | Miles |
 | 2–5. The missions | 47–59 | Abroad (section 4) | Four mission chapters. In each, the section's patrons offer two postings, and the player takes one. The section's name grows from the cohort to the governor's staff and the army | Immunis to optio |
 | 6. The revolt | 60–61 | Britain: Mona, the march, the battle | Rumours of trouble in Britain reach them abroad, and they are sent back. They return to their own legion as men with a name: Mona, Camulodunum burned, the last battle. *Martia Victrix* | Optio to centurion |
-| Interlude | 61–68 | Time skip | The quiet years told in one sitting: discharge comes into view, the patron's rise, Corbulo's death (67), the Fourteenth leaving Britain | |
+| Interlude (rules 24: 62, 66 and 67 played, 63–65 told) | 62–67 | Britain, then northern Italy | The quiet years: discharge comes into view, the patron's rise, Corbulo's death (67), the Fourteenth leaving Britain | |
 | 7. The year of four emperors | 68–69 | Italy, the Danube, Rome | His discharge is due just as the empire breaks. The section is the most valuable small thing a claimant can own. They help a candidate take the throne (section 11) | Centurion, or out |
 
 **Containment.** Eight mission postings are written (two a chapter), and a player sees four.

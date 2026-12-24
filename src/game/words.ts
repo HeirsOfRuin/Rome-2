@@ -14,7 +14,7 @@ export const KEY_NAMES: Record<Key, string> = {
   greek: 'Greek', celtic: 'Celtic', germanic: 'Germanic', aramaic: 'Aramaic',
 };
 export const PLACE_NAMES: Record<string, string> = {
-  britannia: 'the invasion of Britain', garrison: 'garrison duty', revolt: 'Britain in revolt', quiet: 'the quiet years', civilwar: 'the civil war',
+  britannia: 'the invasion of Britain', garrison: 'garrison duty', revolt: 'Britain in revolt', quiet: 'the quiet years', transit: 'waiting in northern Italy', civilwar: 'the civil war',
   gannascus: 'Lower Germany, against Gannascus', messalina: 'Rome and Ostia, at the harbour works', bosporus: 'the Bosporus, with an allied king',
   chatti: 'Upper Germany, after the Chatti', gorneae: 'Armenia, the fortress of Gorneae', cumanus: 'Judaea, under Cumanus',
   felix: 'Judaea, under Felix', artaxata: 'Armenia, with Corbulo',
@@ -188,6 +188,7 @@ const CAMPAIGN_DEATH: Record<string, string[]> = {
   garrison: ['knifed on a foraging party that did not come back', 'dead of the fever that comes up off the marshes', 'killed when a patrol was caught in the open'],
   revolt: ['killed when the column was ambushed on the road south', 'cut down on a burnt farm the rebels had not left', 'dead of his wounds on the march'],
   quiet: ['dead of a fever in the winter barracks', 'killed in a tavern brawl that went too far', 'crushed when a wagon went over on a road works'],
+  transit: ['dead of the river fever', 'knifed by deserters on the river road', 'drowned when a barge went over at the landing'],
   civilwar: ["killed by the other side's scouts on the march", 'dead of the sickness that ran through the camps'],
   gannascus: ["lost when a raider's boat came in under the mist", 'drowned when a boat went over in the estuary', 'killed on a beach watch at night'],
   messalina: ['found in the Tiber', 'killed in a street fight below the Palatine', 'taken by a fever in the city'],
@@ -227,6 +228,7 @@ export function fallenTold(t: Extract<Told, { e: 'fallen' }>) {
     ? `${pickBy(key, UNCOVERED_DEATH[t.kind ?? 'line'] ?? UNCOVERED_DEATH.line!)}: you did not step across for him`
     : t.how === 'late' ? 'killed by the blow you were too late to stop'
     : t.how === 'executed' ? 'put to death by the general\'s order, for leaving his colours'
+    : t.how === 'deserted' && (t.year ?? 0) >= 67 ? 'over the wall in the night, with twenty-five years behind him and no seal on his tablet'
     : t.how === 'deserted' ? 'gone over the snow in the night, and not dead, as far as anyone knows; but gone'
     : pickBy(key, CAMPAIGN_DEATH[t.place ?? ''] ?? ['lost on campaign']);
   const first = t.named && (t.year ?? 99) <= 46 ? FIRST_DEATHS[t.name]?.[t.how === 'campaign' ? 'campaign' : 'fight'] : undefined;
@@ -322,10 +324,12 @@ export function placeLine(s: Run) {
 /** Log lines the player hears another way: the fallen and a debt paid come as Told lines. */
 /** The household's end in the revolt, told as itself (rules 22, FRAME-chapter6 R3). */
 const REVOLT_NEWS: Record<string, string> = {
+  'patronletter: seen doing it': 'They find the letter in the lining of your scabbard. It is only three lines about a horse. It is enough.',
+  'corbulo: seen doing it': 'You are a man of Corbulo\'s, and said so, in front of a clerk. It is enough, that year.',
   'his household lost at Camulodunum': 'Your household did not get out of Camulodunum. You ask everyone who came away from it, for as long as there is anyone to ask, and nobody saw them on the road.',
   'his household got out of Camulodunum before the end': 'Your household got out of Camulodunum. They are found on the road, in the crowd, with what they could carry, alive.',
 };
-const TOLD_ELSEWHERE = [/^a mate lost on campaign/, /^a mate killed beside him/, / takes a blow meant for him: the debt paid$/, /^meets a woman /];
+const TOLD_ELSEWHERE = [/^a mate lost on campaign/, /^a mate killed beside him/, / takes a blow meant for him: the debt paid$/, /^meets a woman /, /: a mate (executed|deserted)$/];
 /** Ids in the rules' log, as the player names them. */
 const LOG_NAMES: Record<string, string> = {
   britain: 'Britain', rhine: 'the Rhine camps', east: 'the East', germany: 'Germany', armenia: 'Armenia', judaea: 'Judaea',
@@ -338,6 +342,8 @@ export function newsWord(line: string): string | null {
   let t = line.replace(/^\d+ \| /, '').replace(/^ENDING \w+: /, '').replace(/ \(p [\d.]+\)$/, '').replace(/ \(impact [\d.]+\)$/, '');
   if (TOLD_ELSEWHERE.some((r) => r.test(t))) return null;
   if (REVOLT_NEWS[t]) return REVOLT_NEWS[t]!;
+  // a moment's disgrace, bought off by a friend: the reason in words, not the moment's id
+  t = t.replace(/ \((\w+): seen doing it\)$/, (_m, id: string) => ` (${id === 'patronletter' ? "Volusenus's letter" : id === 'corbulo' ? "Corbulo's name" : 'what he was seen to do'})`);
   t = t.replace(/\bby (people|force|craft)\b/g, (_m, w: string) => LOG_NAMES[w]!)
     .replace(/^(\w+):/, (m, id: string) => (PLACE_NAMES[id] ? `${PLACE_NAMES[id]}:` : m))
     .replace(/posted to (\w+)/, (m, id: string) => (PLACE_NAMES[id] ? `posted to ${PLACE_NAMES[id]}` : m))

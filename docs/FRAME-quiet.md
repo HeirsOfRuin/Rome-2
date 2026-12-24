@@ -225,4 +225,6 @@ first and on its own (DESIGN, rules 23), so its effect is not confused with thes
 dropped. Kaeso and Varro took the oath with the hero, so their time is up in 67: section 6's R6 (his own
 discharge, due and not given) has to be told beside theirs.
 
-The rest is not built yet (rules 24).
+The rest is built as rules 24 (DESIGN, rules 24). The author on the men who come to 25 from 67 on: "Have any
+trying to retire at 25 years in the years 67 onward get held back, so it's a story point, not just mechanical
+forced non-choice". That is the winter scene "No discharges", with R6 told in it.

@@ -19,13 +19,14 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 23;
+export const RULES = 24;
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 // 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
 // 20: chapter 5: the Mount of Olives and Volandum; the escort, the market, the deserter and the caves (2026-12-23)
 // 21: reporting the deserter pays in favour: the patron's favour 2 / 1.2 / 0.6, Corbulo's warmth 2 / 1.5 / 1 (2026-12-23)
 // 22: chapter 6: Mona and the battle as key fights, the battle in 60 and the reckoning in 61, six moments, Paulinus a contact for Otho (2026-12-23)
 // 23: every man's years in the legions counted; at 25, and every 5 after, he signs on or retires; men transferred in with years behind them (2026-12-24)
+// 24: the quiet years: 63-65 told, not played; the patron's letter, the last evening in Britain, Corbulo's death as moments (his hidden roll gone); a man who would retire from 67 on is held back (2026-12-24)
 
 export type Style = 'drill' | 'spear' | 'knife' | 'sling' | 'horse';
 export type Skill = 'fieldcraft' | 'swimming' | 'engineering' | 'medicine' | 'letters' | 'command' | 'presence';
@@ -37,7 +38,7 @@ export interface Background { start: Partial<Record<Key, number>>; fast: Key[]; 
 export interface Segment { lang: Lang | null; danger: number; fights: number; kinds: Partial<Record<Kind, number>>; plunder?: boolean }
 export interface Mission extends Segment { ch: number; lang: Lang; obj: Partial<Record<Key, number>>; diff: number; contact: string; money: number; fame: number; patron?: string; intrigue?: number; ala?: boolean; wall?: boolean }
 export interface Need { all?: [Key, number][]; anyOf?: [Key, number][]; fame?: number; orFavour?: number; favour?: number; years?: number; chance?: number }
-export interface Step { y: number; ch: number; seg?: string | null; mission?: number; deed?: string; revolt?: boolean; battle?: boolean; corbuloFalls?: boolean; finale?: boolean; crossing?: boolean; river?: boolean }
+export interface Step { y: number; ch: number; seg?: string | null; mission?: number; deed?: string; revolt?: boolean; battle?: boolean; corbuloFalls?: boolean; told?: boolean; finale?: boolean; crossing?: boolean; river?: boolean }
 
 export const STYLES: Style[] = ['drill', 'spear', 'knife', 'sling', 'horse'];
 export const SKILLS: Skill[] = ['fieldcraft', 'swimming', 'engineering', 'medicine', 'letters', 'command', 'presence'];
@@ -169,7 +170,7 @@ export interface FightFx {
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
 /** `needFavour`: shut unless the patron's favour is at least this (he must know your face);
  *  `needsMan`: shut unless the moment's man is alive (data.ts Moment `man`). */
-export interface Approach { id: string; reads: Reads; hard?: number; cost?: number; needFavour?: number; needsMan?: boolean; clean: FightFx; price: FightFx; wrong: FightFx }
+export interface Approach { id: string; reads: Reads; hard?: number; cost?: number; needFavour?: number; needsMan?: boolean; needsContact?: string; clean: FightFx; price: FightFx; wrong: FightFx }
 /** A turn of events: `when` the footing it needs (a man begs only when he is losing); `fx`
  *  applied whatever he answers (a second man arrives). */
 export interface FightEvent { id: string; kinds: Kind[]; when?: { footingAtLeast?: number }; fx?: FightFx; answers: Approach[] }
@@ -335,8 +336,9 @@ export const SERVICE = {
   ownChoice: 0.5, pressedFell: -0.25, wentHome: 0.25,
   /** years beside the hero that make a retired man count, as a living one does, in the grade */
   stood: 5,
-  /** no man is let go once the empire breaks */
-  heldFrom: 68,
+  /** from this winter a man who would go is not released (rules 24; the author, 2026-12-24: "Have any trying
+   *  to retire at 25 years in the years 67 onward get held back, so it's a story point"): QUIET.held */
+  heldFrom: 67,
 };
 
 // Rank (SPEC section 8): miles, immunis, tesserarius, optio, centurion, primus pilus.
@@ -488,6 +490,7 @@ export const SEGMENTS: Record<string, Segment> = {
   // place, its duties and its words stay the revolt's
   reckoning: { lang: 'celtic', danger: 1.1, fights: 2.4, kinds: { skirmish: 0.5, close: 0.4, single: 0.1 }, plunder: true },
   quiet:     { lang: 'celtic', danger: 0.5, fights: 0.6, kinds: { close: 0.4, skirmish: 0.4, line: 0.2 } },
+  transit:   { lang: null, danger: 0.5, fights: 0.6, kinds: { close: 0.5, skirmish: 0.5 } }, // 67, northern Italy (rules 24)
   civilwar:  { lang: null, danger: 1.1, fights: 2.2, kinds: { line: 0.6, close: 0.3, single: 0.1 } },
 };
 
@@ -524,8 +527,9 @@ export const TIMELINE: Step[] = [
   { y: 53, ch: 4, seg: 'garrison' }, { y: 54, ch: 4, seg: 'garrison' }, { y: 55, ch: 4, seg: 'garrison' }, { y: 56, ch: 4, seg: 'garrison' },
   { y: 57, ch: 5, mission: 1 }, { y: 58, ch: 5, mission: 2 }, { y: 59, ch: 5, mission: 3 },
   { y: 60, ch: 6, seg: 'revolt', deed: 'mona', revolt: true }, { y: 61, ch: 6, seg: 'revolt', battle: true },
-  { y: 62, ch: 6.5, seg: 'quiet' }, { y: 63, ch: 6.5, seg: 'quiet' }, { y: 64, ch: 6.5, seg: 'quiet' },
-  { y: 65, ch: 6.5, seg: 'quiet' }, { y: 66, ch: 6.5, seg: 'quiet' }, { y: 67, ch: 6.5, seg: 'quiet', corbuloFalls: true },
+  // the quiet years (rules 24, FRAME-quiet): 62, 66 and 67 played, 63-65 told
+  { y: 62, ch: 6.5, seg: 'quiet' }, { y: 63, ch: 6.5, seg: 'quiet', told: true }, { y: 64, ch: 6.5, seg: 'quiet', told: true },
+  { y: 65, ch: 6.5, seg: 'quiet', told: true }, { y: 66, ch: 6.5, seg: 'quiet' }, { y: 67, ch: 6.5, seg: 'transit', corbuloFalls: true },
   { y: 68, ch: 7, seg: 'civilwar' }, { y: 69, ch: 7, seg: 'civilwar', finale: true },
 ];
 /** A deed of the season, a hidden roll on its key (the river's is a choice since rules 12: RIVER.night). */
@@ -541,7 +545,8 @@ export const DEED = { chanceAt1: 0.5, perLevel: 0.15, risk: 0.04, decoration: 0.
  *  15) so they stay a test. Tuned, not sourced. */
 export const RUMOURS: { obj: Partial<Record<Key, number>>; diff: number; slope: number; fame: number; warned: number; favour: number; contact: number } = { obj: { celtic: 1.0, fieldcraft: 0.5, presence: 0.5 }, diff: 2.5, slope: 1.2, fame: 6, warned: 0.5, favour: 1, contact: 0.25 };
 
-// Corbulo's fall (67): his men are watched.
+// Corbulo's fall (67): his men are watched. Since rules 24 the risk is on the answer (QUIET.corbulo): the
+// roll is made only with `quietyears` off, and the patron's shield is what the two share.
 export const CORBULO_FALL = { favourFrom: 3, risk: 0.15, patronShield: 0.10, presence: 0.02 };
 
 // Chapter 7 (SPEC section 11): the impact that can change history.
@@ -592,12 +597,12 @@ export const DUTIES: Duty[] = [
     { id: 'bridge', reads: 'engineering', clean: { fame: 0.3, learn: { engineering: 0.1 } }, price: {}, wrong: { ambush: true } },
     { id: 'upstream', reads: 'fieldcraft', clean: { avoid: true }, price: {}, wrong: { ambush: true } },
   ] },
-  { id: 'forage', places: ['britannia', 'garrison', 'revolt', 'quiet'], answers: [
+  { id: 'forage', places: ['britannia', 'garrison', 'revolt', 'quiet', 'transit'], answers: [
     { id: 'barter', reads: 'lang', clean: { avoid: true, money: 30 }, price: {}, wrong: { ambush: true } },
     { id: 'take', reads: 'command', clean: { money: 60, bond: 0.02 }, price: { money: 20 }, wrong: { ambush: true } },
     { id: 'range', reads: 'fieldcraft', clean: { next: 1, learn: { fieldcraft: 0.1 } }, price: {}, wrong: { hurt: 1 } },
   ] },
-  { id: 'watch', places: ['britannia', 'garrison', 'revolt', 'quiet', 'civilwar'], answers: [
+  { id: 'watch', places: ['britannia', 'garrison', 'revolt', 'quiet', 'transit', 'civilwar'], answers: [
     { id: 'still', reads: 'drill', clean: { next: 1 }, price: {}, wrong: { ambush: true } },
     { id: 'rounds', reads: 'command', clean: { bond: 0.03, next: 1 }, price: {}, wrong: { bond: -0.03 } },
     { id: 'listen', reads: 'fieldcraft', clean: { next: 1, fame: 0.3 }, price: {}, wrong: { ambush: true } },
@@ -622,17 +627,17 @@ export const DUTIES: Duty[] = [
     { id: 'feet', reads: 'medicine', clean: { bond: 0.04 }, price: {}, wrong: { mateHurt: 0.3 } },
     { id: 'screen', reads: 'fieldcraft', clean: { next: 1 }, price: {}, wrong: { ambush: true } },
   ] },
-  { id: 'despatch', places: ['garrison', 'quiet', 'civilwar'], answers: [
+  { id: 'despatch', places: ['garrison', 'quiet', 'transit', 'civilwar'], answers: [
     { id: 'ride', reads: 'horse', clean: { fame: 0.3 }, price: {}, wrong: { hurt: 1 } },
     { id: 'road', reads: 'fieldcraft', clean: { fame: 0.3, next: 1 }, price: {}, wrong: { ambush: true } },
     { id: 'copy', reads: 'letters', clean: { fame: 0.3, learn: { letters: 0.1 } }, price: {}, wrong: { fame: -0.5 } },
   ] },
-  { id: 'fever', places: ['garrison', 'quiet'], answers: [
+  { id: 'fever', places: ['garrison', 'quiet', 'transit'], answers: [
     { id: 'nurse', reads: 'medicine', clean: { bond: 0.05 }, price: {}, wrong: { mateHurt: 0.3 } },
     { id: 'surgeon', reads: 'letters', clean: { bond: 0.03, fame: 0.3 }, price: {}, wrong: { mateHurt: 0.3 } },
     { id: 'move', reads: 'engineering', clean: { bond: 0.03, learn: { engineering: 0.05 } }, price: {}, wrong: { mateHurt: 0.3 } },
   ] },
-  { id: 'stores', places: ['garrison', 'quiet'], answers: [
+  { id: 'stores', places: ['garrison', 'quiet', 'transit'], answers: [
     { id: 'ledger', reads: 'letters', clean: { fame: 0.3, money: 50 }, price: {}, wrong: { fame: -0.5 } },
     { id: 'clerk', reads: 'presence', clean: { money: 80 }, price: { money: 20 }, wrong: { fame: -0.5 } },
     { id: 'night', reads: 'knife', clean: { money: 120, bond: 0.03 }, price: { money: 40 }, wrong: { hurt: 1, fame: -1 } },
@@ -711,6 +716,8 @@ export interface Moment {
   contact?: string;
   /** rules 14: asked only while the woman he met here is still his to lose (data.ts WOMAN) */
   woman?: string;
+  /** rules 24: a patron with favour enough takes this much off the chance of disgrace (CORBULO_FALL) */
+  shielded?: boolean;
   /** rules 16: if its man (the rival) is dead, the moment is about any man left */
   orAny?: boolean;
 }
@@ -1057,11 +1064,37 @@ export const CHAPTER6: Record<'warning' | 'strait' | 'groves' | 'londinium' | 'w
     { id: 'buy', reads: 'none', cost: 800, clean: { warmth: 1.5, man: 0.2 }, price: { warmth: 1.5, man: 0.2 }, wrong: { warmth: 1.5, man: 0.2 } },
   ] },
 };
+/** The quiet years' moments (rules 24, FRAME-quiet R3-R5, and the author's held men). `letter`: a letter
+ *  of the patron's after Piso's fall, 65; `evening`: the last night in Britain, spring 67, before the
+ *  household is asked to follow; `corbulo`: asked of a man who served him; `held`: men whose time is
+ *  up are not released (winter.ts terms), about the first of them, its trust for them all. */
+export const QUIET: Record<string, Moment> = {
+  letter: { id: 'patronletter', danger: 1, man: 'any', answers: [
+    { id: 'burn', reads: 'none', clean: { favour: 1, bond: 0.02 }, price: { favour: 1, bond: 0.02 }, wrong: { favour: 1, bond: 0.02 } },
+    { id: 'keep', reads: 'letters', clean: { favour: 2 }, price: { favour: 0.5 }, wrong: { favour: -0.5, disgrace: 0.25 } },
+    { id: 'give', reads: 'none', clean: { favour: -2, rival: 1, money: 300 }, price: { favour: -2, rival: 1, money: 300 }, wrong: { favour: -2, rival: 1, money: 300 } },
+  ] },
+  evening: { id: 'evening', danger: 1, man: 'any', answers: [
+    { id: 'graves', reads: 'none', clean: { bond: 0.04 }, price: { bond: 0.04 }, wrong: { bond: 0.04 } },
+    { id: 'briton', reads: 'none', needsContact: 'britain', clean: { warmth: 1, fame: 1 }, price: { warmth: 1, fame: 1 }, wrong: { warmth: 1, fame: 1 } },
+    { id: 'batavians', reads: 'presence', clean: { bond: 0.05, learn: { germanic: 0.2 } }, price: { bond: 0.02 }, wrong: { hurt: 1, bond: 0.02 } },
+  ], contact: 'britain' },
+  corbulo: { id: 'corbulo', danger: 1, man: 'any', shielded: true, answers: [
+    { id: 'say', reads: 'presence', clean: { fame: 3, favour: 0.5, bond: 0.08 }, price: { fame: 1.5, bond: 0.06, disgrace: 0.12 }, wrong: { bond: 0.06, disgrace: 0.25 } },
+    { id: 'silent', reads: 'none', clean: { bond: -0.03 }, price: { bond: -0.03 }, wrong: { bond: -0.03 } },
+    { id: 'name', reads: 'none', clean: { money: 300, rival: 2, man: -1, bond: -0.1 }, price: { money: 300, rival: 2, man: -1, bond: -0.1 }, wrong: { money: 300, rival: 2, man: -1, bond: -0.1 } },
+  ] },
+  held: { id: 'held', danger: 1, answers: [
+    { id: 'legate', reads: 'presence', clean: { man: 0.8, bond: 0.03, favour: -0.3 }, price: { man: 0.4, favour: -0.3 }, wrong: { man: 0.2, favour: -1 } },
+    { id: 'promise', reads: 'none', clean: { man: 0.6 }, price: { man: 0.6 }, wrong: { man: 0.6 } },
+    { id: 'straight', reads: 'command', clean: { bond: 0.05, man: 0.2 }, price: { man: -0.3 }, wrong: { manGone: 'deserted' } },
+  ] },
+};
 /** The battle's thanks (rules 22, FRAME-chapter6 R6): Suetonius Paulinus's warmth by its result. In 69
  *  he is Otho's general (Histories 1.87, 2.24-26), and counts for him (FINALE.contacts). */
 export const BATTLE = { fame: 4, warmth: { decisive: 1, won: 1, lost: 0.5, down: 0 } as Record<string, number> };
 
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON), ...Object.values(CHAPTER5), ...Object.values(CHAPTER6)].map((m) => [m.id, m]));
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON), ...Object.values(CHAPTER5), ...Object.values(CHAPTER6), ...Object.values(QUIET)].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than

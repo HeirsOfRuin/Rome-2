@@ -39,6 +39,8 @@ export interface Lad {
   enlisted: number;
   /** the hero pressed him to sign on, and he did, for the term he is serving */
   pressed: boolean;
+  /** his time is up and he would go, and he is not released (rules 24) */
+  held?: boolean;
 }
 export type Lean = 'go' | 'torn' | 'stay';
 /** A man who served his time and left the section alive (rules 23). */
@@ -140,7 +142,7 @@ export type Told =
   /** a posting's result (rules 8): the objective met, met in part, or failed */
   | { e: 'mission'; id: string; result: 'met' | 'part' | 'failed'; year: number }
   /** the women (rules 8): one met, one gone who waited, and where she went at a change of posting */
-  | { e: 'service'; name: string; named: boolean; stage: 'due' | 'signed' | 'retired'; a?: 'stay' | 'go' | 'leave'; served: number; year: number }
+  | { e: 'service'; name: string; named: boolean; stage: 'due' | 'signed' | 'retired' | 'held'; a?: 'stay' | 'go' | 'leave'; served: number; year: number }
   | { e: 'woman'; stage: 'met' | 'gone' | 'follow' | 'home'; post: string; n: number; year: number }
   /** `place` (where the season was) and `year` only vary the telling of how he died (words.ts) */
   | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign' | 'late' | 'executed' | 'deserted'; kind?: Kind; place?: string | null; year?: number }
@@ -386,7 +388,7 @@ export const say = (s: Run, msg: string) => { s.log.push(`${s.year} | ${msg}`); 
 /** Where he is posted this season: the posting's id, or 'britain' (every season in the province)
  *  or 'civilwar' (68-69). A woman lives at one (data.ts SAFE_CITY). */
 export function postOf(s: Run): string {
-  return s.where.mission ?? (s.where.seg === 'civilwar' ? 'civilwar' : 'britain');
+  return s.where.mission ?? (s.where.seg === 'civilwar' || s.where.seg === 'transit' ? 'civilwar' : 'britain');
 }
 /** A posting's region: Britain, the Rhine, the East or Italy. */
 export function regionOf(post: string): Region {
@@ -406,7 +408,7 @@ export const namedAlive = (s: Run) => s.lads.filter((l) => l.alive && l.named !=
 /** A man's years in the legions. */
 export const served = (s: Run, l: Lad) => s.year - l.enlisted;
 /** His term is up this winter: 25 years, and every 5 after. */
-export const termUp = (s: Run, l: Lad) => l.alive && !off(s, 'service') && s.year < SERVICE.heldFrom && served(s, l) >= SERVICE.term && (served(s, l) - SERVICE.term) % SERVICE.more === 0;
+export const termUp = (s: Run, l: Lad) => l.alive && !off(s, 'service') && (!off(s, 'quietyears') || s.year < SERVICE.heldFrom + 1) && served(s, l) >= SERVICE.term && (served(s, l) - SERVICE.term) % SERVICE.more === 0;
 /** The named men who lived: with him still, or home with their time served (rules 23). */
 export const namedLived = (s: Run) => namedAlive(s) + s.retired.filter((l) => l.named !== null).length;
 export const writtenLived = (s: Run) => writtenAlive(s) + s.retired.filter((l) => l.written).length;

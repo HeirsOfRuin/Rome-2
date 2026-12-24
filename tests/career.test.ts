@@ -81,7 +81,6 @@ describe('the named men', () => {
         if (q.q === 'service') {
           expect((q.served - SERVICE.term) % SERVICE.more).toBe(0);
           expect(q.served).toBe(s.year - s.lads[q.lad]!.enlisted);
-          expect(s.year).toBeLessThan(SERVICE.heldFrom);
         }
         return src(q, s);
       });
@@ -89,6 +88,7 @@ describe('the named men', () => {
       for (const t of terms) if (t.e === 'service' && t.stage === 'signed') signed++;
       home += r.retired.length;
       expect(r.retired.length).toBe(terms.filter((t) => t.e === 'service' && t.stage === 'retired').length);
+      for (const m of r.retired) expect(m.year).toBeLessThan(SERVICE.heldFrom); // from 67 no one is released (rules 24)
       for (const l of r.lads) { expect(l.enlisted).toBeLessThanOrEqual(l.joined); if (l.joined > 42 && l.enlisted < l.joined) transfers++; }
       const fell = new Set(r.fallen.map((f) => `${f.name}:${f.year}`));
       for (const m of r.retired) expect(fell.has(`${m.name}:${m.year}`)).toBe(false);

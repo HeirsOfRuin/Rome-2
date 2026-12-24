@@ -32,7 +32,7 @@ const FIGHT_QS = new Set(['style', 'move', 'turn', 'cover', 'end', 'open', 'even
 /** Who he fights and on what ground, by where he is (FRAME section 4). */
 const PLACES: Record<string, [Foe, Ground]> = {
   britannia: ['britons', 'field'], garrison: ['britons', 'field'], revolt: ['britons', 'field'], quiet: ['britons', 'field'],
-  civilwar: ['legion', 'field'],
+  civilwar: ['legion', 'field'], transit: ['legion', 'field'], // 67: deserters along the river (rules 24)
   gannascus: ['germans', 'mud'], chatti: ['germans', 'forest'], messalina: ['toughs', 'street'],
   cumanus: ['judaeans', 'town'], felix: ['judaeans', 'town'], gorneae: ['easterns', 'hills'], artaxata: ['easterns', 'hills'],
   bosporus: ['steppe', 'steppe'],

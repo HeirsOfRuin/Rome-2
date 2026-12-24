@@ -4,8 +4,8 @@
 // answers every question, so the same call plays a whole career.
 
 import { TIMELINE, CORBULO_FALL, RULES } from './data';
-import { newRun, end, lvl, disgrace, Pause, type Career, type CareerOptions, type Run, type Query, type Source } from './state';
-import { campaign } from './season';
+import { off, newRun, end, lvl, disgrace, Pause, type Career, type CareerOptions, type Run, type Query, type Source } from './state';
+import { toldYear, campaign } from './season';
 import { winter } from './winter';
 import { finale } from './sixtynine';
 import { POLICIES } from './policies';
@@ -30,9 +30,10 @@ export function play(input: Career, src: Source = never): Played {
   try {
     for (const t of TIMELINE) {
       s.year = t.y; s.ch = t.ch;
-      if (t.seg || t.mission) { s.phase = 'campaign'; campaign(s, t); }
+      if (t.told && !off(s, 'quietyears')) { s.phase = 'autumn'; toldYear(s, t.seg!); }
+      else if (t.seg || t.mission) { s.phase = 'campaign'; campaign(s, t); }
       if (s.ending) break;
-      if (t.corbuloFalls && s.favour.corbulo >= CORBULO_FALL.favourFrom) {
+      if (t.corbuloFalls && off(s, 'quietyears') && s.favour.corbulo >= CORBULO_FALL.favourFrom) {
         const p = CORBULO_FALL.risk - (s.favour.patron >= 4 ? CORBULO_FALL.patronShield : 0) - CORBULO_FALL.presence * lvl(s, 'presence');
         if (s.rng.career.chance(Math.max(0, p)) && disgrace(s, "Corbulo's man, when Nero struck at Corbulo")) break;
       }

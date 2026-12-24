@@ -3,9 +3,9 @@
 // winter(). Where the model's policy chose (the household, each action, a bribe, buying in), the
 // player is asked; a bot answers as the policy did (policies.ts).
 
-import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, SERVICE, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, WOMAN, SAFE_CITY, type Key } from './data';
+import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, SERVICE, QUIET, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, WOMAN, SAFE_CITY, type Key } from './data';
 import { served, termUp, type Lean, ask, lvl, off, say, purse, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, tell, postOf, regionOf, householdEnds, type Lad, type Run } from './state';
-import { ladThreads } from './season';
+import { ladThreads, moment } from './season';
 import { threadBeat } from './threads';
 
 /** Where he is this year, as the household reads it. */
@@ -167,7 +167,7 @@ function replace(s: Run, l: Lad, named: number | null) {
   const r = s.rng.service;
   const back = !off(s, 'service') && named === null && r.chance(SERVICE.transfer) ? SERVICE.transferYears[0] + r.int(SERVICE.transferYears[1] - SERVICE.transferYears[0] + 1) : 0;
   Object.assign(l, { alive: true, skill: Math.min(SERVICE.transferSkillCap, back * SECTION.skillPerSeason), bond: 0, written: false }, newLink(s));
-  Object.assign(l, newMan(s, named), { enlisted: s.year - back, pressed: false });
+  Object.assign(l, newMan(s, named), { enlisted: s.year - back, pressed: false, held: false });
 }
 
 /** How likely a man is to sign on, given how he leans and what the hero says to him. */
@@ -179,7 +179,7 @@ export function signChance(s: Run, l: Lad, lean: Lean, a: 'stay' | 'go' | 'leave
 
 /** The men whose time is up sign on for five years or go home (rules 23). */
 function terms(s: Run) {
-  const r = s.rng.service;
+  const r = s.rng.service, held: Lad[] = [];
   for (const [i, l] of s.lads.entries()) {
     if (!termUp(s, l)) continue;
     const roll = r.float(0, 1);
@@ -187,6 +187,11 @@ function terms(s: Run) {
     const n = served(s, l);
     const a = ask(s, { q: 'service', lad: i, served: n, lean, options: ['stay', 'go', 'leave'] }) as 'stay' | 'go' | 'leave';
     const signs = r.chance(signChance(s, l, lean, a));
+    if (!signs && s.year >= SERVICE.heldFrom && !off(s, 'quietyears')) { // he would go, and is not let (rules 24)
+      tell(s, { e: 'service', name: l.name, named: l.named !== null, stage: 'held', a, served: n, year: s.year });
+      l.held = true; l.pressed = false; held.push(l);
+      continue;
+    }
     tell(s, { e: 'service', name: l.name, named: l.named !== null, stage: signs ? 'signed' : 'retired', a, served: n, year: s.year });
     if (signs) {
       l.pressed = a === 'stay';
@@ -196,5 +201,15 @@ function terms(s: Run) {
     s.retired.push({ name: l.name, named: l.named, written: l.written, skill: l.skill, joined: l.joined, year: s.year, served: n });
     if (a === 'go') for (const o of s.lads) if (o !== l && o.alive) o.bond = Math.min(SECTION.bondMax, o.bond + SERVICE.wentHome);
     replace(s, l, null);
+  }
+  // what the hero does about it: one scene a winter, about the first of them, for them all
+  if (held.length) {
+    const lead = held.find((l) => l.named !== null) ?? held[0]!;
+    s.said.heldWith = held.filter((l) => l !== lead).map((l) => l.name).join(', ');
+    const fx = moment(s, QUIET.held!, 0, lead);
+    for (const l of held) {
+      if (l !== lead && fx.man) l.bond = Math.min(SECTION.bondMax, Math.max(0, l.bond + fx.man));
+      if (s.said.held === 'promise') l.pressed = true; // he gave his word: broken, the others remember
+    }
   }
 }

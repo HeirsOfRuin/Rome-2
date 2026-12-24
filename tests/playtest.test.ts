@@ -474,8 +474,9 @@ describe("Britain's nights", () => {
       }
     }
   });
-  it('a night in 44-46 is told in Britain, and one after is not', async () => {
+  it('a night in 44-46 is told in Britain, one in 62-66 in the peace, and one after in the general words', async () => {
     const { BRITAIN_NIGHTS } = await import('../src/game/britain');
+    const { QUIET_NIGHTS } = await import('../src/game/quietnights');
     const head = (x: string) => x.replace(/\{man\}/g, '').slice(0, 40);
     let britain = 0, general = 0;
     for (const seed of [5, 6, 7]) play(seed, 'mates', 'farmer', (s) => {
@@ -484,7 +485,7 @@ describe("Britain's nights", () => {
       if (pending?.q !== 'camp') return;
       const text = JSON.stringify(view(content, s));
       if (run.year > 46 && run.year <= 60) return; // chapters 2-6's and the garrison years' own nights (below)
-      const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
+      const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : run.year <= 66 ? QUIET_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
       expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
       if (run.year <= 46) britain++; else general++;
     });
@@ -963,4 +964,54 @@ describe('chapter 2', () => {
     const noCeler = [...all]; noCeler[2] = null;
     expect(raidersAfter('won', false, noCeler)).not.toContain('Celer');
   });
+});
+
+// The quiet years (rules 24, FRAME-quiet): 62, 66 and 67 played, 63-65 told.
+describe('Chapter 6 to 7, the quiet years', () => {
+  it('every duty, night and moment of them has words for every answer', async () => {
+    const Q = await import('../src/game/quietnights'), W = await import('../src/game/quiet');
+    const { DUTIES, NIGHTS, QUIET } = await import('../src/game/career/data');
+    const clean = (x: string) => expect(x.replace(/\{(man|back|JUDAEA)\}/g, '')).not.toMatch(/\{|Celer|Kaeso|Varro|undefined/);
+    for (const [place, words] of [['quiet', Q.QUIET_DUTIES], ['transit', Q.TRANSIT_DUTIES]] as const) {
+      const deck = DUTIES.filter((d) => d.places.includes(place));
+      expect(Object.keys(words).sort()).toEqual(deck.map((d) => d.id).sort());
+      for (const d of deck) {
+        expect(Object.keys(words[d.id]!.answers).sort()).toEqual(d.answers.map((a) => a.id).sort());
+        for (const x of [words[d.id]!.text, ...Object.values(words[d.id]!.answers).flatMap((l) => Object.values(l))]) clean(x);
+      }
+    }
+    for (const n of NIGHTS) expect(Object.keys(Q.QUIET_NIGHTS[n.id]!.answers).sort()).toEqual(n.answers.map((a) => a.id).sort());
+    for (const m of Object.values(QUIET)) {
+      expect(Object.keys(W.QUIET_WORDS[m.id]!.answers).sort()).toEqual(m.answers.map((a) => a.id).sort());
+      clean(W.QUIET_WORDS[m.id]!.text);
+    }
+  });
+  it('a button that can lose him the man says so (it said "If not: nothing lost")', async () => {
+    const { MOMENTS } = await import('../src/game/career/data');
+    const { seasonFxWords } = await import('../src/game/beats');
+    for (const m of Object.values(MOMENTS)) for (const a of m.answers) for (const fx of [a.clean, a.price, a.wrong])
+      if (fx.manGone) expect(seasonFxWords(fx).join(', '), `${m.id}.${a.id}`).toMatch(/gone by morning|dies for it/);
+  });
+  it('63-65 ask no duty and no fight; the letter, the leaving, Corbulo and the held men come in order; every screen is filled', () => {
+    const seen = new Set<string>(), all = ['corbulo', 'evening', 'held', 'night', 'patronletter', 'winter 62', 'winter 63', 'winter 64', 'winter 65', 'winter 66', 'winter 67'];
+    const say: Record<string, RegExp> = { patronletter: /letter from Volusenus/, evening: /marches in the morning/, corbulo: /Axios/, held: /there's no seal/ };
+    const winter: Record<number, RegExp> = { 62: /Euphrates/, 63: /eleven miles/, 64: /burns down/, 65: /Subrius Flavus/, 66: /Caspian Gates/, 67: /river country/ };
+    for (let seed = 1; seed <= 14 && seen.size < all.length; seed++) for (const policy of ['mates', 'specialist'] as const) {
+      const order: string[] = [];
+      play(seed, policy, 'farmer', (s, asked) => {
+        const { pending: q, run } = playedOf(s.career);
+        if (run.year < 62 || run.year > 67 || !s.scene.startsWith('q_')) return;
+        const v = view(content, s);
+        expect(v.text, s.scene).not.toMatch(/\{[A-Za-z_0-9]+\}|undefined/);
+        for (const c of v.choices) expect(c.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
+        if (asked) for (const c of v.outcome?.changes ?? []) expect(c).not.toMatch(/\{[a-z_0-9]+\}|undefined|seen doing it/);
+        if (run.year >= 63 && run.year <= 65) expect(['duty', 'style', 'move', 'camp']).not.toContain(q?.q);
+        if (q?.q === 'moment') { expect(v.text).toMatch(say[q.id]!); seen.add(q.id); order.push(q.id); if (q.id === 'held') expect(run.year).toBe(67); }
+        if (q?.q === 'camp') seen.add('night');
+        if (q?.q === 'winter' && q.a === 0) { expect(v.text).toMatch(winter[run.year]!); seen.add(`winter ${run.year}`); }
+      });
+      expect(order).toEqual(['patronletter', 'evening', 'corbulo', 'held'].filter((k) => order.includes(k)));
+    }
+    expect([...seen].sort()).toEqual(all);
+  }, 120000);
 });

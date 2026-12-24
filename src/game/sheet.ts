@@ -36,7 +36,7 @@ function serviceLine(s: Run, l: Lad): string {
   const n = served(s, l), over = Math.max(0, n - SERVICE.term);
   if (n < 1) return 'a recruit, in his first year';
   const left = n < SERVICE.term ? SERVICE.term - n : (SERVICE.more - over % SERVICE.more) % SERVICE.more;
-  return `${n} ${n === 1 ? 'year' : 'years'} served${termUp(s, l) ? ', his time up this winter' : left <= 3 && s.year + left < SERVICE.heldFrom ? `, ${left} to go` : ''}`;
+  return `${n} ${n === 1 ? 'year' : 'years'} served${l.held ? ', his time up and not released' : termUp(s, l) ? ', his time up this winter' : left <= 3 && s.year + left < SERVICE.heldFrom ? `, ${left} to go` : ''}`;
 }
 function sectionOf(s: Run): Block[] {
   // the named men first, in the order they joined; then the others
@@ -54,7 +54,7 @@ function sectionOf(s: Run): Block[] {
       const link = l.link ? `; speaks ${KEY_NAMES[l.link]}` : '';
       return [l.name, l.alive ? `${who}${bondWord(l.bond)}; ${l.skill >= 1.5 ? 'a veteran' : l.skill >= 1 ? 'steady' : 'green'}; ${serviceLine(s, l)}${link}${thread}${since}` : `${DEAD_MARK} dead this year; a new man takes his place in winter`] as Row;
     }),
-    note: `${namedAlive(s)} of the men whose stories you follow are with you. At ${SERVICE.term} years a man signs on for ${SERVICE.more} more, or goes; the more he trusts you, the more your word weighs.`,
+    note: `${namedAlive(s)} of the men whose stories you follow are with you. At ${SERVICE.term} years a man signs on for ${SERVICE.more} more, or goes${s.year >= SERVICE.heldFrom ? ', but no one is being released now' : '; the more he trusts you, the more your word weighs'}.`,
   }];
   if (s.retired.length) out.push({
     title: 'Home, with their time served',

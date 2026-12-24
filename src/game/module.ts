@@ -5,6 +5,7 @@
 // (career.* paths and {text} variables), drive it (the `career` effect: the answer to the question
 // it is asking) and date it. Every question scene's choices run one `career:` effect and then
 // route on career.q (content/route.yaml), so the engine shows the next question the career asks.
+import { quietWinter } from './quiet';
 import { serviceVar, SERVICE_VARS } from './service';
 import { registerGame, STAKES_RANK, type GameModule } from '@engine/game';
 import { advanceSeasons } from '@engine/calendar';
@@ -134,7 +135,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'cover_lad') return q?.q === 'cover' ? ladName(run, q.lad) : '';
   if (name === 'cover_bond') return q?.q === 'cover' ? bondWord(run.lads[q.lad]!.bond) : '';
   if (name === 'rescue_line') return q?.q === 'winter' ? rescueLine(run) : '';
-  if (name === 'first_winter') return q?.q === 'winter' && q.a === 0 ? (run.year === 42 ? firstWinter(run) : BRITAIN_WINTERS[run.year] ?? CHAPTER2_WINTERS[run.chosen[2] ?? '']?.[run.year] ?? CHAPTER3_WINTERS[run.chosen[3] ?? '']?.[run.year] ?? CHAPTER4_WINTERS[run.chosen[4] ?? '']?.[run.year] ?? (run.year >= 53 && run.year <= 56 ? GARRISON_WINTERS[run.year] : undefined) ?? CHAPTER5_WINTERS[run.chosen[5] ?? '']?.[run.year] ?? CHAPTER6_WINTERS[run.year] ?? '') : ''; // the winters of 43-46 in Britain (threads1.ts), of 47-48 in chapter 2's posting (chapter2.ts), of 49-50 in chapter 3's (chapter3nights.ts), of 51-52 in chapter 4's (chapter4nights.ts), of 53-56 on the Welsh march (garrisonnights.ts), of 57-59 in chapter 5's (chapter5nights.ts), of 60-61 in the revolt (chapter6nights.ts)
+  if (name === 'first_winter') return q?.q === 'winter' && q.a === 0 ? (run.year === 42 ? firstWinter(run) : BRITAIN_WINTERS[run.year] ?? CHAPTER2_WINTERS[run.chosen[2] ?? '']?.[run.year] ?? CHAPTER3_WINTERS[run.chosen[3] ?? '']?.[run.year] ?? CHAPTER4_WINTERS[run.chosen[4] ?? '']?.[run.year] ?? (run.year >= 53 && run.year <= 56 ? GARRISON_WINTERS[run.year] : undefined) ?? CHAPTER5_WINTERS[run.chosen[5] ?? '']?.[run.year] ?? CHAPTER6_WINTERS[run.year] ?? quietWinter(run) ?? '') : ''; // the winters of 43-46 in Britain (threads1.ts), of 47-48 in chapter 2's posting (chapter2.ts), of 49-50 in chapter 3's (chapter3nights.ts), of 51-52 in chapter 4's (chapter4nights.ts), of 53-56 on the Welsh march (garrisonnights.ts), of 57-59 in chapter 5's (chapter5nights.ts), of 60-61 in the revolt (chapter6nights.ts)
   if (name === 'winter_line') return q?.q === 'winter' ? `Winter quarters. Action ${q.a + 1} of ${q.of}${run.rank >= 1 ? ' (an immunis is excused fatigues: three actions)' : ' (a miles has two; an immunis is excused fatigues and has three)'}.` : '';
   if (name === 'posting_intro') return q?.q === 'posting' && q.ch === 2 ? `${tribuneAsks(run)}\n\n${TRIBUNE_HOME}` : ''; // chapter 1's end (C7): the tribune asks, and goes home (FRAME-chapter2 D1)
   if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';

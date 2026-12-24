@@ -136,6 +136,17 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | Men stayed on past their term | Annals 1.17 (kept on, against their will); signing on again of a man's own choice, in fives, is the author's rule | rules 23: five more years | partly checked 2026-12-24 (translation, tertiary) |
 | Discharged men settled where they had served, many without families | Annals 14.27, told of 60 | the words of the scene | checked 2026-12-24 (translation, tertiary) |
 | Men moved between legions with years served | from memory | rules 23: transfers | unchecked |
+| Turpilianus attempted nothing more; Trebellius Maximus idle and courteous, the army mutinous in idleness, his avarice hated | Agricola 16; Histories 1.60 | the quiet years, 62-66 | checked 2026-12-24 (translation, tertiary); Trebellius in 63 is from memory |
+| Paetus besieged with two legions and gave up; the yoke, a rumour; Corbulo's men in tears at the Euphrates | Annals 15.8-16 | the winter of 62 | checked 2026-12-24 (translation, tertiary) |
+| Tiridates laid his crown before Nero's statue, to take it back in Rome | Annals 15.29; the crowning and the closing of Janus, Suetonius, Nero 13 | the winters of 63 and 66 | checked 2026-12-24 (translation, tertiary) |
+| The fire: six days, and again; four of fourteen districts untouched; the Christians; the provinces stripped to rebuild | Annals 15.38-45 | the winter of 64 | checked 2026-12-24 (translation, tertiary) |
+| Piso's conspiracy; Subrius Flavus's answer to Nero, and his word on the grave | Annals 15.48-74 (the answer, 15.67) | the letter, the winter of 65 | checked 2026-12-24 (translation, tertiary); reworded, not quoted |
+| Plague in Rome, thirty thousand dead in an autumn | Annals 16.13; Suetonius, Nero 39 | the winter of 65 | checked 2026-12-24 (translation, tertiary) |
+| Nero summoned the Fourteenth as his most effective troops, for the Caspian war; a new Italian legion of six-foot men, his phalanx of Alexander | Histories 2.11, 2.66, 1.6; Suetonius, Nero 19 | the winter of 66, the last evening | checked 2026-12-24 (translation, tertiary) |
+| The year the Fourteenth left Britain (67 here), and that it waited in northern Italy | not told | the spring and year of 67 | **judgement** |
+| The Jews rose and beat Cestius; Nero, in Achaia, gave Vespasian the war | Josephus, War 2.556, 3.1-8 | the winter of 66 | checked 2026-12-24 (translation, tertiary); that Vespasian had slept through Nero's singing is from memory |
+| Corbulo summoned to Greece and ordered to die at Cenchreae; "Axios" | Dio 63.17, from memory | Corbulo's death, 67 | **unchecked** |
+| No discharges sealed in 67-68 | invented; men kept past their term, Annals 1.17 | "No discharges" | **invented** |
 
 Invented, not history: the one-eared Canninefas, the Frisian salt trader, the salt boiler Wigbold, the headman Aldgisl and his hall, the prefect of the
 fleet as the man who briefs the section.

@@ -67,8 +67,8 @@ game-narrative.
 
 **No calendar spike this time.** The engine counts time in seasons, four to a year, and this
 game's turn is a season. In the Trenches proved the pattern for the date (the war layer owns
-it, the engine's season count follows) and it carries over. The interlude's time skip (61–68)
-moves the season count forward in one step (the garrison years, 53–56, are played: SPEC
+it, the engine's season count follows) and it carries over. The quiet years' time skip (63–65, since rules 24)
+moves the season count forward a year at a time (the garrison years, 53–56, are played: SPEC
 2026-12-23); a test holds that ages and
 cooldowns come out right across both.
 
@@ -147,10 +147,10 @@ reseed(state, salt): GameState   // a load from a save gives new luck (§8)
   | 2–5. Two years each, the posting taken in each | 47–48, 49–50, 51–52, 57–59 | 8 to 12 each |
   | The garrison years (played) | 53–56 | about 60 questions |
   | 6. The revolt | 60–61 | 6 |
-  | Interlude | 61–68 | one sitting |
+  | The quiet years (rules 24) | 62–67 | 62, 66 and 67 played; 63–65 told |
   | 7. The year of four emperors | 68–69 | 6 |
 
-- **Time skips** are told, not played: the interlude. (Until 2026-12-23 this said 53–55 too, as
+- **Time skips** are told, not played: 63–65. (Until 2026-12-23 this said 53–55 too, as
   "one scene of garrison years"; the timeline played them as four seasons from the first, and the
   author kept that: "4 played seasons". FRAME-garrison.)
   Each skip applies the career layer's quiet-season rules in bulk (age, pay, the lads' own
@@ -1877,7 +1877,8 @@ The author's rule (SPEC 2026-12-24). `SERVICE` in data.ts, `terms` in winter.ts,
   veteran five years beside the hero). He does not make room for a later named man: that still takes a
   death (the author, 2026-12-09).
 - **Transfers.** Half of all new men arrive with 2 to 16 years served, and the skill of them, to 2.
-- **Nobody is let go in 68 or 69** (a judgement). The question stops before the empire breaks.
+- **Nobody is let go in 68 or 69** (a judgement). The question stops before the empire breaks. (Since rules
+  24 it does not stop: from 67 a man who would go is held, and it is a scene.)
 - The draws are on a stream of their own: with `service` off, rules 23 plays exactly as rules 22.
 
 Measured. Gate (5,600 careers, rules 22 to 23). Alive at 69: specialist 68.9 to 64.0, generalist 64.5
@@ -1897,6 +1898,46 @@ points of grade by letting men go. Leaving it to the man is never clearly best.
 Inert: `service` changes 507 of 560. gate:check deterministic, invariants hold; reach: every step reached;
 career-bot 280 careers, none differed; slice no faults; golden rewritten. The scene was first built with no line in `content/route.yaml`, and careers stopped at
 it: six tests failed, `validate` warned.
+
+### Rules 24: the quiet years, 62–67 (2026-12-24)
+
+`docs/FRAME-quiet.md`, and the author's word on the men held back (SPEC 2026-12-24). The rules are `QUIET` in
+data.ts, `toldYear` and `moment` in season.ts, `terms` in winter.ts; the words are `src/game/quiet.ts` and
+`quietnights.ts`; four playtest jumps under "The end of the story".
+
+- **62, 66 and 67 are played; 63, 64 and 65 are told**, a winter's page each: no duty, no fight, no fame.
+  62 and 66 have their own duties and nights. 67 is a new place, `transit`, northern Italy: the legion
+  waits for a war beyond the Caspian Gates that never comes, among deserters and river fever.
+- **The letter (65).** Volusenus writes, a little too frankly, while Piso's friends are dying. Burn it,
+  answer and hide it, or hand it in for money: which ends most of his favour and feeds the rival.
+- **The last evening in Britain (spring 67).** The graves, Camulorix (if he is a friend), or the Batavians.
+- **Corbulo (autumn 67).** Every career hears of his death. Those who served him are asked about it by officers
+  of the Guard: say so and risk disgrace, say little, or give another man's name for money. This replaces
+  the hidden roll. A patron at favour 4 or more still lowers the risk.
+- **No discharges (winters 67 and 68).** A man at 25 (or 30) who would go is refused. One scene a winter,
+  for all of them, about a written man if there is one. Go to the legate; give your word that he will walk out
+  (if he then falls, the others remember); or tell him the truth, and he may be gone by morning. The hero's
+  own discharge is due the same winter, and not sealed.
+- **A loss is named on the button.** A moment that could cost him the man read "If not: nothing lost"; it
+  now says "he is gone by morning" or "he dies for it". The chapter 5 deserter had the same fault.
+
+Measured. Gate (5,600 careers, rules 23 to 24). Alive at 69: specialist 64.0 to 62.1, generalist 62.8 to
+63.1, mates 70.9 to 69.3, loneblade 66.6 to 66.5, climber 48.1 to 44.6, quiet 62.8 to 61.9, moneymaker 54.0 to
+56.0 (each +-1.6 to 1.8). Only the climber moves by more than one error of the difference (2.5). Grade: 69.6,
+64.1, 64.9, 63.1, 54.5, 63.3, 70.0 (from 70.6, 63.4, 65.7, 62.8, 56.4, 64.0, 68.8). History changed: 33.1, 26.6,
+17.9, 42.0, 40.1, 0, 0 (from 33.0, 21.5, 11.5, 40.4, 41.4): generalist and mates rise, most likely
+because the men held in 67 are veterans in 69. The target waits for chapter 7.
+
+Each answer forced (400 careers a cell). The letter: handing it in is worst for the men who rest on the patron
+in 69 (loneblade grade 57.7 against 61.7, climber 54.2 against 57.3) and no worse for the rest. The bots
+first took the money every time, so a bot backing the patron now refuses it. Corbulo: giving a name was first the best
+answer for two styles (loneblade 65.3 against 61.7) because it won the patron's favour; it now pays money
+and helps the rival, and no answer is more than 2.1 of grade from another. The held men: the answers are
+within 0.5 of each other; the truth loses a man in 0 to 10 careers of 400. That choice is a story choice, and
+its weight is meant to land in chapter 7.
+
+Inert: `quietyears` changes 377 of 560. gate:check deterministic, invariants hold; reach: every step reached;
+career-bot 280 careers, none differed; slice 2,016, no faults; golden rewritten.
 
 ### The slice soak (2026-12-17; a tool, no rules)
 

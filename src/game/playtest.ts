@@ -57,6 +57,10 @@ export const JUMPS: Jump[] = [
   { id: 'ch5', group: 'Chapter 2 on: the postings', label: 'Chapter 5, AD 57', at: yearStart(57) },
   { id: 'revolt', group: 'The end of the story, 60-69', label: 'The revolt, AD 60', at: yearStart(60) },
   { id: 'quiet', group: 'The end of the story, 60-69', label: 'The quiet years, AD 62', at: yearStart(62) },
+  { id: 'letter65', group: 'The end of the story, 60-69', label: 'The letter, AD 65', at: moment('patronletter'), by: 65 },
+  { id: 'leaving', group: 'The end of the story, 60-69', label: 'The last evening in Britain, AD 67', at: moment('evening'), by: 67 },
+  { id: 'corbulo', group: 'The end of the story, 60-69', label: "Corbulo's death, AD 67", at: moment('corbulo'), by: 67 },
+  { id: 'held', group: 'The end of the story, 60-69', label: 'No discharges, winter 67', at: moment('held') },
   { id: 'civilwar', group: 'The end of the story, 60-69', label: 'The civil war, AD 68', at: yearStart(68) },
   { id: 'finale', group: 'The end of the story, 60-69', label: 'The finale, AD 69', at: (s, p) => s.scene.startsWith('q_') && p.run.phase === 'finale' },
 ];

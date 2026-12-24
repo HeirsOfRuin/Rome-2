@@ -126,7 +126,7 @@ describe('the battle strip', () => {
 
   it('shows on every fight, with the set of the place, on its screens only, each event with a clip', () => {
     const PLACE: Record<string, Strip['foe']> = {
-      britannia: 'britons', garrison: 'britons', revolt: 'britons', quiet: 'britons', civilwar: 'legion', gannascus: 'germans', chatti: 'germans',
+      britannia: 'britons', garrison: 'britons', revolt: 'britons', quiet: 'britons', civilwar: 'legion', transit: 'legion', gannascus: 'germans', chatti: 'germans',
       messalina: 'toughs', cumanus: 'judaeans', felix: 'judaeans', gorneae: 'easterns', artaxata: 'easterns', bosporus: 'steppe',
     };
     const foes = new Set<string>();

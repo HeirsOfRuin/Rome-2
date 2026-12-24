@@ -4,10 +4,10 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, GARRISON, GARRISON_FARM, CHAPTER5, CHAPTER6, BATTLE, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, GARRISON, GARRISON_FARM, CHAPTER5, CHAPTER6, QUIET, CORBULO_FALL, BATTLE, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
-import { ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, disgrace, type Run } from './state';
+import { type Lad, ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, disgrace, type Run } from './state';
 import { fight, down, openOf, gradeOf, beatChance, bestStyle } from './fight';
 import { chooseMission, chooseWay, resolveMission, brief, into, step, climax } from './postings';
 import { threadBeat } from './threads';
@@ -43,6 +43,19 @@ export function ladThreads(s: Run) {
   }
 }
 import { meets, promote } from './growth';
+
+/** A year told, not played (rules 24, FRAME-quiet R1): no duty and no fight, but the season's own rules in
+ *  bulk (DESIGN 4: a skip never changes the odds): the lads grow, and one may be lost. 65 ends with
+ *  the patron's letter. */
+export function toldYear(s: Run, seg: string) {
+  s.where = { seg, mission: null };
+  s.outNow = false; s.hurt = s.hurtOver; s.hurtOver = 0;
+  s.lang = SEGMENTS[seg]!.lang;
+  if (s.lang && s.lv[s.lang as Key] < CAP.lang) grow(s, s.lang as Key, TRAIN.languagePassive);
+  if (s.rank >= 2) grow(s, 'command', TRAIN.commandPerSeason);
+  ladsSeason(s, SEGMENTS[seg]!.danger);
+  if (s.year === 65 && alive(s).length) moment(s, QUIET.letter!);
+}
 
 function ladsSeason(s: Run, danger: number) {
   const r = s.rng.section;
@@ -97,15 +110,16 @@ function night(s: Run) {
 
 /** A moment of the story (data.ts MOMENTS): asked once, graded and applied as a duty is. `n` its
  *  place in the crossing (1-4), or 0. Returns what it did; an ambush is fought then and there. */
-function moment(s: Run, m: Moment, n = 0): FightFx {
+export function moment(s: Run, m: Moment, n = 0, who?: Lad): FightFx {
   const live = alive(s);
   const rival = s.lads[SECTION.rival], friend = s.lads[0], vet = s.lads[SECTION.startVeterans[0]!];
-  const man = m.man === 'rival' ? (rival?.alive ? rival : m.orAny && live.length ? live[s.rng.season.int(live.length)] : undefined)
+  const man = who ? who : m.man === 'rival' ? (rival?.alive ? rival : m.orAny && live.length ? live[s.rng.season.int(live.length)] : undefined)
     : m.man === 'friend' ? (friend?.alive ? friend : undefined)
     : m.man === 'vet' ? (vet?.alive ? vet : undefined)
     : m.man === 'any' && live.length ? live[s.rng.season.int(live.length)] : undefined;
   const { options, shut } = openOf(s, m.answers);
   for (const x of m.answers) if (x.needsMan && !man && options.includes(x.id)) { options.splice(options.indexOf(x.id), 1); shut[x.id] = `${friend?.name ?? 'he'} is dead`; }
+  for (const x of m.answers) if (x.needsContact && !s.contacts.includes(x.needsContact)) { const i = options.indexOf(x.id); if (i >= 0) { options.splice(i, 1); shut[x.id] = 'you have no friend left among them'; } }
   const danger = m.danger + (m.after && s.said[m.after.id] === m.after.a ? m.after.danger : 0);
   if (m.favourFrom !== undefined) s.said[`${m.id}:known`] = s.favour.patron >= m.favourFrom ? 'yes' : 'no'; // whose errand it is, for the words
   const a = ask(s, { q: 'moment', id: m.id, n, lad: man ? s.lads.indexOf(man) : -1, danger, options, shut });
@@ -121,7 +135,9 @@ function moment(s: Run, m: Moment, n = 0): FightFx {
   if (m.contact && fx.warmth) { const had = s.contacts.includes(m.contact); warm(s, m.contact, fx.warmth); thread(s, had ? 'contact:moment' : `contact:${m.contact}`); }
   if (fx.standing && s.plan && !off(s, 'plan')) s.plan.standing += fx.standing; // a posting's moment moves its plan (rules 16)
   if (fx.levies) s.levies += fx.levies; // the levies' footing in the posting's line fights (rules 17)
-  if (fx.disgrace && s.rng.season.chance(fx.disgrace)) disgrace(s, `${m.id}: seen doing it`);
+  if (fx.rival) s.favour.rival += fx.rival; // rules 24
+  if (m === QUIET.letter) s.favour.patron = Math.max(0, s.favour.patron);
+  if (fx.disgrace && s.rng.season.chance(Math.max(0, fx.disgrace - (m.shielded && s.favour.patron >= 4 ? CORBULO_FALL.patronShield : 0)))) disgrace(s, `${m.id}: seen doing it`);
   if (fx.gone && s.woman) { s.woman = null; s.nextWoman = s.year + WOMAN.gap; thread(s, 'woman:gone'); }
   if (fx.hurt && s.phase === 'autumn') s.hurtOver = Math.min(LOSS.woundMax, s.hurtOver + fx.hurt);
   if (fx.ambush && !s.ending) { s.stats.ambushes++; fight(s, 'skirmish', danger, DUTY.ambushFooting); }
@@ -198,9 +214,12 @@ export function campaign(s: Run, t: Step) {
     s.where = { seg: null, mission: missionId };
   } else {
     // 61, the reckoning (rules 22): the revolt's place, its own numbers
-    seg = SEGMENTS[t.seg === 'revolt' && t.battle && !off(s, 'chapter6') ? 'reckoning' : t.seg!]!;
+    const id = t.seg === 'transit' && off(s, 'quietyears') ? 'quiet' : t.seg!; // 67 (rules 24)
+    seg = SEGMENTS[t.seg === 'revolt' && t.battle && !off(s, 'chapter6') ? 'reckoning' : id]!;
     s.abroad = false;
-    s.where = { seg: t.seg!, mission: null };
+    // the last evening in Britain (rules 24, FRAME-quiet R4): before the legion, and the household, move
+    if (id === 'transit' && alive(s).length) { s.phase = 'spring'; s.outNow = false; moment(s, QUIET.evening!); s.phase = 'campaign'; if (s.ending) return; }
+    s.where = { seg: id, mission: null };
   }
   moved(s);
   const danger = seg.danger;
@@ -291,7 +310,7 @@ export function campaign(s: Run, t: Step) {
   let dutiesLeft = t.seg && !off(s, 'duty') ? DUTY.perSeason : 0, fought = 0;
   const onDuty = () => {
     if (!dutiesLeft || s.ending || s.outNow) return;
-    const fx = duty(s, t.seg!, danger, DUTY.perSeason - dutiesLeft + 1);
+    const fx = duty(s, s.where.seg!, danger, DUTY.perSeason - dutiesLeft + 1);
     dutiesLeft--;
     if (fx.next) next += fx.next;
     if (fx.avoid && n - (extraAt >= 0 ? 1 : 0) > fought) { n--; if (extraAt >= 0) extraAt--; s.stats.avoided++; }
@@ -380,7 +399,9 @@ export function campaign(s: Run, t: Step) {
   // (dated the season's end, autumn, as every beat after it this season is: no rule reads the date)
   if (s.year % NIGHT.every === 0 && !s.outNow && !off(s, 'camp')) { s.phase = 'autumn'; night(s); }
   // a thread's beat in a garrison or quiet season (FRAME 7): one, if one is due
-  if (!missionId && (t.seg === 'garrison' || t.seg === 'quiet') && !s.outNow) threadBeat(s);
+  if (!missionId && (t.seg === 'garrison' || t.seg === 'quiet' || t.seg === 'transit') && !s.outNow) threadBeat(s);
+  // Corbulo (rules 24, FRAME-quiet R5): asked of the men who served him; told to every man in the winter
+  if (t.corbuloFalls && !off(s, 'quietyears') && !s.ending && alive(s).length && (s.contacts.includes('corbulo') || s.favour.corbulo >= CORBULO_FALL.favourFrom)) { s.phase = 'autumn'; moment(s, QUIET.corbulo!); }
   if (missionId && last) {
     // which master (rules 16, FRAME-chapter2 R4): in Rome, before the climax
     if (missionId === 'messalina' && !off(s, 'chapter2')) { s.phase = 'autumn'; moment(s, CHAPTER2.master); }
