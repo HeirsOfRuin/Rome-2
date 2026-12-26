@@ -777,7 +777,7 @@ softlocks; the reach report is clean; the backgrounds and the generalist re-meas
 2. **The second postings**, then the other three backgrounds' prologues, then the threads
    the spine left thin.
 
-Each goes through frame, approve, build, measure, playtest. `FRAME-sixtynine.md` fixes the
+Each goes through frame, approve, build, measure, playtest. `FRAME-chapter7.md` fixes the
 patron, the thresholds and the side-switching before chapter 7 is written.
 
 ### Later: hardcore mode
@@ -803,7 +803,7 @@ To be settled in frames, not here:
 - the three women and the children
 - the eight contacts
 - the rival patron
-- the original patron's name and career (`FRAME-sixtynine.md`)
+- the original patron's name and career (`FRAME-chapter7.md`)
 
 ## As built
 
