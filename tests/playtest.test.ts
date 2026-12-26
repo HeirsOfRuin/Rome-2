@@ -18,7 +18,7 @@ import { raidersAfter, INTO_GERMANY, STEPS_GERMANY, TOLD_GERMANY, INTO_ROME, STE
 const content = loadContent();
 
 /** Play a policy scene by scene; `look` sees every view after an answer. */
-function play(seed: number, policy: string, bg: string, look: (s: GameState, answered: string) => void) {
+function play(seed: number, policy: string, bg: string, look: (s: GameState, answered: string) => void | 'stop') {
   const p = C.POLICIES[policy]!;
   let s = newGame(content, { start: bg, seed, name: 'Test' });
   for (let i = 0; i < 6000 && !s.ended; i++) {
@@ -26,7 +26,7 @@ function play(seed: number, policy: string, bg: string, look: (s: GameState, ans
     const asked = s.scene.startsWith('q_') && pending ? pending.q : '';
     const id = asked ? choiceIdFor(pending!, C.answerFor(p, pending!, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
     s = choose(content, s, id).state;
-    look(s, asked);
+    if (look(s, asked) === 'stop') break; // the years a test looks at are past: the rest of the career proves nothing
   }
   return s;
 }
@@ -512,8 +512,9 @@ describe("Chapter 2's nights", () => {
     const head = (x: string) => JSON.stringify(x.replace(/\{man\}/g, '').slice(0, 40)).slice(1, -1);
     const seen = new Set<string>();
     for (let seed = 1; seed <= 30 && seen.size < 2; seed++) for (const policy of ['mates', 'generalist', 'specialist'] as const) play(seed, policy, 'farmer', (s) => {
-      if (s.scene !== 'q_camp') return;
       const { pending, run } = playedOf(s.career);
+      if (run.year > 48) return 'stop';
+      if (s.scene !== 'q_camp') return;
       if (pending?.q !== 'camp' || run.year !== 48 || !run.where.mission) return;
       const own = CHAPTER2_NIGHTS[run.where.mission]![pending.id]!;
       expect(JSON.stringify(view(content, s)), `${seed} ${run.where.mission} ${pending.id}`).toContain(head(own.text));
@@ -589,7 +590,8 @@ describe("Chapter 3's nights and winters", () => {
     for (let seed = 1; seed <= 30 && (nights.size < 2 || winters.size < 4); seed++) for (const policy of ['mates', 'generalist', 'specialist'] as const) play(seed, policy, 'farmer', (s) => {
       const { pending, run } = playedOf(s.career);
       const post = run.where.mission;
-      if (run.year < 49 || run.year > 50 || !post || !CHAPTER3_NIGHTS[post]) return;
+      if (run.year > 50) return 'stop';
+      if (run.year < 49 || !post || !CHAPTER3_NIGHTS[post]) return;
       const text = JSON.stringify(view(content, s));
       if (s.scene === 'q_camp' && pending?.q === 'camp') {
         expect(text, `${seed} ${post} ${pending.id}`).toContain(head(CHAPTER3_NIGHTS[post]![pending.id]!.text));
@@ -640,7 +642,8 @@ describe("Chapter 4's postings", () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 12 && seen.size < 12; seed++) for (const policy of ['generalist', 'mates'] as const) play(seed, policy, 'farmer', (s) => {
       const { pending: q, run } = playedOf(s.career);
-      if (run.year < 50 || run.year > 52) return;
+      if (run.year > 52) return 'stop';
+      if (run.year < 50) return;
       const v = view(content, s);
       if (run.keyFight === 'wall' && q?.q === 'style') { expect(v.text).toMatch(/Gorneae stands on a rock/); seen.add('wall'); }
       if (run.keyFight === 'cloisters' && q?.q === 'style') { expect(v.text).toMatch(/fourth day of the feast/); seen.add('cloisters'); }
@@ -681,7 +684,8 @@ describe("Chapter 4's nights and winters", () => {
     for (let seed = 1; seed <= 40 && (nights.size < 2 || winters.size < 4); seed++) for (const policy of ['mates', 'generalist', 'specialist'] as const) play(seed, policy, 'farmer', (s) => {
       const { pending, run } = playedOf(s.career);
       const post = run.where.mission;
-      if (run.year < 51 || run.year > 52) return;
+      if (run.year > 52) return 'stop';
+      if (run.year < 51) return;
       const text = JSON.stringify(view(content, s));
       if (post && CHAPTER4_NIGHTS[post] && s.scene === 'q_camp' && pending?.q === 'camp') {
         expect(text, `${seed} ${post} ${pending.id}`).toContain(head(CHAPTER4_NIGHTS[post]![pending.id]!.text));
@@ -737,7 +741,8 @@ describe("Chapter 5's postings", () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 12 && seen.size < 18; seed++) for (const policy of ['mates', 'quiet'] as const) play(seed, policy, 'farmer', (s) => {
       const { pending: q, run } = playedOf(s.career);
-      if (run.year < 56 || run.year > 59) return;
+      if (run.year > 59) return 'stop';
+      if (run.year < 56) return;
       const v = view(content, s), text = JSON.stringify(v);
       if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
       if (run.keyFight === 'olives' && q?.q === 'style') { expect(v.text).toMatch(/Mount of Olives, the hill/); seen.add('olives'); }
@@ -779,7 +784,8 @@ describe('Chapter 6, the revolt', () => {
       const order: string[] = [];
       play(seed, policy, 'farmer', (s, asked) => {
         const { pending: q, run } = playedOf(s.career);
-        if (run.year < 60 || run.year > 61 || !s.scene.startsWith('q_')) return;
+        if (run.year > 61) return 'stop';
+        if (run.year < 60 || !s.scene.startsWith('q_')) return;
         const v = view(content, s);
         expect(v.text, s.scene).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
         for (const c of v.choices) expect(c.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
@@ -823,7 +829,8 @@ describe('The garrison years', () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 20 && seen.size < 7; seed++) for (const policy of ['generalist', 'mates'] as const) play(seed, policy, 'farmer', (s) => {
       const { pending: q, run } = playedOf(s.career);
-      if (run.year < 53 || run.year > 56) return;
+      if (run.year > 56) return 'stop';
+      if (run.year < 53) return;
       const v = view(content, s), text = JSON.stringify(v);
       if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
       if (run.keyFight === 'queen' && q?.q === 'style') { expect(v.text).toMatch(/The queen's country is moor/); seen.add('queen'); }
@@ -1000,7 +1007,8 @@ describe('Chapter 6 to 7, the quiet years', () => {
       const order: string[] = [];
       play(seed, policy, 'farmer', (s, asked) => {
         const { pending: q, run } = playedOf(s.career);
-        if (run.year < 62 || run.year > 67 || !s.scene.startsWith('q_')) return;
+        if (run.year > 67) return 'stop';
+        if (run.year < 62 || !s.scene.startsWith('q_')) return;
         const v = view(content, s);
         expect(v.text, s.scene).not.toMatch(/\{[A-Za-z_0-9]+\}|undefined/);
         for (const c of v.choices) expect(c.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
