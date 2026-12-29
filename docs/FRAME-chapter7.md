@@ -4,7 +4,8 @@
 > (`docs/FRAME-quiet.md`, built as rules 24). The author, on writing it next: "Yes". It settles what earlier
 > records left to "the 69 frame" (called `FRAME-sixtynine.md` there): the changed-history target, the side-switching,
 > the patron's career and the rival patron's name.
-> Status: **waiting for the author** (questions in section 11).
+> Status: **approved 2026-12-29** ("Yes to all seven, go ahead"). The year's order is built (rules 25, placeholder words);
+> the seal, Brixellum, the rival, the cap and the final marks come next (rules 26), then the words.
 
 ## 1. What this chapter is for
 

@@ -1,13 +1,14 @@
 // The year 69 (SPEC section 11, DESIGN 6.7): the candidate, changing sides, the key fight, and
-// whether history changes. A port of the kill-gate model's impactOf() and finale().
+// whether history changes. A port of the kill-gate model's impactOf() and finale(), put in the
+// order it happened in rules 25.
 
-import { FINALE, CONTACT, HOUSEHOLD, type Cand } from './data';
+import { FINALE, CONTACT, HOUSEHOLD, KEYFIGHTS, type Cand } from './data';
 import { ask, lvl, say, end, veterans, logistic, disgrace, thread, type Run } from './state';
+import { fight } from './fight';
 
 /** A child born by HOUSEHOLD.grownBy, of a woman kept or estranged: grown in 69. */
 export const grownChild = (s: Run) => [...s.pastHouseholds, ...(s.household ? [s.household] : [])]
   .some((h) => (h.alive || h.estranged) && h.born.some((y) => y <= HOUSEHOLD.grownBy));
-import { fight } from './fight';
 
 export function impactOf(s: Run, cand: Cand) {
   const I = FINALE.impact;
@@ -22,38 +23,88 @@ export function impactOf(s: Run, cand: Cand) {
 /** What a candidate needs: the threshold to change history, or for Vespasian, to have played a part. */
 export const needOf = (c: Cand) => (c === 'vespasian' ? FINALE.threshold.vespasianPart : FINALE.threshold[c]);
 
+/** Whether the candidate's side fails him: death or disgrace, less for a man with friends. True if his story ended. */
+function falls(s: Run, cand: 'otho' | 'patron') {
+  const r = s.rng.finale, shield = 1 - FINALE.contactShield * s.contacts.length;
+  if (r.chance(Math.max(0, FINALE.loserDeath[cand] * shield))) end(s, 'killed', `killed on ${cand}'s losing side`);
+  else if (r.chance(Math.max(0, FINALE.loserDisgrace[cand] * shield))) disgrace(s, `ruined with ${cand}`);
+}
+
+/** The attempt on the throne: does `cand` hold it? */
+function bid(s: Run, cand: 'otho' | 'patron', wonFight: boolean) {
+  const impact = impactOf(s, cand) + (wonFight ? FINALE.impact.keyFight : 0);
+  s.finale.impact = impact; s.finale.final = cand;
+  const won = s.rng.finale.chance(logistic((impact - FINALE.threshold[cand]) * FINALE.slope));
+  s.finale.won = won; s.finale.changed = won; s.finale.part = won;
+  say(s, won ? `HISTORY CHANGED: ${cand} holds the throne (impact ${impact.toFixed(1)})` : `${cand} falls (impact ${impact.toFixed(1)})`);
+  if (!won) falls(s, cand);
+}
+
+/** Vespasian takes Rome whatever he does: was he there at the deciding moment? */
+function besideVespasian(s: Run, wonFight: boolean, late: boolean) {
+  const impact = impactOf(s, 'vespasian') + (wonFight ? FINALE.impact.keyFight : 0) + (late ? FINALE.switchImpact : 0);
+  s.finale.impact = impact; s.finale.final = 'vespasian'; s.finale.won = true;
+  s.finale.part = s.rng.finale.chance(logistic((impact - FINALE.threshold.vespasianPart) * FINALE.slope));
+  say(s, `Vespasian takes Rome${s.finale.part ? ', and he was there at the deciding moment' : ''} (impact ${impact.toFixed(1)})`);
+}
+
+const askCandidate = (s: Run) => { s.finale.cand = s.force.cand || (ask(s, { q: 'candidate', options: ['otho', 'vespasian', 'patron'] }) as Cand); return s.finale.cand; };
+
+/** While there is time: to Vespasian, and be seen to. True if he went. */
+function goesOver(s: Run, cand: 'otho' | 'patron') {
+  const est = impactOf(s, cand) + FINALE.impact.keyFight * 0.5;
+  if (ask(s, { q: 'switch', cand, est, need: needOf(cand), options: ['switch', 'stay'] }) !== 'switch') return false;
+  s.finale.switched = true;
+  say(s, `turns from ${cand} to Vespasian while there is time`);
+  if (s.rng.finale.chance(FINALE.switchRisk)) disgrace(s, 'a turncoat, and seen to be one');
+  return true;
+}
+const beat = (res: string) => res === 'won' || res === 'decisive';
+
+// ---- the year in its order (rules 25, FRAME-chapter7 5: "Yes to all seven, go ahead") ---------------
+
+/** January to July 69: the choice; Bedriacum, which every man fights, his legion being Otho's;
+ *  then Otho's fate, decided in the spring as it was; and the last oath. Until rules 25 the choice
+ *  came in the autumn, when Otho had been dead since April. */
+export function spring69(s: Run, next: number) {
+  s.phase = 'spring';
+  const cand = askCandidate(s);
+  s.finale.order = true;
+  if (grownChild(s)) thread(s, 'household:grown');
+  const k = KEYFIGHTS.bedriacum!;
+  const res = fight(s, k.kind, k.danger, next, 'bedriacum');
+  if (s.ending) return;
+  if (cand === 'otho') {
+    bid(s, 'otho', beat(res));
+    if (s.ending || s.finale.won) return;
+    s.finale.oath = ask(s, { q: 'oath', options: ['vespasian', 'home'] }) as 'vespasian' | 'home';
+    say(s, s.finale.oath === 'home' ? 'goes home to Britain with the legion, and out of it' : 'swears to Vespasian, as the beaten legions did');
+  } else if (cand === 'patron') goesOver(s, 'patron');
+}
+/** Out of the war: home with the legion after Otho. */
+export const wentHome = (s: Run) => s.finale.oath === 'home';
+
+/** October, Cremona; or December, the Guard's camp in Rome. Otho's fate is long decided. */
+export function autumn69(s: Run) {
+  const f = s.finale;
+  if (f.final === 'otho' && f.won) return; // he holds: the year is over
+  if (wentHome(s)) return;
+  const patron = f.cand === 'patron' && !f.switched;
+  s.phase = patron ? 'winter' : 'finale';
+  const key = patron ? 'guardcamp' : 'cremona', k = KEYFIGHTS[key]!;
+  const res = fight(s, k.kind, k.danger, 0, key);
+  if (s.ending) return;
+  if (patron) bid(s, 'patron', beat(res));
+  else besideVespasian(s, beat(res), f.switched || f.oath === 'vespasian');
+}
+
+/** The finale before rules 25 (the `chapter7` switch off): choice, change of side and one fight, in the autumn. */
 export function finale(s: Run) {
-  const r = s.rng.finale;
-  let cand: Cand = s.force.cand || (ask(s, { q: 'candidate', options: ['otho', 'vespasian', 'patron'] }) as Cand);
-  s.finale.cand = cand;
-  if (cand !== 'vespasian') {
-    const est = impactOf(s, cand) + FINALE.impact.keyFight * 0.5;
-    if (ask(s, { q: 'switch', cand, est, need: needOf(cand), options: ['switch', 'stay'] }) === 'switch') {
-      s.finale.switched = true;
-      say(s, `turns from ${cand} to Vespasian while there is time`);
-      cand = 'vespasian';
-      if (r.chance(FINALE.switchRisk) && disgrace(s, 'a turncoat, and seen to be one')) return;
-    }
-  }
+  let cand: Cand = askCandidate(s);
+  if (cand !== 'vespasian' && goesOver(s, cand)) { cand = 'vespasian'; if (s.ending) return; }
   if (grownChild(s)) thread(s, 'household:grown');
   const [kind, danger] = FINALE.keyFight[cand];
-  const res = fight(s, kind, danger);
+  const won = beat(fight(s, kind, danger));
   if (s.ending) return;
-  let impact = impactOf(s, cand) + (res === 'won' || res === 'decisive' ? FINALE.impact.keyFight : 0);
-  if (s.finale.switched) impact += FINALE.switchImpact;
-  s.finale.impact = impact;
-  s.finale.final = cand;
-  if (cand === 'vespasian') {
-    s.finale.won = true;
-    s.finale.part = r.chance(logistic((impact - FINALE.threshold.vespasianPart) * FINALE.slope));
-    say(s, `Vespasian takes Rome${s.finale.part ? ', and he was there at the deciding moment' : ''} (impact ${impact.toFixed(1)})`);
-    return;
-  }
-  const won = r.chance(logistic((impact - FINALE.threshold[cand]) * FINALE.slope));
-  s.finale.won = won; s.finale.changed = won; s.finale.part = won;
-  if (won) { say(s, `HISTORY CHANGED: ${cand} holds the throne (impact ${impact.toFixed(1)})`); return; }
-  say(s, `${cand} falls (impact ${impact.toFixed(1)})`);
-  const shield = 1 - FINALE.contactShield * s.contacts.length;
-  if (r.chance(Math.max(0, FINALE.loserDeath[cand] * shield))) return end(s, 'killed', `killed on ${cand}'s losing side`);
-  if (r.chance(Math.max(0, FINALE.loserDisgrace[cand] * shield))) disgrace(s, `ruined with ${cand}`);
+  if (cand === 'vespasian') besideVespasian(s, won, s.finale.switched); else bid(s, cand, won);
 }

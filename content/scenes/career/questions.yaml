@@ -784,22 +784,26 @@
 
 - id: q_candidate
   chapter: career
-  title: The year of four emperors
+  title: January, AD 69
   text: |
-    AD 69. The empire has broken, and the section is worth buying. The section's weight behind each man:
+    Galba has been cut down in the Forum by his own Guard. Otho paid them, and Otho is emperor in Rome; the armies of the Rhine have already sworn to somebody else, a man called Vitellius, and are marching. The section is worth buying, and everybody knows it.
 
-    Otho: {band_otho}. Vespasian: {band_vespasian}. The patron: {band_patron}.
+    Otho is young and vain and in debt, and the soldiers love him. The section's weight behind him is {band_otho}.
+
+    Vespasian is in Judaea with three legions and a joke for every occasion. He has said nothing yet. Behind him it is {band_vespasian}.
+
+    Your patron has written, too: wait, and be ready. Behind him it is {band_patron}.
   choices:
     - id: otho
-      text: "Serve Otho."
+      text: "Otho. He is the emperor there is."
       effects: [ { career: "otho" } ]
       next: "@career"
     - id: vespasian
-      text: "Serve Vespasian."
+      text: "Vespasian, when he speaks."
       effects: [ { career: "vespasian" } ]
       next: "@career"
     - id: patron
-      text: "Serve the patron."
+      text: "Wait for your patron's word."
       effects: [ { career: "patron" } ]
       next: "@career"
 
@@ -807,7 +811,9 @@
   chapter: career
   title: While there is time
   text: |
-    {switch_line} Vespasian's legions are coming. A man can still change sides, and be seen to.
+    July. Otho is dead, and Vitellius is in Rome. The legions of the East have sworn to Vespasian, and the beaten legions of the Danube are going over to him one after another. Your patron says that they could as well be his.
+
+    {switch_line} A man can still change sides, and be seen to.
   choices:
     - id: switch
       text: "Go over to Vespasian."
@@ -816,4 +822,21 @@
     - id: stay
       text: "Stay where you swore."
       effects: [ { career: "stay" } ]
+      next: "@career"
+
+- id: q_oath
+  chapter: career
+  title: The next oath
+  text: |
+    July. Otho is dead by his own hand, and nobody can hold you to an oath to a dead man. Vitellius does not trust the Fourteenth, and is sending it home to Britain. In the East the legions have sworn to Vespasian, and the beaten men of Otho's army are going over to him.
+
+    Nobody would call it treason. But he will know that you came to him second.
+  choices:
+    - id: vespasian
+      text: "Swear to Vespasian. It is not finished."
+      effects: [ { career: "vespasian" } ]
+      next: "@career"
+    - id: home
+      text: "Go home to Britain with the legion, and be out of it."
+      effects: [ { career: "home" } ]
       next: "@career"

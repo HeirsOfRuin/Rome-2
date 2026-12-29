@@ -11,6 +11,7 @@ import { type Lad, ask, lvl, off, say, purse, tell, logistic, addFame, grow, pat
 import { fight, down, openOf, gradeOf, beatChance, bestStyle } from './fight';
 import { chooseMission, chooseWay, resolveMission, brief, into, step, climax } from './postings';
 import { threadBeat } from './threads';
+import { spring69, wentHome } from './sixtynine';
 
 /** A change of posting (the author, 2026-12-10): she follows him, to the new posting's safe city
  *  (data.ts SAFE_CITY), never apart from him but dearer kept, or makes her home where she is. Asked
@@ -285,6 +286,16 @@ export function campaign(s: Run, t: Step) {
     else if (war && !s.ending) say(s, 'his household got out of Camulodunum before the end'); // rules 22: told either way
   }
 
+  // 69 in its order (rules 25, FRAME-chapter7 5): January's choice, Bedriacum, Otho's fate and the
+  // last oath, before the summer's fights. A man gone home to Britain is out of the rest of it
+  const year69 = !!t.finale && !off(s, 'chapter7');
+  if (year69) {
+    spring69(s, next); next = 0;
+    if (s.ending) return;
+    s.phase = 'campaign';
+    if (wentHome(s)) { ladsSeason(s, SEGMENTS.quiet!.danger); return; }
+  }
+
   if (war && !s.ending && !s.outNow && alive(s).length) { next += moment(s, CHAPTER6.londinium).next ?? 0; }
   if (s.ending) return;
 
@@ -296,7 +307,7 @@ export function campaign(s: Run, t: Step) {
   if (ch5 && missionId === 'artaxata' && t.mission === 2 && !s.ending && alive(s).length) { s.phase = 'spring'; moment(s, CHAPTER5.deserter); s.phase = 'campaign'; if (s.ending) return; }
 
   let n = Math.floor(seg.fights) + (r.chance(seg.fights % 1) ? 1 : 0);
-  if (war) n--; // Mona was one of the season's fights
+  if (war || year69) n--; // Mona, or Bedriacum, was one of the season's fights
   let extraAt = -1;
   if (r.chance(0.3 + 0.1 * s.fameTier)) {
     const f = s.force.extras;

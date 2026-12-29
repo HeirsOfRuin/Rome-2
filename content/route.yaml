@@ -34,4 +34,5 @@ switch:
   - { if: "career.q == buyin", go: q_buyin }
   - { if: "career.q == candidate", go: q_candidate }
   - { if: "career.q == switch", go: q_switch }
+  - { if: "career.q == oath", go: q_oath }
 default: e_lost

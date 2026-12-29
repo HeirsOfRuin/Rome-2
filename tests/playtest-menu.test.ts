@@ -38,3 +38,9 @@ describe('the playtest menu', () => {
     for (const p of PREMADES) expect(whoLine(content, p)).not.toMatch(/undefined/);
   });
 });
+
+describe('the points of the menu', () => {
+  it('no two share an id: the second could never be reached (69\'s oath was once hidden by 55\'s)', () => {
+    expect(new Set(JUMPS.map((j) => j.id)).size).toBe(JUMPS.length);
+  });
+});

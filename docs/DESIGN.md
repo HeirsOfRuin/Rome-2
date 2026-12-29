@@ -1939,6 +1939,45 @@ its weight is meant to land in chapter 7.
 Inert: `quietyears` changes 377 of 560. gate:check deterministic, invariants hold; reach: every step reached;
 career-bot 280 careers, none differed; slice 2,016, no faults; golden rewritten.
 
+### Rules 25: the year 69 in its order (2026-12-29)
+
+`docs/FRAME-chapter7.md`, approved "Yes to all seven, go ahead": step 1 of its build order. Switch `chapter7`;
+off plays the year as rules 24 did (175 careers identical, before the marks below moved). The rules are
+`spring69` and `autumn69` in sixtynine.ts, called from season.ts and machine.ts; the words, **placeholders for
+now**, are `src/game/chapter7.ts` and three scenes in questions.yaml. Five playtest jumps; a jump can now
+name whose road it is on.
+
+- **January:** whose man he is. Until now he chose Otho in the autumn, when Otho had been dead since April.
+- **April, Bedriacum:** every man's first fight of the year, in place of one drawn. Otho's fate is decided after it.
+- **July:** Otho's survivors swear to Vespasian (impact -1, no disgrace) or go home to Britain with the
+  legion (alive, no throne, no part). The patron's men may go over, as before, and be seen to.
+- **October, Cremona; December, the Guard's camp in Rome:** the last fight, a key fight now.
+- **A man who came to Vespasian second** has 7.5 for the throne in the grade, not 15. Without it, Otho first and Vespasian
+  after was the best road for grade in five styles of seven: a free try.
+
+**What it uncovered: the last fight could not be won.** Drawn as a key fight at its old danger, Cremona was won
+about one time in five and the Guard's camp about one in a hundred, with nine men in ten put down. A man of 44
+meets the enemy at its strongest. It had never shown, because survival hardly depends on it. At 0.9, 0.85
+and 0.8 (from 1.4, 1.3, 1.5) the three are won 73%, 75% and 74% of the time (about 3,750 careers each); the generalist and the
+lone blade win over nine in ten, the others 46 to 85%. The point of impact it gives is now really earned, so the marks go up by one:
+Otho 10.5 (from 9.5), the patron 13 (from 12).
+
+Gate (5,600 careers, rules 24 to 25). Alive at 69: specialist 62.1 to 65.4, generalist 63.1 to 68.9, mates 69.3
+to 70.9, loneblade 66.5 to 76.5, climber 44.6 to 48.3, quiet 61.9 to 63.5, moneymaker 56.0 to 58.4 (each +-1.5 to 1.8).
+The rise for the generalist and the lone blade is the patron's road, whose last fight no longer puts them down. On
+Vespasian's road every style is 1 to 3.3 points above rules 24 (800 careers a cell; the frame allowed 2, and
+the excess is the last fight's lower danger). Grade: 71.7, 66.7, 64.9, 69.6, 56.0, 64.6, 71.8 (from
+69.6, 64.1, 64.9, 63.1, 54.5, 63.3, 70.0). History changed: 26.6, 26.1, 13.6, 45.0, 40.0, 0, 0 (from 33.1, 26.6, 17.9,
+42.0, 40.1, 0, 0). On Otho's road it is 13 to 27% for the styles that are not alone; **the patron's road is still too
+easy for the lone blade and the climber**, and that is the cap's work in rules 26.
+
+Each road forced (400 careers a cell): the last oath, home against Vespasian, is worth 0 to 3 points of survival and
+costs 3 to 8 of grade: the quiet ending it was meant to be.
+
+Inert: `chapter7` changes 362 of 560. gate:check deterministic (3,960 runs), invariants hold; reach: every step
+reached; career-bot 280 careers, none differed; slice no faults; golden rewritten. Fault on the way: the new jump
+was given the id `oath`, which 42 already had, so it could not be reached; a test now refuses a repeated id.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

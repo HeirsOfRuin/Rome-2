@@ -8,7 +8,7 @@ export function grade(s: Run) {
   const G = GRADE;
   let g = 0;
   if (s.ending === 'alive') g += G.alive;
-  if (s.finale.won) g += s.finale.changed ? G.throneChanged : G.throneWon;
+  if (s.finale.won) g += s.finale.changed ? G.throneChanged : s.finale.oath === 'vespasian' || (s.finale.switched && s.finale.order) ? G.throneLate : G.throneWon;
   if (s.finale.part) g += G.partPlayed;
   g += G.rank * s.rank;
   g += Math.min(G.decorationsCap, G.decoration * s.decorations);

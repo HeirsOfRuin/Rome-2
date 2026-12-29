@@ -19,7 +19,7 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 24;
+export const RULES = 25;
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 // 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
 // 20: chapter 5: the Mount of Olives and Volandum; the escort, the market, the deserter and the caves (2026-12-23)
@@ -560,7 +560,8 @@ export const FINALE: {
   contacts: { otho: ['rome', 'paulinus'], vespasian: ['judaea', 'bosporus'], patron: ['corbulo', 'armenia'] },
   // otho 8.5 until rules 22: Paulinus made a second contact for him in about nine careers in ten, worth
   // a point, and took the road from 40% to over 50% for its best style; the point is now needed
-  threshold: { otho: 9.5, patron: 12.0, vespasianPart: 7.0 }, slope: 1.5,
+  // 9.5 and 12 until rules 25: the last fight was never won, so its point was never earned; now it is
+  threshold: { otho: 10.5, patron: 13.0, vespasianPart: 7.0 }, slope: 1.5,
   keyFight: { otho: ['line', 1.4], vespasian: ['line', 1.3], patron: ['close', 1.5] },
   switchRisk: 0.10, switchImpact: -1,
   loserDeath: { otho: 0.12, patron: 0.40 }, loserDisgrace: { otho: 0.05, patron: 0.30 }, contactShield: 0.10,
@@ -568,7 +569,8 @@ export const FINALE: {
 
 // The grade at the end of 69 (or at death or discharge).
 export const GRADE = {
-  alive: 20, throneWon: 15, throneChanged: 25, partPlayed: 5,
+  alive: 20, throneWon: 15, throneLate: 7.5, // throneLate (rules 25): Vespasian's throne, for a man who came to him after another
+  throneChanged: 25, partPlayed: 5,
   rank: 4, decoration: 2, decorationsCap: 10,
   writtenLad: 3, otherVeteran: 1, household: 6, child: 1, // writtenLad: each of the six named men (FRAME question 7)
   wealthPer: 40000, wealthCap: 10, equestrian: 12, contact: 1, contactsCap: 6,
@@ -1121,7 +1123,14 @@ export const KEYFIGHTS: Record<string, { kind: Kind; danger: number }> = { river
   // rules 22 (FRAME-chapter6 R2): the shore of Mona, the first fight of 60; the battle, its last.
   // Won 87.4% (1,982 of 2,267) and 75.8% (1,644 of 2,169); down 2.7% and 10.7%. The battle at 1.5, the
   // old hidden fight's danger, was won 54.9% (344 of 627) and put a man in four down.
-  mona: { kind: 'line', danger: 1.2 }, battle: { kind: 'line', danger: 1.2 } };
+  mona: { kind: 'line', danger: 1.2 }, battle: { kind: 'line', danger: 1.2 },
+  // rules 25 (FRAME-chapter7 5): Bedriacum in April 69, every man's first fight of the year, one
+  // battle and one danger whoever he backs; Cremona in October and the Guard's camp in December,
+  // the last fight of Vespasian's road and the patron's. A man of 44 with the enemy at its strongest
+  // (ENEMY.perYear) is not the man of 60: at the old dangers (1.4, 1.3, 1.5) the last fight was not a
+  // fight at all, Cremona won 18% and the Guard's camp 1% with nine men in ten put down (2,800 careers).
+  // Set by the key-fight rate, pooled over the seven styles; survival hardly moves with it
+  bedriacum: { kind: 'line', danger: 0.9 }, cremona: { kind: 'line', danger: 0.85 }, guardcamp: { kind: 'close', danger: 0.8 } };
 
 // ---- the posting's plan (FRAME-decisions-and-prose 4, rules 6) -------------------------------
 

@@ -20,8 +20,9 @@ export const PLAYTEST_MENU = true;
 
 type Played = ReturnType<typeof playedOf>;
 /** `by`: the last year it can come; a career past it without it is given up at once (a man who
- *  went down before the river never has its night), not played on to 69. */
-export interface Jump { id: string; group: string; label: string; at: (s: GameState, p: Played) => boolean; by?: number }
+ *  went down before the river never has its night), not played on to 69. `cand`: whom he
+ *  backs in January 69, for a point only one road comes to (the bot stays on it). */
+export interface Jump { cand?: 'otho' | 'vespasian' | 'patron'; id: string; group: string; label: string; at: (s: GameState, p: Played) => boolean; by?: number }
 
 const q = (p: Played) => p.pending;
 const moment = (id: string) => (s: GameState, p: Played) => s.scene === 'q_moment' && q(p)?.q === 'moment' && (q(p) as { id: string }).id === id;
@@ -62,7 +63,11 @@ export const JUMPS: Jump[] = [
   { id: 'corbulo', group: 'The end of the story, 60-69', label: "Corbulo's death, AD 67", at: moment('corbulo'), by: 67 },
   { id: 'held', group: 'The end of the story, 60-69', label: 'No discharges, winter 67', at: moment('held') },
   { id: 'civilwar', group: 'The end of the story, 60-69', label: 'The civil war, AD 68', at: yearStart(68) },
-  { id: 'finale', group: 'The end of the story, 60-69', label: 'The finale, AD 69', at: (s, p) => s.scene.startsWith('q_') && p.run.phase === 'finale' },
+  { id: 'january', group: 'The end of the story, 60-69', label: 'January 69: whose man', at: asked('candidate') },
+  { id: 'bedriacum', group: 'The end of the story, 60-69', label: 'Bedriacum, April 69', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'bedriacum' },
+  { id: 'oath69', group: 'The end of the story, 60-69', label: 'Otho is dead: the last oath, 69', at: asked('oath'), cand: 'otho' },
+  { id: 'cremona', group: 'The end of the story, 60-69', label: 'Cremona, October 69', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'cremona', cand: 'vespasian' },
+  { id: 'guardcamp', group: 'The end of the story, 60-69', label: 'Rome, December 69', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'guardcamp', cand: 'patron' },
 ];
 
 /** The play styles a premade character was played with, in words. */
@@ -108,7 +113,7 @@ export function playTo(content: ContentBundle, jump: Jump, who: Who, seed = who.
     if (jump.by !== undefined && played.run.year > jump.by) return null; // past it: it will not come
     const { run, pending } = played;
     const id = s.scene.startsWith('q_') && pending
-      ? choiceIdFor(pending, C.answerFor(p, pending, run, true))
+      ? choiceIdFor(pending, jump.cand && pending.q === 'candidate' ? jump.cand : jump.cand && pending.q === 'switch' ? 'stay' : C.answerFor(p, pending, run, true))
       : view(content, s).choices.find((c) => c.available)?.id;
     if (!id) return null;
     s = choose(content, s, id).state;

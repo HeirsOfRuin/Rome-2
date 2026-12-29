@@ -7,7 +7,7 @@ import { TIMELINE, CORBULO_FALL, RULES } from './data';
 import { off, newRun, end, lvl, disgrace, Pause, type Career, type CareerOptions, type Run, type Query, type Source } from './state';
 import { toldYear, campaign } from './season';
 import { winter } from './winter';
-import { finale } from './sixtynine';
+import { finale, autumn69 } from './sixtynine';
 import { POLICIES } from './policies';
 
 /** The run as it stands, the question it is at (none at the end), and the career played: the
@@ -37,7 +37,7 @@ export function play(input: Career, src: Source = never): Played {
         const p = CORBULO_FALL.risk - (s.favour.patron >= 4 ? CORBULO_FALL.patronShield : 0) - CORBULO_FALL.presence * lvl(s, 'presence');
         if (s.rng.career.chance(Math.max(0, p)) && disgrace(s, "Corbulo's man, when Nero struck at Corbulo")) break;
       }
-      if (t.finale) { s.phase = 'finale'; finale(s); break; }
+      if (t.finale) { if (off(s, 'chapter7')) { s.phase = 'finale'; finale(s); } else autumn69(s); break; }
       s.phase = 'winter';
       winter(s);
       if (s.ending) break;

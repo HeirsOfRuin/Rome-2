@@ -198,6 +198,8 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'bribe': return p.bribe ? 'pay' : 'not';
     case 'buyin': return p.buyIn ? 'buy' : 'not';
     case 'candidate': return s.cand;
+    // Otho's man goes on to Vespasian while his body can take it; two lasting wounds and he goes home
+    case 'oath': return s.lasting >= 2 ? 'home' : 'vespasian';
     case 'switch': return p.switch(s, q.est, q.need) ? 'switch' : 'stay';
     case 'way': { // the best chance, leaning to his own way when it is within a tenth
       const score = (w: Way) => fitOf(s, q.id, w) + (w === p.lean ? 0.1 : 0);

@@ -30,7 +30,35 @@ describe('the replay', () => {
       const src = policySource(policy);
       playPolicy(seed, { policy, background: 'camp' }, (q, s) => { kinds.add(q.q); return src(q, s); });
     }
-    expect([...kinds].sort()).toEqual(['after', 'bribe', 'brief', 'buyin', 'camp', 'candidate', 'climax', 'cover', 'duty', 'end', 'event', 'extras', 'family', 'follow', 'household', 'into', 'moment', 'move', 'open', 'posting', 'service', 'step', 'style', 'switch', 'thread', 'turn', 'way', 'winter', 'woman']);
+    expect([...kinds].sort()).toEqual(['after', 'bribe', 'brief', 'buyin', 'camp', 'candidate', 'climax', 'cover', 'duty', 'end', 'event', 'extras', 'family', 'follow', 'household', 'into', 'moment', 'move', 'oath', 'open', 'posting', 'service', 'step', 'style', 'switch', 'thread', 'turn', 'way', 'winter', 'woman']);
+  });
+
+  // rules 25 (FRAME-chapter7 5): until then a man chose Otho in the autumn, six months after Otho died
+  it('69 runs in the order it happened: the choice, Bedriacum, Otho\'s fate, the last oath, the last fight', () => {
+    const run = (seed: number, cand: 'otho' | 'vespasian' | 'patron', oath = 'vespasian') => {
+      const seen: string[] = [], src = policySource('generalist');
+      const s = playPolicy(seed, { policy: 'generalist', background: 'farmer', force: {}, off: [] }, (q, r) => {
+        if (r.year === 69 && ['candidate', 'oath', 'switch'].includes(q.q)) seen.push(q.q);
+        if (r.year === 69 && q.q === 'style' && r.keyFight && seen.at(-1) !== r.keyFight) seen.push(r.keyFight);
+        return q.q === 'candidate' ? cand : q.q === 'oath' ? oath : q.q === 'switch' ? 'stay' : src(q, r);
+      });
+      return { s, seen };
+    };
+    let held = 0, fell = 0, home = 0, rome = 0, cremona = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const o = run(seed, 'otho');
+      if (o.s.year === 69 && o.s.ending === 'alive') {
+        if (o.s.finale.changed) { held++; expect(o.seen).toEqual(['candidate', 'bedriacum']); expect(o.s.finale.final).toBe('otho'); }
+        else { fell++; expect(o.seen).toEqual(['candidate', 'bedriacum', 'oath', 'cremona']); expect(o.s.finale.final).toBe('vespasian'); }
+      }
+      const h = run(seed, 'otho', 'home');
+      if (h.s.finale.oath === 'home') { home++; expect(h.seen).toEqual(['candidate', 'bedriacum', 'oath']); expect(h.s.finale.won).toBe(false); expect(h.s.finale.part).toBe(false); }
+      const p = run(seed, 'patron');
+      if (p.s.ending === 'alive') { rome++; expect(p.seen).toEqual(['candidate', 'bedriacum', 'switch', 'guardcamp']); }
+      const v = run(seed, 'vespasian');
+      if (v.s.ending === 'alive') { cremona++; expect(v.seen).toEqual(['candidate', 'bedriacum', 'cremona']); }
+    }
+    expect(Math.min(held, fell, home, rome, cremona), JSON.stringify({ held, fell, home, rome, cremona })).toBeGreaterThan(0);
   });
 
   it('refuses an answer that is not on offer', () => {

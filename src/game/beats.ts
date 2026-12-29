@@ -20,6 +20,7 @@ import { CHAPTER4_NIGHTS } from './chapter4nights';
 import { GARRISON_NIGHTS } from './garrisonnights';
 import { CHAPTER5_NIGHTS } from './chapter5nights';
 import { REVOLT_NIGHTS, RECKONING_DUTIES } from './chapter6nights';
+import { KEY_TITLES7, yearOpening, yearTurn, yearAfter } from './chapter7';
 import { CHAPTER6_WORDS, CHAPTER6_BACK, KEY_TITLES6, ORDERS_61, familyLine, onTheRoads, ROADS_OPENING, monaOpening, monaExchange, monaTurn, monaAfter, battleOpening, battleExchange, battleTurn, battleAfter } from './chapter6';
 import { CHAPTER5_WORDS, CHAPTER5_BACK, KEY_TITLES5, olivesOpening, olivesExchange, olivesTurn, olivesAfter, volandumOpening, volandumExchange, volandumTurn, volandumAfter } from './chapter5';
 import { BRIEF_FELIX, EDGE_FELIX, INTO_FELIX, STEPS_FELIX, CLIMAX_FELIX, AFTER_FELIX, TOLD_FELIX } from './chapter5judaea';
@@ -284,6 +285,10 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
       if (q?.q === 'move') return queenExchange(q.ex.i, q.ex.n);
       if (q?.q === 'turn') return queenTurn(s);
     }
+    if (s.keyFight && KEY_TITLES7[s.keyFight]) { // 69 (rules 25)
+      if (q?.q === 'style') return yearOpening(s, s.keyFight);
+      if (q?.q === 'turn') return yearTurn(s.keyFight);
+    }
     if (s.keyFight === 'raiders') {
       if (q?.q === 'style') return raidersOpening(s);
       if (q?.q === 'move') return raidersExchange(q.ex.i, q.ex.n);
@@ -291,7 +296,7 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
     }
     return '';
   }
-  if (name === 'fight_title') return q?.q === 'style' && onTheRoads(s) ? 'The roads out of the colony' : (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight] ?? KEY_TITLES3[s.keyFight] ?? KEY_TITLES4[s.keyFight] ?? KEY_TITLES_GARRISON[s.keyFight] ?? KEY_TITLES5[s.keyFight] ?? KEY_TITLES6[s.keyFight])) || 'A fight';
+  if (name === 'fight_title') return q?.q === 'style' && onTheRoads(s) ? 'The roads out of the colony' : (s.keyFight && (KEY_TITLES[s.keyFight] ?? KEY_TITLES2[s.keyFight] ?? KEY_TITLES3[s.keyFight] ?? KEY_TITLES4[s.keyFight] ?? KEY_TITLES_GARRISON[s.keyFight] ?? KEY_TITLES5[s.keyFight] ?? KEY_TITLES6[s.keyFight] ?? KEY_TITLES7[s.keyFight])) || 'A fight';
   if (name === 'shut_line') {
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
@@ -351,7 +356,7 @@ export function told(t: Told): string {
   if (t.e === 'thread') return threadTold(t);
   if (t.e === 'woman') return womanTold(t);
   if (t.e === 'service') return serviceTold(t);
-  if (t.e === 'key') return t.name === 'mona' ? monaAfter(t.result, t.rescued, t.men) : t.name === 'battle' ? battleAfter(t.result, t.rescued, t.men) : t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : t.name === 'wall' ? wallAfter(t.result, t.rescued, t.men) : t.name === 'cloisters' ? cloistersAfter(t.result, t.rescued, t.men) : t.name === 'queen' ? queenAfter(t.result, t.rescued, t.men) : t.name === 'olives' ? olivesAfter(t.result, t.rescued, t.men) : t.name === 'volandum' ? volandumAfter(t.result, t.rescued, t.men) : '';
+  if (t.e === 'key') return KEY_TITLES7[t.name] ? yearAfter(t.name, t.result, t.rescued) : t.name === 'mona' ? monaAfter(t.result, t.rescued, t.men) : t.name === 'battle' ? battleAfter(t.result, t.rescued, t.men) : t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : t.name === 'wall' ? wallAfter(t.result, t.rescued, t.men) : t.name === 'cloisters' ? cloistersAfter(t.result, t.rescued, t.men) : t.name === 'queen' ? queenAfter(t.result, t.rescued, t.men) : t.name === 'olives' ? olivesAfter(t.result, t.rescued, t.men) : t.name === 'volandum' ? volandumAfter(t.result, t.rescued, t.men) : '';
   if (t.e === 'mission') return missionTold(t);
   if (t.e === 'saved') return savedTold(t.contact);
   if (t.e === 'cover' && (t.how === 'strike' || t.how === 'shout')) return coverWayTold(t);

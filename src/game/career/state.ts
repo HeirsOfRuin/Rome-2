@@ -61,7 +61,11 @@ export interface Household {
   /** the year he took up with her */
   since: number;
 }
-export interface FinaleState { cand: Cand | null; impact: number; won: boolean; changed: boolean; part: boolean; switched: boolean; final?: Cand }
+export interface FinaleState { cand: Cand | null; impact: number; won: boolean; changed: boolean; part: boolean; switched: boolean; final?: Cand;
+  /** what Otho's man swore to after him (rules 25): Vespasian, or home to Britain with the legion */
+  oath?: 'vespasian' | 'home';
+  /** the year was played in its order (rules 25) */
+  order?: true }
 export interface Stats {
   fought: Record<Kind, number>; won: Record<Kind, number>;
   downs: number; covers: number; coveredBack: number; turned: number; trainedFought: number; trainedWon: number;
@@ -207,6 +211,8 @@ export type Query =
   | { q: 'buyin'; options: ['buy', 'not'] }
   | { q: 'candidate'; options: Cand[] }
   | { q: 'switch'; cand: Cand; est: number; need: number; options: ['switch', 'stay'] }
+  /** the second oath (rules 25): Otho is dead, and his men choose */
+  | { q: 'oath'; options: ['vespasian', 'home'] }
   /** the way through a posting (FRAME 1): the ways open to him now */
   | { q: 'way'; id: string; options: Way[] };
 

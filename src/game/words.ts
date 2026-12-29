@@ -326,6 +326,8 @@ export function placeLine(s: Run) {
 const REVOLT_NEWS: Record<string, string> = {
   'patronletter: seen doing it': 'They find the letter in the lining of your scabbard. It is only three lines about a horse. It is enough.',
   'corbulo: seen doing it': 'You are a man of Corbulo\'s, and said so, in front of a clerk. It is enough, that year.',
+  'goes home to Britain with the legion, and out of it': 'You march north over the Alps with the legion, and take ship, and you are out of it.',
+  'swears to Vespasian, as the beaten legions did': 'You swear to Vespasian. It is your fourth emperor in a year.',
   'his household lost at Camulodunum': 'Your household did not get out of Camulodunum. You ask everyone who came away from it, for as long as there is anyone to ask, and nobody saw them on the road.',
   'his household got out of Camulodunum before the end': 'Your household got out of Camulodunum. They are found on the road, in the crowd, with what they could carry, alive.',
 };

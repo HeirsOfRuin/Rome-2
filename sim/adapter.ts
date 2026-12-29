@@ -21,7 +21,7 @@ export const axes = {
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
-const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch'];
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch', 'oath'];
 
 /** a question kind, or `posting2`..`posting5` for one chapter's posting */
 type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}` | `thread:${string}` | `moment:${string}`, string>>;
@@ -86,7 +86,7 @@ export function progress(s: Run) {
   if (!s.ending) missing.push('never ended');
   if (s.year < 43) missing.push('never reached 43');
   if (s.ending === 'alive' && s.year !== 69) missing.push(`alive but stopped in ${s.year}`);
-  if (s.ending === 'alive' && !s.finale.final) missing.push('alive without a chapter 7');
+  if (s.ending === 'alive' && !s.finale.final && s.finale.oath !== 'home') missing.push('alive without a chapter 7');
   return missing;
 }
 
