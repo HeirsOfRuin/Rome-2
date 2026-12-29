@@ -3,7 +3,7 @@
 import { SERVICE } from '../src/game/career/data';
 import { signChance } from '../src/game/career/winter';
 import { describe, it, expect } from 'vitest';
-import { play, answer, reseed, newCareer, playPolicy, policySource, answerFor, POLICIES, AnswerError, NAMED_START, type Career } from '../src/game/career/index';
+import { play, answer, reseed, newCareer, playPolicy, policySource, answerFor, POLICIES, AnswerError, NAMED_START, impactOf, type Career } from '../src/game/career/index';
 
 const step = (c: Career, policy: string) => {
   const p = POLICIES[policy]!;
@@ -30,7 +30,7 @@ describe('the replay', () => {
       const src = policySource(policy);
       playPolicy(seed, { policy, background: 'camp' }, (q, s) => { kinds.add(q.q); return src(q, s); });
     }
-    expect([...kinds].sort()).toEqual(['after', 'bribe', 'brief', 'buyin', 'camp', 'candidate', 'climax', 'cover', 'duty', 'end', 'event', 'extras', 'family', 'follow', 'household', 'into', 'moment', 'move', 'oath', 'open', 'posting', 'service', 'step', 'style', 'switch', 'thread', 'turn', 'way', 'winter', 'woman']);
+    expect([...kinds].sort()).toEqual(['after', 'bribe', 'brief', 'buyin', 'camp', 'candidate', 'climax', 'cover', 'duty', 'end', 'event', 'extras', 'family', 'follow', 'household', 'into', 'moment', 'move', 'oath', 'open', 'posting', 'seal', 'service', 'step', 'style', 'switch', 'thread', 'turn', 'way', 'winter', 'woman']);
   });
 
   // rules 25 (FRAME-chapter7 5): until then a man chose Otho in the autumn, six months after Otho died
@@ -38,7 +38,7 @@ describe('the replay', () => {
     const run = (seed: number, cand: 'otho' | 'vespasian' | 'patron', oath = 'vespasian') => {
       const seen: string[] = [], src = policySource('generalist');
       const s = playPolicy(seed, { policy: 'generalist', background: 'farmer', force: {}, off: [] }, (q, r) => {
-        if (r.year === 69 && ['candidate', 'oath', 'switch'].includes(q.q)) seen.push(q.q);
+        if (r.year === 69 && ['candidate', 'oath', 'switch', 'seal'].includes(q.q)) seen.push(q.q);
         if (r.year === 69 && q.q === 'style' && r.keyFight && seen.at(-1) !== r.keyFight) seen.push(r.keyFight);
         return q.q === 'candidate' ? cand : q.q === 'oath' ? oath : q.q === 'switch' ? 'stay' : src(q, r);
       });
@@ -49,16 +49,40 @@ describe('the replay', () => {
       const o = run(seed, 'otho');
       if (o.s.year === 69 && o.s.ending === 'alive') {
         if (o.s.finale.changed) { held++; expect(o.seen).toEqual(['candidate', 'bedriacum']); expect(o.s.finale.final).toBe('otho'); }
-        else { fell++; expect(o.seen).toEqual(['candidate', 'bedriacum', 'oath', 'cremona']); expect(o.s.finale.final).toBe('vespasian'); }
+        else { fell++; expect(o.seen).toEqual(['candidate', 'bedriacum', 'seal', 'oath', 'cremona']); expect(o.s.finale.final).toBe('vespasian'); }
       }
       const h = run(seed, 'otho', 'home');
-      if (h.s.finale.oath === 'home') { home++; expect(h.seen).toEqual(['candidate', 'bedriacum', 'oath']); expect(h.s.finale.won).toBe(false); expect(h.s.finale.part).toBe(false); }
+      if (h.s.finale.oath === 'home') { home++; expect(h.seen).toEqual(['candidate', 'bedriacum', 'seal', 'oath']); expect(h.s.finale.won).toBe(false); expect(h.s.finale.part).toBe(false); }
       const p = run(seed, 'patron');
-      if (p.s.ending === 'alive') { rome++; expect(p.seen).toEqual(['candidate', 'bedriacum', 'switch', 'guardcamp']); }
+      if (p.s.ending === 'alive') { rome++; expect(p.seen).toEqual(['candidate', 'bedriacum', 'seal', 'switch', 'guardcamp']); }
       const v = run(seed, 'vespasian');
-      if (v.s.ending === 'alive') { cremona++; expect(v.seen).toEqual(['candidate', 'bedriacum', 'cremona']); }
+      if (v.s.ending === 'alive') { cremona++; expect(v.seen).toEqual(['candidate', 'bedriacum', 'seal', 'cremona']); }
     }
     expect(Math.min(held, fell, home, rome, cremona), JSON.stringify({ held, fell, home, rome, cremona })).toBeGreaterThan(0);
+  });
+
+  // rules 26 (FRAME-chapter7 S4): the men held back in 67 are paid what they were owed
+  it('the seal: let go, the held men go home alive; asked, some stay; walking out ends it, alive and with no part', () => {
+    let let_ = 0, stayed = 0, walked = 0;
+    for (let seed = 1; seed <= 80; seed++) for (const a of ['let', 'ask', 'walk']) {
+      const src = policySource('mates'); let held: string[] = [];
+      const s = playPolicy(seed, { policy: 'mates', background: 'camp', force: { cand: 'vespasian' }, off: [] }, (q, r) => {
+        if (q.q !== 'seal') return src(q, r);
+        held = q.held.map((i) => r.lads[i]!.name);
+        expect(q.options).toEqual(held.length ? ['let', 'ask', 'walk'] : ['on', 'walk']);
+        return (q.options as string[]).includes(a) ? a : 'on';
+      });
+      const home = s.retired.filter((x) => x.year === 69).map((x) => x.name);
+      if (held.length && a === 'let') { let_++; expect(home).toEqual(held); }
+      if (a === 'ask') stayed += held.filter((n) => !home.includes(n)).length;
+      if (s.finale.walked) { walked++; expect(s.ending).toBe('alive'); expect(s.finale.part || s.finale.won).toBe(false); }
+    }
+    expect(Math.min(let_, stayed, walked), JSON.stringify({ let_, stayed, walked })).toBeGreaterThan(0);
+  });
+  it('favour alone does not make an emperor: no more than FINALE.favourCap of it counts', () => {
+    const s = playPolicy(3, { policy: 'climber', background: 'farmer', force: {}, off: [] }, policySource('climber'));
+    s.favour.patron = 10; const at = impactOf(s, 'patron'); s.favour.patron = 40;
+    expect(impactOf(s, 'patron')).toBe(at);
   });
 
   it('refuses an answer that is not on offer', () => {
@@ -115,8 +139,8 @@ describe('the named men', () => {
       const terms = r.told.filter((t) => t.e === 'service');
       for (const t of terms) if (t.e === 'service' && t.stage === 'signed') signed++;
       home += r.retired.length;
-      expect(r.retired.length).toBe(terms.filter((t) => t.e === 'service' && t.stage === 'retired').length);
-      for (const m of r.retired) expect(m.year).toBeLessThan(SERVICE.heldFrom); // from 67 no one is released (rules 24)
+      expect(r.retired.length).toBe(terms.filter((t) => t.e === 'service' && (t.stage === 'retired' || t.stage === 'sealed')).length);
+      for (const m of r.retired) if (m.year !== 69) expect(m.year).toBeLessThan(SERVICE.heldFrom); // from 67 no one is released (rules 24) // but for the seal of June 69 (rules 26)
       for (const l of r.lads) { expect(l.enlisted).toBeLessThanOrEqual(l.joined); if (l.joined > 42 && l.enlisted < l.joined) transfers++; }
       const fell = new Set(r.fallen.map((f) => `${f.name}:${f.year}`));
       for (const m of r.retired) expect(fell.has(`${m.name}:${m.year}`)).toBe(false);

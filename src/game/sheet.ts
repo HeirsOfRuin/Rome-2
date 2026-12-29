@@ -139,7 +139,7 @@ function recordOf(s: Run): Block[] {
   return [{
     title: 'The record',
     rows: [
-      ['How it ended', s.ending === 'alive' ? 'alive at the end of 69' : `${s.ending} in AD ${s.endYear}`],
+      ['How it ended', s.finale.walked ? 'discharged, in June of 69' : s.ending === 'alive' ? 'alive at the end of 69' : `${s.ending} in AD ${s.endYear}`],
       ['Grade', g.toFixed(1)],
       ['Rank', cap(rankName(s))],
       ['The named men', `${namedLived(s)} lived; ${s.fallen.filter((f) => f.named !== null).length + s.lads.filter((l) => !l.alive && l.named !== null).length} fell`],

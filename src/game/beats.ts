@@ -20,7 +20,7 @@ import { CHAPTER4_NIGHTS } from './chapter4nights';
 import { GARRISON_NIGHTS } from './garrisonnights';
 import { CHAPTER5_NIGHTS } from './chapter5nights';
 import { REVOLT_NIGHTS, RECKONING_DUTIES } from './chapter6nights';
-import { KEY_TITLES7, yearOpening, yearTurn, yearAfter } from './chapter7';
+import { CHAPTER7_WORDS, KEY_TITLES7, yearOpening, yearTurn, yearAfter } from './chapter7';
 import { CHAPTER6_WORDS, CHAPTER6_BACK, KEY_TITLES6, ORDERS_61, familyLine, onTheRoads, ROADS_OPENING, monaOpening, monaExchange, monaTurn, monaAfter, battleOpening, battleExchange, battleTurn, battleAfter } from './chapter6';
 import { CHAPTER5_WORDS, CHAPTER5_BACK, KEY_TITLES5, olivesOpening, olivesExchange, olivesTurn, olivesAfter, volandumOpening, volandumExchange, volandumTurn, volandumAfter } from './chapter5';
 import { BRIEF_FELIX, EDGE_FELIX, INTO_FELIX, STEPS_FELIX, CLIMAX_FELIX, AFTER_FELIX, TOLD_FELIX } from './chapter5judaea';
@@ -41,7 +41,7 @@ import { CHAPTER2_WORDS, CHAPTER2_BACK, KEY_TITLES2, raidersOpening, raidersExch
 
 /** Every moment's words (data.ts MOMENTS): the crossing's (crossing.ts), chapter 1's (chapter1.ts)
  *  and the section's (section.ts). */
-export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...GARRISON_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...QUIET_WORDS };
+export const MOMENT_WORDS = { ...CROSSING_WORDS, ...MOMENT1_WORDS, ...SECTION_WORDS, ...THREADS1_WORDS, ...CHAPTER2_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...GARRISON_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...QUIET_WORDS, ...CHAPTER7_WORDS };
 /** A section moment's read-back line: what the earlier scene's answer left behind. */
 const backOf = (s: Run, id: string) => { const f = THREADS1_BACK[id] ?? CHAPTER2_BACK[id] ?? CHAPTER3_BACK[id] ?? CHAPTER4_BACK[id] ?? GARRISON_BACK[id] ?? CHAPTER5_BACK[id] ?? CHAPTER6_BACK[id] ?? QUIET_BACK[id]; if (f) return f(s); const b = SECTION_BACK[id]; return b ? b.by[s.said[b.of] ?? ''] ?? b.else : ''; };
 /** A moment's approach as it stands for him: the tribune's favour is not given by a moment whose
@@ -530,6 +530,7 @@ export function seasonFxWords(fx: FightFx, autumn = false): string[] {
   if (fx.manSkill) w.push(fx.manSkill > 0 ? 'he is a better soldier for it' : 'he is the weaker for it');
   if (fx.levies) w.push(fx.levies > 0 ? "the king's levies steadier in the line" : "the king's levies shakier in the line"); // rules 17
   if (fx.disgrace) w.push(fx.disgrace >= 0.5 ? 'an even chance you are reported, and disgraced unless a friend speaks for you' : 'a chance you are reported'); // rules 17
+  if (fx.impact) w.push(fx.impact >= 1 ? 'he listens' : 'he half listens'); // rules 26
   if (fx.standing) w.push(fx.standing >= 2 ? 'the plan goes forward' : fx.standing > 0 ? 'the plan goes forward a little' : 'the plan goes back'); // a posting's moment (rules 16)
   return w;
 }

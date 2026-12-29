@@ -8,6 +8,7 @@
 
 import { SERVICE } from './career/data';
 import { heldTold } from './quiet';
+import { sealTold } from './chapter7';
 import { pickBy } from './words';
 import type { Lean, Query, Run, Told } from './career/state';
 
@@ -133,6 +134,7 @@ const RETIRED = {
 export function serviceTold(t: Extract<Told, { e: 'service' }>): string {
   if (t.stage === 'due') return `${t.served > SERVICE.term ? `${t.name}'s five more years are up this winter` : `${t.name}'s ${years(t.served)} years are up this winter`}. He must sign on again or go.`;
   if (t.stage === 'held') return heldTold(t.name);
+  if (t.stage === 'sealed' || t.stage === 'stayed') return sealTold(t.name, t.stage);
   const line = fill(pickBy(`${t.name}:${t.year}`, (t.stage === 'signed' ? SIGNED : RETIRED)[t.a!]), t.name, t.served);
   return t.stage === 'signed' ? `${line} **${t.name} signs on for five more years.**`
     : `${line} **${t.name} retires after ${years(t.served)} years, alive.** Another man takes his place.`;

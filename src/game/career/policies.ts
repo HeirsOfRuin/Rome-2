@@ -77,12 +77,13 @@ export const POLICIES: Record<string, Policy> = {
     },
     candidate: 'otho', switch: lowEstimate,
   },
-  // Training spread over three styles and the skills.
+  // Training spread over three styles and the skills. Otho's man since rules 26: the patron's cap and
+  // mark make Otho his better road (25% against 14%), and he had been leaving the patron in July 6 times in 10
   generalist: {
     ...base,
     train: () => [['drill', 1.5], ['swimming', 1], ['knife', 1.5], ['sling', 1], ['fieldcraft', 1], ['letters', 1], ['horse', 1.5], ['drill', 2.5], ['knife', 2.5], ['sling', 2], ['command', 1],
       ['engineering', 2], ['drill', 3.5], ['knife', 3], ['sling', 3], ['command', 2], ['letters', 2], ['presence', 2], ['command', 3], ['drill', 4.5], ['knife', 4], ['command', 4], ['presence', 3]],
-    candidate: 'patron', switch: lowEstimate,
+    candidate: 'otho', switch: lowEstimate,
   },
   // The lads first: always covers, learns medicine, tends to them.
   mates: {
@@ -198,6 +199,9 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'bribe': return p.bribe ? 'pay' : 'not';
     case 'buyin': return p.buyIn ? 'buy' : 'not';
     case 'candidate': return s.cand;
+    // he keeps his word if he gave it, and the men who rest on their mates let them go; the quiet man,
+    // worn out, goes with them
+    case 'seal': return p === POLICIES.quiet && s.lasting >= 2 ? 'walk' : q.options.includes('on') ? 'on' : s.said.held === 'promise' || p === POLICIES.mates ? 'let' : 'ask';
     // Otho's man goes on to Vespasian while his body can take it; two lasting wounds and he goes home
     case 'oath': return s.lasting >= 2 ? 'home' : 'vespasian';
     case 'switch': return p.switch(s, q.est, q.need) ? 'switch' : 'stay';
@@ -225,7 +229,7 @@ function fxValue(fx: FightFx, s: Run, footing = 0): number {
     // a man of the section gone (rules 20): about what a man's trust and skill are worth together
     - (fx.manGone ? 2 : 0)
     // his household warned (rules 22): her loss halved, near half of it to nothing
-    + (fx.warned ? 2 : 0);
+    + (fx.warned ? 2 : 0) + 3 * (fx.impact ?? 0);
 }
 /** What a policy cares for in the threads, on top of fxValue: the letter-writers their friends,
  *  the men who keep a woman her, the rival's courtiers the rival. */

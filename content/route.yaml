@@ -35,4 +35,5 @@ switch:
   - { if: "career.q == candidate", go: q_candidate }
   - { if: "career.q == switch", go: q_switch }
   - { if: "career.q == oath", go: q_oath }
+  - { if: "career.q == seal", go: q_seal }
 default: e_lost

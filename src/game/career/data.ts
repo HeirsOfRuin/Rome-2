@@ -19,7 +19,7 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 25;
+export const RULES = 26;
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 // 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
 // 20: chapter 5: the Mount of Olives and Volandum; the escort, the market, the deserter and the caves (2026-12-23)
@@ -165,6 +165,8 @@ export interface FightFx {
   manGone?: 'executed' | 'deserted';
   /** a moment's only (rules 22): his household at Camulodunum warned in time (RUMOURS.warned) */
   warned?: boolean;
+  /** a moment's only (rules 26): weight in 69 behind the man he backs (FINALE.impact) */
+  impact?: number;
 }
 /** `hard`: added to BEAT.mid for this approach (talking a man down is harder than drawing first).
  *  `cost`: sesterces it needs (shut without them); it is paid whatever the grade. */
@@ -555,16 +557,23 @@ export const FINALE: {
   contacts: Record<Cand, string[]>; threshold: { otho: number; patron: number; vespasianPart: number }; slope: number;
   keyFight: Record<Cand, [Kind, number]>; switchRisk: number; switchImpact: number;
   loserDeath: Record<'otho' | 'patron', number>; loserDisgrace: Record<'otho' | 'patron', number>; contactShield: number;
+  favourCap: number; centurion: number; rivalFrom: number; rivalSpares: number;
 } = {
   impact: { famePer: 40, veteran: 0.45, rank: 0.35, contact: 1.0, keyFight: 1.0, patronFavour: 0.35, presence: 0.3, command: 0.2, owed: 0.4, grownChild: 0.5 },
   contacts: { otho: ['rome', 'paulinus'], vespasian: ['judaea', 'bosporus'], patron: ['corbulo', 'armenia'] },
   // otho 8.5 until rules 22: Paulinus made a second contact for him in about nine careers in ten, worth
   // a point, and took the road from 40% to over 50% for its best style; the point is now needed
-  // 9.5 and 12 until rules 25: the last fight was never won, so its point was never earned; now it is
-  threshold: { otho: 10.5, patron: 13.0, vespasianPart: 7.0 }, slope: 1.5,
+  // 9.5 and 12 until rules 25: the last fight was never won, so its point was never earned; now it is.
+  // 10.5 and 13 in rules 25: Brixellum gives Otho's man up to a point more, and the author's aim is about
+  // 20-25% for strong play on its better road ("Yes to all seven, go ahead")
+  threshold: { otho: 11.5, patron: 14.0, vespasianPart: 7.0 }, slope: 1.5,
   keyFight: { otho: ['line', 1.4], vespasian: ['line', 1.3], patron: ['close', 1.5] },
   switchRisk: 0.10, switchImpact: -1,
   loserDeath: { otho: 0.12, patron: 0.40 }, loserDisgrace: { otho: 0.05, patron: 0.30 }, contactShield: 0.10,
+  // rules 26 (FRAME-chapter7 R8, R9). Favour alone does not make an emperor: no more than this much of it
+  // counts. Vitellius has the bravest centurions of Otho's side killed (Histories 2.60): `centurion`
+  // times the risk of death, unless the rival patron, his man, thinks this much of him
+  favourCap: 10, centurion: 2, rivalFrom: 2, rivalSpares: 0.25,
 };
 
 // The grade at the end of 69 (or at death or discharge).
@@ -1096,7 +1105,27 @@ export const QUIET: Record<string, Moment> = {
  *  he is Otho's general (Histories 1.87, 2.24-26), and counts for him (FINALE.contacts). */
 export const BATTLE = { fame: 4, warmth: { decisive: 1, won: 1, lost: 0.5, down: 0 } as Record<string, number> };
 
-export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON), ...Object.values(CHAPTER5), ...Object.values(CHAPTER6), ...Object.values(QUIET)].map((m) => [m.id, m]));
+/** Chapter 7's moments (rules 26, FRAME-chapter7 S1 and S3). `batavians` (68): the eight cohorts leave
+ *  the Fourteenth (Histories 2.27), easier for a man who drank with them on the last evening in Britain.
+ *  `brixellum` (April 69): the night after the battle, before Otho's fate is decided (2.46-49). */
+export const CHAPTER7: Record<string, Moment> = {
+  batavians: { id: 'batavians', danger: 1, man: 'any', after: { id: 'evening', a: 'batavians', danger: -0.8 }, answers: [
+    { id: 'gate', reads: 'command', clean: { fame: 2, favour: 0.5 }, price: { fame: 1, hurt: 1 }, wrong: { hurt: 1, bond: -0.03 } },
+    { id: 'drink', reads: 'germanic', clean: { bond: 0.05, fame: 1 }, price: { bond: 0.03 }, wrong: { hurt: 1 } },
+    { id: 'let', reads: 'none', clean: { bond: 0.02 }, price: { bond: 0.02 }, wrong: { bond: 0.02 } },
+  ] },
+  brixellum: { id: 'brixellum', danger: 1, man: 'any', answers: [
+    { id: 'soldier', reads: 'presence', clean: { impact: 1 }, price: { impact: 0.5 }, wrong: {} },
+    { id: 'plan', reads: 'letters', hard: -0.5, needsContact: 'paulinus', clean: { impact: 1 }, price: { impact: 0.5 }, wrong: {} },
+    { id: 'men', reads: 'section', clean: { impact: 1, bond: 0.03 }, price: { impact: 0.5, bond: 0.03 }, wrong: { bond: 0.03 } },
+  ] },
+};
+/** The seal (rules 26, S4): Vitellius discharges anyone who asks (Histories 2.69), and the men held
+ *  back in 67 may go. `kept`: every man's trust when he lets them go after giving his word; `asked`: the
+ *  trust of a man given that word and asked to stay all the same; `heard`: the others', who heard it. */
+export const SEAL = { kept: 0.1, asked: -0.5, heard: -0.1 };
+
+export const MOMENTS: Record<string, Moment> = Object.fromEntries([...CROSSING, ...Object.values(RIVER), ...Object.values(SECTION_MOMENTS).flat(), ...Object.values(BRITAIN_MOMENTS).flat(), ...Object.values(CHAPTER2), ...Object.values(CHAPTER3), ...Object.values(CHAPTER4), ...Object.values(GARRISON), ...Object.values(CHAPTER5), ...Object.values(CHAPTER6), ...Object.values(QUIET), ...Object.values(CHAPTER7)].map((m) => [m.id, m]));
 /** The key fights (DESIGN 6.1): written by exchange. Its turn of events comes at the middle
  *  exchange, always, to the kind TURNS gives (the river: the line, then close work in the reeds). */
 // The river's danger: a step above Britain's 0.9. The frame's 1.2 put a fifth more men down than

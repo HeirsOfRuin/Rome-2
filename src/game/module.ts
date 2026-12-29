@@ -29,6 +29,7 @@ import { CHAPTER3_WINTERS } from './chapter3nights';
 import { CHAPTER4_WINTERS } from './chapter4nights';
 import { GARRISON_WINTERS } from './garrisonnights';
 import { CHAPTER5_WINTERS } from './chapter5nights';
+import { SEAL_VARS, sealVar } from './chapter7';
 import { CHAPTER6_WINTERS } from './chapter6nights';
 import { BRITAIN_WINTERS } from './threads1';
 import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, planVar, PLAN_VARS, threadVar, THREAD_VARS, womanVar, WOMAN_VARS, told as toldOf } from './beats';
@@ -73,7 +74,7 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 // ---- paths -----------------------------------------------------------------------------------------
 
 const FIELDS = ['q', 'n', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
-const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch', 'oath'];
+const QS = ['none', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch', 'oath', 'seal'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
 function value(s: CoreState, path: string): string | number | boolean | undefined {
@@ -128,7 +129,7 @@ function textVar(name: string, s: CoreState): string | undefined {
     if (name === 'ex_line') return exchangeLine(q);
     if (name === 'temper_line' || name === 'read_line' || name === 'temper') return '';
   }
-  const bv = beatVar(run, q, name) ?? seasonVar(run, q, name) ?? planVar(run, q, name) ?? threadVar(run, q, name) ?? womanVar(run, q, name) ?? serviceVar(run, q, name);
+  const bv = beatVar(run, q, name) ?? seasonVar(run, q, name) ?? planVar(run, q, name) ?? threadVar(run, q, name) ?? womanVar(run, q, name) ?? serviceVar(run, q, name) ?? sealVar(run, q, name);
   if (bv !== undefined) return bv;
   if (q?.q === 'style' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.kind);
   if (q?.q === 'turn' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.to);
@@ -158,7 +159,7 @@ const VARS = [
   'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'rescue_line', 'first_winter', 'bribe_cost', 'switch_line', 'fight_last', 'posting_intro',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
-  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS, ...SERVICE_VARS,
+  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS, ...SERVICE_VARS, ...SEAL_VARS,
   'way_force', 'way_craft', 'way_people', 'way_place', 'rival_line', ...Object.keys(CONTACT_NAMES).map((c) => `write_${c}`),
 ];
 

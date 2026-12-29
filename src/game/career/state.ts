@@ -64,6 +64,10 @@ export interface Household {
 export interface FinaleState { cand: Cand | null; impact: number; won: boolean; changed: boolean; part: boolean; switched: boolean; final?: Cand;
   /** what Otho's man swore to after him (rules 25): Vespasian, or home to Britain with the legion */
   oath?: 'vespasian' | 'home';
+  /** what the night at Brixellum added (rules 26) */
+  spoke?: number;
+  /** he took his own discharge in June (rules 26) */
+  walked?: true;
   /** the year was played in its order (rules 25) */
   order?: true }
 export interface Stats {
@@ -146,7 +150,7 @@ export type Told =
   /** a posting's result (rules 8): the objective met, met in part, or failed */
   | { e: 'mission'; id: string; result: 'met' | 'part' | 'failed'; year: number }
   /** the women (rules 8): one met, one gone who waited, and where she went at a change of posting */
-  | { e: 'service'; name: string; named: boolean; stage: 'due' | 'signed' | 'retired' | 'held'; a?: 'stay' | 'go' | 'leave'; served: number; year: number }
+  | { e: 'service'; name: string; named: boolean; stage: 'due' | 'signed' | 'retired' | 'held' | 'sealed' | 'stayed'; a?: 'stay' | 'go' | 'leave'; served: number; year: number }
   | { e: 'woman'; stage: 'met' | 'gone' | 'follow' | 'home'; post: string; n: number; year: number }
   /** `place` (where the season was) and `year` only vary the telling of how he died (words.ts) */
   | { e: 'fallen'; name: string; named: boolean; how: 'uncovered' | 'campaign' | 'late' | 'executed' | 'deserted'; kind?: Kind; place?: string | null; year?: number }
@@ -212,6 +216,8 @@ export type Query =
   | { q: 'candidate'; options: Cand[] }
   | { q: 'switch'; cand: Cand; est: number; need: number; options: ['switch', 'stay'] }
   /** the second oath (rules 25): Otho is dead, and his men choose */
+  /** the seal (rules 26): `held` the men held back in 67; let them go, ask them to stay, or walk out himself */
+  | { q: 'seal'; held: number[]; options: ('let' | 'ask' | 'on' | 'walk')[] }
   | { q: 'oath'; options: ['vespasian', 'home'] }
   /** the way through a posting (FRAME 1): the ways open to him now */
   | { q: 'way'; id: string; options: Way[] };

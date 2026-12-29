@@ -4,7 +4,7 @@
 
 import {
   SEGMENTS, MISSIONS, DEEDS, DEED, RUMOURS, HOUSEHOLD, MONEY, CAP, TRAIN, SECTION, FAME, PROMOTION,
-  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, GARRISON, GARRISON_FARM, CHAPTER5, CHAPTER6, QUIET, CORBULO_FALL, BATTLE, KEYFIGHTS, type Moment,
+  WAY, EXTRAS, LADS, DUTIES, DUTY, NIGHTS, NIGHT, LOSS, WOMAN, CROSSING, RIVER, SECTION_MOMENTS, BRITAIN_MOMENTS, CHAPTER2, CHAPTER3, CHAPTER4, GARRISON, GARRISON_FARM, CHAPTER5, CHAPTER6, CHAPTER7, QUIET, CORBULO_FALL, BATTLE, KEYFIGHTS, type Moment,
   type Kind, type Key, type Segment, type Step, type Way, type FightFx,
 } from './data';
 import { type Lad, ask, lvl, off, say, purse, tell, logistic, addFame, grow, patronFavour, warm, thread, alive, runFx, postOf, regionOf, householdEnds, disgrace, type Run } from './state';
@@ -286,6 +286,8 @@ export function campaign(s: Run, t: Step) {
     else if (war && !s.ending) say(s, 'his household got out of Camulodunum before the end'); // rules 22: told either way
   }
 
+  // the Batavians leave (rules 26, FRAME-chapter7 S1): the spring of 68
+  if (t.seg === 'civilwar' && !t.finale && !off(s, 'roads') && alive(s).length) { s.phase = 'spring'; next += moment(s, CHAPTER7.batavians!).next ?? 0; s.phase = 'campaign'; if (s.ending) return; }
   // 69 in its order (rules 25, FRAME-chapter7 5): January's choice, Bedriacum, Otho's fate and the
   // last oath, before the summer's fights. A man gone home to Britain is out of the rest of it
   const year69 = !!t.finale && !off(s, 'chapter7');

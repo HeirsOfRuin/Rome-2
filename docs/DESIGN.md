@@ -1978,6 +1978,45 @@ Inert: `chapter7` changes 362 of 560. gate:check deterministic (3,960 runs), inv
 reached; career-bot 280 careers, none differed; slice no faults; golden rewritten. Fault on the way: the new jump
 was given the id `oath`, which 42 already had, so it could not be reached; a test now refuses a repeated id.
 
+### Rules 26: the seal, Brixellum, the rival, the cap (2026-12-29)
+
+Step 2 of the chapter 7 frame's build order. Switch `roads`. The numbers are data.ts `CHAPTER7`, `SEAL` and
+`FINALE`; the rules are in sixtynine.ts; the words in `src/game/chapter7.ts` are still **placeholders**.
+
+- **The Batavians go (spring 68).** Stand across the gate (command), drink with them (Germanic), or let them. Easier
+  for a man who drank with them on the last evening in Britain.
+- **Brixellum (April 69), Otho's road.** After the battle, before Otho's fate: as a soldier (presence), with
+  Paulinus's plan (letters; needs Paulinus as a friend), or bring him the section. Up to a point of impact.
+- **The seal (June), every road unless Otho holds.** The men held back in 67 go home alive, or are asked
+  to stay and answer by their trust, as at 25. A man given a word and then asked trusts the hero less, and so do the
+  others. A man let go is replaced. He may walk out himself: alive, no throne, no part.
+- **The rival, Titus Cominius Secundus.** Vitellius's officers come for Otho's centurions: twice the risk of death for a centurion
+  who backed Otho, a quarter of it if the rival thinks well of him (favour 2 or more). The rival's favour counts in 69 for the first time.
+- **The cap and the marks.** No more than 10 points of the patron's favour count (3.5 of impact). Otho 11.5 (from
+  10.5), the patron 14 (from 13).
+
+Gate (5,600 careers, rules 25 to 26). **History changed**, each road forced (800 careers a cell; a man may still go over):
+on Otho's road specialist 25.8, generalist 25.3, moneymaker 23.5, climber 18.4, mates 14.1, quiet 8.1, loneblade
+3.3. On the patron's, with no going over (400 a cell): climber 29.0, moneymaker 16.8, specialist 15.0, generalist 13.5,
+loneblade 6.3, mates 4.3, quiet 1.3. So four styles are at 24 to 29% on their better road, the patron's road is the
+rarer for five of seven, and **mates sit at 14%, just under the SPEC's 15**; Brixellum won them back
+from the 12% the frame feared. The lone blade falls from 45% to 6% at best: he had been putting an emperor on the throne
+on favour alone, which is what the cap is for.
+
+Alive at 69: specialist 62.1, generalist 68.3, mates 67.8, loneblade 80.1, climber 47.0, quiet 63.5, moneymaker 58.0 (from
+65.4, 68.9, 70.9, 76.5, 48.3, 63.5, 58.4; +-1.4 to 1.8). Grade: 69.9, 65.8, 63.6, 64.1, 52.2, 61.5, 71.7 (from 71.7,
+66.7, 64.9, 69.6, 56.0, 64.6, 71.8). The generalist bot now backs Otho, his better road; with the patron it changed
+sides in July six times in ten. The lone blade bot still starts with the patron and leaves him eight times in ten.
+
+Each answer forced (800 careers a cell, at rules 25's marks). Brixellum: the best answer differs by style (the section for
+specialist, mates and loneblade, the plan for moneymaker and quiet), and is worth up to 7 points of changed history. The
+seal: letting go and asking to stay are within 1.5 of each other in grade; asking helps the patron's bid by up
+to 4 points. Walking out is worth up to 3.5 points of survival and costs 8 to 15 of grade. The Batavians: within 0.5, a story choice.
+The held men are few, 0.1 to 0.7 a career, because men are replaced young.
+
+Inert: `roads` changes 374 of 560. gate:check deterministic (3,960 runs), invariants hold; reach: every step
+reached; career-bot 280 careers, none differed; slice no faults; golden rewritten.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

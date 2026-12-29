@@ -840,3 +840,31 @@
       text: "Go home to Britain with the legion, and be out of it."
       effects: [ { career: "home" } ]
       next: "@career"
+
+- id: q_seal
+  chapter: career
+  title: The seal
+  text: |
+    June. Vitellius has more legions than he can pay, and has let it be known that any man who wants his discharge may have it. The clerks are sealing tablets at a table in the open air, and the queue goes back to the road.
+
+    {seal_line} Your own tablet is in the same box.
+  choices:
+    - id: let
+      text: "Let them go, with your hand on it."
+      visible_if: career.can.let
+      effects: [ { career: "let" } ]
+      next: "@career"
+    - id: ask
+      text: "Ask them to stay, until it is finished."
+      visible_if: career.can.ask
+      effects: [ { career: "ask" } ]
+      next: "@career"
+    - id: on
+      text: "Leave yours where it is."
+      visible_if: career.can.on
+      effects: [ { career: "on" } ]
+      next: "@career"
+    - id: walk
+      text: "Take your own, and walk out of the gate."
+      effects: [ { career: "walk" } ]
+      next: "@career"

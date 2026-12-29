@@ -163,7 +163,7 @@ export function winter(s: Run) {
 }
 
 /** A new man in a place left empty: a green recruit, or a man transferred in with years behind him. */
-function replace(s: Run, l: Lad, named: number | null) {
+export function replace(s: Run, l: Lad, named: number | null) {
   const r = s.rng.service;
   const back = !off(s, 'service') && named === null && r.chance(SERVICE.transfer) ? SERVICE.transferYears[0] + r.int(SERVICE.transferYears[1] - SERVICE.transferYears[0] + 1) : 0;
   Object.assign(l, { alive: true, skill: Math.min(SERVICE.transferSkillCap, back * SECTION.skillPerSeason), bond: 0, written: false }, newLink(s));

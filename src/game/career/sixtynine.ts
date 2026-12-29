@@ -2,9 +2,11 @@
 // whether history changes. A port of the kill-gate model's impactOf() and finale(), put in the
 // order it happened in rules 25.
 
-import { FINALE, CONTACT, HOUSEHOLD, KEYFIGHTS, type Cand } from './data';
-import { ask, lvl, say, end, veterans, logistic, disgrace, thread, type Run } from './state';
+import { FINALE, CONTACT, HOUSEHOLD, KEYFIGHTS, CHAPTER7, SEAL, SECTION, type Cand } from './data';
+import { ask, lvl, off, alive, served, tell, say, end, veterans, logistic, disgrace, thread, type Run } from './state';
 import { fight } from './fight';
+import { moment } from './season';
+import { replace, signChance } from './winter';
 
 /** A child born by HOUSEHOLD.grownBy, of a woman kept or estranged: grown in 69. */
 export const grownChild = (s: Run) => [...s.pastHouseholds, ...(s.household ? [s.household] : [])]
@@ -16,7 +18,7 @@ export function impactOf(s: Run, cand: Cand) {
     + I.contact * FINALE.contacts[cand].filter((c) => (s.warmth[c] ?? 0) >= CONTACT.impactFrom).length
     + I.presence * lvl(s, 'presence') + I.command * lvl(s, 'command')
     + I.owed * s.lads.filter((l) => l.alive && l.owed).length + (grownChild(s) ? I.grownChild : 0);
-  if (cand === 'patron') v += I.patronFavour * s.favour.patron;
+  if (cand === 'patron') v += I.patronFavour * (off(s, 'roads') ? s.favour.patron : Math.min(FINALE.favourCap, s.favour.patron));
   return v;
 }
 
@@ -26,13 +28,19 @@ export const needOf = (c: Cand) => (c === 'vespasian' ? FINALE.threshold.vespasi
 /** Whether the candidate's side fails him: death or disgrace, less for a man with friends. True if his story ended. */
 function falls(s: Run, cand: 'otho' | 'patron') {
   const r = s.rng.finale, shield = 1 - FINALE.contactShield * s.contacts.length;
-  if (r.chance(Math.max(0, FINALE.loserDeath[cand] * shield))) end(s, 'killed', `killed on ${cand}'s losing side`);
+  let death = FINALE.loserDeath[cand] * shield;
+  if (cand === 'otho' && s.rank >= 4 && !off(s, 'roads')) { // Vitellius's officers come for the centurions
+    const spared = s.favour.rival >= FINALE.rivalFrom;
+    death *= spared ? FINALE.rivalSpares : FINALE.centurion;
+    if (spared) { thread(s, 'rival:spared'); say(s, 'his name is taken off the list of centurions to be killed'); }
+  }
+  if (r.chance(Math.max(0, death))) end(s, 'killed', `killed on ${cand}'s losing side`);
   else if (r.chance(Math.max(0, FINALE.loserDisgrace[cand] * shield))) disgrace(s, `ruined with ${cand}`);
 }
 
 /** The attempt on the throne: does `cand` hold it? */
 function bid(s: Run, cand: 'otho' | 'patron', wonFight: boolean) {
-  const impact = impactOf(s, cand) + (wonFight ? FINALE.impact.keyFight : 0);
+  const impact = impactOf(s, cand) + (wonFight ? FINALE.impact.keyFight : 0) + (s.finale.spoke ?? 0);
   s.finale.impact = impact; s.finale.final = cand;
   const won = s.rng.finale.chance(logistic((impact - FINALE.threshold[cand]) * FINALE.slope));
   s.finale.won = won; s.finale.changed = won; s.finale.part = won;
@@ -75,11 +83,42 @@ export function spring69(s: Run, next: number) {
   const res = fight(s, k.kind, k.danger, next, 'bedriacum');
   if (s.ending) return;
   if (cand === 'otho') {
+    if (!off(s, 'roads') && alive(s).length) { s.finale.spoke = moment(s, CHAPTER7.brixellum!).impact ?? 0; if (s.ending) return; }
     bid(s, 'otho', beat(res));
     if (s.ending || s.finale.won) return;
+    if (seal(s)) return;
     s.finale.oath = ask(s, { q: 'oath', options: ['vespasian', 'home'] }) as 'vespasian' | 'home';
     say(s, s.finale.oath === 'home' ? 'goes home to Britain with the legion, and out of it' : 'swears to Vespasian, as the beaten legions did');
-  } else if (cand === 'patron') goesOver(s, 'patron');
+  } else {
+    if (seal(s)) return;
+    if (cand === 'patron') goesOver(s, 'patron');
+  }
+}
+
+/** June: Vitellius lets anyone go who asks. The men held back in 67 have come for it, and his own
+ *  tablet is in the same box. True if he walked out himself. */
+function seal(s: Run): boolean {
+  if (off(s, 'roads')) return false;
+  const held = s.lads.flatMap((l, i) => (l.alive && l.held ? [i] : []));
+  const a = ask(s, { q: 'seal', held, options: held.length ? ['let', 'ask', 'walk'] : ['on', 'walk'] });
+  thread(s, `seal:${a}`);
+  for (const i of held) {
+    const l = s.lads[i]!, promised = s.said.held === 'promise';
+    // asked, he answers by his trust, as at 25 (winter.ts); a man given a word and kept back remembers it
+    const stays = a === 'ask' && s.rng.service.chance(signChance(s, l, 'torn', 'stay'));
+    tell(s, { e: 'service', name: l.name, named: l.named !== null, stage: stays ? 'stayed' : 'sealed', served: served(s, l), year: s.year });
+    const others = (n: number) => { for (const o of s.lads) if (o !== l && o.alive) o.bond = Math.min(SECTION.bondMax, Math.max(0, o.bond + n)); };
+    if (a === 'ask' && promised) { l.bond = Math.max(0, l.bond + SEAL.asked); others(SEAL.heard); }
+    if (stays) { l.held = false; l.pressed = true; continue; }
+    if (a === 'let' && promised) others(SEAL.kept);
+    s.retired.push({ name: l.name, named: l.named, written: l.written, skill: l.skill, joined: l.joined, year: s.year, served: served(s, l) });
+    replace(s, l, null); // a man from one of the beaten legions, or a recruit
+  }
+  if (a !== 'walk') return false;
+  s.finale.walked = true;
+  say(s, 'takes his discharge, and walks out of the gate');
+  end(s, 'alive', 'discharged in June 69, after twenty-seven years');
+  return true;
 }
 /** Out of the war: home with the legion after Otho. */
 export const wentHome = (s: Run) => s.finale.oath === 'home';
