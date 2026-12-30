@@ -474,9 +474,10 @@ describe("Britain's nights", () => {
       }
     }
   });
-  it('a night in 44-46 is told in Britain, one in 62-66 in the peace, and one after in the general words', async () => {
+  it('a night in 44-46 is told in Britain, one in 62-66 in the peace, and one in 68 in the civil war', async () => {
     const { BRITAIN_NIGHTS } = await import('../src/game/britain');
     const { QUIET_NIGHTS } = await import('../src/game/quietnights');
+    const { CIVILWAR_NIGHTS } = await import('../src/game/chapter7nights');
     const head = (x: string) => x.replace(/\{man\}/g, '').slice(0, 40);
     let britain = 0, general = 0;
     for (const seed of [5, 6, 7]) play(seed, 'mates', 'farmer', (s) => {
@@ -485,7 +486,7 @@ describe("Britain's nights", () => {
       if (pending?.q !== 'camp') return;
       const text = JSON.stringify(view(content, s));
       if (run.year > 46 && run.year <= 60) return; // chapters 2-6's and the garrison years' own nights (below)
-      const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : run.year <= 66 ? QUIET_NIGHTS[pending.id]!.text : NIGHT_WORDS[pending.id]!.text;
+      const own = run.year <= 46 ? BRITAIN_NIGHTS[pending.id]!.text : run.year <= 66 ? QUIET_NIGHTS[pending.id]!.text : CIVILWAR_NIGHTS[pending.id]!.text;
       expect(text, `${run.year} ${pending.id}`).toContain(JSON.stringify(head(own)).slice(1, -1));
       if (run.year <= 46) britain++; else general++;
     });
@@ -1022,4 +1023,74 @@ describe('Chapter 6 to 7, the quiet years', () => {
     }
     expect([...seen].sort()).toEqual(all);
   }, 120000);
+});
+
+// Chapter 7 (FRAME-chapter7, rules 25 and 26): the year 69 in its own words, by road, and the endings.
+describe('Chapter 7, the year 69', () => {
+  const clean = (x: string) => expect(x.replace(/\{(man|back)\}/g, '')).not.toMatch(/\{|undefined|null|NaN/);
+  it('every duty, night and moment of 68 and 69 has words for every answer', async () => {
+    const N = await import('../src/game/chapter7nights'), W = await import('../src/game/chapter7');
+    const { DUTIES, NIGHTS, CHAPTER7 } = await import('../src/game/career/data');
+    const deck = DUTIES.filter((d) => d.places.includes('civilwar'));
+    for (const words of [N.DUTIES_68, N.DUTIES_69]) {
+      expect(Object.keys(words).sort()).toEqual(deck.map((d) => d.id).sort());
+      for (const d of deck) {
+        expect(Object.keys(words[d.id]!.answers).sort()).toEqual(d.answers.map((a) => a.id).sort());
+        for (const x of [words[d.id]!.text, ...Object.values(words[d.id]!.answers).flatMap((l) => Object.values(l))]) clean(x);
+      }
+    }
+    for (const n of NIGHTS) expect(Object.keys(N.CIVILWAR_NIGHTS[n.id]!.answers).sort()).toEqual(n.answers.map((a) => a.id).sort());
+    for (const m of Object.values(CHAPTER7)) expect(Object.keys(W.CHAPTER7_WORDS[m.id]!.answers).sort()).toEqual(m.answers.map((a) => a.id).sort());
+  });
+  it('the three key fights are told for every result, with men and with none', async () => {
+    const W = await import('../src/game/chapter7'), R = await import('../src/game/chapter7roads');
+    for (const after of [W.bedriacumAfter, R.cremonaAfter, R.guardAfter]) for (const r of ['decisive', 'won', 'lost', 'down']) for (const rescued of [true, false]) for (const m of [['Aper', null, 'Verus', null], [null, null, null, null]]) {
+      const x = after(r, rescued, m as never);
+      expect(x.length, r).toBeGreaterThan(200); clean(x);
+    }
+  });
+  it('each road is told in its order, and every ending closes with the named men and the household', async () => {
+    const { NAMED } = await import('../src/game/career/names');
+    const ENDS: Record<string, RegExp> = { othoHolds: /Vitellius went home in July/, part: /story about that night at Cremona/, noPart: /Vespasian was going to win/, patronHolds: /adopt Titus/, patronFalls: /fortieth milestone/, home: /Graian Alps/, gate: /brings the seal down/ };
+    const seen = new Set<string>(), screens = new Set<string>();
+    const roads = [['otho', 'vespasian', ''], ['otho', 'home', ''], ['vespasian', '', ''], ['patron', '', 'stay'], ['patron', '', 'switch'], ['vespasian', 'walk', '']] as const;
+    for (let seed = 1; seed <= 24 && (seen.size < 7 || seed <= 2); seed++) for (const [cand, oath, sw] of roads) for (const policy of ['specialist'] as const) {
+      const p = C.POLICIES[policy]!;
+      let s = newGame(content, { start: 'farmer', seed: seed * 13, name: 'Test' });
+      for (let i = 0; i < 6000 && !s.ended; i++) {
+        const { run, pending: q } = playedOf(s.career);
+        if (run.year >= 68 && s.scene.startsWith('q_')) {
+          const v = view(content, s);
+          for (const x of [v.text, ...v.choices.map((c) => c.text), ...(v.outcome?.changes ?? [])]) expect(x, s.scene).not.toMatch(/\{[A-Za-z_0-9]+\}|undefined|impact|\d\.\d{4}/);
+          if (q && ['candidate', 'switch', 'oath', 'seal'].includes(q.q)) screens.add(q.q);
+          if (q?.q === 'style' && run.keyFight) screens.add(run.keyFight);
+        }
+        const forced = !q ? null : q.q === 'candidate' ? cand : q.q === 'switch' ? sw || null : q.q === 'oath' ? oath : q.q === 'seal' && oath === 'walk' ? 'walk' : null;
+        const id = s.scene.startsWith('q_') && q ? choiceIdFor(q, forced ?? C.answerFor(p, q, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
+        s = choose(content, s, id).state;
+      }
+      const v = view(content, s), { run } = playedOf(s.career);
+      expect(v.text).not.toMatch(/\{[A-Za-z_0-9]+\}|undefined/);
+      for (const [k, re] of Object.entries(ENDS)) if (re.test(v.text)) seen.add(k);
+      if (run.ending === 'alive') for (const n of NAMED) {
+        const was = run.lads.some((l) => l.name === n) || run.retired.some((r) => r.name === n) || run.fallen.some((f) => f.name === n);
+        expect(v.text.includes(`**${n}**`), `${n}, seed ${seed}`).toBe(was);
+      }
+      expect(v.text).toMatch(/woman|anyone, outside the gate|Nobody had to be told|a house, at Camulodunum/);
+      expect(v.text).toMatch(/Grade [\d.]+\./);
+    }
+    expect([...screens].sort()).toEqual(['bedriacum', 'candidate', 'cremona', 'guardcamp', 'oath', 'seal', 'switch']);
+    expect([...seen].sort()).toEqual(Object.keys(ENDS).sort());
+  }, 180000);
+  it('no ending cause is without words', async () => {
+    const { endingText } = await import('../src/game/ending');
+    const { run } = C.play(C.newCareer(1, { policy: 'specialist', background: 'farmer', off: [] } as never));
+    const pages = new Set<string>();
+    for (const [ending, cause] of [['killed', "killed on otho's losing side"], ['killed', "killed on patron's losing side"], ['killed', 'down in a line fight; no man of the section trusted him enough to come for him'], ['killed', 'down in a line fight; the one man of the section who would have come for him was not near enough'], ['broken', 'discharged unfit'],
+      ...['groves', 'corbulo', 'hunted', 'caves', 'patronletter', 'uspe', 'silver'].map((x) => ['disgraced', `${x}: seen doing it`]), ['disgraced', 'a turncoat, and seen to be one'], ['disgraced', 'ruined with otho'], ['disgraced', 'ruined with patron'], ['disgraced', 'a jealous officer broke him']] as const) {
+      const x = endingText({ ...run, ending: ending as never, log: [`50 | ENDING ${ending}: ${cause}`] });
+      clean(x); expect(x).not.toMatch(/wrong side of something/); pages.add(x);
+    }
+    expect(pages.size).toBe(16);
+  });
 });

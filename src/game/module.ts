@@ -5,6 +5,7 @@
 // (career.* paths and {text} variables), drive it (the `career` effect: the answer to the question
 // it is asking) and date it. Every question scene's choices run one `career:` effect and then
 // route on career.q (content/route.yaml), so the engine shows the next question the career asks.
+import type { Run } from './career/state';
 import { quietWinter } from './quiet';
 import { serviceVar, SERVICE_VARS } from './service';
 import { registerGame, STAKES_RANK, type GameModule } from '@engine/game';
@@ -29,7 +30,10 @@ import { CHAPTER3_WINTERS } from './chapter3nights';
 import { CHAPTER4_WINTERS } from './chapter4nights';
 import { GARRISON_WINTERS } from './garrisonnights';
 import { CHAPTER5_WINTERS } from './chapter5nights';
-import { SEAL_VARS, sealVar } from './chapter7';
+import { januaryText, oathText, sealText, sealLabel } from './chapter7';
+import { switchText } from './chapter7roads';
+import { winter68 } from './chapter7nights';
+import { endingText } from './ending';
 import { CHAPTER6_WINTERS } from './chapter6nights';
 import { BRITAIN_WINTERS } from './threads1';
 import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, planVar, PLAN_VARS, threadVar, THREAD_VARS, womanVar, WOMAN_VARS, told as toldOf } from './beats';
@@ -104,6 +108,17 @@ function value(s: CoreState, path: string): string | number | boolean | undefine
 
 // ---- text variables ----------------------------------------------------------------------------------
 
+/** 69's written screens (chapter7.ts, chapter7roads.ts) and the ending (ending.ts). */
+const YEAR_VARS = ['january_text', 'switch_text', 'oath_text', 'seal_text', 'seal_let', 'seal_ask', 'ending_text'];
+function yearVar(run: Run, q: Query | null, name: string): string {
+  if (name === 'ending_text') return run.ending ? endingText(run) : '';
+  if (name === 'january_text') return q?.q === 'candidate' ? januaryText(run) : '';
+  if (name === 'switch_text') return q?.q === 'switch' ? switchText(run) : '';
+  if (name === 'oath_text') return q?.q === 'oath' ? oathText(run) : '';
+  if (q?.q !== 'seal') return '';
+  return name === 'seal_text' ? sealText(run, q.held) : sealLabel(run, q.held, name === 'seal_let' ? 'let' : 'ask');
+}
+
 function textVar(name: string, s: CoreState): string | undefined {
   const { run, pending: q } = runOf(s);
   if (name === 'place') return placeLine(run);
@@ -111,7 +126,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name === 'rank_line') { const n = rankName(run); return `You are ${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}.`; } // "an immunis", not "a immunis"
   if (name === 'burden_line') return burdenLine(run);
   if (name === 'kind_name') return q && 'kind' in q ? KIND_NAMES[q.kind] : q?.q === 'turn' ? KIND_NAMES[q.to] : '';
-  if (name === 'record_line') return `${rankName(run)}; ${alive(run).length} of the section alive, ${namedAlive(run)} of the named men; fame tier ${run.fameTier}; ${run.money.toLocaleString('en-GB')} sesterces.`;
+  if (name === 'record_line') return `${rankName(run).replace(/^./, (c) => c.toUpperCase())}; ${alive(run).length} of the section alive, ${namedAlive(run)} of the named men; fame tier ${run.fameTier}; ${run.money.toLocaleString('en-GB')} sesterces.`;
   if (name === 'grade_line') return `Grade ${grade(run).toFixed(1)}.`;
   if (name === 'ending_line') { const l = run.log.find((x) => x.includes('ENDING')); return l ? newsWord(l) ?? '' : ''; }
   if (name === 'household_line') return run.household?.alive ? `Your woman and ${run.household.children} ${run.household.children === 1 ? 'child' : 'children'} are in the settlement outside the fort.` : 'You have no one outside the fort.';
@@ -129,14 +144,15 @@ function textVar(name: string, s: CoreState): string | undefined {
     if (name === 'ex_line') return exchangeLine(q);
     if (name === 'temper_line' || name === 'read_line' || name === 'temper') return '';
   }
-  const bv = beatVar(run, q, name) ?? seasonVar(run, q, name) ?? planVar(run, q, name) ?? threadVar(run, q, name) ?? womanVar(run, q, name) ?? serviceVar(run, q, name) ?? sealVar(run, q, name);
+  const bv = beatVar(run, q, name) ?? seasonVar(run, q, name) ?? planVar(run, q, name) ?? threadVar(run, q, name) ?? womanVar(run, q, name) ?? serviceVar(run, q, name);
+  if (YEAR_VARS.includes(name)) return yearVar(run, q, name);
   if (bv !== undefined) return bv;
   if (q?.q === 'style' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.kind);
   if (q?.q === 'turn' && name.startsWith('fit_')) return fitWord(run, name.slice(4) as Style, q.to);
   if (name === 'cover_lad') return q?.q === 'cover' ? ladName(run, q.lad) : '';
   if (name === 'cover_bond') return q?.q === 'cover' ? bondWord(run.lads[q.lad]!.bond) : '';
   if (name === 'rescue_line') return q?.q === 'winter' ? rescueLine(run) : '';
-  if (name === 'first_winter') return q?.q === 'winter' && q.a === 0 ? (run.year === 42 ? firstWinter(run) : BRITAIN_WINTERS[run.year] ?? CHAPTER2_WINTERS[run.chosen[2] ?? '']?.[run.year] ?? CHAPTER3_WINTERS[run.chosen[3] ?? '']?.[run.year] ?? CHAPTER4_WINTERS[run.chosen[4] ?? '']?.[run.year] ?? (run.year >= 53 && run.year <= 56 ? GARRISON_WINTERS[run.year] : undefined) ?? CHAPTER5_WINTERS[run.chosen[5] ?? '']?.[run.year] ?? CHAPTER6_WINTERS[run.year] ?? quietWinter(run) ?? '') : ''; // the winters of 43-46 in Britain (threads1.ts), of 47-48 in chapter 2's posting (chapter2.ts), of 49-50 in chapter 3's (chapter3nights.ts), of 51-52 in chapter 4's (chapter4nights.ts), of 53-56 on the Welsh march (garrisonnights.ts), of 57-59 in chapter 5's (chapter5nights.ts), of 60-61 in the revolt (chapter6nights.ts)
+  if (name === 'first_winter') return q?.q === 'winter' && q.a === 0 ? (run.year === 42 ? firstWinter(run) : run.year === 68 ? winter68(run) : BRITAIN_WINTERS[run.year] ?? CHAPTER2_WINTERS[run.chosen[2] ?? '']?.[run.year] ?? CHAPTER3_WINTERS[run.chosen[3] ?? '']?.[run.year] ?? CHAPTER4_WINTERS[run.chosen[4] ?? '']?.[run.year] ?? (run.year >= 53 && run.year <= 56 ? GARRISON_WINTERS[run.year] : undefined) ?? CHAPTER5_WINTERS[run.chosen[5] ?? '']?.[run.year] ?? CHAPTER6_WINTERS[run.year] ?? quietWinter(run) ?? '') : ''; // the winters of 43-46 in Britain (threads1.ts), of 47-48 in chapter 2's posting (chapter2.ts), of 49-50 in chapter 3's (chapter3nights.ts), of 51-52 in chapter 4's (chapter4nights.ts), of 53-56 on the Welsh march (garrisonnights.ts), of 57-59 in chapter 5's (chapter5nights.ts), of 60-61 in the revolt (chapter6nights.ts)
   if (name === 'winter_line') return q?.q === 'winter' ? `Winter quarters. Action ${q.a + 1} of ${q.of}${run.rank >= 1 ? ' (an immunis is excused fatigues: three actions)' : ' (a miles has two; an immunis is excused fatigues and has three)'}.` : '';
   if (name === 'posting_intro') return q?.q === 'posting' && q.ch === 2 ? `${tribuneAsks(run)}\n\n${TRIBUNE_HOME}` : ''; // chapter 1's end (C7): the tribune asks, and goes home (FRAME-chapter2 D1)
   if (name === 'posting_a' || name === 'posting_b') return q?.q === 'posting' ? postingLine(run, q.ids[name === 'posting_a' ? 0 : 1]) : '';
@@ -144,7 +160,7 @@ function textVar(name: string, s: CoreState): string | undefined {
   if (name.startsWith('way_') && name !== 'way_place') return q?.q === 'way' ? wayLine(run, q.id, name.slice(4) as Way) : '';
   if (name === 'way_place') return q?.q === 'way' ? PLACE_NAMES[q.id]! + (PLACE_NAMES[q.id]!.includes(',') ? ',' : '') : ''; // "the Bosporus, with an allied king," mid-sentence
   if (name.startsWith('write_')) { const c = name.slice(6); return `${CONTACT_NAMES[c]} (${warmthWord(run.warmth[c] ?? 0)})`; }
-  if (name === 'rival_line') return `The patron's favour ${run.favour.patron}; his rival's ${run.favour.rival}.`;
+  if (name === 'rival_line') return `The patron's favour ${+run.favour.patron.toFixed(1)}; his rival's ${+run.favour.rival.toFixed(1)}.`;
   if (name === 'style_now') return q?.q === 'turn' ? `${KEY_NAMES[q.style]}, ${fitWord(run, q.style, q.to)}` : '';
   if (name === 'bribe_cost') return q?.q === 'bribe' ? `${q.cost.toLocaleString('en-GB')} sesterces` : '';
   if (name === 'switch_line') return q?.q === 'switch' ? `For ${CAND_NAMES[q.cand]}, the section's weight is ${bandWord(run, q.cand)}.` : '';
@@ -159,7 +175,7 @@ const VARS = [
   'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'rescue_line', 'first_winter', 'bribe_cost', 'switch_line', 'fight_last', 'posting_intro',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
-  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS, ...SERVICE_VARS, ...SEAL_VARS,
+  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS, ...SERVICE_VARS, ...YEAR_VARS,
   'way_force', 'way_craft', 'way_people', 'way_place', 'rival_line', ...Object.keys(CONTACT_NAMES).map((c) => `write_${c}`),
 ];
 
@@ -171,7 +187,7 @@ const VARS = [
 // news, then the purse.
 function changesOf(before: Played, after: Played, out: string[]) {
   const told = after.run.told.slice(before.run.told.length);
-  for (const t of told) if (t.e !== 'money' && t.e !== 'loss') out.push(toldOf(t));
+  for (const t of told) if (t.e !== 'money' && t.e !== 'loss') out.push(...toldOf(t).split('\n\n')); // a turn of 69 is told in paragraphs
   for (const r of after.run.results.slice(before.run.results.length)) {
     const [k, res] = r.split(':');
     out.push(fightEndLine(k as keyof typeof KIND_NAMES, res!));

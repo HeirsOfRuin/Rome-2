@@ -2017,6 +2017,22 @@ The held men are few, 0.1 to 0.7 a career, because men are replaced young.
 Inert: `roads` changes 374 of 560. gate:check deterministic (3,960 runs), invariants hold; reach: every step
 reached; career-bot 280 careers, none differed; slice no faults; golden rewritten.
 
+### Chapter 7's words and the endings (2026-12-30; words only)
+
+About 22,000 words replace every placeholder of rules 25 and 26. The files:
+
+- `chapter7.ts`: the shared road and Otho's (the Batavians, January's three letters, Bedriacum, Brixellum, the seal,
+  the last oath). A letter comes only from a man he knows; a stranger's is talk at the fire.
+- `chapter7roads.ts`: Cremona, Volusenus's room, the Guard's camp.
+- `chapter7nights.ts`: the duties of 68 and, apart from them, of 69 (after July, so they name no side), the nights and winter of 68.
+- `ending.ts`: one page for each way through 69 and for each way of dying, breaking or being disgraced; then a line for
+  every named man, living, retired or dead; then the household; then the record. It reads the run and decides nothing.
+
+The rules tell 69's turns as they fall (`Told` `fate`: Otho's end, the list of centurions, the oath, the horse at the
+bridge). Nothing in the rules reads it, and the golden set is unchanged. The raw log lines ("HISTORY CHANGED: otho
+holds the throne") no longer reach the screen. Each road was played from January and read in full. Found that way and
+fixed: a favour shown as 1.2000000000000002, bold marks shown raw in scene text, and the duties of 69 asked in the words of 68.
+
 ### The slice soak (2026-12-17; a tool, no rules)
 
 `npm run slice` (tools/slice.ts) plays 2,016 slices, every play style and background, scene by

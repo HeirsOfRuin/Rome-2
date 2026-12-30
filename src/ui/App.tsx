@@ -39,7 +39,7 @@ const Art = ({ k, alt }: { k?: string; alt: string }) => {
 };
 /** A told line with its outcome in bold: the words layer marks it `**...**` (beats.ts `strong`). */
 const rich = (t: string) => t.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? <strong>{x}</strong> : x));
-const paras = (t: string) => t.trim().split(/\n\s*\n/).map((p) => <p>{p}</p>);
+const paras = (t: string) => t.trim().split(/\n\s*\n/).map((p) => <p>{rich(p)}</p>);
 const blocks = (bs: Block[]) => bs.map((b) => (
   <section class="block"><h3>{b.title}</h3>
     <dl>{b.rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>

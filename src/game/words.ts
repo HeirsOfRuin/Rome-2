@@ -1,5 +1,6 @@
 // The career in words: every number the screens show comes from the career layer, and these
 // functions only name it. Placeholder wording for Phase 1; calibration (Phase 2) sets the voice.
+import { CIVILWAR_DEATHS } from './chapter7nights';
 import {
   MISSIONS, SEGMENTS, RANKS, FINALE, ENEMY, SECTION, CAP, DOWN, STYLES, SKILLS, LANGS, WAY, MONEY, FIGHT,
   power, bestStyle, impactOf, needOf, objectiveChance, wayOpen, lvl, rpsOf,
@@ -189,7 +190,7 @@ const CAMPAIGN_DEATH: Record<string, string[]> = {
   revolt: ['killed when the column was ambushed on the road south', 'cut down on a burnt farm the rebels had not left', 'dead of his wounds on the march'],
   quiet: ['dead of a fever in the winter barracks', 'killed in a tavern brawl that went too far', 'crushed when a wagon went over on a road works'],
   transit: ['dead of the river fever', 'knifed by deserters on the river road', 'drowned when a barge went over at the landing'],
-  civilwar: ["killed by the other side's scouts on the march", 'dead of the sickness that ran through the camps'],
+  civilwar: CIVILWAR_DEATHS,
   gannascus: ["lost when a raider's boat came in under the mist", 'drowned when a boat went over in the estuary', 'killed on a beach watch at night'],
   messalina: ['found in the Tiber', 'killed in a street fight below the Palatine', 'taken by a fever in the city'],
   bosporus: ["killed when the allied king's men broke and left the flank open", 'dead of fever on the steppe', 'lost on a scouting ride and never found'],
@@ -326,14 +327,12 @@ export function placeLine(s: Run) {
 const REVOLT_NEWS: Record<string, string> = {
   'patronletter: seen doing it': 'They find the letter in the lining of your scabbard. It is only three lines about a horse. It is enough.',
   'corbulo: seen doing it': 'You are a man of Corbulo\'s, and said so, in front of a clerk. It is enough, that year.',
-  'goes home to Britain with the legion, and out of it': 'You march north over the Alps with the legion, and take ship, and you are out of it.',
-  'takes his discharge, and walks out of the gate': 'You take your tablet from the clerk. The wax is still warm. You walk out of the gate, and nobody stops you.',
-  'his name is taken off the list of centurions to be killed': 'Vitellius\'s officers have a list of the bravest centurions on the other side, and yours was on it. Somebody has drawn a line through it. It is Titus Cominius, of all people, who had it done.',
-  'swears to Vespasian, as the beaten legions did': 'You swear to Vespasian. It is your fourth emperor in a year.',
   'his household lost at Camulodunum': 'Your household did not get out of Camulodunum. You ask everyone who came away from it, for as long as there is anyone to ask, and nobody saw them on the road.',
   'his household got out of Camulodunum before the end': 'Your household got out of Camulodunum. They are found on the road, in the crowd, with what they could carry, alive.',
 };
-const TOLD_ELSEWHERE = [/^a mate lost on campaign/, /^a mate killed beside him/, / takes a blow meant for him: the debt paid$/, /^meets a woman /, /: a mate (executed|deserted)$/];
+/** 69's turns are told by chapter7.ts fateTold and by the ending (ending.ts). */
+const YEAR_69 = [/^HISTORY CHANGED: /, /^(otho|patron) falls$/, /^Vespasian takes Rome/, /^turns from (otho|patron) to Vespasian/, /^goes home to Britain with the legion/, /^takes his discharge, and walks/, /^his name is taken off the list/, /^swears to Vespasian, as/];
+const TOLD_ELSEWHERE = [...YEAR_69, /^a mate lost on campaign/, /^a mate killed beside him/, / takes a blow meant for him: the debt paid$/, /^meets a woman /, /: a mate (executed|deserted)$/];
 /** Ids in the rules' log, as the player names them. */
 const LOG_NAMES: Record<string, string> = {
   britain: 'Britain', rhine: 'the Rhine camps', east: 'the East', germany: 'Germany', armenia: 'Armenia', judaea: 'Judaea',

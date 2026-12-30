@@ -5,7 +5,7 @@
 > records left to "the 69 frame" (called `FRAME-sixtynine.md` there): the changed-history target, the side-switching,
 > the patron's career and the rival patron's name.
 > Status: **approved 2026-12-29** ("Yes to all seven, go ahead"). The rules are built (rules 25: the year's order; rules 26:
-> the seal, Brixellum, the Batavians, the rival, the cap and the final marks), with placeholder words. The words come next.
+> the seal, Brixellum, the Batavians, the rival, the cap and the final marks), and the words are written (2026-12-30: `chapter7.ts`, `chapter7roads.ts`, `chapter7nights.ts`, `ending.ts`).
 
 ## 1. What this chapter is for
 

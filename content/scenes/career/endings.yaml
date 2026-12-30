@@ -6,7 +6,7 @@
   ending: alive
   title: The end of 69
   text: |
-    {ending_line}
+    {ending_text}
 
     {record_line} {grade_line}
 
@@ -16,7 +16,7 @@
   ending: killed
   title: Killed
   text: |
-    {ending_line}
+    {ending_text}
 
     {record_line} {grade_line}
 
@@ -26,7 +26,7 @@
   ending: broken
   title: Discharged unfit
   text: |
-    {ending_line}
+    {ending_text}
 
     {record_line} {grade_line}
 
@@ -36,7 +36,7 @@
   ending: disgraced
   title: Disgraced
   text: |
-    {ending_line}
+    {ending_text}
 
     {record_line} {grade_line}
 

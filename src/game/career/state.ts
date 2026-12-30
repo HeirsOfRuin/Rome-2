@@ -158,6 +158,9 @@ export type Told =
   | { e: 'loss'; cost: LossCost; n: number }
   /** a friend spoke for him and saved him from disgrace, once a career, and was spent (FRAME 2);
    *  told so the player knows the friend is gone (2026-12-22: it was silent) */
+  /** a turn of the year 69 told as it falls (chapter7.ts fateTold): what became of Otho, the list of
+   *  centurions, the oath, the horse at the bridge; `a` the answer it follows */
+  | { e: 'fate'; id: string; a?: string; year: number }
   | { e: 'saved'; contact: string; why: string; year: number };
 export interface ReadShown { how: 'sure' | 'likely' | 'two'; moves: Move[] }
 /** Where a fight stands, as the screens show it. `marks` are the beats' lasting effects (FightFx). */

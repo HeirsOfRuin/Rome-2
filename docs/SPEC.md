@@ -93,8 +93,9 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-29 | Chapter 7 is told in its real order: the choice in January 69, everyone at Bedriacum in April, Otho's fate decided the night after (rules 25) | "Yes to all seven, go ahead" |
 | 2026-12-29 | Vitellius's open discharge of June 69 pays off the men held back in 67; the hero may take his too, a quiet ending of its own: alive, no throne, no part, graded lower than a part played | "Yes to all seven, go ahead" |
 | 2026-12-29 | On Vespasian's road the hero is one of the two unnamed soldiers who cut the great engine's ropes at Cremona; he lived, and never told anyone | "Yes to all seven, go ahead" |
-| 2026-12-29 | If the patron Volusenus wins the throne he adopts Titus. The rival patron is Titus Cominius Secundus (fictional, the name to be checked against known senators), Vitellius's man | "Yes to all seven, go ahead" |
+| 2026-12-29 | If the patron Volusenus wins the throne he adopts Titus. The rival patron is Titus Cominius Secundus (fictional; the nearest known name is Marcus Cominius Secundus, consul in 151, checked 2026-12-30), Vitellius's man | "Yes to all seven, go ahead" |
 | 2026-12-29 | Changed history: about 20-25% for strong play on its better road, by a cap on the patron's favour and higher marks (rules 26) | "Yes to all seven, go ahead" |
+| 2026-12-30 | The lone blade stays at about 6% changed history, under the 20-25% of strong play on its better road; go on with chapter 7's words | "That's fine, carry on. Make sure we commit good changes" |
 
 ---
 

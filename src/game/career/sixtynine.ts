@@ -8,6 +8,9 @@ import { fight } from './fight';
 import { moment } from './season';
 import { replace, signChance } from './winter';
 
+/** What the player is told as the year turns; the rules never read it. */
+const fate = (s: Run, id: string, a?: string) => tell(s, { e: 'fate', id, a, year: s.year });
+
 /** A child born by HOUSEHOLD.grownBy, of a woman kept or estranged: grown in 69. */
 export const grownChild = (s: Run) => [...s.pastHouseholds, ...(s.household ? [s.household] : [])]
   .some((h) => (h.alive || h.estranged) && h.born.some((y) => y <= HOUSEHOLD.grownBy));
@@ -32,6 +35,7 @@ function falls(s: Run, cand: 'otho' | 'patron') {
   if (cand === 'otho' && s.rank >= 4 && !off(s, 'roads')) { // Vitellius's officers come for the centurions
     const spared = s.favour.rival >= FINALE.rivalFrom;
     death *= spared ? FINALE.rivalSpares : FINALE.centurion;
+    fate(s, spared ? 'spared' : 'listed');
     if (spared) { thread(s, 'rival:spared'); say(s, 'his name is taken off the list of centurions to be killed'); }
   }
   if (r.chance(Math.max(0, death))) end(s, 'killed', `killed on ${cand}'s losing side`);
@@ -44,6 +48,7 @@ function bid(s: Run, cand: 'otho' | 'patron', wonFight: boolean) {
   s.finale.impact = impact; s.finale.final = cand;
   const won = s.rng.finale.chance(logistic((impact - FINALE.threshold[cand]) * FINALE.slope));
   s.finale.won = won; s.finale.changed = won; s.finale.part = won;
+  if (cand === 'otho') fate(s, won ? 'otho-holds' : 'otho-falls', s.said.brixellum);
   say(s, won ? `HISTORY CHANGED: ${cand} holds the throne (impact ${impact.toFixed(1)})` : `${cand} falls (impact ${impact.toFixed(1)})`);
   if (!won) falls(s, cand);
 }
@@ -61,8 +66,9 @@ const askCandidate = (s: Run) => { s.finale.cand = s.force.cand || (ask(s, { q: 
 /** While there is time: to Vespasian, and be seen to. True if he went. */
 function goesOver(s: Run, cand: 'otho' | 'patron') {
   const est = impactOf(s, cand) + FINALE.impact.keyFight * 0.5;
-  if (ask(s, { q: 'switch', cand, est, need: needOf(cand), options: ['switch', 'stay'] }) !== 'switch') return false;
+  if (ask(s, { q: 'switch', cand, est, need: needOf(cand), options: ['switch', 'stay'] }) !== 'switch') { fate(s, 'kept'); return false; }
   s.finale.switched = true;
+  fate(s, 'over');
   say(s, `turns from ${cand} to Vespasian while there is time`);
   if (s.rng.finale.chance(FINALE.switchRisk)) disgrace(s, 'a turncoat, and seen to be one');
   return true;
@@ -88,8 +94,10 @@ export function spring69(s: Run, next: number) {
     if (s.ending || s.finale.won) return;
     if (seal(s)) return;
     s.finale.oath = ask(s, { q: 'oath', options: ['vespasian', 'home'] }) as 'vespasian' | 'home';
+    if (s.finale.oath === 'vespasian') fate(s, 'sworn');
     say(s, s.finale.oath === 'home' ? 'goes home to Britain with the legion, and out of it' : 'swears to Vespasian, as the beaten legions did');
   } else {
+    fate(s, 'otho-far');
     if (seal(s)) return;
     if (cand === 'patron') goesOver(s, 'patron');
   }
@@ -102,6 +110,7 @@ function seal(s: Run): boolean {
   const held = s.lads.flatMap((l, i) => (l.alive && l.held ? [i] : []));
   const a = ask(s, { q: 'seal', held, options: held.length ? ['let', 'ask', 'walk'] : ['on', 'walk'] });
   thread(s, `seal:${a}`);
+  if (a === 'on') fate(s, 'on');
   for (const i of held) {
     const l = s.lads[i]!, promised = s.said.held === 'promise';
     // asked, he answers by his trust, as at 25 (winter.ts); a man given a word and kept back remembers it
