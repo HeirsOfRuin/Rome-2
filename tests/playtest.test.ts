@@ -6,8 +6,10 @@ import { describe, it, expect } from 'vitest';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose, playedOf, choiceIdFor, career as C, type GameState } from '../src/game/index';
 import { newsWord, FIRST_DEATHS } from '../src/game/words';
-import { told as toldLine, DUTY_WORDS, DUTY_PLACE_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, THREAD_WORDS, WOMAN_MET } from '../src/game/beats';
-import { exTold } from '../src/game/words';
+import { told as toldLine, DUTY_WORDS, DUTY_PLACE_WORDS, NIGHT_WORDS, ORDERS, OBJECTIVES, BRIEF_WORDS, INTO_WORDS, STEP_WORDS, CLIMAX_WORDS, AFTER_WORDS, EDGE_WORDS, threadScene, WOMAN_MET } from '../src/game/beats';
+import { exTold, CONTACT_NAMES } from '../src/game/words';
+import { CONTACT_WANT, CONTACT_TEST, CONTACT_SHORT, MAN_WANT, MAN_TEST, RIVAL_TEST, type OwedScene } from '../src/game/owed';
+import { WOMAN_WANT, WOMAN_TEST, WOMAN_MEET, WOMAN_HOME, WOMAN_NAMES, FOLLOWED, APART, womanOf, womanAt, takenLine, type WomanId } from '../src/game/women';
 import { THEIRS, MINE } from '../src/game/fragments';
 import { OPEN_WORDS, EVENT_WORDS, END_WORDS, OPEN_LINE, ordersFor } from '../src/game/beats';
 import { CROSSING_WORDS, CROSSING_BG } from '../src/game/crossing';
@@ -206,7 +208,7 @@ describe("the author's playtest", () => {
     for (const policy of Object.keys(C.POLICIES)) for (let seed = 1; seed <= 8; seed++) {
       const run = C.playPolicy(seed, { policy, background: 'camp' }, C.policySource(policy, true));
       for (const t of run.told) if (t.e === 'woman' || t.e === 'mission') {
-        const w = toldLine(t);
+        const w = toldLine(t, run);
         expect(w, JSON.stringify(t)).not.toMatch(/\d|undefined|\{/);
         expect(w.length, JSON.stringify(t)).toBeGreaterThan(10);
         seen.add(t.e === 'woman' ? t.stage : t.result);
@@ -225,15 +227,52 @@ describe("the author's playtest", () => {
     expect([...screens].sort()).toEqual(['q_follow', 'q_household', 'q_woman']);
   });
 
+  // A woman is known by the winter he met her, not by where she lives now: Velvinna in Byzantium is
+  // still Velvinna; and a second woman of one place has the general words, not the first one's name.
+  it('a woman keeps her name wherever she lives, and her namesake does not take it', () => {
+    const run = C.playPolicy(3, { policy: 'mates', background: 'camp' }, C.policySource('mates', true));
+    const met = (post: string, year: number) => ({ e: 'woman', stage: 'met', post, year }) as (typeof run.told)[number];
+    run.told = [met('britain', 45)];
+    run.pastHouseholds = []; run.household = { alive: true, since: 46, post: 'bosporus' } as typeof run.household;
+    expect(womanOf(run, 'woman1')).toBe('velvinna');
+    expect(takenLine(run)).toBe('You and Velvinna have a home in Byzantium. The army is not told, and knows.');
+    run.told = [met('gorneae', 51), met('artaxata', 58)];
+    expect(womanAt(run, 'gorneae', 51)).toBe('zosime');
+    expect(womanAt(run, 'artaxata', 58)).toBeUndefined();
+    for (const id of Object.keys(C.SAFE_CITY)) { run.told = []; expect(womanAt(run, id, 50), id).toBeTruthy(); }
+  });
+
   // Frame step 4 (rules 7): the threads were marks the rules kept, never a decision. Each kind of
   // thread has a want and a test, with words for every answer, told without numbers.
   it("every thread's want and test has its words, and is told as it fell", () => {
-    for (const b of C.THREADS) for (const a of b.answers) expect(THREAD_WORDS[b.id]?.answers[a.id], `${b.id}:${a.id}`).toBeTruthy();
+    // each contact, named man, woman and the rival a scene of their own, and an outcome for every way an
+    // answer can fall: a checked or section answer three ways, a plain one one way or three
+    const full = (w: OwedScene | undefined, id: string, who: string) => {
+      const b = C.THREADS.find((x) => x.id === id)!;
+      expect(w?.title && w.text, `${id} ${who}`).toBeTruthy();
+      expect(Object.keys(w!.answers).sort(), `${id} ${who}`).toEqual(b.answers.map((x) => x.id).sort());
+      for (const x of b.answers) {
+        const a = w!.answers[x.id]!, at = `${id} ${who} ${x.id}`;
+        expect(a.label, at).toBeTruthy();
+        expect('one' in a, at).toBe(x.reads === 'none'); // graded by the rules, or not
+        for (const s of 'one' in a ? [a.one] : [a.clean, a.price, a.wrong]) { expect(s.length, at).toBeGreaterThan(20); expect(s, at).not.toMatch(/\d|undefined/); }
+      }
+    };
+    for (const who of Object.keys(CONTACT_NAMES)) { full(CONTACT_WANT[who], 'contact_want', who); full(CONTACT_TEST[who], 'contact_test', who); expect(CONTACT_SHORT[who], who).toBeTruthy(); }
+    full(CONTACT_WANT.britain_late, 'contact_want', 'britain, late');
+    for (const who of ['Kaeso', 'Varro', 'Celer', 'Pudens', 'Fronto', 'Silvanus']) { full(MAN_WANT[who], 'man_want', who); full(MAN_TEST[who], 'man_test', who); }
+    for (const who of Object.keys(WOMAN_NAMES) as WomanId[]) {
+      full(WOMAN_WANT[who], 'woman_want', who); full(WOMAN_TEST[who], 'woman_test', who);
+      if (who !== 'velvinna') expect(WOMAN_MEET[who] && WOMAN_HOME[who], who).toBeTruthy(); // hers are threads1.ts's
+    }
+    full(FOLLOWED.woman_want, 'woman_want', 'followed'); full(FOLLOWED.woman_test, 'woman_test', 'followed');
+    expect(Object.keys(APART).sort()).toEqual(Object.keys(WOMAN_WANT.velvinna.answers).sort());
+    full(RIVAL_TEST, 'rival_test', 'rival');
     const seen = new Set<string>();
     for (const policy of Object.keys(C.POLICIES)) for (let seed = 1; seed <= 8; seed++) {
       const run = C.playPolicy(seed, { policy, background: 'camp' }, C.policySource(policy, true));
       for (const t of run.told) if (t.e === 'thread') {
-        const w = toldLine(t);
+        const w = toldLine(t, run);
         expect(w, JSON.stringify(t)).not.toMatch(/\d|undefined|\{/);
         expect(w.length, JSON.stringify(t)).toBeGreaterThan(10);
         seen.add(t.id);
@@ -547,16 +586,17 @@ describe("Chapter 3's postings", () => {
     const t = toldLine({ e: 'saved', contact: 'britain', why: 'uspe: seen doing it', year: 50 });
     expect(t).toMatch(/^It should have been the end of you\./);
     expect(t).toContain('Camulorix, the hide trader, heard of it in time');
-    expect(toldLine({ e: 'saved', contact: 'bosporus', why: 'x', year: 50 })).toContain("The allied king's steward heard");
+    expect(toldLine({ e: 'saved', contact: 'bosporus', why: 'x', year: 50 })).toContain("Philon, the king's steward, heard");
   });
   it("each place's plan is told in its own words in play", async () => {
     const B = await import('../src/game/chapter3bosporus'), G = await import('../src/game/chapter3chatti');
     const steps: Record<string, typeof B.STEPS_BOSPORUS> = { bosporus: B.STEPS_BOSPORUS, chatti: G.STEPS_CHATTI };
     const seen = new Set<string>();
     for (let seed = 1; seed <= 20 && seen.size < 8; seed++) play(seed, 'generalist', 'farmer', (s) => {
-      const v = view(content, s), q = playedOf(s.career).pending;
-      if (!q || !('id' in q) || !steps[q.id as string]) return;
-      const id = q.id as string;
+      const { pending: q, run } = playedOf(s.career);
+      if (run.year > 52) return 'stop'; // both postings are over by then
+      if (!q || !('id' in q) || !steps[q.id as string]) return; // the screen is drawn only where it is checked
+      const v = view(content, s), id = q.id as string;
       if (s.scene.startsWith('q_')) expect(v.text).not.toMatch(/\{[a-z_0-9]+\}|undefined/);
       if (q.q === 'brief') { expect(v.text).toMatch(id === 'bosporus' ? /Byzantium sits on its hill/ : /Mogontiacum is two legions/); seen.add(`${id} brief`); }
       if (q.q === 'into') { expect(v.text).toMatch(id === 'bosporus' ? /Bosporan kingdom is a string/ : /Vangiones and the Nemetes are Germans/); seen.add(`${id} into`); }

@@ -37,6 +37,7 @@ import { winter68 } from './chapter7nights';
 import { endingText } from './ending';
 import { CHAPTER6_WINTERS } from './chapter6nights';
 import { BRITAIN_WINTERS } from './threads1';
+import { takenLine } from './women';
 import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, planVar, PLAN_VARS, threadVar, THREAD_VARS, womanVar, WOMAN_VARS, told as toldOf } from './beats';
 
 const st = (s: CoreState) => s as GameState;
@@ -188,15 +189,15 @@ const VARS = [
 // news, then the purse.
 function changesOf(before: Played, after: Played, out: string[]) {
   const told = after.run.told.slice(before.run.told.length);
-  for (const t of told) if (t.e !== 'money' && t.e !== 'loss') out.push(...toldOf(t).split('\n\n')); // a turn of 69 is told in paragraphs
+  for (const t of told) if (t.e !== 'money' && t.e !== 'loss') out.push(...toldOf(t, after.run).split('\n\n')); // a turn of 69 is told in paragraphs
   for (const r of after.run.results.slice(before.run.results.length)) {
     const [k, res] = r.split(':');
     out.push(fightEndLine(k as keyof typeof KIND_NAMES, res!));
   }
-  for (const t of told) if (t.e === 'loss') out.push(toldOf(t));
-  for (const l of after.run.log.slice(before.run.log.length)) if (!l.includes('ENDING')) { const n = newsWord(l); if (n) out.push(n); }
+  for (const t of told) if (t.e === 'loss') out.push(toldOf(t, after.run));
+  for (const l of after.run.log.slice(before.run.log.length)) if (!l.includes('ENDING')) { const n = l.includes('takes a woman in') ? takenLine(after.run) : newsWord(l); if (n) out.push(n); }
   if (after.run.fameTier > before.run.fameTier) out.push(`The section's name: tier ${after.run.fameTier}.`);
-  for (const t of told) if (t.e === 'money') out.push(toldOf(t));
+  for (const t of told) if (t.e === 'money') out.push(toldOf(t, after.run));
 }
 
 export const module: GameModule = {

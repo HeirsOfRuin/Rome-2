@@ -399,7 +399,7 @@
 
 - id: q_thread
   chapter: career
-  title: Owed and owing
+  title: "{thread_title}"
   text: |
     {thread_line}
 
@@ -502,7 +502,7 @@
 
 - id: q_household
   chapter: career
-  title: Winter quarters
+  title: "{woman_title}"
   text: |
     {woman_line} Soldiers cannot marry; the law will not know her, and she will not have its protection.
   choices:
@@ -517,7 +517,7 @@
 
 - id: q_woman
   chapter: career
-  title: Winter quarters
+  title: "{woman_title}"
   text: |
     {woman_met}
   choices:

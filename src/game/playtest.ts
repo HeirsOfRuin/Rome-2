@@ -28,6 +28,8 @@ const q = (p: Played) => p.pending;
 const moment = (id: string) => (s: GameState, p: Played) => s.scene === 'q_moment' && q(p)?.q === 'moment' && (q(p) as { id: string }).id === id;
 const asked = (kind: string, year?: number) => (s: GameState, p: Played) =>
   s.scene.startsWith('q_') && q(p)?.q === kind && (year === undefined || p.run.year === year);
+/** One thread beat: a want or a test, of a friend, a man, a woman or the rival patron. */
+const beat = (id: string) => (s: GameState, p: Played) => { const x = q(p); return s.scene.startsWith('q_') && x?.q === 'thread' && x.id === id; };
 /** The first question of a year: a season's or a chapter's start. */
 const yearStart = (y: number) => (s: GameState, p: Played) => s.scene.startsWith('q_') && !!q(p) && p.run.year >= y;
 
@@ -52,7 +54,14 @@ export const JUMPS: Jump[] = [
   { id: 'brief', group: 'Chapter 2 on: the postings', label: "A posting's briefing", at: asked('brief') },
   { id: 'climax', group: 'Chapter 2 on: the postings', label: "A posting's climax", at: asked('climax') },
   { id: 'woman', group: 'Whenever they first come', label: 'A woman met (not before 45)', at: asked('woman') },
-  { id: 'thread', group: 'Whenever they first come', label: "A thread's beat (a friend, a debt, a rival)", at: asked('thread') },
+  { id: 'woman2', group: 'Whenever they first come', label: 'A second woman met, in another place', at: (s, p) => asked('woman')(s, p) && p.run.year > 46 },
+  { id: 'friend', group: 'Whenever they first come', label: 'A friend abroad asks for something', at: beat('contact_want') },
+  { id: 'friendtest', group: 'Whenever they first come', label: 'A friend asks what he should not', at: beat('contact_test') },
+  { id: 'mate', group: 'Whenever they first come', label: 'A named man asks for something', at: beat('man_want') },
+  { id: 'matetest', group: 'Whenever they first come', label: 'A named man in trouble', at: beat('man_test') },
+  { id: 'hers', group: 'Whenever they first come', label: 'What she asks of him', at: beat('woman_want') },
+  { id: 'birth', group: 'Whenever they first come', label: 'The night of the child', at: beat('woman_test') },
+  { id: 'rival', group: 'Whenever they first come', label: 'The rival patron\'s freedman', at: beat('rival_test') },
   { id: 'ch3', group: 'Chapter 2 on: the postings', label: 'Chapter 3, AD 49', at: yearStart(49) },
   { id: 'ch4', group: 'Chapter 2 on: the postings', label: 'Chapter 4, AD 51', at: yearStart(51) },
   { id: 'garrison', group: 'Chapter 2 on: the postings', label: 'The garrison years, AD 53', at: yearStart(53) },

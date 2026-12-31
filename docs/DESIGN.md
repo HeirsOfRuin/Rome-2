@@ -1299,7 +1299,7 @@ every policy gave the same answer in five beats of seven and eleven answers were
 | moneymaker | pays: the nephew's place, her family, a man's money, a man's trouble |
 | specialist, generalist | the best expected outcome throughout |
 
-**Words.** `beats.ts` `THREAD_WORDS`: each beat's situation and answers, placeholder prose,
+**Words** (since replaced by owed.ts and women.ts, 2026-12-31). `beats.ts` `THREAD_WORDS`: each beat's situation and answers, placeholder prose,
 fiction. Told without numbers ("Rufus owes you", "she holds it against you", "the freedman in
 the palace cooler towards you", "the patron thinks less of you").
 
@@ -2064,6 +2064,28 @@ road gave 2.9 with the kit off and 3.1 with it on, so his true figure is about 3
 
 **A fault caught on the way.** A search-and-replace on the kit's numbers also changed Artaxata's mix of fights, and the first gate
 measured it. The check that the off switch reproduces the last rules found it; do that check for every rules change with a switch.
+
+### What people ask of him, and the women after Velvinna (2026-12-31; no rules)
+
+The author: "Yes", to starting the writing list with the contact, the woman and the lad.
+
+- **The fault.** The seven thread beats (rules 7) had one set of words each. Every contact had the same
+  nephew, every man the same mother, every woman the same field at home, under one title, "Owed and
+  owing"; and a woman met after 46 was "the woman you met in Mogontiacum" for the rest of his life.
+- **`src/game/owed.ts`** (about 12,700 words with its code): a want and a test for each of the eight
+  contacts, each of the six named men, and the rival patron's freedman. Of 600 bot careers about nine
+  askings in ten found the contact in another province, so they ask by letter or messenger. Camulorix has
+  words for both, and a third want for 61 and after, when everything has burnt. The three later
+  named men always join as recruits (`replace` in winter.ts), so their pasts are from before the army.
+- **`src/game/women.ts`** (about 11,000 with its code): eight women after Velvinna, each met, each with a
+  home, a want and the night a child is born. `womanOf` finds who she is from the winter he met her, not
+  from where she lives. A woman who has followed him abroad has the general scenes (her shop and her
+  brothers are not there); what comes of a promise made to one a province away comes by letter. A second
+  woman of the same place (7 in 600 careers) keeps the general words.
+- `threadScene` in beats.ts picks the scene, and `told(t, run)` now takes the run, to know her name.
+  Eight new playtest points begin at these scenes.
+- The headman of Upper Germany is Liudger of the Vangiones everywhere; the sheet had called him a Ubian.
+- Words only: golden and saves unchanged, so no gate. Names and customs are from memory (HISTORY).
 
 ### Keepsakes, and three more pictures (2026-12-31; no rules)
 

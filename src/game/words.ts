@@ -28,8 +28,8 @@ export const WAY_WHAT: Record<Way, string> = {
 };
 /** The men who can open a door (FRAME 2): one for each place a posting goes. Fictional. */
 export const CONTACT_NAMES: Record<string, string> = {
-  corbulo: "Corbulo's household", rome: 'a freedman in the palace', bosporus: "the allied king's steward",
-  germany: 'a Ubian headman', armenia: 'an Armenian lord', judaea: 'a merchant of Caesarea',
+  corbulo: "Corbulo's household", rome: 'a freedman in the palace', bosporus: "Philon, the king's steward",
+  germany: 'Liudger, a headman of the Vangiones', armenia: 'Vahan, an Armenian lord', judaea: 'a merchant of Caesarea',
   paulinus: "Suetonius Paulinus's household", // rules 22 (FRAME-chapter6 R6): the governor of 60, Otho's general in 69
   britain: 'Camulorix, the hide trader', // rules 14 (FRAME-britain-threads): made at the fort's market in 46
 };

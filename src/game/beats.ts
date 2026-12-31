@@ -4,11 +4,13 @@
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import { serviceTold } from './service';
 import { kitTold } from './kit';
+import { CONTACT_SHORT, CONTACT_WANT, CONTACT_TEST, MAN_WANT, MAN_TEST, RIVAL_TEST, type Answer, type OwedScene } from './owed';
+import { APART, FOLLOWED, WOMAN_HOME, WOMAN_MEET, WOMAN_NAMES, WOMAN_TEST, WOMAN_WANT, besideHer, metAt, womanAt, womanOf } from './women';
 import { QUIET_WORDS, QUIET_BACK, QUIET_ORDERS, TRANSIT_ORDERS } from './quiet';
 import { QUIET_NIGHTS, QUIET_DUTIES, TRANSIT_DUTIES } from './quietnights';
 import {
   OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, MOMENTS, SECTION, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, latinHere, readsHere, bestStyle,
-  type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf,
+  type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf, type Grade, postOf, regionOf,
 } from './career/index';
 import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, chanceWord, strong } from './words';
 import { postingKind } from './career/postings';
@@ -366,13 +368,14 @@ const YEAR_FIGHTS: Record<string, { opening: (s: Run) => string; exchange: (i: n
 };
 
 /** Every told record in words: the fight's beats here, the rest in words.ts. */
-export function told(t: Told): string {
+/** `s`: the run it happened in, for who she is (women.ts); without it a woman has no name. */
+export function told(t: Told, s?: Run): string {
   if (t.e === 'beat') return beatTold(t);
   if (t.e === 'newman') return newmanTold(t);
   if (t.e === 'duty') return dutyTold(t);
   if (t.e === 'plan') return planTold(t);
-  if (t.e === 'thread') return threadTold(t);
-  if (t.e === 'woman') return womanTold(t);
+  if (t.e === 'thread') return threadTold(t, s);
+  if (t.e === 'woman') return womanTold(t, s);
   if (t.e === 'service') return serviceTold(t);
   if (t.e === 'kit') return kitTold(t);
   if (t.e === 'fate') return fateTold(t);
@@ -823,54 +826,26 @@ export function planTold(t: Extract<Told, { e: 'plan' }>): string {
 
 // ---- the threads (FRAME-decisions-and-prose 7, rules 7) ---------------------------------------
 
-/** Each thread beat's situation and answers. {who}: the contact or the man by name. Placeholder
- *  prose, fiction: written for the frame, not yet the house voice. */
-export const THREAD_WORDS: Record<string, { text: string | string[]; answers: Record<string, Lines> }> = {
-  contact_want: { text: '{Who} has a favour to ask. His nephew wants a place with the army\'s suppliers, and a word from a soldier who is known would help.', answers: {
-    pay: { label: 'Pay what it takes to get the boy the place.', clean: 'The boy has his place. {Who} will not forget it.', price: 'The boy has his place. {Who} will not forget it.', wrong: 'The boy has his place. {Who} will not forget it.' },
-    speak: { label: 'Put in a word for the boy, on the patron\'s name.', clean: 'Your word is enough, and {who} is grateful. The patron hears his name was used.', price: 'Nothing comes of it, but {who} knows you tried. The patron hears his name was used.', wrong: 'The wrong man hears it, and {who} is embarrassed.' },
-    refuse: { label: 'Tell him you cannot.', clean: '{Who} says he understands. You do not hear from him again.', price: '{Who} says he understands. You do not hear from him again.', wrong: '{Who} says he understands. You do not hear from him again.' },
-  } },
-  contact_test: { text: '{Who} asks you, as a friend, where the cohort marches in the spring. It would help his trade. It is the section\'s business, and the centurion\'s.', answers: {
-    tell: { label: 'Tell him.', clean: 'He has what he wanted. Word gets round the section that you talk.', price: 'He has what he wanted. Word gets round the section that you talk.', wrong: 'He has what he wanted. Word gets round the section that you talk.' },
-    refuse: { label: 'Tell him it is not yours to tell.', clean: 'He takes it badly. He thought you were his friend.', price: 'He takes it badly. He thought you were his friend.', wrong: 'He takes it badly. He thought you were his friend.' },
-    half: { label: 'Tell him something true and useless.', clean: 'He goes away content, and nothing is given away.', price: 'He sees through it.', wrong: 'He sees through it, and the section hears you were asked.' },
-  } },
-  woman_want: { text: 'She wants money sent to her family, who are going hungry this winter.', answers: {
-    pay: { label: 'Send it.', clean: 'Her family eats this winter.', price: 'Her family eats this winter.', wrong: 'Her family eats this winter.' },
-    promise: { label: 'Promise her you will see to it, and find a way.', clean: 'You find a way, and she knows you kept your word.', price: 'You find some of it. She says nothing.', wrong: 'You cannot find it. She would rather you had said no.' },
-    refuse: { label: 'Tell her you have nothing to spare.', clean: 'She says nothing.', price: 'She says nothing.', wrong: 'She says nothing.' },
-  } },
-  woman_test: { text: 'The night the child is born, the patron sends for you: an errand, tonight, and he does not ask twice.', answers: {
-    go: { label: 'Go.', clean: 'The patron has his errand done. She had the child without you.', price: 'The patron has his errand done. She had the child without you.', wrong: 'The patron has his errand done. She had the child without you.' },
-    stay: { label: 'Stay with her.', clean: 'You are there when the child comes. The patron hears you would not come.', price: 'You are there when the child comes. The patron hears you would not come.', wrong: 'You are there when the child comes. The patron hears you would not come.' },
-    send: { label: 'Send a man of the section in your place.', clean: 'He does it well. The patron is content, and you stay.', price: 'He does it, badly, and the patron notices.', wrong: 'He makes a mess of it, and she knows what you tried.' },
-  } },
-  man_want: { text: ['{Who} wants something of you: money sent home to his mother, and a letter with it in words she can have read to her.', '{Who} wants something of you: his brother is in debt at home, and the lender wants silver and a letter saying more will come.', '{Who} wants something of you: a girl in the settlement, money for her father, and a letter to say he means it.'], answers: {
-    give: { label: 'Send the money for him.', clean: 'It is sent.', price: 'It is sent.', wrong: 'It is sent.' },
-    write: { label: 'Write the letter for him.', clean: 'It is a good letter.', price: 'It is written.', wrong: 'The letter comes out wrong, and {who} is hurt by it.' },
-    later: { label: 'Tell him it will have to wait: a winter beside him might do it.', clean: 'He says he understands. The want is still there.', price: 'He says he understands. The want is still there.', wrong: 'He says he understands. The want is still there.' },
-  } },
-  man_test: { text: ['{Who} was not where he should have been on watch, and the optio is asking. He asks you to swear he was with you.', 'Wine is missing from the century\'s stores, and {who} was on the store-room door. He asks you to swear the jars were short when he came on.', '{Who} struck a man of another century in a quarrel, and that man\'s centurion wants a name. {Who} asks you to say it was not him.'], answers: {
-    lie: { label: 'Swear it for him.', clean: '{Who} is safe. No one believes you, and it reaches the patron.', price: '{Who} is safe. No one believes you, and it reaches the patron.', wrong: '{Who} is safe. No one believes you, and it reaches the patron.' },
-    report: { label: 'Tell the truth.', clean: '{Who} is punished. He will not forget who said it.', price: '{Who} is punished. He will not forget who said it.', wrong: '{Who} is punished. He will not forget who said it.' },
-    pay: { label: 'Pay to make it go away.', clean: 'It goes away, for silver.', price: 'It goes away, for silver.', wrong: 'It goes away, for silver.' },
-  } },
-  rival_test: { text: 'The rival patron\'s freedman finds you. His master would like to know what your patron writes to you, and would be grateful.', answers: {
-    give: { label: 'Show him the letters.', clean: 'The rival is grateful. Your patron will hear of it, in time.', price: 'The rival is grateful. Your patron will hear of it, in time.', wrong: 'The rival is grateful. Your patron will hear of it, in time.' },
-    refuse: { label: 'Send him away.', clean: 'Your patron hears you were loyal. The rival does not forget it.', price: 'Your patron hears you were loyal. The rival does not forget it.', wrong: 'Your patron hears you were loyal. The rival does not forget it.' },
-    both: { label: 'Give him something that pleases both and costs neither.', clean: 'The rival is pleased, and your patron loses nothing.', price: 'Nothing comes of it either way.', wrong: 'Both of them hear what you tried.' },
-  } },
-};
-/** A beat's situation: some have several, one for each man by his name (the same man, the same one). */
-function textOf(id: string, who: string) {
-  const t = THREAD_WORDS[id]!.text;
-  return typeof t === 'string' ? t : t[[...who].reduce((a, c) => a + c.charCodeAt(0), 0) % t.length]!;
+/** The scene of a thread beat: its own for each contact, each named man, each woman and the rival
+ *  (owed.ts, women.ts). Without the run (a test reading a bare record), a woman has the general words. */
+export function threadScene(id: string, who: string, year: number, s?: Run): OwedScene {
+  if (id === 'rival_test') return RIVAL_TEST;
+  if (id === 'contact_want') return CONTACT_WANT[who === 'britain' && year >= 61 ? 'britain_late' : who]!;
+  if (id === 'contact_test') return CONTACT_TEST[who]!;
+  if (id === 'man_want') return MAN_WANT[who]!;
+  if (id === 'man_test') return MAN_TEST[who]!;
+  const w = s && womanOf(s, who), at = s ? besideHer(s) : 'followed', general = FOLLOWED[id as 'woman_want' | 'woman_test'];
+  // Velvinna's trouble is her mother's oven and her night has nothing of the place in it: they travel with her
+  const own = !w || (at === 'followed' && w !== 'velvinna') ? general : (id === 'woman_want' ? WOMAN_WANT : WOMAN_TEST)[w];
+  if (id !== 'woman_want' || at !== 'apart') return own;
+  return { ...own, answers: Object.fromEntries(Object.entries(own.answers).map(([k, a]) => [k, { label: a.label, ...APART[k]! }])) };
 }
-/** Who a thread beat is about, by name. */
+const answerText = (a: Answer, g: Grade) => ('one' in a ? a.one : a[g]);
+/** Who a thread beat is about, by name: the woman's in her general words, "she" in an effect. */
 function whoName(kind: ThreadKind, who: string) {
-  return kind === 'contact' ? (CONTACT_NAMES[who] ?? 'your friend').replace(/^a /, 'the ') : kind === 'man' ? who : kind === 'woman' ? 'she' : 'the rival patron';
+  return kind === 'contact' ? CONTACT_SHORT[who] ?? 'your friend' : kind === 'man' ? who : kind === 'woman' ? 'she' : 'the rival patron';
 }
+const herName = (s: Run | undefined, kind: ThreadKind, who: string) => { const w = kind === 'woman' && s ? womanOf(s, who) : undefined; return w ? WOMAN_NAMES[w] : whoName(kind, who); };
 const fillWho = (t: string, name: string) => t.replace(/\{Who\}/g, name[0]!.toUpperCase() + name.slice(1)).replace(/\{who\}/g, name);
 /** What a thread beat does, in words. */
 function threadFxWords(fx: FightFx, kind: ThreadKind, name: string): string[] {
@@ -886,14 +861,14 @@ function threadFxWords(fx: FightFx, kind: ThreadKind, name: string): string[] {
 /** The text variables of a thread beat's screen. */
 export function threadVar(s: Run, q: Query | null, name: string): string | undefined {
   const tq = q?.q === 'thread' ? q : null;
-  if (name === 'thread_line') return tq ? fillWho(textOf(tq.id, tq.who), whoName(beatOf(tq.id).kind, tq.who)) : '';
+  if (!tq) return THREAD_VARS.includes(name) ? '' : undefined;
+  const w = threadScene(tq.id, tq.who, s.year, s), her = herName(s, beatOf(tq.id).kind, tq.who);
+  if (name === 'thread_title') return w.title;
+  if (name === 'thread_line') return fillWho(typeof w.text === 'string' ? w.text : w.text({ near: tq.id.startsWith('woman') ? besideHer(s) !== 'apart' : regionOf(postOf(s)) === 'britain', s }), her);
   if (name === 'thread_shut') {
-    if (!tq) return '';
-    const w = THREAD_WORDS[tq.id]!, who = whoName(beatOf(tq.id).kind, tq.who);
-    return Object.entries(tq.shut).map(([id, why]) => `Shut to you: "${fillWho(w.answers[id]!.label, who)}" (${why}).`).join(' ');
+    return Object.entries(tq.shut).map(([id, why]) => `Shut to you: "${fillWho(w.answers[id]!.label!, her)}" (${why}).`).join(' ');
   }
   if (/^th_\d$/.test(name)) {
-    if (!tq) return '';
     const id = tq.options[Number(name.slice(3)) - 1];
     if (!id) return '';
     const b = beatOf(tq.id), a = b.answers.find((x) => x.id === id)!, who = whoName(b.kind, tq.who);
@@ -901,24 +876,25 @@ export function threadVar(s: Run, q: Query | null, name: string): string | undef
     const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(readsHere(s, a.reads), 'line', bestStyle(s, 'line'))}: ${oddsWord(p)}.`;
     const good = threadFxWords(a.clean, b.kind, who), bad = threadFxWords(a.wrong, b.kind, who);
     const risk = a.reads === 'none' ? (good.length ? ` ${sentence(good)}` : ' Nothing changes, for now.') : ` If it goes well: ${good.length ? good.join(', ') : 'nothing given away'}. If not: ${bad.length ? bad.join(', ') : 'nothing lost'}.`;
-    return `${fillWho(THREAD_WORDS[tq.id]!.answers[id]!.label, who)}${lean}${risk}${a.cost ? ` It costs ${a.cost} sesterces.` : ''}`;
+    return `${fillWho(w.answers[id]!.label!, her)}${lean}${risk}${a.cost ? ` It costs ${a.cost} sesterces.` : ''}`;
   }
   return undefined;
 }
-export const THREAD_VARS = ['thread_line', 'thread_shut', 'th_1', 'th_2', 'th_3'];
+export const THREAD_VARS = ['thread_title', 'thread_line', 'thread_shut', 'th_1', 'th_2', 'th_3'];
 /** A thread beat, told as it fell. */
-export function threadTold(t: Extract<Told, { e: 'thread' }>): string {
-  const b = beatOf(t.id), a = b.answers.find((x) => x.id === t.a), w = THREAD_WORDS[t.id]?.answers[t.a];
+export function threadTold(t: Extract<Told, { e: 'thread' }>, s?: Run): string {
+  const b = beatOf(t.id), a = b.answers.find((x) => x.id === t.a), w = threadScene(t.id, t.who, t.year, s).answers[t.a];
   if (!a || !w) return '';
   const who = whoName(b.kind, t.who), what = threadFxWords(a[t.grade], b.kind, who).filter((x) => x !== 'some silver');
-  return `${fillWho(w[t.grade], who)}${what.length ? ` ${result(what)}` : ''}`;
+  return `${fillWho(answerText(w, t.grade), herName(s, b.kind, t.who))}${what.length ? ` ${result(what)}` : ''}`;
 }
 
 // ---- the women and a posting's result (rules 8; the author, 2026-12-10) ------------------------
 
 /** Where she is: the safe city of a posting (data.ts SAFE_CITY). */
 const cityOf = (post: string) => SAFE_CITY[post] ?? 'the town';
-/** Each woman is met first, in a scene of her own, by where he is. Placeholder prose, fiction. */
+/** Each woman is met first, in a scene of her own, by where he is (women.ts, threads1.ts); these general
+ *  words are for a second woman of the same place. */
 export const WOMAN_MET: Record<string, string> = {
   britain: 'In the settlement outside the fort there is a woman who keeps the bread oven by the gate. She laughs at your Celtic, and corrects it. You find reasons to buy bread.',
   gannascus: 'At Ara Ubiorum a widow keeps a wine shop by the river. She asks where your legion is from, and remembers the answer the next time.',
@@ -931,12 +907,13 @@ export const WOMAN_MET: Record<string, string> = {
   artaxata: 'In Antioch a woman sings in a tavern off the colonnaded street. Between songs she asks about the mountains, and listens to the answer.',
   civilwar: 'In Verona a woman runs her dead husband\'s inn, and feeds whichever army is passing. She feeds yours a little better.',
 };
-export function womanTold(t: Extract<Told, { e: 'woman' }>): string {
+export function womanTold(t: Extract<Told, { e: 'woman' }>, s?: Run): string {
   const city = cityOf(t.post);
+  const w = !s ? undefined : t.stage === 'gone' ? metAt(s, t.post, t.year) : t.stage === 'met' ? undefined : womanOf(s, `woman${s.pastHouseholds.length + 1}`), her = w && WOMAN_NAMES[w];
   if (t.stage === 'met') return 'You find a reason to speak with her, and then another. Nothing is promised. Next winter, perhaps.';
-  if (t.stage === 'gone') return `The woman in ${city} did not wait. She has married a man of the town.`;
-  if (t.stage === 'follow') return `She packs what the household owns and follows you to ${city}. The journey costs, and a city is dearer to live in, but she will not be far.`;
-  return `She stays in ${city}, where her home is. You go on without her.`;
+  if (t.stage === 'gone') return `${her ?? `The woman in ${city}`} did not wait. She has married a man of the town.`;
+  if (t.stage === 'follow') return `${her ?? 'She'} packs what the household owns and follows you to ${city}. The journey costs, and a city is dearer to live in, but she will not be far.`;
+  return `${her ?? 'She'} stays in ${city}, where her home is. You go on without her.`;
 }
 export function missionTold(t: Extract<Told, { e: 'mission' }>): string {
   const own = TOLD_POSTING[t.id]?.[t.result];
@@ -948,10 +925,14 @@ export function missionTold(t: Extract<Told, { e: 'mission' }>): string {
 /** The household's and the follow question's words. */
 export function womanVar(s: Run, q: Query | null, name: string): string | undefined {
   if (name === 'woman_met' && q?.q === 'woman' && q.post === 'britain' && s.year <= 46) return VELVINNA_MET;
+  const meet = q?.q === 'woman' ? womanAt(s, q.post, s.year) : undefined, had = q?.q === 'household' ? metAt(s, q.post, s.year) : undefined;
+  if (name === 'woman_title') return (meet && WOMAN_MEET[meet]?.title) ?? (meet === 'velvinna' ? 'The bread oven' : had ? WOMAN_NAMES[had] : 'Winter quarters');
+  if (meet && name === 'woman_met' && WOMAN_MEET[meet]) return WOMAN_MEET[meet]!.text;
   if (name === 'woman_met') return q?.q === 'woman' ? WOMAN_MET[q.post] ?? `In ${cityOf(q.post)} there is a woman who notices you.` : '';
   if (name === 'woman_line') {
     if (q?.q !== 'household') return '';
     if (isVelvinna(s)) return `${VELVINNA_HOME}${q.last ? ' She will not wait another winter.' : ''}`;
+    if (had && WOMAN_HOME[had]) return `${WOMAN_HOME[had]}${q.last ? ' She will not wait another winter.' : ''}`;
     return `The woman you met in ${cityOf(q.post)} would make a home with you.${q.last ? ' She will not wait another winter.' : ''}`;
   }
   if (name === 'woman_not') return q?.q === 'household' && q.last ? 'Let her go.' : 'Not this winter.';
@@ -962,4 +943,4 @@ export function womanVar(s: Run, q: Query | null, name: string): string | undefi
   if (name === 'follow_home') return `Leave her to make her home in ${cityOf(q.from)}. Cheaper, and out of whatever is coming where you go; but you will be apart, no child will come of it, and she may not wait.`;
   return undefined;
 }
-export const WOMAN_VARS = ['woman_met', 'woman_line', 'woman_not', 'follow_line', 'follow_go', 'follow_home'];
+export const WOMAN_VARS = ['woman_title', 'woman_met', 'woman_line', 'woman_not', 'follow_line', 'follow_go', 'follow_home'];

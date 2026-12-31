@@ -10,19 +10,18 @@ import { JUMPS, PREMADES, jumpTo, rollWho, whoLine } from '../src/game/playtest'
 const content = loadContent();
 
 describe('the playtest menu', () => {
-  it('reaches every point it offers, on a question or the opening scene, and plays on from it', () => {
-    for (const j of JUMPS) {
-      const out = jumpTo(content, j.id, PREMADES[0]!);
-      expect(out, j.id).not.toBeNull();
-      const s = out!.state, p = playedOf(s.career);
-      expect(s.ended, j.id).toBeFalsy();
-      expect(j.at(s, p), j.id).toBe(true);
-      if (j.by !== undefined) expect(p.run.year, j.id).toBeLessThanOrEqual(j.by);
-      expect(view(content, s).text, j.id).not.toMatch(/\{[a-z_0-9]+\}/);
-      const c = view(content, s).choices.find((x) => x.available);
-      expect(c, j.id).toBeTruthy();
-      choose(content, s, c!.id);
-    }
+  // one test a point: forty points in one test ran past its minute on a busy machine
+  it.each(JUMPS.map((j) => [j.id, j] as const))('reaches %s, on a question or the opening scene, and plays on from it', (_id, j) => {
+    const out = jumpTo(content, j.id, PREMADES[0]!);
+    expect(out, j.id).not.toBeNull();
+    const s = out!.state, p = playedOf(s.career);
+    expect(s.ended, j.id).toBeFalsy();
+    expect(j.at(s, p), j.id).toBe(true);
+    if (j.by !== undefined) expect(p.run.year, j.id).toBeLessThanOrEqual(j.by);
+    expect(view(content, s).text, j.id).not.toMatch(/\{[a-z_0-9]+\}/);
+    const c = view(content, s).choices.find((x) => x.available);
+    expect(c, j.id).toBeTruthy();
+    choose(content, s, c!.id);
   }, 60000);
   it('is an ordinary game: the same man at the same point is the same game, and it saves', () => {
     const a = jumpTo(content, 'river', PREMADES[1]!)!, b = jumpTo(content, 'river', PREMADES[1]!)!;
