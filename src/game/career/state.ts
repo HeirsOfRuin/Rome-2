@@ -143,6 +143,10 @@ export type Told =
   | { e: 'duty'; q: 'duty' | 'camp' | 'moment'; id: string; a: string; grade: Grade; man?: string; place?: string | null; year?: number; nofavour?: boolean }
   /** the man in front was driven off; a new one with his own temper */
   | { e: 'newman'; temper: string }
+  /** a fight begins, and another job was asked: told to nobody, they let the words take their tellings in
+   *  turn (fights.ts). `place`: the posting or, at home, the part of the story */
+  | { e: 'fight'; kind: Kind; key: string | null; place: string }
+  | { e: 'job' }
   /** a key fight's end (data.ts KEYFIGHTS): its written after, by result; `rescued` a man of the
    *  section dragged him out when he went down */
   | { e: 'key'; name: string; result: 'decisive' | 'won' | 'lost' | 'down'; rescued: boolean; men: (string | null)[]; year?: number }

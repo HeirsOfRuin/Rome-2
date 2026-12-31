@@ -35,6 +35,9 @@ function moved(s: Run) {
 
 /** The men's own threads (FRAME 2): a want opens at bond LADS.wantFrom; a grudge below
  *  LADS.grudgeBelow, gone again when he is trusted. */
+/** Another job, and a mark that it was asked (fights.ts takes its words in turn). */
+const askJob = (s: Run) => { const a = ask(s, { q: 'extras', options: ['go', 'stay'] }); tell(s, { e: 'job' }); return a; };
+
 export function ladThreads(s: Run) {
   for (const l of s.lads) {
     if (!l.alive) continue;
@@ -313,7 +316,7 @@ export function campaign(s: Run, t: Step) {
   let extraAt = -1;
   if (r.chance(0.3 + 0.1 * s.fameTier)) {
     const f = s.force.extras;
-    if (f === 'always' || (f !== 'never' && ask(s, { q: 'extras', options: ['go', 'stay'] }) === 'go')) { extraAt = n; n++; s.stats.extras++; }
+    if (f === 'always' || (f !== 'never' && askJob(s) === 'go')) { extraAt = n; n++; s.stats.extras++; }
   }
   // the posting's last season: the real objective is known after its first fight; then the way
   let way: Way | null = null;

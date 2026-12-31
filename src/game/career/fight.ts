@@ -167,6 +167,7 @@ export function fight(s: Run, kind: Kind, danger: number, start = 0, key: string
   const r = s.rng.fight;
   const best = bestStyle(s, kind);
   s.keyFight = key;
+  tell(s, { e: 'fight', kind, key, place: s.where.mission ?? s.where.seg ?? '' });
   let st = ask(s, { q: 'style', kind, best, options: STYLES.filter((o) => usable(s, o)) }) as Style;
   if (!usable(s, st)) st = bestStyle(s, kind);
   let k = kind;

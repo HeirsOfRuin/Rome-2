@@ -2065,6 +2065,33 @@ road gave 2.9 with the kit off and 3.1 with it on, so his true figure is about 3
 **A fault caught on the way.** A search-and-replace on the kit's numbers also changed Artaxata's mix of fights, and the first gate
 measured it. The check that the off switch reproduces the last rules found it; do that check for every rules change with a switch.
 
+### Ordinary fights, told more than one way (2026-12-31; no rules)
+
+The author: "Let's do it!", to counting how often one career shows the same opening or event, and then
+writing for the worst.
+
+**The count** (360 bot careers): 46 ordinary fights a career, 32 of them opening with no words at all (only the
+line had a paragraph, one, read 14 times). 53 openings chosen, one of them (shields locked) 17 times with three
+outcomes in all; 27 turns of events, many a single line; 14 broken enemies and 12 other jobs, always the same.
+
+- **`src/game/fightscenes.ts`**: 118 scenes above the choice of a style, by the enemy and ground of the
+  place (the same table the battle strip draws by) and the kind of fight.
+- **`src/game/fights.ts`**: more tellings of each opening's outcome, each turn of events, the enemy breaking,
+  what he does then, and another job. The one-line turns and outcomes of beats.ts were rewritten. Each agrees
+  with what its answer does in data.ts, whose effect is printed after it.
+- **Taken in turn** (`nth`): a telling does not come again until its list is used up, and each career starts at a
+  place of its own. No stream is drawn. To count by, a fight and another job leave a mark in `Run.told`
+  (`fight`, `job`), which no rule reads and nobody is told. A key fight keeps the first, plainest telling.
+- `foreign` marks a telling that has the other man speaking another tongue: not told in Italy or at Rome.
+- A turn of events was printed twice, on its own screen and again above the next with its outcome. Once now.
+
+**After** (144 careers): what is read for the first time in a career, of all that is shown: scenes 95%, other
+jobs 93%, turns 73%, their outcomes 83%, the enemy breaking 75%, opening outcomes 61%, endings 57%. One telling
+is met at most 3 or 4 times in the median career, where the line's one paragraph was met about 14 times.
+
+**Not done:** the exchanges, about 120 a career. Only the line, for legion drill and spear, has images
+(fragments.ts); the other kinds of fight show the bare result.
+
 ### The three later named men arrive (2026-12-31; no rules)
 
 The author: "Go ahead", to an arrival scene each for Pudens, Fronto and Silvanus with no choice in it.

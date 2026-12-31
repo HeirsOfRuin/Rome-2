@@ -4,6 +4,7 @@
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import { serviceTold } from './service';
 import { kitTold } from './kit';
+import { breakLine, eventTelling, fightScene, jobLine, nth, outTelling } from './fights';
 import { CONTACT_SHORT, CONTACT_WANT, CONTACT_TEST, MAN_WANT, MAN_TEST, RIVAL_TEST, type Answer, type OwedScene } from './owed';
 import { APART, FOLLOWED, WOMAN_HOME, WOMAN_MEET, WOMAN_NAMES, WOMAN_TEST, WOMAN_WANT, besideHer, metAt, womanAt, womanOf } from './women';
 import { QUIET_WORDS, QUIET_BACK, QUIET_ORDERS, TRANSIT_ORDERS } from './quiet';
@@ -62,7 +63,7 @@ type Lines = { label: string; clean: string; price: string; wrong: string };
 
 /** Talk among Romans, in Italy, 67 to 69 (rules 27): there is no tongue to be strange in. */
 const LATIN_WORDS: Record<string, Lines> = {
-  talk: { label: 'Talk first. They are Romans too.', clean: 'You ask him where he is from. It turns out that there is nothing between you that either of you started. He lowers the knife, and you both go home.', price: 'He listens long enough to give you the first move.', wrong: 'He lets you get as far as "comrade", and comes at you.' },
+  talk: { label: 'Talk first. They are Romans too.', clean: 'You say it in his own language, not well. He hears his mother\'s kitchen in it. He looks at the knife, and lowers it; and you both go home.', price: 'He had not expected to hear it from you. He stops, with his mouth a little open, and you have the first move.', wrong: 'Your words come out wrong. He has heard a soldier trying to sound like a friend, and he comes at you.' },
   calm: { label: 'Speak to them, as one of their own.', clean: 'They listen. Somebody laughs. The man in front of you finds that he has no friends behind him.', price: 'They hear you, and do nothing.', wrong: 'They have had soldiers being reasonable at them all year. They press closer.' },
 };
 
@@ -88,18 +89,18 @@ export const OPEN_WORDS: Record<string, Lines> = {
     price: 'You keep with him. It means watching his feet as much as the enemy, and holding your own blow until he is set. Nobody gets in between you. But the man in front of you has the first stroke, and he takes it.',
     wrong: 'You look to your left to find him in the press, and when you look back the man in front of you is already on you. You take it on the shield, badly, and go back a step. The man beside you goes back with you.',
   },
-  measure: { label: 'Circle, and take his measure first.', clean: 'You see how he sets his feet. You will know his first move.', price: 'You learn a little, and circling costs you breath.', wrong: 'He does not wait to be measured; he comes in while you watch.' },
-  boast: { label: 'Answer his boast, so the army hears.', clean: 'The army laughs with you; he comes on angry and careless.', price: 'Your words fall flat. Nobody will remember them.', wrong: 'He has the better of the words, and the watching men cheer him.' },
-  straight: { label: 'Go straight in.', clean: 'You are on him before he is set.', price: 'He is ready for you; the rush costs breath and gains nothing.', wrong: 'You run onto his point.' },
+  measure: { label: 'Circle, and take his measure first.', clean: 'You see how he sets his feet. You see that he does it every time. When he comes you will be there already, waiting for him.', price: 'You go round him with your eyes on his hands. It tells you something. It has told your legs something too.', wrong: 'He does not wait to be measured. He comes in while you are still looking, and you have to look from further back.' },
+  boast: { label: 'Answer his boast, so the army hears.', clean: 'You answer him, and the whole army hears it, and laughs; and he does not like to be laughed at. He comes on angry, with his guard all anyhow.', price: 'You answer him. It was good enough when you thought of it. Somebody at the back says, "What did he say?"', wrong: 'He is better at it than you are. He has done it for years. By the end even some of your own side are smiling, and he is swinging his arms.' },
+  straight: { label: 'Go straight in.', clean: 'You are on him before he is set. He gives a step, and you have the taste of blood in your mouth from the run.', price: 'You run at him, and he is ready, and nothing comes of it but the running.', wrong: 'You run at him, and he does not move, and you see why when you get there. It has gone into you by about a thumb\'s length.' },
   talk: { label: 'Talk first, in their own tongue.', clean: 'He hears his own language and lowers the knife. It ends without a blow.', price: 'He hesitates long enough to give you the first move.', wrong: 'Your words come out wrong. He hears a soldier, and comes at you.' },
-  first: { label: 'Strike first, with the knife.', clean: 'You have him before he knows you have moved.', price: 'You strike first, but he cuts you as you close.', wrong: 'He saw it coming; his blade finds you first.' },
-  wall: { label: 'Put your back to a wall.', clean: 'No one can get behind you, and he must come at you on your terms.', price: 'The wall keeps your back safe, and it will be short.', wrong: 'You back into a corner and give him the ground.' },
-  ground: { label: 'Go to ground and wait.', clean: 'From cover you watch how they move. You will read the first of them.', price: 'You wait, cold and cramped, and it costs you.', wrong: 'They find you before you are settled.' },
-  high: { label: 'Take the high ground.', clean: 'From the rise your first stones fall among them.', price: 'You make the rise, blown.', wrong: 'The climb is longer than it looked; you reach the top spent and a step behind.' },
-  rush: { label: 'Rush them before they are ready.', clean: 'You are among them before they can loose.', price: 'You are among them, but a stone finds you on the way.', wrong: 'A stone takes you in the run; you arrive hurt and blown.' },
-  flank: { label: 'Ride at their flank.', clean: 'You come in on their open side.', price: 'They turn to meet you; the ride costs your horse its wind for nothing.', wrong: 'They are ready for it, and you are thrown back.' },
-  wing: { label: 'Hold the wing together.', clean: 'The wing rides as one, and their charge loses heart.', price: 'You keep them together. No more.', wrong: 'Your orders are lost in the noise, and their riders take heart.' },
-  standard: { label: 'Stay with the standard and the men around it.', clean: 'Close by the standard, no one is caught alone.', price: 'You keep your station, and your horse tires.', wrong: 'You lose the standard in the dust and fall a step behind.' },
+  first: { label: 'Strike first, with the knife.', clean: 'You have hit him before he knows that you have moved, and it takes all the breath you had been saving. He goes back into the wall.', price: 'You strike first. So does he, a moment later, and you are both a good deal surprised.', wrong: 'He had seen you make up your mind. It must show. His blade is there before yours is.' },
+  wall: { label: 'Put your back to a wall.', clean: 'You feel stone behind you, and let your shoulders down. Nobody can come from there. It will be short now, and it will be from in front.', price: 'The wall looks after your back. There is nowhere to go from it; it will be over soon, whoever it is for.', wrong: 'You back away until you find that it is a corner. You have made him a present of the whole room.' },
+  ground: { label: 'Go to ground and wait.', clean: 'You lie down and let them come. From here you can see how they go about it, and who goes first, and which hand he uses.', price: 'You lie there, cold, with a root under your hip. You had hoped to learn more, for the price.', wrong: 'They find you when you are half way down, on your hands and knees. You get up again further off.' },
+  high: { label: 'Take the high ground.', clean: 'You get up above them. A stone goes a long way, downhill, and it does not need much sending.', price: 'You make the rise. You stand on it with your hands on your knees, and look at the grass.', wrong: 'It is a longer hill than it looked. You come to the top with nothing left, and find that they have moved up under you while your back was turned.' },
+  rush: { label: 'Rush them before they are ready.', clean: 'You are in among them before they can loose. They are no use close to. You have no breath either, but you are where you wanted to be.', price: 'You are in among them, and they give way. But a stone had been waiting for you on the way there, and you feel it as soon as you stand still.', wrong: 'A stone takes you as you run. You go on. You arrive hurt and blown, among men who have done nothing yet but stand.' },
+  flank: { label: 'Ride at their flank.', clean: 'You come in on the side where they have no shields. They fold up like a fan. The horse is heaving under you.', price: 'They turn to meet you. So you have ridden half round a field to have the same fight, and your horse has had enough.', wrong: 'They had seen you go. They are waiting for you, facing the right way, and you are pushed off with your own dust in your eyes.' },
+  wing: { label: 'Hold the wing together.', clean: 'The wing rides like one animal. Their charge sees it, and slows, as people do when they come into the wrong house. Nobody is going to be caught alone out here today.', price: 'You keep them together. It takes all that you have, and that is all it does.', wrong: 'Your voice goes up into the noise, and that is the last that anyone hears of it. Over there they have seen your line waver, and they shout.' },
+  standard: { label: 'Stay with the standard and the men around it.', clean: 'You stay by the standard, and so does everyone with any sense. It is crowded, and safe, and you are well placed when they come.', price: 'You keep your station. It keeps moving. Your horse has gone dark with sweat under you.', wrong: 'You lose it in the dust. You ask someone where it is, and he is one of theirs.' },
 };
 
 /** The turns of events (data.ts EVENTS): what happens, and each answer. */
@@ -122,44 +123,44 @@ export const EVENT_WORDS: Record<string, { text: string; answers: Record<string,
     drag: { label: 'Drag him back behind the line.', clean: 'You get him by the harness and haul. The lads close over the place where he was. He swears at you all the way back.', price: 'You get him back. It costs the file a pace while you do it, and he barely knows who has him.', wrong: 'You get him back. One of them comes after the two of you, and opens your leg before the lads drive him off.' },
     on: { label: 'Leave him to the others, and fight on.', clean: 'You leave him. Someone behind will get to him, or no one will.', price: 'You leave him. Someone behind will get to him, or no one will.', wrong: 'You leave him. Someone behind will get to him, or no one will.' },
   } },
-  second: { text: 'A second man comes at you from the side.', answers: {
-    turn: { label: 'Turn to meet him.', clean: 'You put him down before he is set.', price: 'You put him down, but your first man gets a blow in.', wrong: 'You turn too late. He cuts you, and he is still there.' },
-    wall: { label: 'Get your back to a wall.', clean: 'With a wall behind you they come one at a time, and it will be short.', price: 'The wall helps, but the second man stays with you.', wrong: 'There is no wall near enough.' },
-    shout: { label: 'Shout for a mate.', clean: 'A mate comes and takes him off you.', price: 'A mate comes, and takes a cut doing it.', wrong: 'No one hears you.' },
+  second: { text: 'A second man comes at you from the side. You had been getting on quite well with the first.', answers: {
+    turn: { label: 'Turn to meet him.', clean: 'You turn, and put him down before he has got his feet right. The first is still making up his mind.', price: 'You turn on him, and he goes down; and the first one, behind you, gets a blow in, as anybody would.', wrong: 'You turn too late. He has cut you, and he is still there, and so is the other.' },
+    wall: { label: 'Get your back to a wall.', clean: 'You get something solid behind you. They cannot both come at once now. They try it, and get in each other\'s way, and one of them gives it up. It will be short.', price: 'You get your back covered. The second one stays, off to one side, out of reach. It cannot go on for long like this.', wrong: 'There is nothing near enough to put your back against. You have looked for it, though, and they have both seen you look.' },
+    shout: { label: 'Shout for a mate.', clean: 'You shout. One of the lads comes out of nowhere, and takes the second man away from you as you might take a dog off a neighbour.', price: 'One of the lads comes. He takes the second man, and he takes a cut doing it.', wrong: 'You shout. No one hears you.' },
   } },
-  begs: { text: 'He drops his blade and begs.', answers: {
-    spare: { label: 'Spare him. He may know something.', clean: 'He talks, and the tribune will want to hear it.', price: 'You let him live. He knows nothing.', wrong: 'It was a trick: a knife from his belt.' },
-    kill: { label: 'Finish him.', clean: 'It is done. One of the lads looks away.', price: 'It is done. One of the lads looks away.', wrong: 'It is done. One of the lads looks away.' },
+  begs: { text: 'He drops his blade and gets down on the ground, and holds up both his hands. There is nothing in either of them.', answers: {
+    spare: { label: 'Spare him. He may know something.', clean: 'You tell him to get up. He talks, all the way back, and in the middle of it there is something that the tribune will want to hear.', price: 'You let him live. He knows nothing. He tells you so himself, several times.', wrong: 'You bend down to him. It was in his belt, at the back. He had shown you both his hands so nicely.' },
+    kill: { label: 'Finish him.', clean: 'It is done. One of the lads looks away. He goes on looking at the same place for some time after there is any need.', price: 'It is done. One of the lads looks away. He goes on looking at the same place for some time after there is any need.', wrong: 'It is done. One of the lads looks away. He goes on looking at the same place for some time after there is any need.' },
   } },
-  crowd: { text: 'The crowd closes in around you.', answers: {
-    calm: { label: 'Calm them in their own tongue.', clean: 'They listen, and the man in front of you loses his friends.', price: 'They hear you, and do nothing.', wrong: 'They hear a foreigner, and press closer.' },
-    force: { label: 'Force a way through.', clean: 'You shove through and gain a step.', price: 'You get through, cut by someone you never saw.', wrong: 'Someone in the crowd cuts you.' },
-    wait: { label: 'Stand, and wait for the section.', clean: 'The section comes up and the crowd thins.', price: 'The section is slow, and the fight goes on longer.', wrong: 'While you wait, he takes a step from you.' },
+  crowd: { text: 'There are people all round you. They were not there before. They have come in close, as people do round an accident, and it does not look as though they would let you out.', answers: {
+    calm: { label: 'Calm them in their own tongue.', clean: 'You talk to them, in their own tongue, as if there were plenty of time. The nearest of them listens, and drops his arms. The man in front of you finds that he has fewer friends than he had.', price: 'You talk to them. They hear you. They have heard soldiers talk before.', wrong: 'They hear a foreigner. The ones who had not been sure are sure now, and they come in closer.' },
+    force: { label: 'Force a way through.', clean: 'You drive through them with the shield, and they give, and you are a step nearer to him than you were.', price: 'You drive through. Someone you never see has cut you on the way. It is quite a small cut, from quite a small knife.', wrong: 'You drive at them, and it is like walking into a hedge. You come out where you went in, bleeding.' },
+    wait: { label: 'Stand, and wait for the section.', clean: 'You stand still, and keep your shield up. The section comes. You see the crowd grow thin at the edges, and hear people remembering that it is dinner time.', price: 'You wait for the section. The section is slow. The thing drags on.', wrong: 'You stand and wait; and while you are doing it he has taken a step of the street from you.' },
   } },
-  slinger: { text: 'Stones come from a slinger in the rocks.', answers: {
-    after: { label: 'Go after him.', clean: 'You flush him out, and the others lose heart.', price: 'He gets away, and you are blown from the chase.', wrong: 'A stone takes you as you climb.' },
-    shoot: { label: 'Shoot back.', clean: 'Your stone finds him, and the others shrink back.', price: 'You keep his head down.', wrong: 'Your shots go wide.' },
-    cover: { label: 'Shield up and wait it out.', clean: 'You get your breath back under the shield.', price: 'You wait.', wrong: 'While you shelter, they take a step from you.' },
+  slinger: { text: 'Stones are coming from somewhere up among the rocks. Whoever it is does not hurry. He lets you get up each time before he sends the next.', answers: {
+    after: { label: 'Go after him.', clean: 'You go round and come up behind him. He leaves his sling, and goes down the other side in long jumps. The others had been counting on him.', price: 'You go up after him, and he is not there. You have had the climb.', wrong: 'You are on the way up when he gets you. He had only to wait until you needed both hands.' },
+    shoot: { label: 'Shoot back.', clean: 'You send one back. It must have been close. There is a silence up there, and the rest of them seem to feel it.', price: 'You keep his head down for him. It is something. They are not so bold without him.', wrong: 'You send back a few. He does not even move.' },
+    cover: { label: 'Shield up and wait it out.', clean: 'You get down under your shield, and let him throw. It gives you time to find your breath, and you find it.', price: 'You wait, with the thing over your head, and it rings now and then.', wrong: 'You are under your shield. It is dark, and safe; and when you put your head out they have come a step nearer.' },
   } },
-  trees: { text: 'They fall back toward the trees.', answers: {
-    pursue: { label: 'Go after them.', clean: 'You catch them at the treeline.', price: 'You catch them, and get cut doing it.', wrong: 'There were more in the trees.' },
-    hold: { label: 'Hold, and get your breath.', clean: 'You let them go, and breathe.', price: 'You hold.', wrong: 'You hold.' },
+  trees: { text: 'They fall back toward the trees. They do it quickly, all together, as if someone had told them when.', answers: {
+    pursue: { label: 'Go after them.', clean: 'You catch them on the edge of it, where the brambles are. They had counted on another ten yards.', price: 'You catch up with them, in among the trunks, and one of them has time to turn round.', wrong: 'There were more of them in there. They had been keeping quite still. One has cut you, and here comes the other.' },
+    hold: { label: 'Hold, and get your breath.', clean: 'You let them go. You stand in the open and breathe, in and out, and look at the trees, and the trees look at you.', price: 'You let them go. You stand in the open and breathe, in and out, and look at the trees, and the trees look at you.', wrong: 'You let them go. You stand in the open and breathe, in and out, and look at the trees, and the trees look at you.' },
   } },
-  slips: { text: 'He slips in the mud.', answers: {
-    finish: { label: 'Finish it while he is down.', clean: 'He does not get up.', price: 'He gets up, a step behind.', wrong: 'He rolls clear.' },
-    up: { label: 'Let him get up.', clean: 'The army sees it, and the section\'s name grows.', price: 'Some of them see it.', wrong: 'Some see it, and he comes up angry.' },
+  slips: { text: 'He slips. It is only the mud. His foot goes out from under him, and there he is on one hand, looking up at you.', answers: {
+    finish: { label: 'Finish it while he is down.', clean: 'You do not wait. He does not get up; or only as far as his knees, and backwards.', price: 'You go for him. He gets up, with mud all down his side, and he has had to give a step to do it.', wrong: 'You go for him, and he rolls, and is up on the other side of it. You are both just where you were, only dirtier.' },
+    up: { label: 'Let him get up.', clean: 'You stand back, and let him get up. Both the armies have seen you do it. It will be told for years, and the section\'s name is in it.', price: 'You let him up. Some of them have seen it. Someone behind you says, "Why?"', wrong: 'You let him up. Some of them have seen it. But he has mud on his face, in front of all his friends, and he comes up angry.' },
   } },
-  army: { text: 'The watching army cheers for him.', answers: {
-    answer: { label: 'Answer them.', clean: 'You turn the cheering your way, and he falters.', price: 'Nobody hears you.', wrong: 'They jeer you, and he takes heart.' },
-    ignore: { label: 'Shut them out and watch his feet.', clean: 'You see his next move coming.', price: 'You keep your eyes on him.', wrong: 'You keep your eyes on him.' },
+  army: { text: 'The whole of their army is cheering for him. It comes across the ground at you like a wind.', answers: {
+    answer: { label: 'Answer them.', clean: 'You spread your arms, and turn round, all the way, as though it were for you. Your side takes it up. When you are facing him again he has lost the smile.', price: 'You shout something. You cannot hear it yourself.', wrong: 'You shout something, and they jeer, thousands of them, and he seems to breathe it in.' },
+    ignore: { label: 'Shut them out and watch his feet.', clean: 'You shut them out, and watch his feet. There, under all that noise, is a man shifting his weight on to the left one.', price: 'You keep your eyes on him. It is as much as you can do.', wrong: 'You keep your eyes on him. The noise gets in all the same.' },
   } },
-  horse: { text: 'Your horse is hit and going down.', answers: {
-    jump: { label: 'Jump clear.', clean: 'You land on your feet, a step behind.', price: 'You land hard, winded and a step behind.', wrong: 'You land badly.' },
-    hold: { label: 'Hold on and keep it going.', clean: 'The horse stays up.', price: 'The horse stays up, but you take a blow.', wrong: 'It goes down on your leg.' },
+  horse: { text: 'Your horse is hit. You feel it through your knees before you hear it, and the whole animal goes soft in front.', answers: {
+    jump: { label: 'Jump clear.', clean: 'You throw yourself clear, and land on your feet, which you had not expected. You are a step behind everybody. But you are standing.', price: 'You throw yourself clear, and come down flat. You lie there getting used to it. When you are up again you are behind, and have no breath.', wrong: 'You throw yourself clear, and not clear enough. A hoof has caught you.' },
+    hold: { label: 'Hold on and keep it going.', clean: 'You hold its head up by main force, and talk to it. It staggers; and then it seems to change its mind, and it goes on.', price: 'You hold on, and it stays up, and you have no hand left for the man who comes by on that side.', wrong: 'You hold on, and it goes down on your leg. There is one of them who has been waiting for just that.' },
   } },
-  scatter: { text: 'Their riders break and scatter.', answers: {
-    ride: { label: 'Ride them down.', clean: 'You cut down two before they reach the trees.', price: 'You catch one.', wrong: 'One turns on you.' },
-    rally: { label: 'Rally the wing on you.', clean: 'The wing forms on you, and the officers see it.', price: 'The wing forms slowly.', wrong: 'The wing forms slowly.' },
+  scatter: { text: 'Their riders break. They go off every way at once, lying flat along their horses\' necks.', answers: {
+    ride: { label: 'Ride them down.', clean: 'You ride down two of them before they have got away. It is not hard. It ought perhaps to be harder.', price: 'You catch one. The others were better mounted, or had started sooner.', wrong: 'You are right behind him when he turns. Of all of them it had to be that one.' },
+    rally: { label: 'Rally the wing on you.', clean: 'You call the wing in, and it comes. It makes a line on you, in the middle of all that; and there are officers on the hill, and they have seen who it was.', price: 'You call the wing in. It comes in its own time.', wrong: 'You call the wing in. By the time that it has come there is nothing left to do with it.' },
   } },
 };
 
@@ -172,12 +173,18 @@ export const END_WORDS: Record<string, Lines> = {
   strip: { label: 'Strip the dead.', clean: 'A sword better than your own, a purse, a ring worked off a swollen finger. One of the lads who keeps a little altar in his pack watches you at it, and turns away.', price: 'A few coins and a brooch. One of the lads turns his back on you while you work.', wrong: 'Hardly anything: a handful of bronze, a bent pin. You go through every one of them for it, and the lads see you do it.' },
 };
 
-/** The paragraph that opens a fight, by kind (q_open's {open_line}). Only the line is written
- *  (calibration first batch); the others show nothing yet. It names no officer, place or people:
- *  the same words serve any year, any rank, and 69, when the men across the gap are Romans. */
-export const OPEN_LINE: Partial<Record<Kind, string>> = {
-  line: 'The two lines are a long throw apart and closing. Across the gap they are beating on their shields and shouting things you would understand in any language. Somewhere down the rank a voice is saying the same few words to every man, over and over. Your mouth has gone dry. The man at your shoulder shifts his feet, and you can smell him: wool fat, old sweat, the onion he ate at dawn. The cornu will sound soon.',
-};
+/** The last moment before the lines meet (q_open's {open_line}), told in turn. The first is the calibration
+ *  batch's (2026-12-14). They name no officer, place or people: the same words serve any year, any rank, and
+ *  69, when the men across the gap are Romans. The other kinds go straight from their scene to the choice. */
+export const OPEN_LINE: string[] = [
+  'The two lines are a long throw apart and closing. Across the gap they are beating on their shields and shouting things you would understand in any language. Somewhere down the rank a voice is saying the same few words to every man, over and over. Your mouth has gone dry. The man at your shoulder shifts his feet, and you can smell him: wool fat, old sweat, the onion he ate at dawn. The cornu will sound soon.',
+  'They are near enough now to have faces. You had been looking at them as one looks at weather. The one who is going to be yours has a bandage round his thumb. He has seen you too.',
+  'The trumpets have stopped. It is always then that you hear the small things: a strap creaking, and somebody being sick, neatly, behind his shield, and begging the next man\'s pardon.',
+  'The rank takes a step, all together, and the ground jumps. It takes another. There is no getting out of it now to either side; you have a man\'s elbow in each ear. It is not a bad feeling. It is like being carried.',
+  'You need to make water. You have needed to before every one of these, and have never yet had to when it came to the point. You find that you are counting the men between you and the end of the file.',
+  'Somebody is telling a joke, further along. It is being passed down, and it has got to the man next to you, and he turns his head to give it to you, and the horn sounds. You never do hear the end.',
+];
+const lineLine = (s: Run) => nth(s, 'openline', s.told.filter((t) => t.e === 'fight' && !t.key && t.kind === 'line').length, OPEN_LINE);
 
 /** "your legion drill", "your spatha from horseback" (not "your the spatha"). */
 const yours = (k: Key) => `your ${KEY_NAMES[k].replace(/^the /, '')}`;
@@ -246,8 +253,11 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
     const id = name.slice(5), a = ENDINGS.find((x) => x.id === id)!;
     return approachLine(s, a, END_WORDS[id]!, q.kind, s.lastFight?.style ?? 'drill', q.danger);
   }
-  if (name === 'event_line') return q?.q === 'event' ? EVENT_WORDS[q.id]!.text : '';
-  if (name === 'open_line') return q?.q === 'open' && !s.keyFight ? OPEN_LINE[q.kind] ?? '' : '';
+  if (name === 'event_line') return q?.q === 'event' ? eventTelling(q.id, EVENT_WORDS[q.id]!, s, s.told.length).text : '';
+  if (name === 'fight_scene') return q?.q === 'style' && !onTheRoads(s) ? fightScene(s) : '';
+  if (name === 'break_line') return q?.q === 'end' ? breakLine(s, q.kind) : '';
+  if (name === 'job_line') return q?.q === 'extras' ? jobLine(s) : '';
+  if (name === 'open_line') return q?.q === 'open' && q.kind === 'line' && !s.keyFight ? lineLine(s) : '';
   // a key fight's own words (chapter1.ts): the opening on the style screen, an exchange's, the turn
   if (name === 'key_line') {
     if (q?.q === 'style' && onTheRoads(s)) return ROADS_OPENING;
@@ -323,17 +333,20 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
 export const BEAT_VARS = [
   'opt_1', 'opt_2', 'opt_3',
   ...Object.keys(END_WORDS).map((id) => `rout_${id}`),
-  'event_line', 'open_line', 'shut_line', 'cover_strike', 'cover_shout', 'key_line', 'fight_title',
+  'event_line', 'fight_scene', 'break_line', 'job_line', 'open_line', 'shut_line', 'cover_strike', 'cover_shout', 'key_line', 'fight_title',
 ];
 
 /** A beat answered, told as it fell: the story line, then what it did. */
-export function beatTold(t: Extract<Told, { e: 'beat' }>): string {
+export function beatTold(t: Extract<Told, { e: 'beat' }>, s?: Run): string {
   const lines = (t.latin && LATIN_WORDS[t.a]) ? LATIN_WORDS[t.a] : t.q === 'open' ? OPEN_WORDS[t.a] : t.q === 'end' ? END_WORDS[t.a] : EVENT_WORDS[t.id]?.answers[t.a];
   const a = t.q === 'open' ? OPENINGS[t.kind].find((x) => x.id === t.a) : t.q === 'end' ? ENDINGS.find((x) => x.id === t.a) : EVENTS.find((e) => e.id === t.id)?.answers.find((x) => x.id === t.a);
   if (!lines || !a) return '';
   const what = fxWords(a[t.grade]).filter((w) => w !== 'spoils');
-  const head = t.q === 'event' ? `${EVENT_WORDS[t.id]!.text} ` : '';
-  return `${head}${lines[t.grade]}${what.length ? ` ${result(what)}` : ''}`;
+  // what happened is on the screen he answered it from, and is not said again (it was until 2026-12-31)
+  const how = t.latin && LATIN_WORDS[t.a] ? lines[t.grade]
+    : t.q === 'event' ? eventTelling(t.id, EVENT_WORDS[t.id]!, s, s ? s.told.indexOf(t) : 0).answers[t.a]![t.grade]
+    : outTelling(t, lines, s);
+  return `${how}${what.length ? ` ${result(what)}` : ''}`;
 }
 
 /** The man in front driven off, and the next one. */
@@ -370,7 +383,8 @@ const YEAR_FIGHTS: Record<string, { opening: (s: Run) => string; exchange: (i: n
 /** Every told record in words: the fight's beats here, the rest in words.ts. */
 /** `s`: the run it happened in, for who she is (women.ts); without it a woman has no name. */
 export function told(t: Told, s?: Run): string {
-  if (t.e === 'beat') return beatTold(t);
+  if (t.e === 'fight' || t.e === 'job') return ''; // marks for the words to count by (fights.ts)
+  if (t.e === 'beat') return beatTold(t, s);
   if (t.e === 'newman') return newmanTold(t);
   if (t.e === 'duty') return dutyTold(t);
   if (t.e === 'plan') return planTold(t);

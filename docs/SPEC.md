@@ -101,6 +101,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-31 | Keepsakes: a small pack on the Soldier page that fills with things from his story, each tied to something that happened. They never touch the odds | "Yes, go ahead with the keepsakes" |
 | 2026-12-31 | Equipment built (rules 28): six slots, the army's issue in each and two other pieces, each giving one thing in a fight and taking another; an armourer offers one slot a winter, twelve winters in all | "Yes to both"; "Go ahead" |
 | 2026-12-31 | Pudens, Fronto and Silvanus each arrive in a scene of their own, with nothing to decide in it, so the odds are untouched | "Go ahead" |
+| 2026-12-31 | Ordinary fights: count what repeats in a career, then write for the worst. Words only | "Let's do it!" |
 
 ---
 

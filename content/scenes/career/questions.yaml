@@ -11,6 +11,8 @@
   text: |
     {key_line}
 
+    {fight_scene}
+
     This season's posting: {place}. A fight: {kind_name}. Which way do you fight it?
 
     {kit_line}
@@ -189,7 +191,7 @@
   chapter: career
   title: They break
   text: |
-    The enemy breaks and runs. What now?
+    {break_line}
   choices:
     - id: pursue
       text: "{rout_pursue}"
@@ -424,6 +426,8 @@
   chapter: career
   title: Another job
   text: |
+    {job_line}
+
     This season's posting: {place}. The section's name has drawn another job this season, one for men who are known. {burden_line}
   choices:
     - id: go

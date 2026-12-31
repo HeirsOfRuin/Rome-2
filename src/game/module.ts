@@ -193,7 +193,7 @@ const VARS = [
 // news, then the purse.
 function changesOf(before: Played, after: Played, out: string[]) {
   const told = after.run.told.slice(before.run.told.length);
-  for (const t of told) if (t.e !== 'money' && t.e !== 'loss') out.push(...toldOf(t, after.run).split('\n\n')); // a turn of 69 is told in paragraphs
+  for (const t of told) if (t.e !== 'money' && t.e !== 'loss' && t.e !== 'fight' && t.e !== 'job') out.push(...toldOf(t, after.run).split('\n\n')); // a turn of 69 is told in paragraphs
   for (const r of after.run.results.slice(before.run.results.length)) {
     const [k, res] = r.split(':');
     out.push(fightEndLine(k as keyof typeof KIND_NAMES, res!));

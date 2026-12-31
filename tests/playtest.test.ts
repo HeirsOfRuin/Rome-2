@@ -99,7 +99,11 @@ describe("the author's playtest", () => {
         expect(w, l).toMatch(/^[A-Z]/);
         expect(w, l).not.toMatch(/Tyou|undefined|NaN/);
       }
-      for (const t of run.told) { const w = toldLine(t); expect(w, JSON.stringify(t)).not.toMatch(/undefined|NaN|: [^.]*: [^.]*: /); expect(w.length, JSON.stringify(t)).toBeGreaterThan(10); }
+      for (const t of run.told) {
+        const w = toldLine(t);
+        if (t.e === 'fight' || t.e === 'job') { expect(w).toBe(''); continue; } // marks to count tellings by (fights.ts), told to nobody
+        expect(w, JSON.stringify(t)).not.toMatch(/undefined|NaN|: [^.]*: [^.]*: /); expect(w.length, JSON.stringify(t)).toBeGreaterThan(10);
+      }
     }
     expect(n).toBeGreaterThan(500);
   });
@@ -305,7 +309,7 @@ describe('calibration prose, first batch', () => {
   });
   it("the line's openings, turns and endings name no people and no ground", () => {
     const words = [
-      OPEN_LINE.line!, ...['shields', 'volley', 'shoulder'].flatMap((id) => Object.values(OPEN_WORDS[id]!)),
+      ...OPEN_LINE, ...['shields', 'volley', 'shoulder'].flatMap((id) => Object.values(OPEN_WORDS[id]!)),
       ...['gap', 'shield', 'centurion'].flatMap((id) => [EVENT_WORDS[id]!.text, ...Object.values(EVENT_WORDS[id]!.answers).flatMap((l) => Object.values(l))]),
       ...Object.values(END_WORDS).flatMap((l) => Object.values(l)),
       ...Object.values(THEIRS).flat(), ...Object.values(MINE.line!).flatMap((st) => Object.values(st!).flatMap((m) => Object.values(m))),
