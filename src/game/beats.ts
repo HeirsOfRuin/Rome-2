@@ -6,7 +6,7 @@ import { serviceTold } from './service';
 import { QUIET_WORDS, QUIET_BACK, QUIET_ORDERS, TRANSIT_ORDERS } from './quiet';
 import { QUIET_NIGHTS, QUIET_DUTIES, TRANSIT_DUTIES } from './quietnights';
 import {
-  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, MOMENTS, SECTION, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, bestStyle,
+  OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, MOMENTS, SECTION, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, latinHere, readsHere, bestStyle,
   type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf,
 } from './career/index';
 import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, chanceWord, strong } from './words';
@@ -56,6 +56,12 @@ const asKnown = (s: Run, id: string, a: Approach): Approach => {
 };
 
 type Lines = { label: string; clean: string; price: string; wrong: string };
+
+/** Talk among Romans, in Italy, 67 to 69 (rules 27): there is no tongue to be strange in. */
+const LATIN_WORDS: Record<string, Lines> = {
+  talk: { label: 'Talk first. They are Romans too.', clean: 'You ask him where he is from. It turns out that there is nothing between you that either of you started. He lowers the knife, and you both go home.', price: 'He listens long enough to give you the first move.', wrong: 'He lets you get as far as "comrade", and comes at you.' },
+  calm: { label: 'Speak to them, as one of their own.', clean: 'They listen. Somebody laughs. The man in front of you finds that he has no friends behind him.', price: 'They hear you, and do nothing.', wrong: 'They have had soldiers being reasonable at them all year. They press closer.' },
+};
 
 /** The openings, by approach id (data.ts OPENINGS). */
 export const OPEN_WORDS: Record<string, Lines> = {
@@ -216,7 +222,7 @@ const result = (parts: string[]) => strong(sentence(parts));
 /** A button: what it is, what it leans on and how strong he is in it, and what it risks. */
 export function approachLine(s: Run, a: Approach, words: Lines, kind: Kind, st: Style, danger: number) {
   const p = beatChance(s, a, kind, st, danger);
-  const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(a.reads, kind, st)}: ${oddsWord(p)}.`;
+  const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(readsHere(s, a.reads), kind, st)}: ${oddsWord(p)}.`;
   const good = fxWords(a.clean), bad = fxWords(a.wrong);
   const risk = a.reads === 'none' ? '' : ` If it goes well: ${good.length ? good.join(', ') : 'nothing lost'}. If not: ${bad.length ? bad.join(', ') : 'nothing lost'}.`;
   return `${words.label}${lean}${risk}`;
@@ -228,9 +234,9 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const id = q.options[Number(name.slice(4)) - 1];
     if (!id) return '';
-    if (q.q === 'open') return approachLine(s, OPENINGS[q.kind].find((x) => x.id === id)!, OPEN_WORDS[id]!, q.kind, q.style, q.danger);
+    if (q.q === 'open') return approachLine(s, OPENINGS[q.kind].find((x) => x.id === id)!, (latinHere(s) && LATIN_WORDS[id]) || OPEN_WORDS[id]!, q.kind, q.style, q.danger);
     const ev = EVENTS.find((e) => e.id === q.id)!;
-    return approachLine(s, ev.answers.find((x) => x.id === id)!, EVENT_WORDS[ev.id]!.answers[id]!, q.kind, q.style, q.danger);
+    return approachLine(s, ev.answers.find((x) => x.id === id)!, (latinHere(s) && LATIN_WORDS[id]) || EVENT_WORDS[ev.id]!.answers[id]!, q.kind, q.style, q.danger);
   }
   if (name.startsWith('rout_')) {
     if (q?.q !== 'end') return '';
@@ -304,7 +310,7 @@ export function beatVar(s: Run, q: Query | null, name: string): string | undefin
   if (name === 'shut_line') {
     if (q?.q !== 'open' && q?.q !== 'event') return '';
     const list = q.q === 'open' ? OPENINGS[q.kind] : EVENTS.find((e) => e.id === q.id)!.answers;
-    const words = (id: string) => (q.q === 'open' ? OPEN_WORDS[id]! : EVENT_WORDS[q.id]!.answers[id]!);
+    const words = (id: string) => (latinHere(s) && LATIN_WORDS[id]) || (q.q === 'open' ? OPEN_WORDS[id]! : EVENT_WORDS[q.id]!.answers[id]!);
     return list.filter((a) => shutWhy(s, a)).map((a) => `Shut to you: "${words(a.id).label}" (${shutWhy(s, a)}).`).join(' ');
   }
   if (name === 'cover_strike') return q?.q === 'cover' ? `Strike his man from the side: ${oddsWord(q.strike)}. In time, no ground given; too late, and the blow lands on him.` : '';
@@ -319,7 +325,7 @@ export const BEAT_VARS = [
 
 /** A beat answered, told as it fell: the story line, then what it did. */
 export function beatTold(t: Extract<Told, { e: 'beat' }>): string {
-  const lines = t.q === 'open' ? OPEN_WORDS[t.a] : t.q === 'end' ? END_WORDS[t.a] : EVENT_WORDS[t.id]?.answers[t.a];
+  const lines = (t.latin && LATIN_WORDS[t.a]) ? LATIN_WORDS[t.a] : t.q === 'open' ? OPEN_WORDS[t.a] : t.q === 'end' ? END_WORDS[t.a] : EVENT_WORDS[t.id]?.answers[t.a];
   const a = t.q === 'open' ? OPENINGS[t.kind].find((x) => x.id === t.a) : t.q === 'end' ? ENDINGS.find((x) => x.id === t.a) : EVENTS.find((e) => e.id === t.id)?.answers.find((x) => x.id === t.a);
   if (!lines || !a) return '';
   const what = fxWords(a[t.grade]).filter((w) => w !== 'spoils');
@@ -551,7 +557,7 @@ export function seasonFxWords(fx: FightFx, autumn = false): string[] {
 /** A season beat's button: what it leans on, how strong he is in it, and what it risks. */
 export function seasonLine(s: Run, a: Approach, words: Lines, danger: number, man = '') {
   const p = beatChance(s, a, 'line', bestStyle(s, 'line'), danger);
-  const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(a.reads, 'line', bestStyle(s, 'line'))}: ${oddsWord(p)}.`;
+  const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(readsHere(s, a.reads), 'line', bestStyle(s, 'line'))}: ${oddsWord(p)}.`;
   const good = seasonFxWords(a.clean, s.phase === 'autumn'), bad = seasonFxWords(a.wrong, s.phase === 'autumn');
   const cost = a.cost ? ` It costs ${a.cost} sesterces.` : '';
   const risk = a.reads === 'none' ? (good.length ? ` ${sentence(good)}` : '') : ` If it goes well: ${good.length ? good.join(', ') : 'nothing more'}. If not: ${bad.length ? bad.join(', ') : 'nothing lost'}.`;
@@ -890,7 +896,7 @@ export function threadVar(s: Run, q: Query | null, name: string): string | undef
     if (!id) return '';
     const b = beatOf(tq.id), a = b.answers.find((x) => x.id === id)!, who = whoName(b.kind, tq.who);
     const p = beatChance(s, a, 'line', bestStyle(s, 'line'), 1);
-    const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(a.reads, 'line', bestStyle(s, 'line'))}: ${oddsWord(p)}.`;
+    const lean = a.reads === 'none' ? '' : ` Leans on ${readsWord(readsHere(s, a.reads), 'line', bestStyle(s, 'line'))}: ${oddsWord(p)}.`;
     const good = threadFxWords(a.clean, b.kind, who), bad = threadFxWords(a.wrong, b.kind, who);
     const risk = a.reads === 'none' ? (good.length ? ` ${sentence(good)}` : ' Nothing changes, for now.') : ` If it goes well: ${good.length ? good.join(', ') : 'nothing given away'}. If not: ${bad.length ? bad.join(', ') : 'nothing lost'}.`;
     return `${fillWho(THREAD_WORDS[tq.id]!.answers[id]!.label, who)}${lean}${risk}${a.cost ? ` It costs ${a.cost} sesterces.` : ''}`;

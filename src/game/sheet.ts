@@ -26,7 +26,7 @@ function needLine(s: Run, n: Need | null | undefined): string {
   if (n.anyOf) bits.push(`one of ${part(n.anyOf, ', ')}`);
   if (n.all) bits.push(part(n.all, ' and '));
   if (n.fame) bits.push(`fame ${n.fame}${n.orFavour ? ` or a patron's favour of ${n.orFavour}` : ''} (you: ${Math.round(s.fame)})`);
-  if (n.favour) bits.push(`a patron's favour of ${n.favour} (you: ${s.favour.patron})`);
+  if (n.favour) bits.push(`a patron's favour of ${n.favour} (you: ${+s.favour.patron.toFixed(1)})`);
   if (n.years) bits.push(`${n.years} years in your rank (you: ${s.year - s.rankSince})`);
   return `${cap(RANKS[s.rank + 1]!)} needs ${bits.join('; ')}.`;
 }
@@ -110,9 +110,9 @@ function homeOf(s: Run): Block[] {
   }, {
     title: 'Patrons and contacts',
     rows: [
-      ["A patron's favour", `${s.favour.patron}`],
-      ["Corbulo's favour", `${s.favour.corbulo}`],
-      ["His rival's favour", s.rivalActive ? `${s.favour.rival} (favour with one costs some with the other)` : 'no rival has noticed you yet'],
+      ["A patron's favour", `${+s.favour.patron.toFixed(1)}`],
+      ["Corbulo's favour", `${+s.favour.corbulo.toFixed(1)}`],
+      ["His rival's favour", s.rivalActive ? `${+s.favour.rival.toFixed(1)} (favour with one costs some with the other)` : 'no rival has noticed you yet'],
       ...s.contacts.map((c) => [cap(CONTACT_NAMES[c] ?? c), `${warmthWord(s.warmth[c] ?? 0)}${(s.warmth[c] ?? 0) >= 2 ? '; counts in 69' : '; a winter letter warms him'}`] as Row),
       ...Object.entries(s.ways).map(([ch, w]) => [cap(PLACE_NAMES[s.chosen[Number(ch)]!]!), `done ${WAY_NAMES[w]}`] as Row),
     ],

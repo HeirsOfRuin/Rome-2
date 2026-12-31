@@ -135,7 +135,7 @@ export type Told =
   /** `how` the cover (step across, strike, shout) and its `grade`; `late` the blow landed on him */
   | { e: 'cover'; name: string; wounded: number; kind?: Kind; i?: number; year?: number; fight?: number; how?: 'cover' | 'strike' | 'shout'; grade?: Grade; late?: boolean; died?: boolean }
   /** a beat of the fight answered (FRAME-decisions-and-prose 6): `q` which, `id` the event, `a` the answer */
-  | { e: 'beat'; q: 'open' | 'event' | 'end'; kind: Kind; id: string; a: string; grade: Grade }
+  | { e: 'beat'; q: 'open' | 'event' | 'end'; kind: Kind; id: string; a: string; grade: Grade; /** among Romans (rules 27) */ latin?: boolean }
   /** a duty of the season or a night in camp answered (FRAME 5); `man` the one the night is about */
   /** a beat of a posting's plan (FRAME 4): `id` the posting; `standing` after it; `comp` the complication */
   | { e: 'thread'; id: string; who: string; a: string; grade: Grade; year: number }

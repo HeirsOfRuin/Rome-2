@@ -83,9 +83,15 @@ function shownRead(s: Run, em: Basic, isRead: boolean): ReadShown {
   return { how: 'two', moves: (['press', 'guard', 'feint'] as Basic[]).filter((m) => m === em || m === other) };
 }
 
+/** Italy, 67 to 69 (rules 27): the other side are Romans, so talk leans on presence. Until rules 27
+ *  every such answer was shut there, "you have no word of the tongue they speak here". */
+export const latinHere = (s: Run) => !s.lang && (s.where.seg === 'civilwar' || s.where.seg === 'transit') && !off(s, 'latin');
+/** What an approach leans on, where he is. */
+export const readsHere = (s: Run, reads: Reads): Reads => (reads === 'lang' && latinHere(s) ? 'presence' : reads);
+
 /** The level an approach reads, on a style's 0-5 scale (data.ts Reads). */
 export function readsLevel(s: Run, reads: Reads, kind: Kind, st: Style): number {
-  switch (reads) {
+  switch (readsHere(s, reads)) {
     case 'none': return Infinity;
     case 'style': return lvl(s, st);
     case 'exp': return kindExp(s, kind);
@@ -94,7 +100,7 @@ export function readsLevel(s: Run, reads: Reads, kind: Kind, st: Style): number 
     case 'craft1': case 'craft2': { const k = craftKeys(s)[reads === 'craft1' ? 0 : 1] ?? craftKeys(s)[0]; return k ? lvl(s, k) : 0; }
     case 'contact': { const m = s.where.mission ? MISSIONS[s.where.mission] : null; return m ? PLAN.contactScale * (s.warmth[m.contact] ?? 0) : 0; }
     case 'favour': return PLAN.favourScale * s.favour.patron;
-    default: return lvl(s, reads);
+    default: return lvl(s, readsHere(s, reads) as Key);
   }
 }
 /** The posting's own skills and languages, weightiest first (MISSIONS obj, styles left out). */
@@ -118,7 +124,9 @@ export function gradeOf(s: Run, p: number, stream: 'beat' | 'season' | 'plan' | 
 /** Why an approach is shut, or null (rule 6: a shut way says why). Only talk needs a thing he
  *  may not have at all: some of the tongue spoken where he is. */
 export function shutWhy(s: Run, a: Approach): string | null {
-  if (a.reads === 'lang' && (!s.lang || lvl(s, s.lang as Key) < 1)) return 'you have no word of the tongue they speak here';
+  // the Guard's camp, 69: they shut the gates to die there (Histories 3.84), and will not be talked out of it
+  if (a.id === 'talk' && s.keyFight === 'guardcamp') return 'nobody in there is going to come out';
+  if (readsHere(s, a.reads) === 'lang' && (!s.lang || lvl(s, s.lang as Key) < 1)) return 'you have no word of the tongue they speak here';
   if (a.cost && s.money < a.cost) return 'you have not the money';
   if (a.needFavour !== undefined && s.favour.patron < a.needFavour) return 'the tribune does not know your face';
   if (a.reads === 'contact') { const m = s.where.mission ? MISSIONS[s.where.mission] : null; if (!m || !(s.warmth[m.contact] ?? 0)) return 'no one here remembers you'; }
@@ -202,7 +210,7 @@ export function fight(s: Run, kind: Kind, danger: number, start = 0, key: string
       : ask(s, { q, kind: k, style: st, danger, id, ex: { blood, breath, footing, i, n: N, marks: markNow() }, options, shut });
     const ap = list.find((x) => x.id === a)!;
     const g = gradeOf(s, beatChance(s, ap, k, st, danger));
-    tell(s, { e: 'beat', q, kind: k, id, a, grade: g });
+    tell(s, { e: 'beat', q, kind: k, id, a, grade: g, ...(latinHere(s) ? { latin: true } : {}) });
     apply(ap[g]);
   };
 

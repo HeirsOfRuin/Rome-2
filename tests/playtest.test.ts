@@ -1082,6 +1082,17 @@ describe('Chapter 7, the year 69', () => {
     expect([...screens].sort()).toEqual(['bedriacum', 'candidate', 'cremona', 'guardcamp', 'oath', 'seal', 'switch']);
     expect([...seen].sort()).toEqual(Object.keys(ENDS).sort());
   }, 180000);
+  it('among Romans no answer is shut for want of the tongue, and nobody is talked out of the Guard\'s camp (rules 27)', async () => {
+    const { shutWhy, readsHere } = await import('../src/game/career/fight');
+    const { DUTIES, OPENINGS, EVENTS } = await import('../src/game/career/data');
+    const { run } = C.play(C.newCareer(1, { policy: 'specialist', background: 'farmer', off: [] } as never));
+    const at = (seg: string, lang: string | null, keyFight: string | null = null, off: string[] = []) => ({ ...run, lang, keyFight, off, money: 9999, where: { ...run.where, seg, mission: null } }) as never;
+    const tongue = [...DUTIES.flatMap((d) => d.answers), ...Object.values(OPENINGS).flat(), ...EVENTS.flatMap((e) => e.answers)].filter((a) => a.reads === 'lang');
+    expect(tongue.length).toBeGreaterThan(4);
+    for (const seg of ['transit', 'civilwar']) for (const a of tongue) { expect(shutWhy(at(seg, null), a), a.id).toBeNull(); expect(readsHere(at(seg, null), a.reads)).toBe('presence'); }
+    expect(readsHere(at('britannia', 'celtic'), 'lang')).toBe('lang');
+    expect(shutWhy(at('civilwar', null, 'guardcamp'), tongue.find((a) => a.id === 'talk')!)).toMatch(/nobody in there/);
+  });
   it('no ending cause is without words', async () => {
     const { endingText } = await import('../src/game/ending');
     const { run } = C.play(C.newCareer(1, { policy: 'specialist', background: 'farmer', off: [] } as never));

@@ -96,6 +96,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-29 | If the patron Volusenus wins the throne he adopts Titus. The rival patron is Titus Cominius Secundus (fictional; the nearest known name is Marcus Cominius Secundus, consul in 151, checked 2026-12-30), Vitellius's man | "Yes to all seven, go ahead" |
 | 2026-12-29 | Changed history: about 20-25% for strong play on its better road, by a cap on the patron's favour and higher marks (rules 26) | "Yes to all seven, go ahead" |
 | 2026-12-30 | The lone blade stays at about 6% changed history, under the 20-25% of strong play on its better road; go on with chapter 7's words | "That's fine, carry on. Make sure we commit good changes" |
+| 2026-12-31 | Among Romans, in Italy (67 to 69), an answer that leans on the local tongue leans on presence instead; until then it was shut, "you have no word of the tongue they speak here" (rules 27) | "Yes use presence" |
 
 ---
 

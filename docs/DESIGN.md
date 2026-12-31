@@ -1981,7 +1981,7 @@ was given the id `oath`, which 42 already had, so it could not be reached; a tes
 ### Rules 26: the seal, Brixellum, the rival, the cap (2026-12-29)
 
 Step 2 of the chapter 7 frame's build order. Switch `roads`. The numbers are data.ts `CHAPTER7`, `SEAL` and
-`FINALE`; the rules are in sixtynine.ts; the words in `src/game/chapter7.ts` are still **placeholders**.
+`FINALE`; the rules are in sixtynine.ts; the words in `src/game/chapter7.ts` were placeholders until 2026-12-30.
 
 - **The Batavians go (spring 68).** Stand across the gate (command), drink with them (Germanic), or let them. Easier
   for a man who drank with them on the last evening in Britain.
@@ -2032,6 +2032,23 @@ The rules tell 69's turns as they fall (`Told` `fate`: Otho's end, the list of c
 bridge). Nothing in the rules reads it, and the golden set is unchanged. The raw log lines ("HISTORY CHANGED: otho
 holds the throne") no longer reach the screen. Each road was played from January and read in full. Found that way and
 fixed: a favour shown as 1.2000000000000002, bold marks shown raw in scene text, and the duties of 69 asked in the words of 68.
+
+### Rules 27: talk among Romans (2026-12-31)
+
+The author: "Yes use presence". Switch `latin`; fight.ts `latinHere`, `readsHere`. In Italy, 67 to 69, every answer that leaned on
+the local tongue was shut ("you have no word of the tongue they speak here"), though the men there are Romans: the
+prisoner and forage duties, talking a man down before close work, calming a crowd. They now lean on presence, and
+talking and calming have words of their own. One stays shut: nobody is talked out of the Guard's camp in December 69.
+
+Gate (5,600 careers, rules 26 to 27; specialist, generalist, mates, loneblade, climber, quiet, moneymaker). Alive at 69:
+63.3, 69.3, 67.5, 80.1, 48.3, 63.5, 60.5 (from 62.1, 68.3, 67.8, 80.1, 47.0, 63.5, 58.0; +-1.4 to 1.8). Grade: 70.7, 66.4,
+63.4, 64.1, 52.9, 61.5, 73.4 (from 69.9, 65.8, 63.6, 64.1, 52.2, 61.5, 71.7). Changed history on each better road (800 a
+cell): climber 28.9, specialist 26.9, generalist 25.5, moneymaker 23.1, mates 14.4, quiet 8.1, loneblade 6.4. In 700
+careers the bots talked before close work 357 times (178 clean), bartered 119 times and calmed a crowd 52 times; they never
+picked the prisoner's question, which they had not wanted before either.
+
+Inert: `latin` changes 180 of 560. gate:check deterministic (3,960 runs). With the switch off, 240 careers are identical
+to rules 26. Golden rewritten; fixture v1-rules26.
 
 ### The slice soak (2026-12-17; a tool, no rules)
 

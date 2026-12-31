@@ -43,7 +43,7 @@ export function wayLine(s: Run, id: string, way: Way) {
     const keys = Object.keys(m.obj).filter((k) => !(STYLES as string[]).includes(k)).map((k) => KEY_NAMES[k as Key]);
     return `${name}: shut. It needs one of ${keys.slice(0, -1).join(', ')} or ${keys[keys.length - 1]}, and you have none of them yet.`;
   }
-  return `${name}: shut. No one here would open a door for you. It needs ${CONTACT_NAMES[m.contact]} to remember you, a patron's favour of ${WAY.people.needFavour} (you have ${s.favour.patron}), or a man of the section who speaks ${KEY_NAMES[m.lang]} and trusts you.`;
+  return `${name}: shut. No one here would open a door for you. It needs ${CONTACT_NAMES[m.contact]} to remember you, a patron's favour of ${WAY.people.needFavour} (you have ${+s.favour.patron.toFixed(1)}), or a man of the section who speaks ${KEY_NAMES[m.lang]} and trusts you.`;
 }
 export const CAND_NAMES: Record<Cand, string> = { otho: 'Otho', vespasian: 'Vespasian', patron: 'the patron' };
 /** Placeholder names for the three written lads until the slice's frame names them. */
