@@ -62,7 +62,7 @@ Notes on each:
 
 ## Priority 2: asked for by the author, 2026-12-31
 
-`medway` above is still wanted. Three more, each complete as written (paste it whole). Details from
+`medway` was wanted then too (used since: see below). Three more, each complete as written (paste it whole). Details from
 Tacitus are in HISTORY.md; the rest is judgement.
 
 **`winter_camp`** (every winter: the picture seen most often)
@@ -85,6 +85,11 @@ upturned canoes, and only one horse drew each chariot. The new prompt keeps the 
 **Used, 2026-12-31:** `winter_camp` (the first screen of each winter in the north; not in Judaea, Armenia, the
 Bosporus, Rome or Italy), `mona` (the shore, in the battle strip's place on the fight's first screen) and
 `channel_beach` (They will not sail). `src/game/looks.ts` `artFor` says which screen shows which.
+
+**Used, 2026-12-31, second batch:** `medway` (from the second prompt; the river, first screen), `cremona` (Cremona by night,
+first screen) and a second image from the `mona` prompt, kept as `strait`. The first Mona stays on the fight itself, because the
+scene says the old men are in white and the men stand frozen, and it shows both. The second shows men landing from boats with
+the Druids in brown, so it goes on "The strait", the crossing before the fight.
 
 ## Delivery
 

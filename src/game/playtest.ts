@@ -57,6 +57,7 @@ export const JUMPS: Jump[] = [
   { id: 'garrison', group: 'Chapter 2 on: the postings', label: 'The garrison years, AD 53', at: yearStart(53) },
   { id: 'ch5', group: 'Chapter 2 on: the postings', label: 'Chapter 5, AD 57', at: yearStart(57) },
   { id: 'revolt', group: 'The end of the story, 60-69', label: 'The revolt, AD 60', at: yearStart(60) },
+  { id: 'strait', group: 'The end of the story, 60-69', label: 'The strait, AD 60', at: moment('strait'), by: 60 },
   { id: 'mona', group: 'The end of the story, 60-69', label: 'Mona, AD 60', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'mona', by: 60 },
   { id: 'quiet', group: 'The end of the story, 60-69', label: 'The quiet years, AD 62', at: yearStart(62) },
   { id: 'letter65', group: 'The end of the story, 60-69', label: 'The letter, AD 65', at: moment('patronletter'), by: 65 },

@@ -1,10 +1,12 @@
 // What he looks like (src/game/looks.ts, src/ui/portrait/): no rule may read it, a save keeps it,
 // and his picture follows what the career did to him.
 import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
 import { loadContent } from '../tools/content-loader';
 import { newGame, view, choose } from '../src/game/index';
 import { toSave, fromSave } from '../src/game/save';
 import { PARTS, PART_LIST, LATER_PARTS, rollLooks, looksOf, lifeOf, step, artFor, RECRUIT, laterAt, type Looks, type Life } from '../src/game/looks';
+import { jumpTo, PREMADES } from '../src/game/playtest';
 import { playedOf } from '../src/game/module';
 import { portrait, smallOf, FACE } from '../src/ui/portrait/portrait';
 
@@ -67,6 +69,12 @@ describe('what he looks like', () => {
   it('shows a picture only where it belongs', () => {
     let s = walk(plain, 0); const seen = new Set<string>();
     for (let i = 0; i < 120 && !s.ended; i++) { const a = artFor(s); if (a) seen.add(a.key); if (a?.key === 'winter_camp') expect(s.scene).toBe('q_winter'); s = choose(content, s, view(content, s).choices.find((c) => c.available)!.id).state; }
-    expect(seen).toContain('winter_camp'); expect(seen).toContain('channel_beach');
+    for (const k of ['winter_camp', 'channel_beach']) expect(seen).toContain(k);
   });
+  it('has a picture for the four fights and crossings of the later chapters that have one', () => {
+    for (const [jump, key, first] of [['river', 'medway', true], ['strait', 'strait', undefined], ['mona', 'mona', true], ['cremona', 'cremona', true]] as const) {
+      expect(artFor(jumpTo(content, jump, PREMADES[0]!)!.state), jump).toMatchObject({ key, ...(first ? { first } : {}) });
+      expect(existsSync(`src/art/${key}.png`), key).toBe(true);
+    }
+  }, 60_000);
 });

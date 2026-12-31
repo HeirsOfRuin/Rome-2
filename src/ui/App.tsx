@@ -6,6 +6,7 @@ import type { ContentBundle } from '../content/schema';
 import { newGame, view, choose, startsOf, stripFor, type GameState, type SceneView } from '../game/index';
 import { Strip, stripOn, setStripOn } from './strip/Strip';
 import { sheet, type Block } from '../game/sheet';
+import { packOf } from '../game/keepsakes';
 import {
   toSave, fromSave, encodeSaveCode, decodeSaveCode, SAVE_KEY, AUTO_KEY, SLOT_KEYS,
   makeSlot, loadSlot, autosaveDue, type Slot,
@@ -13,7 +14,7 @@ import {
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { lookPref, setLook } from './look.js';
 import { artUrl } from './art';
-import { Portrait, PartRows } from './portrait/Portrait';
+import { Portrait, PackGrid, PartRows } from './portrait/Portrait';
 import { smallOf } from './portrait/portrait';
 import { rollLooks, portrayalOf, artFor, beardNote, laterAt, RECRUIT, PART_LIST, LATER_PARTS, type Looks } from '../game/looks';
 import { PLAYTEST_MENU, JUMPS, PREMADES, rollWho, whoLine, jumpTo, type Who } from '../game/playtest';
@@ -178,7 +179,7 @@ export function App({ content }: { content: ContentBundle }) {
   const last = page >= pages.length - 1;
   // on a fight's screens the battle strip takes the scene art's place, at the top, above what the
   // last answer did, so it plays where the eye starts (FRAME-battle-strip)
-  const me = portrayalOf(state), pic = artFor(state);
+  const me = portrayalOf(state), pic = artFor(state), pack = packOf(state);
   const clip = strip && !(pic?.first) ? stripFor(state, !!v.outcome) : null;
   const fight = clip && { ...clip, me: smallOf(me.looks, me.life) };
   const act = (id: string) => {
@@ -196,6 +197,7 @@ export function App({ content }: { content: ContentBundle }) {
             {v.outcome.text && paras(v.outcome.text)}
             {v.outcome.changes.length > 0 && <ul class="told">{v.outcome.changes.map((c) => <li class={tone(c)}>{rich(c)}</li>)}</ul>}
           </section>}
+          {page === 0 && pack.fresh.length > 0 && <p class="hint">You keep something: <em>{pack.fresh.join('; ')}</em>. It is on the Soldier page.</p>}
           {v.cause && <p class="hint">Because: {v.cause.text}</p>}
           {page === 0 && !fight && <Art k={pic?.key ?? content.scenes[state.scene]?.art} alt={pic?.alt ?? ''} />}
           <h2>{v.title}</h2>
@@ -206,6 +208,7 @@ export function App({ content }: { content: ContentBundle }) {
                   <figure><Portrait looks={me.looks} life={RECRUIT} scale={1.25} alt="The recruit he was" /><figcaption>AD 42</figcaption></figure>
                   <figure><Portrait looks={me.looks} life={me.life} scale={1.25} alt={me.caption} /><figcaption>AD {me.year}</figcaption></figure>
                 </div>
+                <PackGrid items={pack.items} />
                 {sh.record && blocks(sh.record)}
                 <button class="primary" data-act="new" onClick={() => setState(null)}>Play again</button></>
             : !last
@@ -226,6 +229,7 @@ export function App({ content }: { content: ContentBundle }) {
           <figure class="stand"><Portrait looks={me.looks} life={me.life} scale={1.75} alt={me.caption} /><figcaption>{me.caption}</figcaption></figure>
           {edit ? <><PartRows parts={LATER_PARTS} looks={me.looks} set={relook} />{me.beardNote && <p class="hint">{me.beardNote}</p>}</> : null}
           <div class="stack"><button data-act="barber" aria-expanded={edit} onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Change his hair or beard'}</button></div>
+          <PackGrid items={pack.items} />
           {blocks(sh.soldier)}</div>}
         {tab === 'home' && <div class="leaf" key="home">{blocks(sh.home)}</div>}
         {tab === 'journal' && <div class="leaf" key="journal"><h2>Journal</h2>{state.journal.length

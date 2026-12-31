@@ -2033,6 +2033,26 @@ bridge). Nothing in the rules reads it, and the golden set is unchanged. The raw
 holds the throne") no longer reach the screen. Each road was played from January and read in full. Found that way and
 fixed: a favour shown as 1.2000000000000002, bold marks shown raw in scene text, and the duties of 69 asked in the words of 68.
 
+### Keepsakes, and three more pictures (2026-12-31; no rules)
+
+The author: "Yes, go ahead with the keepsakes".
+
+- **`src/game/keepsakes.ts`** works out his pack from the record the career already keeps (`told`, `said`, the section), so
+  nothing new is saved, an older save fills its pack at once, and no rule reads it. The golden set is unchanged.
+- **Where each comes from.** One thing from home by background; fourteen from an answer at a moment (a few only if it went well);
+  two from a key fight won (the river, the Aorsi); Celer's knife, if he taught you and died; one of Silvanus's horses, which has
+  lost a leg if he is dead, as the ending says; a stone, for a man who walks out of the gate in 69 with his section alive. Where a
+  scene names the object it is that object. The bead, the arrowhead, the belt plate, the flask and the pin are new. The ring or
+  the letter that got him disgraced is taken away.
+- **On the screen:** a grid on the Soldier page; tap a thing to read its line, the newest open. A new one is told once under
+  the answer that brought it. The ending shows the whole pack. The icons are drawn in code, 32 x 32 (`src/ui/portrait/icons.ts`),
+  with the portrait's tools, moved to `draw.ts` (40 portraits hashed the same before and after).
+- **How full it gets** (1,764 bot careers, 63 seeds for each of 28 play styles and backgrounds): 5.7 things on average, 6.7 for
+  a man alive at the end, and 0.1% of those end with two or fewer. The bots never choose the strap or the flask, so those two
+  were not seen in a career; a test holds that their answers exist and give them.
+- **Pictures:** `medway` at the river, `cremona` at Cremona, and a second Mona, kept as `strait`, on the crossing before the
+  fight. Each fight picture takes the battle strip's place on the first screen only (`artFor`). Playtest jump `strait` added.
+
 ### The soldier's portrait, the editor and the Soldier page (2026-12-31; no rules)
 
 The author: "Editting the character and seeing him age would be really cool"; "Yes, build the Soldier page and editor".
@@ -2047,7 +2067,7 @@ The author: "Editting the character and seeing him age would be really cool"; "Y
   stubble from 19 and grows from 21. In service only the cut and the beard change (the Soldier page).
 - **Elsewhere:** the battle strip's small man has his skin and beard; the ending stands the recruit beside the man he became.
 - **Pictures by moment:** `artFor`. A written scene keeps its own picture: the first draft put the snowy camp over the Rhine depot.
-- **Next:** keepsakes in a pack (no odds), then equipment that changes fights slightly (rules, measured).
+- **Next:** equipment that changes fights slightly (rules, measured).
 
 ### Rules 27: talk among Romans (2026-12-31)
 

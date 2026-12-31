@@ -273,3 +273,9 @@ main.title .scene-art { margin: 0 0 1.25rem; }
 .part small { color: var(--ink-2); }
 .hud .face { flex: none; width: 48px; height: 48px; padding: 0; margin: -.3rem 0; overflow: hidden; border: 1px solid var(--vein); background: var(--slab); box-shadow: none; }
 .stand ~ .stack { margin-bottom: 1.5rem; }
+.things { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: .4rem; margin: .6rem 0; }
+.things button { display: grid; place-items: center; min-height: 4.5rem; padding: .2rem; background: var(--slab); border: 1px solid var(--vein); box-shadow: none; }
+.things button[aria-pressed='true'] { outline: 2px solid var(--ink-2); outline-offset: -2px; }
+.things .portrait { width: 64px; height: 64px; }
+.kept { min-height: 7.5rem; }
+.kept p { margin: .3rem 0 0; font-style: italic; }

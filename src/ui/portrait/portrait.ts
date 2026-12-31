@@ -6,14 +6,13 @@
 // is what the career did to him: his years, his scars, his rank. Every sign of age comes from `Life.age`
 // through `at()`, so he ages a little each year and never jumps.
 import { C } from '../strip/figure';
+import { pen, type Pic, type Pt, type Ramp } from './draw';
 import { BEARD, type Looks, type Life } from '../../game/looks';
 
 export const PW = 124, PH = 202;
 /** The face, for the story page: x, y, width, height in the full drawing. */
 export const FACE = { x: 32, y: 7, w: 48, h: 48 };
-export interface Pic { w: number; h: number; c: (string | null)[] }
 
-type Ramp = readonly string[]; // five steps, dark to light
 const SKIN: Ramp[] = [
   [C.skinD, '#a3745a', '#cb9d7f', '#e2bd9f', '#f0d6bd'],
   [C.skinD, C.skinM, C.skin, '#cda180', C.skinL],
@@ -43,51 +42,8 @@ const at = (age: number, from: number, to: number) => Math.max(0, Math.min(1, (a
 /** The same speckle every time, so a grey hair stays where it came in. */
 const speck = (x: number, y: number) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
 
-type Pt = [number, number];
-/** A closed curve through the points, so limbs and faces are not made of boxes. */
-function curve(p: Pt[], n = 8): Pt[] {
-  const o: Pt[] = [], L = p.length;
-  for (let i = 0; i < L; i++) {
-    const a = p[(i + L - 1) % L]!, b = p[i]!, c = p[(i + 1) % L]!, d = p[(i + 2) % L]!;
-    for (let k = 0; k < n; k++) {
-      const t = k / n, f = (j: 0 | 1) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t);
-      o.push([f(0), f(1)]);
-    }
-  }
-  return o;
-}
-
-interface Fill { sharp?: boolean; /** lighter or darker overall */ lift?: number; /** darker toward the foot */ fall?: number; edge?: boolean; tex?: (x: number, y: number, i: number) => number }
-
 export function portrait(L: Looks, F: Life): Pic {
-  const c: (string | null)[] = new Array(PW * PH).fill(null);
-  const put = (x: number, y: number, col: string) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < PW && y < PH) c[y * PW + x] = col; };
-  const row = (x: number, y: number, w: number, col: string) => { for (let i = 0; i < w; i++) put(x + i, y, col); };
-  /** Filled and lit from the upper left as if round; the far side and the foot carry a dark edge. */
-  const shape = (pts: Pt[], r: Ramp, o: Fill = {}) => {
-    const P = o.sharp ? pts : curve(pts);
-    const ys = P.map((p) => p[1]), y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(PH - 1, Math.ceil(Math.max(...ys)));
-    const inside = (x: number, y: number) => {
-      let r = false;
-      for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i]!, b = P[j]!; if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) r = !r; }
-      return r;
-    };
-    for (let y = y0; y <= y1; y++) {
-      let a = -1, b = -1;
-      for (let x = 0; x < PW; x++) if (inside(x + 0.5, y + 0.5)) { if (a < 0) a = x; b = x; }
-      if (a < 0) continue;
-      for (let x = a; x <= b; x++) {
-        if (!inside(x + 0.5, y + 0.5)) continue;
-        const u = b > a ? (2 * (x - a)) / (b - a) - 1 : 0, v = (y - y0) / Math.max(1, y1 - y0);
-        const light = -u * 0.5 + Math.sqrt(Math.max(0, 1 - u * u)) * 0.75 + (o.lift ?? 0) - (o.fall ?? 0.15) * v;
-        let i = light > 0.86 ? 4 : light > 0.55 ? 3 : light > 0.12 ? 2 : 1;
-        if (o.tex) i = o.tex(x, y, i);
-        if (o.edge !== false && (!inside(x + 1.5, y + 0.5) || !inside(x + 0.5, y + 1.5))) i = 0;
-        put(x, y, r[Math.max(0, Math.min(4, i))]!);
-      }
-    }
-  };
-  const seg = (x0: number, y0: number, x1: number, y1: number, col: string) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) put(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, col); };
+  const { c, put, row, shape, seg, done } = pen(PW, PH);
 
   const A = F.age, X = 56;
   const skin = SKIN[L.skin]!, base = HAIR[L.hair]!;
@@ -307,10 +263,7 @@ export function portrait(L: Looks, F: Life): Pic {
   // a wound still fresh this season: linen round the forearm
   if (F.hurt && !recruit) for (let y = 82; y < 92; y++) for (let x = rx - 1; x < rx + 12; x++) { const i = y * PW + x; if (c[i] && skin.includes(c[i]!) && x > rx + 1 && x < rx + 9) put(x, y, (x + (y >> 1)) % 3 === 0 ? C.stone : C.marble); }
 
-  // the outline, so he reads on any ground
-  const o = c.slice();
-  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (!c[y * PW + x] && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as Pt[]).some(([i, j]) => x + i >= 0 && x + i < PW && y + j >= 0 && y + j < PH && c[(y + j) * PW + x + i])) o[y * PW + x] = C.line;
-  return { w: PW, h: PH, c: o };
+  return done();
 }
 
 /** The strip's small man in the same colours: his skin (shadow, middle, light) and his beard. */

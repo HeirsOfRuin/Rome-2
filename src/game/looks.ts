@@ -81,10 +81,17 @@ export const beardNote = (l: Looks, years: number): string | null =>
 export function artFor(state: GameState): { key: string; alt: string; first?: boolean } | null {
   const { run, pending: q } = playedOf(state.career);
   if (!q || !state.scene.startsWith('q_')) return null; // a written scene (the oaths) has its own picture
-  if (q.q === 'style' && run.keyFight === 'mona') return { key: 'mona', alt: 'Legionaries stand in the shallows, facing a line of warriors, torches and a robed man with his arms raised', first: true };
+  if (q.q === 'style' && run.keyFight && FIGHT_ART[run.keyFight]) return { key: run.keyFight === 'river' ? 'medway' : run.keyFight, alt: FIGHT_ART[run.keyFight]!, first: true };
+  if (q.q === 'moment' && q.id === 'strait') return { key: 'strait', alt: 'Legionaries climbing out of boats in the surf, below a shore full of warriors and torches' };
   if (q.q === 'moment' && q.id === 'refusal') return { key: 'channel_beach', alt: 'Soldiers standing on a beach beside the ships, refusing to board' };
   // the snow and the thatch are the north's: not for winters in Judaea, Armenia, the Bosporus or Rome
   if (q.q === 'winter' && q.a === 0 && !SOUTH.has(run.where.mission ?? run.where.seg ?? '')) return { key: 'winter_camp', alt: 'Eight men in cloaks round a cooking fire between snowy huts' };
   return null;
 }
+/** The key fights with a picture on their first screen, by what it shows. */
+const FIGHT_ART: Record<string, string> = {
+  river: 'Four legionaries waist-deep in a brown river, shields up, with a line of Britons and a chariot on the far bank',
+  mona: 'Legionaries stand in the shallows, facing a line of warriors, torches and a robed man with his arms raised',
+  cremona: 'Two lines of legionaries, red shields and blue, meeting on a road under a full moon, with a stone-thrower behind them',
+};
 const SOUTH = new Set(['messalina', 'bosporus', 'cumanus', 'felix', 'gorneae', 'artaxata', 'transit', 'civilwar']);
