@@ -2033,6 +2033,13 @@ bridge). Nothing in the rules reads it, and the golden set is unchanged. The raw
 holds the throne") no longer reach the screen. Each road was played from January and read in full. Found that way and
 fixed: a favour shown as 1.2000000000000002, bold marks shown raw in scene text, and the duties of 69 asked in the words of 68.
 
+### The soldier's portrait: the sample (2026-12-31; no rules)
+
+`src/ui/portrait/portrait.ts` draws one man 124 x 202 pixels from two inputs: `Looks` (the player's choice, read by no rule)
+and `Life` (age, scars, rank, decorations). The story page's face is a crop of the same drawing. **Not wired to a screen
+yet**: the author sees the sample first (`docs/portrait/`). The first draft made a man of 44 look 60, and 17 and 26 the same;
+greying now starts at 32, and a boy's face is narrower, with wider eyes. The game runs from 17 to 44 (`age` in state.ts).
+
 ### Rules 27: talk among Romans (2026-12-31)
 
 The author: "Yes use presence". Switch `latin`; fight.ts `latinHere`, `readsHere`. In Italy, 67 to 69, every answer that leaned on

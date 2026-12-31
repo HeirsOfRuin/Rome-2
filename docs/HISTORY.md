@@ -161,6 +161,7 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | Rome at the Saturnalia: the crowd cheering both sides, the Guard's camp and its dead with their wounds in front; "Yet I was your Emperor" | Histories 3.78, 3.82-85 | the Guard's camp | checked 2026-12-30 (translation, tertiary); the festival (3.78) from memory |
 | Mucianus takes power; a man killed at the fortieth milestone by opening his veins | Histories 4.11, told of Calpurnius Galerianus | the patron's fall | checked 2026-12-30; Volusenus is invented |
 | Vespasian's grandfather a collector of debts; the tax on urinals and the coin; his strained face | Suetonius, Vespasian 1, 20, 23, from memory | January, Vespasian's endings | **unchecked** |
+| A centurion's crest from side to side, greaves, vine stick; torcs and discs worn on a harness over the mail | archaeology and tombstones, from memory | the soldier's portrait | **unchecked** |
 
 Invented, not history: the one-eared Canninefas, the Frisian salt trader, the salt boiler Wigbold, the headman Aldgisl and his hall, the prefect of the
 fleet as the man who briefs the section.

@@ -97,6 +97,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-29 | Changed history: about 20-25% for strong play on its better road, by a cap on the patron's favour and higher marks (rules 26) | "Yes to all seven, go ahead" |
 | 2026-12-30 | The lone blade stays at about 6% changed history, under the 20-25% of strong play on its better road; go on with chapter 7's words | "That's fine, carry on. Make sure we commit good changes" |
 | 2026-12-31 | Among Romans, in Italy (67 to 69), an answer that leans on the local tongue leans on presence instead; until then it was shut, "you have no word of the tongue they speak here" (rules 27) | "Yes use presence" |
+| 2026-12-31 | A picture of the soldier, edited by the player, who ages; equipment and an inventory. Equipment changes fights, slightly, each piece trading one thing for another; the full figure goes on a Soldier page, with his face at the top of the story page. Looks never touch the odds. Order: portrait, keepsakes, equipment | "Can we add a visual character on the page, as well as equipment and inventory? Editting the character and seeing him age would be really cool"; "Yes to both" |
 
 ---
 

@@ -60,6 +60,23 @@ Notes on each:
 - `medway`: the hardest image to convert (water and crowds). Ask for "fewer, larger figures"
   if it comes back busy.
 
+## Priority 2: asked for by the author, 2026-12-31
+
+`medway` above is still wanted. Three more, each complete as written (paste it whole). Details from
+Tacitus are in HISTORY.md; the rest is judgement.
+
+**`winter_camp`** (every winter: the picture seen most often)
+
+> *Inside a Roman army winter camp in Britain, AD 45, historically accurate, blue winter dusk, cinematic wide shot, 2:1 aspect, painterly realism. Long low timber barrack huts with thatched roofs under snow on both sides, a muddy lane between them. In the middle, eight soldiers in plain red-brown tunics and heavy wool cloaks sit close around one bright cooking fire, faces lit orange, one stirring an iron pot, one mending a boot. Helmets and curved rectangular shields with plain red faces lean against the hut wall. A timber watchtower small in the distance. Palette of Egyptian blue, bronze, limestone, iron grey and ochre with small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no stone buildings, no chimneys, no glass windows, no medieval clothing*
+
+**`mona`** (chapter 6, AD 60: the landing)
+
+> *The shore of the island of Mona, Wales, AD 60, historically accurate, grey stormy daylight with torch fire as the bright accent, cinematic wide shot, 2:1 aspect, painterly realism. Seen from behind a few large figures of Roman legionaries standing knee-deep in shallow water beside flat-bottomed boats, frozen, not advancing. Facing them on the beach, a dense dark line of British warriors with long oval shields; among them women in black robes with loose hair hold up burning torches, and robed Druids raise their hands to the sky. Dark oak trees on the slope behind. Legionaries with curved rectangular scutum shields painted plain red with bronze bosses, Imperial Gallic helmets with cheek and neck guards, mail shirts, hobnailed sandals. Palette of cold sea grey-green, iron grey, limestone and ochre with small touches of madder red, strong silhouettes, clear simple shapes. No text, no stone circles, no plumes, no long red capes, no horned helmets, no shield emblems*
+
+**`cremona`** (chapter 7, October 69: the battle by night)
+
+> *A night battle between two Roman armies outside Cremona, northern Italy, AD 69, historically accurate, a large low full moon behind the nearer line, cinematic wide shot, 2:1 aspect, painterly realism. Two lines of legionaries in the same armour face each other a few paces apart on a raised road between flat fields with ditches and rows of vines; long moon shadows fall forward from the nearer men. A few large figures in the foreground seen from behind, one lowering his sword as he looks at the man opposite. A big wooden stone-throwing engine stands on the road, dark against the sky. Curved rectangular scutum shields, plain red on one side and plain blue on the other, bronze bosses, helmets with cheek and neck guards, mail and segmented plate armour. Palette of deep Egyptian blue, iron grey, bronze and limestone moonlight with small touches of madder red, strong silhouettes, clear simple shapes, moonlight bright enough to read every figure. No text, no plumes, no long capes, no wing or thunderbolt emblems, no castles*
+
 ## Delivery
 
 Put files in `art/src/` named by key (for example `art/src/medway.png`), or send them in the
