@@ -9,7 +9,7 @@
 
 import { makeRng, hashString, type Rng } from './rng';
 import { NAMED, NAME_POOL, VOICES } from './names';
-import { LADS, CONTACT, RIVAL, LOSS, WOMAN, MISSIONS, type Lang, type Way, type LossCost, type Grade, type FightFx } from './data';
+import { KIT, SLOTS, type Slot, LADS, CONTACT, RIVAL, LOSS, WOMAN, MISSIONS, type Lang, type Way, type LossCost, type Grade, type FightFx } from './data';
 import {
   STYLES, SKILLS, LANGS, SECTION, SERVICE, FAME, CAP, TRAIN, BACKGROUNDS, DEED,
   type Key, type Kind, type Cand, type Style,
@@ -119,7 +119,7 @@ export interface Career {
 
 export type Move = 'press' | 'guard' | 'feint' | 'special';
 /** Why money moved: every change to the purse goes through purse() with one of these. */
-export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp' | 'plan' | 'thread' | 'missionPart' | 'move';
+export type MoneyWhy = 'pay' | 'plunder' | 'mission' | 'missionFailed' | 'upkeep' | 'court' | 'courtRival' | 'trade' | 'bribe' | 'kit' | 'spoils' | 'duty' | 'camp' | 'plan' | 'thread' | 'missionPart' | 'move' | 'arms';
 /** What the player is told beside the rules' log (DESIGN 10): each exchange's result, every
  *  sesterce in or out, every man lost by name. The rules never read it, and the golden set leaves
  *  it out of its hash, so nothing written here can move a number (the author's playtest,
@@ -146,6 +146,8 @@ export type Told =
   /** a key fight's end (data.ts KEYFIGHTS): its written after, by result; `rescued` a man of the
    *  section dragged him out when he went down */
   | { e: 'key'; name: string; result: 'decisive' | 'won' | 'lost' | 'down'; rescued: boolean; men: (string | null)[]; year?: number }
+  /** his kit (rules 28): the armourer's offer answered; `piece` what he has now, `kept` if it is what he had */
+  | { e: 'kit'; slot: Slot; piece: string; kept: boolean; year: number }
   | { e: 'money'; delta: number; why: MoneyWhy; balance: number; year: number }
   /** a posting's result (rules 8): the objective met, met in part, or failed */
   | { e: 'mission'; id: string; result: 'met' | 'part' | 'failed'; year: number }
@@ -214,6 +216,8 @@ export type Query =
   /** a man's term is up (rules 23): `lad` who, `served` his years, `lean` how he leans; press him to
    *  sign on, tell him to go, or leave it to him */
   | { q: 'service'; lad: number; served: number; lean: Lean; options: ['stay', 'go', 'leave'] }
+  /** the armourer (rules 28): one slot a winter; `options` 'keep' or another piece's id (data.ts KIT) */
+  | { q: 'kit'; slot: Slot; now: string; options: string[] }
   | { q: 'bribe'; cost: number; options: ['pay', 'not'] }
   | { q: 'buyin'; options: ['buy', 'not'] }
   | { q: 'candidate'; options: Cand[] }
@@ -248,6 +252,8 @@ export interface Run {
   /** the threads' beats waiting (FRAME 7, at most THREAD.queue): the beat and whose it is; each
    *  beat already asked, by `id:who`, with the year; the year the rival appeared */
   tqueue: { id: string; who: string }[]; tdone: Record<string, number>; rivalSince: number | null;
+  /** what he wears and carries in a fight, a piece a slot (rules 28, data.ts KIT) */
+  kit: Record<Slot, string>;
   /** each moment's answer, by its id (rules 13): what a later moment reads back (data.ts Moment `after`) */
   said: Record<string, string>;
   /** rules 17: the allied levies' footing in the Bosporus's line fights (data.ts CHAPTER3.levies) */
@@ -322,6 +328,7 @@ export function newRun(career: Career, src: Source, cand: Cand): Run {
     rank: 0, rankSince: 42, fame: 0, fameTier: 1,
     favour: { patron: B.favour || 0, corbulo: 0, rival: 0 }, money: 0, contacts: [], decorations: 0,
     warmth: {}, ways: {}, pastHouseholds: [], rivalActive: false, rescued: false, threads: {}, tqueue: [], tdone: {}, rivalSince: null, said: {}, levies: 0,
+    kit: Object.fromEntries(SLOTS.map((x) => [x, KIT[x][0]!.id])) as Record<Slot, string>,
     lasting: 0, outNow: false, fights: 0, chosen: {}, dutiesDone: {}, plan: null, kx: { line: 0, single: 0, close: 0, skirmish: 0, mounted: 0 }, hurt: 0, hurtOver: 0,
     lads: [],
     household: null, equestrian: null, woman: null, nextWoman: WOMAN.from, post: null, womenMet: 0,

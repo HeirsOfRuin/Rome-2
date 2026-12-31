@@ -21,17 +21,17 @@ export const axes = {
   focus: STYLES, cand: ['otho', 'vespasian', 'patron'], reader: [false, true],
 };
 export const defaults = { policy: 'generalist', background: 'farmer' };
-const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch', 'oath', 'seal'];
+const QUERY_KINDS = ['style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'extras', 'posting', 'way', 'family', 'kit', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch', 'oath', 'seal'];
 
 /** a question kind, or `posting2`..`posting5` for one chapter's posting */
-type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}` | `thread:${string}` | `moment:${string}`, string>>;
+type Pick = Partial<Record<Query['q'] | `posting${2 | 3 | 4 | 5}` | `thread:${string}` | `moment:${string}` | `kit:${string}`, string>>;
 type Ban = { move?: string; winter?: string };
 
 /** The policy's source with some answers forced (pick) or some options taken away (ban). */
 function chooser(src: Source, pick: Pick, ban: Ban): Source {
   return (q, s) => {
     const opts = q.options as string[];
-    const forced = (q.q === 'posting' ? pick[`posting${q.ch}` as 'posting2'] : q.q === 'thread' ? pick[`thread:${q.id}`] : q.q === 'moment' ? pick[`moment:${q.id}`] : undefined) ?? pick[q.q];
+    const forced = (q.q === 'posting' ? pick[`posting${q.ch}` as 'posting2'] : q.q === 'thread' ? pick[`thread:${q.id}`] : q.q === 'moment' ? pick[`moment:${q.id}`] : q.q === 'kit' ? pick[`kit:${q.slot}`] : undefined) ?? pick[q.q];
     if (forced !== undefined) {
       if (q.q === 'turn' && forced === 'change') { const o = opts.find((x) => x !== 'keep'); if (o) return o; }
       else if (q.q === 'style' && forced === 'best') return q.best;
@@ -57,6 +57,7 @@ function chooser(src: Source, pick: Pick, ban: Ban): Source {
       }
       else if (forced.startsWith('#')) { const o = opts[Number(forced.slice(1))]; if (o) return o; } // the nth approach open
       else if (opts.includes(forced)) return forced;
+      else if (q.q === 'kit') return 'keep'; // he has it already, or cannot pay for it
     }
     const a = src(q, s)!;
     if (q.q === 'move' && ban.move && a === ban.move) return opts.find((x) => x !== ban.move) ?? a;

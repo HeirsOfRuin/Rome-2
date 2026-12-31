@@ -12,6 +12,8 @@
     {key_line}
 
     This season's posting: {place}. A fight: {kind_name}. Which way do you fight it?
+
+    {kit_line}
   choices:
     - id: drill
       text: "Fight with legion drill ({fit_drill})."
@@ -750,6 +752,27 @@
     - id: leave
       text: "Say it is his to decide, and mean it."
       effects: [ { career: "leave" } ]
+      next: "@career"
+
+- id: q_kit
+  chapter: career
+  title: "{kit_title}"
+  text: |
+    {kit_text}
+  choices:
+    - id: n1
+      text: "{kit_1}"
+      effects: [ { career: "#1" } ]
+      next: "@career"
+    - id: n2
+      text: "{kit_2}"
+      visible_if: career.n >= 2
+      effects: [ { career: "#2" } ]
+      next: "@career"
+    - id: n3
+      text: "{kit_3}"
+      visible_if: career.n >= 3
+      effects: [ { career: "#3" } ]
       next: "@career"
 
 - id: q_bribe

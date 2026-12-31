@@ -3,6 +3,7 @@
 // the voice; the rules are data.ts OPENINGS, EVENTS, ENDINGS and COVER, and nothing here is read
 // by them. Odds are words, never numbers (the author, 2026-12-10: "Don't add numbers").
 import { serviceTold } from './service';
+import { kitTold } from './kit';
 import { QUIET_WORDS, QUIET_BACK, QUIET_ORDERS, TRANSIT_ORDERS } from './quiet';
 import { QUIET_NIGHTS, QUIET_DUTIES, TRANSIT_DUTIES } from './quietnights';
 import {
@@ -373,6 +374,7 @@ export function told(t: Told): string {
   if (t.e === 'thread') return threadTold(t);
   if (t.e === 'woman') return womanTold(t);
   if (t.e === 'service') return serviceTold(t);
+  if (t.e === 'kit') return kitTold(t);
   if (t.e === 'fate') return fateTold(t);
   if (t.e === 'key') return YEAR_FIGHTS[t.name] ? YEAR_FIGHTS[t.name]!.after(t.result, t.rescued, t.men) : t.name === 'mona' ? monaAfter(t.result, t.rescued, t.men) : t.name === 'battle' ? battleAfter(t.result, t.rescued, t.men) : t.name === 'river' ? riverAfter(t.result, t.rescued, t.men) : t.name === 'raiders' ? raidersAfter(t.result, t.rescued, t.men) : t.name === 'aorsi' ? aorsiAfter(t.result, t.rescued, t.men) : t.name === 'wall' ? wallAfter(t.result, t.rescued, t.men) : t.name === 'cloisters' ? cloistersAfter(t.result, t.rescued, t.men) : t.name === 'queen' ? queenAfter(t.result, t.rescued, t.men) : t.name === 'olives' ? olivesAfter(t.result, t.rescued, t.men) : t.name === 'volandum' ? volandumAfter(t.result, t.rescued, t.men) : '';
   if (t.e === 'mission') return missionTold(t);

@@ -19,7 +19,8 @@
  *  (2026-12-18); 15: Camulorix's weight toward the rumours halved (2026-12-18); 16: chapter 2's raiders at dawn, the
  *  talks and which master in Rome (2026-12-19); 17: chapter 3's levies, the Aorsi, Uspe and the men
  *  of Varus (2026-12-22). */
-export const RULES = 27;
+export const RULES = 28;
+// 28: his kit: six pieces, each trading one thing in a fight for another; the armourer, one slot a winter (2026-12-31)
 // 27: among Romans, in Italy, an answer that leans on the tongue leans on presence (2026-12-31)
 // 18: chapter 4's wall at Gorneae, the prefect's silver, the cloisters and the scroll (2026-12-22)
 // 19: the garrison years' oath, the queen's war and the farm at Camulodunum (2026-12-23)
@@ -294,6 +295,43 @@ export const COVER = {
 export const NEWMAN = { from: 2 };
 
 export const ENEMY = { base: 1.2, perYear: 0.06, fameBurden: 190, spread: 0.3, match: 0.7, turn: 0.25, breadthLevel: 2 };
+/** His kit (rules 28): "affects fights slightly, each piece trading one thing for another" (the
+ *  author, 2026-12-31, "Yes to both"). Six slots; the first piece of each is the army's issue and
+ *  does nothing, the other two each give one thing and take another. The numbers go on an exchange's
+ *  edge, not on his strength: the enemy closes ENEMY.match of any gap in strength, so a bonus there
+ *  would mostly vanish. A tenth is small beside the noise of an exchange (about half a point) and
+ *  FIGHT.rps. `kinds`: in that kind of fight; `press`, `guard`, `feint`: when he makes that move;
+ *  `read`: on the chance of a sure read. */
+export type Slot = 'helmet' | 'body' | 'shield' | 'sword' | 'dagger' | 'boots';
+export interface KitFx { kinds?: Partial<Record<Kind, number>>; press?: number; guard?: number; feint?: number; read?: number }
+export interface Piece { id: string; cost: number; fx: KitFx }
+export const KIT: Record<Slot, Piece[]> = {
+  helmet: [{ id: 'helmet', cost: 0, fx: {} },
+    { id: 'deep', cost: 90, fx: { guard: 0.15, read: -0.06 } },
+    { id: 'cap', cost: 60, fx: { read: 0.06, guard: -0.12 } }],
+  body: [{ id: 'mail', cost: 0, fx: {} },
+    { id: 'plates', cost: 200, fx: { kinds: { close: 0.12, skirmish: -0.2 } } },
+    { id: 'short', cost: 120, fx: { feint: 0.15, guard: -0.12 } }],
+  shield: [{ id: 'scutum', cost: 0, fx: {} },
+    { id: 'thick', cost: 60, fx: { guard: 0.15, press: -0.12 } },
+    { id: 'oval', cost: 60, fx: { kinds: { skirmish: 0.15, mounted: 0.1, line: -0.1 } } }],
+  sword: [{ id: 'gladius', cost: 0, fx: {} },
+    { id: 'shortsword', cost: 150, fx: { kinds: { close: 0.1, line: -0.1 } } },
+    { id: 'long', cost: 180, fx: { kinds: { single: 0.2, mounted: 0.1, skirmish: 0.1, close: -0.1 } } }],
+  dagger: [{ id: 'pugio', cost: 0, fx: {} },
+    { id: 'broad', cost: 50, fx: { kinds: { close: 0.1, single: -0.3 } } },
+    { id: 'thin', cost: 50, fx: { kinds: { single: 0.3, close: -0.1 } } }],
+  boots: [{ id: 'boots', cost: 0, fx: {} },
+    { id: 'nails', cost: 30, fx: { kinds: { line: 0.12, skirmish: -0.1 } } },
+    { id: 'soft', cost: 30, fx: { kinds: { skirmish: 0.15, close: -0.1 } } }],
+};
+export const SLOTS = Object.keys(KIT) as Slot[];
+export const pieceOf = (id: string): Piece => SLOTS.flatMap((x) => KIT[x]).find((x) => x.id === id)!;
+/** The winters the armourer has something: each slot twice. */
+export const ARMOURER: Record<number, Slot> = {
+  44: 'boots', 45: 'helmet', 46: 'shield', 47: 'dagger', 48: 'sword', 49: 'body',
+  52: 'boots', 54: 'shield', 56: 'body', 58: 'helmet', 60: 'sword', 62: 'dagger',
+};
 export const TURNS: Record<Kind, Kind> = { line: 'close', single: 'close', close: 'single', skirmish: 'close', mounted: 'skirmish' };
 
 // What a fight is worth to the section's name.

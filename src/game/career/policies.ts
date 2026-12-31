@@ -5,7 +5,7 @@
 // One rule for the player and the bots (game-building rule 7): a bot answers the same questions
 // the player is asked, through the same ask(), and the career is the same code for both.
 
-import { MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, MOMENTS, BRIEF, INTO, STEPS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
+import { KINDS, FIGHT, pieceOf, type Piece, MISSIONS, MONEY, CONTACT, OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, MOMENTS, BRIEF, INTO, STEPS, BEAT, type Key, type Cand, type Style, type Kind, type Way, type Reads, type Approach, type FightFx } from './data';
 import { counter, rpsOf, turnStyle, beatChance, bestStyle, BEATS } from './fight';
 import { fitOf, postingKind, stepList } from './postings';
 import { beatOf } from './threads';
@@ -196,6 +196,7 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
     case 'household': return p.household !== null && s.year >= p.household ? 'take' : 'not';
     case 'winter': return winterAnswer(p, s, q.a, q.options);
     case 'service': return p.term;
+    case 'kit': return kitAnswer(s, q);
     case 'bribe': return p.bribe ? 'pay' : 'not';
     case 'buyin': return p.buyIn ? 'buy' : 'not';
     case 'candidate': return s.cand;
@@ -210,6 +211,16 @@ export function answerFor(p: Policy, q: Query, s: Run, reader = false): string {
       return [...q.options].sort((a, b) => score(b) - score(a))[0]!;
     }
   }
+}
+
+/** The piece that serves the kinds of fight he has had most, and the way he moves (press, guard and
+ *  feint about equally often): a man with no taste of his own in it. */
+function kitAnswer(s: Run, q: Extract<Query, { q: 'kit' }>): string {
+  const all = KINDS.reduce((n, k) => n + s.kx[k], 0) || 1;
+  const worth = ({ fx }: Piece) => KINDS.reduce((n, k) => n + ((fx.kinds?.[k] ?? 0) * s.kx[k]) / all, 0) + ((fx.press ?? 0) + (fx.guard ?? 0) + (fx.feint ?? 0)) / 3 + (fx.read ?? 0) * FIGHT.rps;
+  let best = 'keep', bv = worth(pieceOf(q.now)) + 0.01;
+  for (const id of q.options.slice(1)) { const v = worth(pieceOf(id)); if (v > bv) { bv = v; best = id; } }
+  return best;
 }
 
 /** What an outcome is worth to a careful player, roughly in steps of ground (the bots' rule; the

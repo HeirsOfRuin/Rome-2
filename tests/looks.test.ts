@@ -54,7 +54,7 @@ describe('what he looks like', () => {
   });
   it('shows what the career did: dress by year and rank, wounds and decorations', () => {
     const run = playedOf(walk(plain, 0).career).run;
-    expect(lifeOf(run)).toEqual(RECRUIT);
+    expect(lifeOf(run)).toEqual({ ...RECRUIT, kit: run.kit });
     expect(lifeOf({ ...run, year: 50, rank: 0 }).dress).toBe('soldier');
     expect(lifeOf({ ...run, year: 50, rank: 3 }).dress).toBe('optio');
     expect(lifeOf({ ...run, year: 60, rank: 4, lasting: 2, decorations: 3 })).toMatchObject({ age: 35, dress: 'centurion', scars: 2, decorations: 3 });

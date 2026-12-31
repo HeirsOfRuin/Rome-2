@@ -1052,10 +1052,17 @@ describe('Chapter 7, the year 69', () => {
   it('each road is told in its order, and every ending closes with the named men and the household', async () => {
     const { NAMED } = await import('../src/game/career/names');
     const ENDS: Record<string, RegExp> = { othoHolds: /Vitellius went home in July/, part: /story about that night at Cremona/, noPart: /Vespasian was going to win/, patronHolds: /adopt Titus/, patronFalls: /fortieth milestone/, home: /Graian Alps/, gate: /brings the seal down/ };
-    const seen = new Set<string>(), screens = new Set<string>();
+    const seen = new Set<string>(), screens = new Set<string>(), walked = new Set<string>();
     const roads = [['otho', 'vespasian', ''], ['otho', 'home', ''], ['vespasian', '', ''], ['patron', '', 'stay'], ['patron', '', 'switch'], ['vespasian', 'walk', '']] as const;
     for (let seed = 1; seed <= 24 && (seen.size < 7 || seed <= 2); seed++) for (const [cand, oath, sw] of roads) for (const policy of ['specialist'] as const) {
       const p = C.POLICIES[policy]!;
+      const force = (q: C.Query) => (q.q === 'candidate' ? cand : q.q === 'switch' ? sw || null : q.q === 'oath' ? oath : q.q === 'seal' && oath === 'walk' ? 'walk' : null);
+      // past the first two seeds, the career layer (hundreds of times faster; career-bot holds that the two agree) says who lives
+      // to 69: walking the dead through the story engine took this test past its three minutes under rules 28
+      const told = C.playPolicy(seed * 13, { background: 'farmer', policy }, (q, r) => force(q) ?? C.answerFor(p, q, r, true));
+      const key = JSON.stringify([cand, oath, sw, told.ending, { ...told.finale, impact: 0, spoke: 0 }]);
+      if (seed > 2 && (told.year < 69 || walked.has(key))) continue; // nor the same ending on the same road twice
+      walked.add(key);
       let s = newGame(content, { start: 'farmer', seed: seed * 13, name: 'Test' });
       for (let i = 0; i < 6000 && !s.ended; i++) {
         const { run, pending: q } = playedOf(s.career);
@@ -1065,7 +1072,7 @@ describe('Chapter 7, the year 69', () => {
           if (q && ['candidate', 'switch', 'oath', 'seal'].includes(q.q)) screens.add(q.q);
           if (q?.q === 'style' && run.keyFight) screens.add(run.keyFight);
         }
-        const forced = !q ? null : q.q === 'candidate' ? cand : q.q === 'switch' ? sw || null : q.q === 'oath' ? oath : q.q === 'seal' && oath === 'walk' ? 'walk' : null;
+        const forced = q && force(q);
         const id = s.scene.startsWith('q_') && q ? choiceIdFor(q, forced ?? C.answerFor(p, q, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
         s = choose(content, s, id).state;
       }

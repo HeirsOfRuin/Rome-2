@@ -53,13 +53,19 @@ export function portrait(L: Looks, F: Life): Pic {
   const officer = F.dress === 'centurion', recruit = F.dress === 'recruit';
 
   // ---- his shield, standing beside him; the far hand rests on it
-  const sx = 87;
-  if (!recruit) {
+  const sx = 87, has = (id: string) => !recruit && Object.values(F.kit ?? {}).includes(id);
+  if (has('oval')) {
+    shape([[sx + 15, 83], [sx + 25, 90], [sx + 31, 110], [sx + 32, 137], [sx + 31, 164], [sx + 25, 184], [sx + 15, 191], [sx + 5, 184], [sx - 1, 164], [sx - 2, 137], [sx - 1, 110], [sx + 5, 90]], BRONZE);
+    shape([[sx + 15, 85], [sx + 24, 92], [sx + 29, 111], [sx + 30, 137], [sx + 29, 163], [sx + 24, 182], [sx + 15, 189], [sx + 6, 182], [sx + 1, 163], [sx, 137], [sx + 1, 111], [sx + 6, 92]], RED, { fall: 0.25, lift: -0.05 });
+    for (let y = 90; y < 185; y++) if (Math.abs(y - 137) > 9) { put(sx + 14, y, C.ochreH); put(sx + 15, y, C.ochreL); }
+    shape([[sx + 15, 128], [sx + 21, 131], [sx + 24, 137], [sx + 21, 143], [sx + 15, 146], [sx + 9, 143], [sx + 6, 137], [sx + 9, 131]], BRONZE, { lift: 0.15 });
+  } else if (!recruit) {
   shape([[sx, 84], [sx + 30, 84], [sx + 32, 88], [sx + 32, 186], [sx + 29, 191], [sx + 1, 191], [sx - 2, 186], [sx - 2, 88]], RED, { sharp: true, fall: 0.25, lift: -0.05 });
   for (const y of [84, 190]) row(sx + 1, y, 29, C.bronzeL); for (let y = 88; y < 187; y++) { put(sx - 2, y, C.bronzeL); put(sx + 31, y, C.bronzeD); }
   for (let y = 92; y < 185; y++) if (Math.abs(y - 137) > 13) { put(sx + 14, y, C.ochreH); put(sx + 15, y, C.ochreL); }
   shape([[sx + 4, 126], [sx + 26, 126], [sx + 26, 149], [sx + 4, 149]], BRONZE, { sharp: true });
   shape([[sx + 15, 128], [sx + 23, 137], [sx + 15, 147], [sx + 7, 137]], BRONZE, { lift: 0.25 });
+  if (has('thick')) for (const y of [84, 104, 168, 186]) shape([[sx - 2, y], [sx + 32, y], [sx + 32, y + 5], [sx - 2, y + 5]], IRON, { sharp: true }); // bound with iron, over the layers
 
   }
 
@@ -75,7 +81,8 @@ export function portrait(L: Looks, F: Life): Pic {
     shape([[x - 5 + d, 176], [x + 5 + d, 176], [x + 7 + d * 2, 187], [x + 7 + d * 2, 192], [x - 6 + d, 192], [x - 6 + d, 186]], skin, { sharp: true, lift: -0.15 });
     for (const y of [177, 180, 183, 186]) seg(x - 5 + d, y, x + 6 + d * 1.5, y + 1, C.earth);
     seg(x + d, 177, x + 1 + d * 1.6, 189, C.earthM);
-    for (let i = 0; i < 2; i++) row(x - 7 + d, 191 + i, 15 + Math.abs(d), i ? C.earthD : C.earthM);
+    for (let i = 0; i < 2; i++) row(x - 7 + d, 191 + i, 15 + Math.abs(d), has('soft') ? (i ? C.ochreD : C.ochreL) : i ? C.earthD : C.earthM);
+    if (has('nails')) for (let i = 0; i < 8; i++) put(x - 6 + d + i * 2, 193, C.ironH);
   };
   leg(X - 11, -1); leg(X + 11, 2);
 
@@ -84,6 +91,7 @@ export function portrait(L: Looks, F: Life): Pic {
   const folds = (x: number, y: number, i: number) => ((x * 3 + (y >> 4)) % 11 < 2 ? i - 1 : (x * 3 + (y >> 4)) % 11 === 5 ? i + 1 : i);
   shape([[hem + 2, 100], [hemR - 2, 100], [hemR + 1, 126], [X + 8, 129], [X - 8, 129], [hem - 1, 126]], recruit ? WOOL : RED, { sharp: true, tex: folds, fall: 0.3 });
   const SH = 57, sh = 21 + w;
+  const foot = has('short') ? 105 : 111; // where the mail ends
   const mail = (x: number, y: number, i: number) => ((x + (y & 1)) % 2 ? i : i - 1);
   // the neck, behind the collar
   shape([[X - 7 - w * 0.4 - thick, 38], [X + 7 + w * 0.4 + thick, 38], [X + 9 + w * 0.5 + thick, 56], [X - 9 - w * 0.5 - thick, 56]], skin, { sharp: true, lift: -0.35 });
@@ -98,20 +106,31 @@ export function portrait(L: Looks, F: Life): Pic {
     shape([[X - 3, 96], [X + 3, 96], [X + 3, 102], [X - 3, 102]], BRONZE, { sharp: true }); put(X, 99, C.earthD);
     for (let y = 102; y < 114; y++) { put(X + 4, y, C.earthL); put(X + 5, y, C.earthM); } // the belt's end, hanging
   } else {
-  shape([[X - sh, SH + 1], [X - 10, SH - 5], [X + 10, SH - 5], [X + sh, SH + 1], [X + sh - 1, 74], [X + 17 + w * 0.5 + belly, 92], [X + 19 + w * 0.5 + belly, 111], [X - 19 - w * 0.5 - belly, 111], [X - 17 - w * 0.5 - belly, 92], [X - sh + 1, 74]], officer ? SILVER.map((_, i) => IRON[i]!) : MAIL, { sharp: true, tex: mail, fall: 0.35, lift: 0.05 });
-  for (let x = X - 18 - Math.round(w * 0.5 + belly); x < X + 19 + w * 0.5 + belly; x++) if (x % 3 === 0) put(x, 111, C.line); // the ragged edge of the rings
+  shape([[X - sh, SH + 1], [X - 10, SH - 5], [X + 10, SH - 5], [X + sh, SH + 1], [X + sh - 1, 74], [X + 17 + w * 0.5 + belly, 92], [X + 19 + w * 0.5 + belly, foot], [X - 19 - w * 0.5 - belly, foot], [X - 17 - w * 0.5 - belly, 92], [X - sh + 1, 74]], officer ? SILVER.map((_, i) => IRON[i]!) : MAIL, { sharp: true, tex: mail, fall: 0.35, lift: 0.05 });
+  if (!has('plates')) for (let x = X - 18 - Math.round(w * 0.5 + belly); x < X + 19 + w * 0.5 + belly; x++) if (x % 3 === 0) put(x, foot, C.line); // the ragged edge of the rings
+  if (has('plates')) {
+    // hoops round the body, and strips over the shoulders, hinged in bronze
+    shape([[X - 15, 58], [X + 15, 58], [X + sh - 5, 70], [X - sh + 5, 70]], IRON, { sharp: true, fall: 0.3 });
+    for (let y = 70, i = 0; y < 96; y += 6, i++) { const q = i < 2 ? sh - 2 - i * 2 : 17 + w * 0.5 + belly; shape([[X - q, y], [X + q, y], [X + q, y + 6], [X - q, y + 6]], IRON, { sharp: true, fall: 0.3 }); for (const m of [-1, 1]) { put(X + m * 2, y + 2, C.bronzeH); put(X + m * 2, y + 3, C.bronzeM); } }
+    for (const m of [-1, 1]) for (let i = 0; i < 3; i++) shape([[X + m * (9 + i * 4), 55 + i], [X + m * (14 + i * 4), 56 + i], [X + m * (14 + i * 4), 70], [X + m * (9 + i * 4), 70]], IRON, { sharp: true, lift: m < 0 ? 0.1 : -0.1 });
+    for (const m of [-1, 1]) { shape([[X + m * 9 - 2, 60], [X + m * 9 + 2, 60], [X + m * 9 + 2, 65], [X + m * 9 - 2, 65]], BRONZE, { sharp: true }); }
+  }
   // the neck-cloth, and the shoulder doubling with its hook
   shape([[X - 11, 49], [X, 49.5], [X + 11, 49], [X + 10, 56], [X, 61], [X - 10, 56]], officer ? RED : [C.earthM, C.ochreD, C.ochre, C.ochreL, C.ochreH], { fall: 0.2 });
-  for (const m of [-1, 1]) {
+  if (!has('plates')) for (const m of [-1, 1]) {
     for (let y = 58; y < 77; y++) { put(X + m * 9, y, C.ironK); put(X + m * (sh - 5), y, C.ironK); }
     seg(X + m * 9, 77, X + m * (sh - 5), 77, C.ironK);
     seg(X, 69, X + m * 9, 71, C.bronzeL); seg(X, 70, X + m * 9, 72, C.bronzeD);
   }
-  put(X, 68, C.bronzeH); put(X, 69, C.bronzeH);
+  if (!has('plates')) { put(X, 68, C.bronzeH); put(X, 69, C.bronzeH); }
   const bw = 17 + w * 0.5 + belly;
   shape([[X - bw - 1, 96], [X + bw + 1, 96], [X + bw + 1, 102], [X - bw - 1, 102]], LEATHER, { sharp: true });
   for (let x = X - bw + 1; x < X + bw - 2; x += 6) { row(x, 98, 4, C.bronzeL); row(x, 99, 4, C.bronze); row(x, 100, 4, C.bronzeM); }
   if (!officer) for (let i = -1; i < 3; i++) { for (let y = 102; y < 121; y++) { put(X - 3 + i * 4, y, C.earthM); put(X - 2 + i * 4, y, y % 4 === 1 ? C.bronzeH : C.earth); } put(X - 3 + i * 4, 121, C.bronzeL); put(X - 2 + i * 4, 121, C.bronzeH); }
+  // his dagger, on the other hip
+  const dw = has('broad') ? 4 : has('thin') ? 1.5 : 2.5, dx = X + bw - 5;
+  shape([[dx - dw, 103], [dx + dw, 103], [dx + dw, 114], [dx, 121], [dx - dw, 114]], has('thin') ? LEATHER : IRON, { sharp: true }); row(dx - Math.floor(dw), 104, Math.ceil(dw * 2), C.bronzeL);
+  shape([[dx - 1.5, 95], [dx + 1.5, 95], [dx + 1.5, 102], [dx - 1.5, 102]], LEATHER, { sharp: true, lift: 0.2 }); row(dx - 2, 94, 4, C.bronzeL);
   // what he has earned: torcs at the collar first, then the discs on their harness
   if (F.decorations > 0) for (const m of [-1, 1]) { shape([[X + m * 12 - 4, 62], [X + m * 12, 58], [X + m * 12 + 4, 62], [X + m * 12, 67]], [C.bronzeD, C.bronzeM, C.bronzeL, C.bronzeH, C.dust]); shape([[X + m * 12 - 2, 62], [X + m * 12, 60], [X + m * 12 + 2, 62], [X + m * 12, 65]], [C.ironX, C.ironX, C.ironX, C.ironX, C.ironX]); }
   if (F.decorations > 1) {
@@ -124,8 +143,9 @@ export function portrait(L: Looks, F: Life): Pic {
   // ---- the near arm (his right), bent, his helmet held against the hip; the sword behind it
   const ax = X - sh, rx = X + sh;
   const slv = recruit ? WOOL : officer ? IRON : MAIL, slt = recruit ? undefined : mail, cuff = recruit ? WOOL : RED;
-  if (!recruit) shape([[X - 24 - belly, 104], [X - 18 - belly, 104], [X - 19 - belly, 138], [X - 22 - belly, 143], [X - 25 - belly, 138]], LEATHER, { sharp: true });
-  if (!recruit) for (const y of [107, 118, 134]) row(X - 24 - belly, y, 6, C.bronzeL);
+  const tip = has('long') ? 160 : has('shortsword') ? 132 : 143; // the scabbard's end
+  if (!recruit) shape([[X - 24 - belly, 104], [X - 18 - belly, 104], [X - 19 - belly, tip - (has('shortsword') ? 2 : 5)], [X - 22 - belly, tip], [X - 25 - belly, tip - (has('shortsword') ? 2 : 5)]], LEATHER, { sharp: true });
+  if (!recruit) for (const y of [107, 118, tip - 9]) row(X - 24 - belly, y, 6, C.bronzeL);
   shape([[ax + 6, 57], [ax + 1, 58], [ax - 3, 64], [ax - 4, 76], [ax + 8, 78], [ax + 9, 66]], slv, { tex: slt });
   shape([[ax - 4, 74], [ax + 8, 75], [ax + 8, 82], [ax - 5, 81]], cuff, { sharp: true });
   // empty hands, hanging: he does not know yet what to do with them
@@ -159,8 +179,10 @@ export function portrait(L: Looks, F: Life): Pic {
   shape([[hx - 11, hy + 6], [hx - 10, hy - 4], [hx - 4, hy - 10], [hx + 4, hy - 10], [hx + 10, hy - 4], [hx + 11, hy + 6]], HM, { lift: 0.1 });
   if (F.dress === 'optio') for (const m of [-1, 1]) shape([[hx + m * 9, hy - 2], [hx + m * 11, hy - 14], [hx + m * 13, hy - 22], [hx + m * 14, hy - 13], [hx + m * 12, hy - 2]], [C.stoneD, C.stone, C.stoneL, C.marble, C.chalk]);
   if (!officer) { put(hx, hy - 12, C.bronzeH); put(hx, hy - 11, C.bronzeL); put(hx + 1, hy - 11, C.bronzeM); }
-  shape([[hx - 14, hy + 5], [hx + 13, hy + 5], [hx + 15, hy + 9], [hx - 16, hy + 9]], HM, { sharp: true, lift: 0.2 });
-  for (const m of [-1, 1]) shape([[hx + m * 10, hy + 9], [hx + m * 4, hy + 9], [hx + m * 4, hy + 16], [hx + m * 7, hy + 21], [hx + m * 10, hy + 16]], HM, { sharp: true });
+  if (has('deep')) { shape([[hx - 15, hy + 4], [hx + 14, hy + 4], [hx + 19, hy + 12], [hx - 20, hy + 12]], HM, { sharp: true, lift: 0.2 }); row(hx - 17, hy + 9, 34, HM[1]!); }
+  else if (has('cap')) shape([[hx - 12, hy + 5], [hx + 11, hy + 5], [hx + 12, hy + 8], [hx - 13, hy + 8]], HM, { sharp: true, lift: 0.2 });
+  else shape([[hx - 14, hy + 5], [hx + 13, hy + 5], [hx + 15, hy + 9], [hx - 16, hy + 9]], HM, { sharp: true, lift: 0.2 });
+  if (!has('cap')) for (const m of [-1, 1]) shape([[hx + m * 10, hy + 9], [hx + m * 4, hy + 9], [hx + m * 4, hy + 16], [hx + m * 7, hy + 21], [hx + m * 10, hy + 16]], HM, { sharp: true });
   shape([[hx + 4, hy + 4], [hx + 10, hy + 2], [hx + 15, hy + 5], [hx + 13, hy + 10], [hx + 5, hy + 11]], skin); // the hand over it
   for (const y of [4, 6, 8]) seg(hx + 5, hy + y, hx + 9, hy + y, skin[1]!);
   if (officer) { for (let y = 70; y < 134; y++) { if (y > 82 && y < 91) continue; const q = 99 + (y > 112 ? 1 : 0) + (y % 17 === 0 ? 1 : 0); put(q - 2, y, C.earthD); put(q - 1, y, C.ochreL); put(q, y, C.ochre); put(q + 1, y, C.earthD); } } // the vine stick
@@ -263,6 +285,8 @@ export function portrait(L: Looks, F: Life): Pic {
   // a wound still fresh this season: linen round the forearm
   if (F.hurt && !recruit) for (let y = 82; y < 92; y++) for (let x = rx - 1; x < rx + 12; x++) { const i = y * PW + x; if (c[i] && skin.includes(c[i]!) && x > rx + 1 && x < rx + 9) put(x, y, (x + (y >> 1)) % 3 === 0 ? C.stone : C.marble); }
 
+  // the plates of the shoulders, over the sleeves
+  if (has('plates')) for (const m of [-1, 1]) for (let i = 2; i >= 0; i--) shape([[X + m * (sh - 9), 57 + i * 4], [X + m * (sh - 2 + i), 59 + i * 5], [X + m * (sh + 3 + i), 66 + i * 4], [X + m * (sh - 7), 63 + i * 4]], IRON, { sharp: true, lift: m < 0 ? 0.15 : -0.2 });
   return done();
 }
 

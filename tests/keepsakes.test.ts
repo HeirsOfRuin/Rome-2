@@ -64,7 +64,7 @@ describe('what he has kept', () => {
   });
   it('tells a new one once, under the answer that brought it, and loses nothing on the way', () => {
     expect(packOf(start()).fresh).toEqual([]);
-    let s = jumpTo(content, 'strait', PREMADES[0]!)!.state, had = packOf(s).items.map((k) => k.id), fresh = 0;
+    let s = jumpTo(content, 'strait', PREMADES[4]!)!.state, had = packOf(s).items.map((k) => k.id), fresh = 0;
     for (let i = 0; i < 400 && !s.ended; i++) {
       const { run, pending } = playedOf(s.career);
       s = choose(content, s, choiceIdFor(pending!, C.answerFor(C.POLICIES.moneymaker!, pending!, run, true))).state;

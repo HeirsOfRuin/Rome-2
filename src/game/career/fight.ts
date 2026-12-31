@@ -5,6 +5,7 @@
 
 import {
   STYLES, FIT, FIGHT, DOWN, ENEMY, TURNS, FAME_WIN, FAME, SECTION, TRAIN, BACKGROUNDS, READ, KINDX, LOSS,
+  SLOTS, pieceOf, type KitFx,
   BEAT, OPENINGS, EVENTS, ENDINGS, END, COVER, NEWMAN, MISSIONS, PLAN, WAY,
   type Kind, type Style, type LossCost, type Key, type Reads, type Grade, type Approach, type FightFx,
 } from './data';
@@ -44,11 +45,16 @@ export function moves(s: Run, st: Style) {
   return { list: (l >= 2 ? ['press', 'guard', 'feint'] : ['press', 'guard']) as Basic[], special: l >= FIGHT.specialLevel };
 }
 
+/** What his six pieces add up to on one thing (rules 28). */
+export const kitSum = (s: Run, of: (f: KitFx) => number | undefined) => (off(s, 'equipment') ? 0 : SLOTS.reduce((n, x) => n + (of(pieceOf(s.kit[x]).fx) ?? 0), 0));
+/** What his kit is worth in an exchange: the kind of fight, and the move he makes. */
+export const kitEdge = (s: Run, kind: Kind, m: Move) => kitSum(s, (f) => (f.kinds?.[kind] ?? 0) + ((m === 'special' ? f.press : f[m]) ?? 0));
+
 export function readChance(s: Run, st: Style, kind: Kind) {
   let p = FIGHT.readBase + KINDX.read * kindExp(s, kind) + (Math.floor(lvl(s, st)) >= 3 ? FIGHT.readStyle3 : 0);
   if (kind === 'skirmish') p += FIGHT.readFieldcraft * lvl(s, 'fieldcraft');
   p += FIGHT.readBreadth * STYLES.filter((o) => o !== st && lvl(s, o) >= 2).length;
-  return Math.min(FIGHT.readCap, p);
+  return Math.min(FIGHT.readCap, p + kitSum(s, (f) => f.read));
 }
 
 export const rpsOf = (a: Basic, b: Basic) => (a === b ? 0 : BEATS[a] === b ? 1 : BEATS[b] === a ? -1 : 0);
@@ -313,7 +319,7 @@ export function fight(s: Run, kind: Kind, danger: number, start = 0, key: string
     const volley = kind === 'line' && i === 0 ? FIGHT.pilum * lvl(s, 'spear') : 0;
     const marks = F.edge1 + (m === 'guard' ? F.guard : 0) + (m === 'press' || m === 'special' ? F.press : 0);
     F.edge1 = 0;
-    const edge = mine - theirs + rps * FIGHT.rps + bonus + volley + marks;
+    const edge = mine - theirs + rps * FIGHT.rps + bonus + volley + marks + kitEdge(s, k, m);
     let saved: string | null = null;
     if (edge > 0) footing += edge > FIGHT.bigEdge ? 2 : 1;
     else {

@@ -162,6 +162,7 @@ were checked 2026-12-15 (`docs/FRAME-prologue.md` section 9); the rest are still
 | Mucianus takes power; a man killed at the fortieth milestone by opening his veins | Histories 4.11, told of Calpurnius Galerianus | the patron's fall | checked 2026-12-30; Volusenus is invented |
 | Vespasian's grandfather a collector of debts; the tax on urinals and the coin; his strained face | Suetonius, Vespasian 1, 20, 23, from memory | January, Vespasian's endings | **unchecked** |
 | A centurion's crest from side to side, greaves, vine stick; torcs and discs worn on a harness over the mail; an optio's helmet with a plume at each side | archaeology and tombstones, from memory | the soldier's portrait | **unchecked** |
+| Legionary kit side by side: mail and hinged iron plates, the short straight-sided sword as the newer pattern, long cavalry swords, a flat oval shield for auxiliaries, bronze helmets of an older pattern, a deep neck-guard, hobnailed boots; owners' names punched on helmets and painted in shields; soldiers paying for their own arms | archaeology, from memory | the armourer (rules 28) | **unchecked**; the prices and what each piece does in a fight are tuned, not sourced |
 
 Invented, not history: the one-eared Canninefas, the Frisian salt trader, the salt boiler Wigbold, the headman Aldgisl and his hall, the prefect of the
 fleet as the man who briefs the section.

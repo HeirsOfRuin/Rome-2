@@ -5,7 +5,7 @@
 // Forced in the rules: cover and extras (the kill gate's `force`). Forced in the answers
 // (sim/adapter.ts `pick`): every other question, and each chapter's posting on its own
 // (`posting2`..`posting5`), since the four pairs are four decisions. `ban` takes a move or a winter action away.
-import { THREADS, MOMENTS } from '../../src/game/career/data';
+import { THREADS, MOMENTS, KIT } from '../../src/game/career/data';
 const MOVES = ['press', 'guard', 'feint', 'special'];
 const WINTER = ['tend', 'lang', 'trade', 'court', 'write', 'train'];
 export default {
@@ -31,6 +31,8 @@ export default {
     thread_worst: { pick: { thread: 'worst' } },
     // the moments (the crossing, rules 11; the river, rules 12): each one's answers on their own, then the worst every time
     ...Object.fromEntries(Object.values(MOMENTS).flatMap((b) => b.answers.map((a) => [`${b.id}_${a.id}`, { pick: { [`moment:${b.id}`]: a.id } }]))),
+    // his kit (rules 28): each piece, asked for whenever its slot comes up; the issue kept throughout
+    ...Object.fromEntries(Object.entries(KIT).flatMap(([slot, list]) => list.map((x, i) => [`kit_${x.id}`, { pick: { [`kit:${slot}`]: i ? x.id : 'keep' } }]))),
     moment_worst: { pick: { moment: 'worst' } },
     ...Object.fromEntries(['pursue', 'tend', 'strip'].map((e) => [`end_${e}`, { pick: { end: e } }])),
     ...Object.fromEntries(['cover', 'strike', 'shout'].map((c) => [`cover_${c}`, { pick: { cover: c } }])),

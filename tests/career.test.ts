@@ -30,7 +30,7 @@ describe('the replay', () => {
       const src = policySource(policy);
       playPolicy(seed, { policy, background: 'camp' }, (q, s) => { kinds.add(q.q); return src(q, s); });
     }
-    expect([...kinds].sort()).toEqual(['after', 'bribe', 'brief', 'buyin', 'camp', 'candidate', 'climax', 'cover', 'duty', 'end', 'event', 'extras', 'family', 'follow', 'household', 'into', 'moment', 'move', 'oath', 'open', 'posting', 'seal', 'service', 'step', 'style', 'switch', 'thread', 'turn', 'way', 'winter', 'woman']);
+    expect([...kinds].sort()).toEqual(['after', 'bribe', 'brief', 'buyin', 'camp', 'candidate', 'climax', 'cover', 'duty', 'end', 'event', 'extras', 'family', 'follow', 'household', 'into', 'kit', 'moment', 'move', 'oath', 'open', 'posting', 'seal', 'service', 'step', 'style', 'switch', 'thread', 'turn', 'way', 'winter', 'woman']);
   });
 
   // rules 25 (FRAME-chapter7 5): until then a man chose Otho in the autumn, six months after Otho died

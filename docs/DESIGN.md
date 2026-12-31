@@ -2033,6 +2033,38 @@ bridge). Nothing in the rules reads it, and the golden set is unchanged. The raw
 holds the throne") no longer reach the screen. Each road was played from January and read in full. Found that way and
 fixed: a favour shown as 1.2000000000000002, bold marks shown raw in scene text, and the duties of 69 asked in the words of 68.
 
+### Rules 28: his kit (2026-12-31)
+
+The author: "Yes to both" (equipment changes fights slightly, each piece trading one thing for another); "Go ahead".
+
+- **The data** (`data.ts` `KIT`, `ARMOURER`). Six slots: helmet, body, shield, sword, dagger, boots. The army's issue does nothing;
+  each of the other two gives one thing and takes another. Prices 30 to 200 sesterces. The armourer comes in twelve winters (44-49,
+  then 52 to 62 by twos), one slot each, so every slot comes twice. He offers what the man lacks and can pay for.
+- **In a fight** (`fight.ts` `kitEdge`, `kitSum`) the numbers go on the exchange's edge, by the kind of fight and the move, or on the
+  chance of a sure read. They do not go on his strength: the enemy closes 70% of any gap there, so a bonus would mostly vanish.
+- **In words** (`src/game/kit.ts`): twelve short scenes. What a piece trades is worked out from the numbers, never typed, so the
+  words cannot disagree with the rules. The style question says when the kit helps or hurts in this kind of fight.
+- **On the page:** the Soldier page lists the six and their sum; the figure wears them. Playtest jump `armourer`.
+- **The bots** take the piece that suits the fights they have had most.
+- **Off** (`equipment`) gives the rules 27 careers exactly: 280 careers, no figure different.
+
+**Measured.** Each piece forced against army issue throughout, 800 careers for each of 7 policies (5,600 a piece). Fights won, in
+points: plates close +1.6, skirmish -2.9; oval skirmish +2.6, mounted +5.3, line -1.0; short sword close +1.3, line -0.6; long
+sword single +1.4, skirmish +1.4, mounted +5.0, close -0.8; broad dagger close +1.0, single -3.5; thin single +2.1, close -0.8;
+heavy nails line +1.1, skirmish -2.4; soft soles skirmish +3.1, close -1.6. Three pieces matched to skirmish and horse (with the cap)
+give +6.0 and +12.3, and cost 1.8 in the line and 2.6 close. The four that work through moves (deep, cap, short mail, thick) move no
+kind by as much as a point: their trade is felt move by move. Alive at 69, mean over policies: between -1.5 (cap) and +0.6 (long),
+each +-0.9, so no piece is best for everyone or a trap. The cap and the thick shield (-1.4) are the two to watch.
+
+Gate (800 careers a policy): alive at 69 specialist 61.5, generalist 67.8, mates 66.4, loneblade 81.8, climber 50.4, quiet 63.4,
+moneymaker 56.0 (from 63.3, 69.3, 67.5, 80.1, 48.3, 63.5, 60.5; +-1.4 to 1.8 each). Moneymaker's -4.5 is under two errors of the
+difference; on another 800 seeds the kit cost him -1.5. Grade: 69.8, 65.1, 62.1, 65.0, 54.1, 61.7, 69.4. History changed on the
+better road: 26.9, 24.8, 13.3, 4.0, 27.4, 8.9, 22.0. The lone blade's fall from 6.4 is luck, not kit: 3,200 more careers on Otho's
+road gave 2.9 with the kit off and 3.1 with it on, so his true figure is about 3, not 6. `gate:check`: 3,960 runs, deterministic.
+
+**A fault caught on the way.** A search-and-replace on the kit's numbers also changed Artaxata's mix of fights, and the first gate
+measured it. The check that the off switch reproduces the last rules found it; do that check for every rules change with a switch.
+
 ### Keepsakes, and three more pictures (2026-12-31; no rules)
 
 The author: "Yes, go ahead with the keepsakes".

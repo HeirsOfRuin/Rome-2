@@ -3,7 +3,7 @@
 // The drawing is src/ui/portrait/portrait.ts. Asked for by the author, 2026-12-31: "Editting the
 // character and seeing him age would be really cool".
 import { age } from './career/state';
-import type { Run } from './career/index';
+import type { Run, Slot } from './career/index';
 import type { GameState } from './state';
 import { playedOf } from './module';
 import { rankName } from './words';
@@ -49,10 +49,12 @@ export interface Life {
   /** what he wears: a recruit's tunic, a soldier's mail, an optio's plumes, a centurion's crest */
   dress: 'recruit' | 'soldier' | 'optio' | 'centurion';
   decorations: number;
+  /** what he wears and carries (rules 28): a piece a slot, the army's issue if absent */
+  kit?: Partial<Record<Slot, string>>;
 }
 /** He is armed once the legion is on the road to the sea, in the spring of 43. */
 export const lifeOf = (s: Run): Life => ({
-  age: age(s), scars: s.lasting, hurt: s.hurt > 0, decorations: s.decorations,
+  age: age(s), scars: s.lasting, hurt: s.hurt > 0, decorations: s.decorations, kit: s.kit,
   dress: s.year < 43 ? 'recruit' : s.rank >= 4 ? 'centurion' : s.rank >= 2 ? 'optio' : 'soldier',
 });
 /** The day he enlisted, for the editor and the ending. */

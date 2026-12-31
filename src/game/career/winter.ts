@@ -3,7 +3,7 @@
 // winter(). Where the model's policy chose (the household, each action, a bribe, buying in), the
 // player is asked; a bot answers as the policy did (policies.ts).
 
-import { STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, SERVICE, QUIET, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, WOMAN, SAFE_CITY, type Key } from './data';
+import { ARMOURER, KIT, pieceOf, STYLES, SKILLS, LANGS, CAP, MONEY, HOUSEHOLD, TRAIN, SECTION, SERVICE, QUIET, PROMOTION, ENVY, CONTACT, RIVAL, MISSIONS, WOMAN, SAFE_CITY, type Key } from './data';
 import { served, termUp, type Lean, ask, lvl, off, say, purse, grow, kindOf, newMan, newLink, disgrace, patronFavour, warm, thread, tell, postOf, regionOf, householdEnds, type Lad, type Run } from './state';
 import { ladThreads, moment } from './season';
 import { threadBeat } from './threads';
@@ -88,6 +88,8 @@ export function winter(s: Run) {
   threadBeat(s);
   if (s.ending) return;
 
+  armourer(s);
+
   // whose time is up this winter: said before the actions, so he can still be sat with (rules 23)
   for (const l of s.lads) if (termUp(s, l)) tell(s, { e: 'service', name: l.name, named: l.named !== null, stage: 'due', served: served(s, l), year: s.year });
 
@@ -160,6 +162,21 @@ export function winter(s: Run) {
     if (due) newcomer = true;
     replace(s, l, due ? NAMED_START + s.namedJoined++ : null);
   }
+}
+
+/** The armourer (rules 28): one slot a winter, the pieces he does not have and can pay for. */
+function armourer(s: Run) {
+  const slot = off(s, 'equipment') ? undefined : ARMOURER[s.year];
+  if (!slot) return;
+  const now = s.kit[slot], open = KIT[slot].filter((x) => x.id !== now && x.cost <= s.money);
+  if (!open.length) return;
+  const a = ask(s, { q: 'kit', slot, now, options: ['keep', ...open.map((x) => x.id)] });
+  if (a !== 'keep') {
+    s.kit[slot] = a;
+    const { cost } = pieceOf(a);
+    if (cost) purse(s, -cost, 'arms');
+  }
+  tell(s, { e: 'kit', slot, piece: s.kit[slot], kept: a === 'keep', year: s.year });
 }
 
 /** A new man in a place left empty: a green recruit, or a man transferred in with years behind him. */

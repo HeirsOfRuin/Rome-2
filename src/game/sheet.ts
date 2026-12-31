@@ -1,6 +1,7 @@
 // The side screens' words (DESIGN 10: the section, the soldier, the household, the record).
 // Everything the screens show is computed here from the career's run, so the screens compute
 // nothing. Placeholder wording for Phase 1; every empty or locked state says why (F35).
+import { kitRows, kitTotal } from './kit';
 import { SERVICE } from './career/data';
 import { served, termUp, namedLived, type Lad } from './career/state';
 import type { GameState } from './state';
@@ -79,6 +80,7 @@ function soldierOf(s: Run): Block[] {
       ['Wounds that stayed', s.lasting ? `${s.lasting}` : 'none'],
       ['Decorations', s.decorations ? `${s.decorations}` : 'none yet'],
     ], note: `${burdenLine(s)} ${needLine(s, PROMOTION.needs[s.rank + 1])}` },
+    { title: 'Arms and armour', rows: kitRows(s), note: kitTotal(s) ? `All together, against the army's issue: ${kitTotal(s)[0]!.toLowerCase()}${kitTotal(s).slice(1)}.` : 'All of it is what the army gives every man: good enough at everything. In some winters there is an armourer.' },
     { title: 'Ways of fighting', rows: keys(STYLES), note: 'A style at 2 or more lets you change to it when a fight changes kind.' },
     { title: 'Fighting experience', rows: KINDS.map((k) => [cap(KIND_NAMES[k]), s.kx[k]
       ? `${s.stats.fought[k]} fought, ${s.stats.won[k]} won; experience ${kindExp(s, k).toFixed(1)} of ${KINDX.cap}`
@@ -93,7 +95,7 @@ function soldierOf(s: Run): Block[] {
 // undefined" on 2026-12-14: spoils, duty, camp, plan and thread had no short label).
 const MONEY_SHORT: Record<Exclude<MoneyWhy, 'trade'> | 'tradeUp' | 'tradeDown', string> = {
   pay: 'pay put by', plunder: 'plunder', mission: 'a posting met', missionPart: 'a posting met in part', move: 'her journey after you', missionFailed: "part-pay from a failed posting", upkeep: "the household's keep",
-  court: 'gift to the patron', courtRival: "gift to the patron's rival", tradeUp: 'a venture came back', tradeDown: 'a venture lost', bribe: 'a word bought', kit: 'kit lost in a fight',
+  court: 'gift to the patron', courtRival: "gift to the patron's rival", tradeUp: 'a venture came back', tradeDown: 'a venture lost', bribe: 'a word bought', kit: 'kit lost in a fight', arms: 'the armourer',
   spoils: 'spoils of the beaten', duty: 'a duty', camp: 'the peace of the section', plan: "the posting's plan", thread: 'keeping faith',
 };
 function homeOf(s: Run): Block[] {
