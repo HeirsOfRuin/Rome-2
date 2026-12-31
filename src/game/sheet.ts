@@ -74,7 +74,7 @@ function soldierOf(s: Run): Block[] {
   return [
     { title: `${cap(rankName(s))}, ${s.year < 43 ? 'not yet sworn' : `AD ${s.year}`}`, rows: [
       ['Where', placeLine(s)],
-      ['Served', s.year <= 42 ? 'newly sworn' : `${s.year - 42} of ${SERVICE.term} years`],
+      ['Served', s.year <= 42 ? 'newly sworn' : s.year - 42 > SERVICE.term ? `${s.year - 42} years, ${s.year - 42 - SERVICE.term} past your term` : `${s.year - 42} of ${SERVICE.term} years`],
       ['Fame', `tier ${s.fameTier} (${Math.round(s.fame)})`],
       ['Wounds that stayed', s.lasting ? `${s.lasting}` : 'none'],
       ['Decorations', s.decorations ? `${s.decorations}` : 'none yet'],

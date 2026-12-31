@@ -26,7 +26,9 @@ export type StripEvent =
 /** The men beside him, in the section's order: a named man's mark, or none; alive when the
  *  screen opens (a man who falls in its events lies down during them). */
 export interface StripMate { mark: 'kaeso' | 'varro' | 'celer' | null; alive: boolean }
-export interface Strip { kind: Kind; foe: Foe; ground: Ground; mates: StripMate[]; events: StripEvent[] }
+export interface Strip { kind: Kind; foe: Foe; ground: Ground; mates: StripMate[]; events: StripEvent[];
+  /** his own colours, set by the screen from his portrait (src/ui/portrait/portrait.ts `smallOf`) */
+  me?: { tone: [string, string, string]; beard?: string } }
 
 const FIGHT_QS = new Set(['style', 'move', 'turn', 'cover', 'end', 'open', 'event']);
 /** Who he fights and on what ground, by where he is (FRAME section 4). */

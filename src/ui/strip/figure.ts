@@ -35,6 +35,8 @@ export const BODIES: Body[] = ['roman', 'legion', 'briton', 'german', 'tough', '
  *  crowd is not one man repeated. */
 export interface Look {
   body: Body; mark?: 'you' | 'kaeso' | 'varro' | 'celer' | null; v?: number;
+  /** the player's own man, as he looks in his portrait: skin (shadow, middle, light) and beard */
+  tone?: [string, string, string]; beard?: string;
   /** on a horse (rider.ts): the section with an ala, or the enemy's horse */
   ride?: boolean;
   /** a skirmisher who throws or shoots: a bow, a sling, a javelin or a pilum by people */
@@ -239,6 +241,7 @@ function head(b: Px, h: Head, hx: number, look: Look) {
     // the named men: Celer's grey beard, Varro's black one
     if (look.mark === 'celer') beard(C.steel);
     if (look.mark === 'varro') beard(C.earthD);
+    beard(look.beard);
     rect(b, hx - 1, 4, 7, 4, h.col); rect(b, hx - 1, 4, 2, 4, h.colD); rect(b, hx, 3, 5, 1, h.col); put(b, hx + 2, 2, C.bronzeH);
     rect(b, hx - 1, 7, 8, 1, h.band); // brow band and peak
     rect(b, hx - 2, 8, 3, 2, h.colD); // neck guard
@@ -303,7 +306,8 @@ function sling(b: Px, ax: number, whirl: boolean, arm: string) {
 export function figure(look: Look, pose: Pose): Px {
   const b = buf();
   const k = kitOf(look);
-  if (pose === 'down') { lying(b, k); outline(b); return b; }
+  const tint = () => { const T = look.tone; if (T) b.c = b.c.map((c) => (c === C.skinM ? T[0] : c === C.skin ? T[1] : c === C.skinL ? T[2] : c)); };
+  if (pose === 'down') { lying(b, k); tint(); outline(b); return b; }
   const p = POSE[pose], L = p.lean;
   // a cloak hangs behind first, so all else is in front of it
   const t = 10 + L; // the torso's left edge
@@ -377,6 +381,7 @@ export function figure(look: Look, pose: Pose): Px {
   } else if (p.shield === 'up') {
     rect(b, t + 6, 11, 2, 5, arm); // the off arm raised
   }
+  tint();
   outline(b);
   return b;
 }

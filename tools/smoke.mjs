@@ -8,7 +8,7 @@
 // It also proves PROGRESS through the UI: the clock must move on every turn.
 //
 // ---- ADAPT THESE to the game's screens (the rest is generic) ---------------
-export const START = ['[data-act="new"]'];           // clicks that begin a game
+export const START = ['[data-act="new"]', '[data-act="face-on"]', '[data-act="beard-back"]', '[data-act="enlist"]']; // a start, the editor, and in
 export const CLOCK = 'main.panel';                    // narrative: a choice changes the page (the date moves per season)                    // element whose text is the game clock
 export const TABS = ['[data-tab="story"]', '[data-tab="section"]', '[data-tab="soldier"]', '[data-tab="home"]', '[data-tab="journal"]', '[data-tab="menu"]'];
 export const TURNS = Number(process.env.TURNS || 10);

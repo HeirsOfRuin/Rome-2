@@ -11,6 +11,7 @@ import { EngineError } from '@engine/index';
 import type { Character, Sex } from '@engine/state';
 import { newCareer } from './career/index';
 import { playedOf, seasonIndex } from './module';
+import type { Looks } from './looks';
 
 export { EngineError, view, choose, visibleChoices, isAvailable } from '@engine/index';
 export type { ChoiceView, SceneView, ChooseResult } from '@engine/index';
@@ -21,7 +22,7 @@ export { playedOf, answerId, choiceIdFor } from './module';
 export { stripFor, stripOf, type Strip, type StripEvent, type StripMate } from './strip';
 export * as career from './career/index';
 
-export interface NewGameOptions { start: string; seed: number; name: string; sex?: Sex }
+export interface NewGameOptions { start: string; seed: number; name: string; sex?: Sex; looks?: Looks }
 
 export function newGame(content: ContentBundle, opts: NewGameOptions): GameState {
   const st = content.starts[opts.start];
@@ -51,6 +52,7 @@ export function newGame(content: ContentBundle, opts: NewGameOptions): GameState
     hero: HERO_ID,
     start: st.id,
     career: newCareer(opts.seed, { background: st.id }),
+    ...(opts.looks ? { looks: opts.looks } : {}),
     chapter: scene.chapter,
     scene: scene.id,
     returnStack: [],

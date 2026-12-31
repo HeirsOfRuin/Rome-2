@@ -13,6 +13,9 @@ import {
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { lookPref, setLook } from './look.js';
 import { artUrl } from './art';
+import { Portrait, PartRows } from './portrait/Portrait';
+import { smallOf } from './portrait/portrait';
+import { rollLooks, portrayalOf, artFor, beardNote, laterAt, RECRUIT, PART_LIST, LATER_PARTS, type Looks } from '../game/looks';
 import { PLAYTEST_MENU, JUMPS, PREMADES, rollWho, whoLine, jumpTo, type Who } from '../game/playtest';
 
 /** The live game, or why it cannot be continued (a save from other rules says so, F35). */
@@ -81,7 +84,13 @@ export function App({ content }: { content: ContentBundle }) {
   };
   const slotList = () => [['Autosave', AUTO_KEY] as const, ...SLOT_KEYS.map((k, i) => [`Slot ${i + 1}`, k] as const)]
     .map(([name, key]) => ({ name, key, slot: readSlot(key) }));
-  const begin = (start: string) => { commit(newGame(content, { start, seed: (Math.random() * 2 ** 31) >>> 0, name: 'Marcus' }), null); setTab('story'); };
+  const newSeed = () => (Math.random() * 2 ** 31) >>> 0;
+  const [draft, setDraft] = useState<{ start: string; seed: number; looks: Looks } | null>(null); // the man being made
+  const [edit, setEdit] = useState(false); // changing his hair or beard, in service
+  const open = (start: string) => { const seed = newSeed(); setDraft({ start, seed, looks: rollLooks(seed, start) }); window.scrollTo(0, 0); };
+  const begin = (d: { start: string; seed: number; looks: Looks }) => { commit(newGame(content, { start: d.start, seed: d.seed, name: 'Marcus', looks: d.looks }), null); setDraft(null); setTab('story'); window.scrollTo(0, 0); };
+  // looks are not an answer: they are saved with the game, and the career never hears of them
+  const relook = (looks: Looks) => { if (!state) return; const s = { ...state, looks }; setState(s); lsSet(SAVE_KEY, JSON.stringify(toSave(s, content))); };
 
   // The playtest page: pick a man, pick a point; a bot plays him there, then the game is yours.
   if (pt) {
@@ -115,6 +124,27 @@ export function App({ content }: { content: ContentBundle }) {
     );
   }
 
+  if (!state && draft) {
+    const set = (looks: Looks) => setDraft({ ...draft, looks });
+    const note = beardNote(draft.looks, RECRUIT.age);
+    return (
+      <main class="panel editor"><div class="leaf">
+        <h2>{content.starts[draft.start]!.label}</h2>
+        <div class="maker">
+          <Portrait looks={draft.looks} life={RECRUIT} scale={1.5} alt="The recruit at seventeen, in a plain tunic" />
+          <div class="years">{[17, 30, 44].map((y) => <figure><Portrait looks={draft.looks} life={y === 17 ? RECRUIT : laterAt(y)} face scale={1.75} alt={`His face at ${y}`} /><figcaption>At {y}</figcaption></figure>)}</div>
+        </div>
+        <PartRows parts={PART_LIST} looks={draft.looks} set={set} />
+        <p class="hint">{note ? `${note} ` : ''}Looks change nothing but the picture. He ages as the years pass, and his hair and beard can be changed later, on the Soldier page.</p>
+        <div class="stack">
+          <button class="primary" data-act="enlist" onClick={() => begin(draft)}>Enlist</button>
+          <button data-act="reroll" onClick={() => set(rollLooks(newSeed(), draft.start))}>Another face</button>
+          <button data-act="editor-back" onClick={() => setDraft(null)}>Back</button>
+        </div>
+      </div></main>
+    );
+  }
+
   if (!state) {
     const { state: saved, why } = load(content);
     return (
@@ -132,7 +162,7 @@ export function App({ content }: { content: ContentBundle }) {
             <button data-act={`load-${x.key.split('.')[1]}`} onClick={() => loadFrom(x.key)}>Load {x.name.toLowerCase()}<br /><small>{x.slot!.label}</small></button>
           ))}
           {startsOf(content).map((id, i) => (
-            <button class={!saved && i === 0 ? 'primary' : ''} data-act={i === 0 ? 'new' : `new-${id}`} onClick={() => begin(id)}>
+            <button class={!saved && i === 0 ? 'primary' : ''} data-act={i === 0 ? 'new' : `new-${id}`} onClick={() => open(id)}>
               <strong>{content.starts[id]!.label}</strong><br /><small>{content.starts[id]!.summary}</small>
             </button>
           ))}
@@ -148,13 +178,15 @@ export function App({ content }: { content: ContentBundle }) {
   const last = page >= pages.length - 1;
   // on a fight's screens the battle strip takes the scene art's place, at the top, above what the
   // last answer did, so it plays where the eye starts (FRAME-battle-strip)
-  const fight = strip ? stripFor(state, !!v.outcome) : null;
+  const me = portrayalOf(state), pic = artFor(state);
+  const clip = strip && !(pic?.first) ? stripFor(state, !!v.outcome) : null;
+  const fight = clip && { ...clip, me: smallOf(me.looks, me.life) };
   const act = (id: string) => {
     try { commit(choose(content, state, id).state); window.scrollTo(0, 0); } catch (e) { setNote((e as Error).message); }
   };
   return (
     <>
-      <header class="hud"><span class="turn">{v.date}</span><span>{v.title}</span></header>
+      <header class="hud"><button class="face" data-act="face" aria-label="Your soldier" onClick={() => { setTab('soldier'); window.scrollTo(0, 0); }}><Portrait looks={me.looks} life={me.life} face alt="" /></button><span class="turn">{v.date}</span><span>{v.title}</span></header>
       {note && <p class="banner">{note} <button onClick={() => setNote(null)}>OK</button></p>}
       <main class="panel">
         {tab === 'story' && <div class="leaf" key={`${state.scene}:${state.journal.length}:${page}`}>
@@ -165,11 +197,15 @@ export function App({ content }: { content: ContentBundle }) {
             {v.outcome.changes.length > 0 && <ul class="told">{v.outcome.changes.map((c) => <li class={tone(c)}>{rich(c)}</li>)}</ul>}
           </section>}
           {v.cause && <p class="hint">Because: {v.cause.text}</p>}
-          {page === 0 && !fight && <Art k={content.scenes[state.scene]?.art} alt="" />}
+          {page === 0 && !fight && <Art k={pic?.key ?? content.scenes[state.scene]?.art} alt={pic?.alt ?? ''} />}
           <h2>{v.title}</h2>
           {paras(pages[Math.min(page, pages.length - 1)] ?? '')}
           {v.ended
             ? <>{(content.registry.endings[v.ended.ending]?.label ?? 'The end') !== v.title && <h2>{content.registry.endings[v.ended.ending]?.label ?? 'The end'}</h2>}{v.ended.cause && <p>{v.ended.cause}</p>}
+                <div class="then-now">
+                  <figure><Portrait looks={me.looks} life={RECRUIT} scale={1.25} alt="The recruit he was" /><figcaption>AD 42</figcaption></figure>
+                  <figure><Portrait looks={me.looks} life={me.life} scale={1.25} alt={me.caption} /><figcaption>AD {me.year}</figcaption></figure>
+                </div>
                 {sh.record && blocks(sh.record)}
                 <button class="primary" data-act="new" onClick={() => setState(null)}>Play again</button></>
             : !last
@@ -186,7 +222,11 @@ export function App({ content }: { content: ContentBundle }) {
                   ))}</div>}
         </div>}
         {tab === 'section' && <div class="leaf" key="section">{blocks(sh.section)}</div>}
-        {tab === 'soldier' && <div class="leaf" key="soldier">{blocks(sh.soldier)}</div>}
+        {tab === 'soldier' && <div class="leaf" key="soldier">
+          <figure class="stand"><Portrait looks={me.looks} life={me.life} scale={1.75} alt={me.caption} /><figcaption>{me.caption}</figcaption></figure>
+          {edit ? <><PartRows parts={LATER_PARTS} looks={me.looks} set={relook} />{me.beardNote && <p class="hint">{me.beardNote}</p>}</> : null}
+          <div class="stack"><button data-act="barber" aria-expanded={edit} onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Change his hair or beard'}</button></div>
+          {blocks(sh.soldier)}</div>}
         {tab === 'home' && <div class="leaf" key="home">{blocks(sh.home)}</div>}
         {tab === 'journal' && <div class="leaf" key="journal"><h2>Journal</h2>{state.journal.length
           ? <ol class="journal">{[...state.journal].reverse().map((j) => <li><strong>{j.sceneTitle ?? j.scene}</strong>: {j.choice}{j.changes.length > 0 && <small> ({rich(j.changes.join(' · '))})</small>}</li>)}</ol>

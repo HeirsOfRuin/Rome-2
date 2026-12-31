@@ -81,7 +81,9 @@ if (SINGLE) {
   check('reloads with the network off', offline.length > 20, `${offline.length} chars`);
   if (offline.length > 20) {
     if (advanceOnce) {
-      for (const sel of START) if (await page.locator(sel).count()) { await page.click(sel); break; }
+      // every step of the way in, in order: this clicked the first and stopped, and failed the day a
+      // screen (the editor) came between the title and the game
+      for (const sel of START) if (await page.locator(sel).count()) await page.click(sel);
       check('plays a turn offline', await advanceOnce(page));
     } else console.log('--  plays a turn offline: skipped (tools/smoke.mjs exports no advanceOnce)');
   }

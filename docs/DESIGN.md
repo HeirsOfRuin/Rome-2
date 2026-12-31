@@ -2033,12 +2033,21 @@ bridge). Nothing in the rules reads it, and the golden set is unchanged. The raw
 holds the throne") no longer reach the screen. Each road was played from January and read in full. Found that way and
 fixed: a favour shown as 1.2000000000000002, bold marks shown raw in scene text, and the duties of 69 asked in the words of 68.
 
-### The soldier's portrait: the sample (2026-12-31; no rules)
+### The soldier's portrait, the editor and the Soldier page (2026-12-31; no rules)
 
-`src/ui/portrait/portrait.ts` draws one man 124 x 202 pixels from two inputs: `Looks` (the player's choice, read by no rule)
-and `Life` (age, scars, rank, decorations). The story page's face is a crop of the same drawing. **Not wired to a screen
-yet**: the author sees the sample first (`docs/portrait/`). The first draft made a man of 44 look 60, and 17 and 26 the same;
-greying now starts at 32, and a boy's face is narrower, with wider eyes. The game runs from 17 to 44 (`age` in state.ts).
+The author: "Editting the character and seeing him age would be really cool"; "Yes, build the Soldier page and editor".
+
+- **The drawing**, `src/ui/portrait/portrait.ts`: one man, 124 x 202 pixels, from two inputs in `src/game/looks.ts`. `Looks` is
+  the player's choice; `Life` is read from the career (age, lasting wounds, a wound this season, dress, decorations). The face in
+  the header is a crop of the same drawing. Dress: a recruit's tunic in 42, mail from 43, plumes at tesserarius and optio, a
+  centurion's crest. The game runs from 17 to 44. The first draft made a man of 44 look 60, and 17 and 26 the same.
+- **No rule reads looks.** They are saved beside the career (`GameState.looks`, optional, so the save version does not rise) and are
+  not an answer. `tests/looks.test.ts` plays two faces through 40 answers to the same life. An older save gets a face from its seed.
+- **The editor** comes between a start and the game: seven parts, with his face at 17, 30 and 44 beside him. A beard shows as
+  stubble from 19 and grows from 21. In service only the cut and the beard change (the Soldier page).
+- **Elsewhere:** the battle strip's small man has his skin and beard; the ending stands the recruit beside the man he became.
+- **Pictures by moment:** `artFor`. A written scene keeps its own picture: the first draft put the snowy camp over the Rhine depot.
+- **Next:** keepsakes in a pack (no odds), then equipment that changes fights slightly (rules, measured).
 
 ### Rules 27: talk among Romans (2026-12-31)
 

@@ -55,7 +55,7 @@ export function opening(s: Strip): Frame {
   const ride = s.kind === 'mounted';
   const car = (x: number, y: number, missile: boolean): Actor => { const a = foe(x, y, missile); a.look = { ...a.look, chariot: true }; return a; };
   const foe = (x: number, y: number, missile = false): Actor => ({ id: `f${foeN}`, look: { body, v: foeN++, ride, missile }, x, y, face: -1, pose: 'stand' });
-  const me: Actor = { id: 'you', look: { body: 'roman', mark: 'you', ride }, x: 0, y: 0, face: 1, pose: 'stand' };
+  const me: Actor = { id: 'you', look: { body: 'roman', mark: 'you', ride, ...s.me }, x: 0, y: 0, face: 1, pose: 'stand' };
   // men of the section first, then men of the other sections: the legion beyond his own eight
   let k = 0, r = 0;
   const ours = (x: number, y: number, missile = false): Actor[] => {
@@ -239,7 +239,7 @@ const RGB = new Map<string, readonly [number, number, number]>();
 const hex = (h: string) => { let v = RGB.get(h); if (!v) { v = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] as const; RGB.set(h, v); } return v; };
 const cache = new Map<string, Px>();
 function sprite(look: Look, pose: Pose, face: 1 | -1): Px {
-  const k = `${look.body}:${look.mark ?? ''}:${look.v ?? 0}:${look.ride ? 'r' : ''}${look.missile ? 'm' : ''}${look.chariot ? 'c' : ''}:${pose}:${face}`;
+  const k = `${look.body}:${look.mark ?? ''}:${look.v ?? 0}:${look.ride ? 'r' : ''}${look.missile ? 'm' : ''}${look.chariot ? 'c' : ''}${look.tone?.[1] ?? ''}${look.beard ?? ''}:${pose}:${face}`;
   let p = cache.get(k);
   if (!p) { p = look.chariot ? chariot(look, pose) : look.ride ? rider(look, pose) : figure(look, pose); if (face < 0) p = mirror(p); cache.set(k, p); }
   return p;

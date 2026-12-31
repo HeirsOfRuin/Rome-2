@@ -154,14 +154,15 @@ small.warn { padding: .1em .4em; display: inline-block; }
 
 /* ---- the frame: the date above, the tabs below, both marble glass ---------------------------- */
 .hud {
-  position: sticky; top: 0; z-index: 3; display: flex; gap: 1rem; align-items: baseline; justify-content: space-between;
+  position: sticky; top: 0; z-index: 3; display: flex; gap: .8rem; align-items: center; justify-content: space-between;
   padding: calc(.7rem + var(--sa-top)) 1.1rem .6rem;
   background: color-mix(in srgb, var(--marble) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   border-bottom: 1px solid color-mix(in srgb, var(--aes) 35%, var(--vein));
   font-variant-numeric: lining-nums tabular-nums;
 }
 .hud .turn { font: .95rem var(--f-caps); letter-spacing: .1em; color: var(--ink); }
-.hud span:last-child { font-style: italic; color: var(--ink-2); font-size: .95rem; text-align: right; }
+
+.hud span:last-child { flex: 1; font-style: italic; color: var(--ink-2); font-size: .95rem; text-align: right; }
 
 .panel { flex: 1; padding: 1.3rem 1.15rem 1.6rem; }
 .hint, .empty { color: var(--ink-2); }
@@ -255,3 +256,20 @@ textarea { width: 100%; font: 12px/1.3 ui-monospace, monospace; background: var(
 .scene-art img, .scene-art canvas { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; image-rendering: pixelated; }
 main.title .scene-art { margin: 0 0 1.25rem; }
 .playtest .stack button[aria-pressed="true"] { border-color: var(--caeruleum); box-shadow: inset 3px 0 0 var(--caeruleum); }
+
+/* The soldier (src/ui/portrait): the figure on the slab, the face in the header, the editor. */
+.portrait { display: block; image-rendering: pixelated; max-width: 100%; }
+.stand, .then-now figure, .years figure { margin: 0; }
+.stand { display: grid; justify-items: center; padding: 1rem .5rem .8rem; margin: 0 0 1rem; background: var(--slab); border: 1px solid var(--vein); }
+.stand figcaption { margin-top: .7rem; font-style: italic; color: var(--ink-2); text-align: center; }
+.maker { display: flex; justify-content: center; align-items: center; gap: .9rem; padding: .8rem .4rem; background: var(--slab); border: 1px solid var(--vein); }
+.years { display: grid; gap: .3rem; }
+.years figcaption, .then-now figcaption { text-align: center; font: .78rem var(--f-caps); letter-spacing: .07em; color: var(--ink-2); }
+.then-now { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; padding: .9rem .3rem .7rem; background: var(--slab); border: 1px solid var(--vein); }
+.parts { margin: .8rem 0; }
+.part { display: grid; grid-template-columns: 3rem 1fr 3rem; align-items: center; border-bottom: 1px dotted var(--vein); }
+.part button { min-height: 2.75rem; padding: 0; text-align: center; font-size: 1.4rem; line-height: 1; border-color: transparent; background: transparent; box-shadow: none; }
+.part span { display: flex; justify-content: center; align-items: baseline; gap: .6rem; }
+.part small { color: var(--ink-2); }
+.hud .face { flex: none; width: 48px; height: 48px; padding: 0; margin: -.3rem 0; overflow: hidden; border: 1px solid var(--vein); background: var(--slab); box-shadow: none; }
+.stand ~ .stack { margin-bottom: 1.5rem; }

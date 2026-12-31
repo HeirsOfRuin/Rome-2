@@ -77,6 +77,15 @@ Tacitus are in HISTORY.md; the rest is judgement.
 
 > *A night battle between two Roman armies outside Cremona, northern Italy, AD 69, historically accurate, a large low full moon behind the nearer line, cinematic wide shot, 2:1 aspect, painterly realism. Two lines of legionaries in the same armour face each other a few paces apart on a raised road between flat fields with ditches and rows of vines; long moon shadows fall forward from the nearer men. A few large figures in the foreground seen from behind, one lowering his sword as he looks at the man opposite. A big wooden stone-throwing engine stands on the road, dark against the sky. Curved rectangular scutum shields, plain red on one side and plain blue on the other, bronze bosses, helmets with cheek and neck guards, mail and segmented plate armour. Palette of deep Egyptian blue, iron grey, bronze and limestone moonlight with small touches of madder red, strong silhouettes, clear simple shapes, moonlight bright enough to read every figure. No text, no plumes, no long capes, no wing or thunderbolt emblems, no castles*
 
+**`medway`, second prompt.** The first image (2026-12-31) was not used: shields held flat overhead read as
+upturned canoes, and only one horse drew each chariot. The new prompt keeps the shields upright.
+
+> *Roman legionaries wading across a wide brown river in Britain, AD 43, historically accurate, late morning under heavy cloud with a break of light on the water, cinematic wide shot, 2:1 aspect, painterly realism. Seen from behind and slightly to one side: four large figures of legionaries in the foreground, waist-deep, leaning into the current, each holding his tall curved rectangular shield upright in front of him on his left arm, facing the far bank, short sword in his right hand. Beyond them, across open water, a low muddy bank with a line of British warriors with long oval shields and spears, and one light two-wheeled war chariot drawn by a pair of small ponies. A low wooded ridge behind. Legionaries in Imperial Gallic helmets with neck guards, mail shirts, red tunics; shields plain red with bronze bosses. Palette of Egyptian blue, bronze, limestone, iron grey and ochre with small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No shields held overhead, no shields lying flat, no boats, no text, no buildings, no stirrups, no plumes, no long red capes, no shield emblems*
+
+**Used, 2026-12-31:** `winter_camp` (the first screen of each winter in the north; not in Judaea, Armenia, the
+Bosporus, Rome or Italy), `mona` (the shore, in the battle strip's place on the fight's first screen) and
+`channel_beach` (They will not sail). `src/game/looks.ts` `artFor` says which screen shows which.
+
 ## Delivery
 
 Put files in `art/src/` named by key (for example `art/src/medway.png`), or send them in the

@@ -2,26 +2,11 @@
 // for the story page). One man drawn once, so the two can never disagree. Drawn in code in the
 // master palette, like the battle strip's men (src/ui/strip/figure.ts), at about nine times their size.
 //
-// Two things go in. `Looks` is what the player chose, and no rule reads it. `Life` is what the
-// career did to him: his years, his scars, his rank. Every sign of age comes from `Life.age`
+// Two things go in (src/game/looks.ts). `Looks` is what the player chose, and no rule reads it. `Life`
+// is what the career did to him: his years, his scars, his rank. Every sign of age comes from `Life.age`
 // through `at()`, so he ages a little each year and never jumps.
 import { C } from '../strip/figure';
-
-export interface Looks {
-  /** skin, light to dark */ skin: 0 | 1 | 2 | 3;
-  /** the bones of the face: long, square, broad, lean */ face: 0 | 1 | 2 | 3;
-  hair: 0 | 1 | 2 | 3 | 4;
-  /** cropped, combed forward, curled, shaved */ cut: 0 | 1 | 2 | 3;
-  /** clean, stubble, short, full */ beard: 0 | 1 | 2 | 3;
-  eyes: 0 | 1 | 2;
-  /** spare, middling, heavy */ build: 0 | 1 | 2;
-}
-export interface Life {
-  age: number;
-  /** lasting wounds, in the order he took them */ scars: number;
-  /** 0 legionary, 1 a junior post, 2 centurion */ rank: 0 | 1 | 2;
-  decorations: number;
-}
+import { BEARD, type Looks, type Life } from '../../game/looks';
 
 export const PW = 124, PH = 202;
 /** The face, for the story page: x, y, width, height in the full drawing. */
@@ -43,6 +28,8 @@ const HAIR: Ramp[] = [
   [C.ochreD, C.ochre, C.ochreL, C.ochreH, C.dust],
 ];
 const GREY: Ramp = [C.ironY, C.iron, C.ironL, C.ironH, C.steel];
+const LIPS = ['#a8604e', '#9a5644', '#6f3d30', '#4f2a22'];
+const WOOL: Ramp = [C.earthH, C.stoneD, C.stone, C.stoneL, C.marble];
 const EYES = [C.earth, C.blueL, C.olive];
 const MAIL: Ramp = [C.ironX, C.ironD, C.ironY, C.iron, C.ironL];
 const IRON: Ramp = [C.ironK, C.ironY, C.ironM, C.ironH, C.steel];
@@ -107,15 +94,18 @@ export function portrait(L: Looks, F: Life): Pic {
   const grown = at(A, 16, 25), thick = at(A, 28, 45);
   const w = [-2, 0, 3][L.build]! + grown * 4 - 2; // the shoulders fill out by 25
   const belly = [0, 1, 3][L.build]! * 0.6 + thick * 3; // the waist goes later
-  const officer = F.rank === 2;
+  const officer = F.dress === 'centurion', recruit = F.dress === 'recruit';
 
   // ---- his shield, standing beside him; the far hand rests on it
   const sx = 87;
+  if (!recruit) {
   shape([[sx, 84], [sx + 30, 84], [sx + 32, 88], [sx + 32, 186], [sx + 29, 191], [sx + 1, 191], [sx - 2, 186], [sx - 2, 88]], RED, { sharp: true, fall: 0.25, lift: -0.05 });
   for (const y of [84, 190]) row(sx + 1, y, 29, C.bronzeL); for (let y = 88; y < 187; y++) { put(sx - 2, y, C.bronzeL); put(sx + 31, y, C.bronzeD); }
   for (let y = 92; y < 185; y++) if (Math.abs(y - 137) > 13) { put(sx + 14, y, C.ochreH); put(sx + 15, y, C.ochreL); }
   shape([[sx + 4, 126], [sx + 26, 126], [sx + 26, 149], [sx + 4, 149]], BRONZE, { sharp: true });
   shape([[sx + 15, 128], [sx + 23, 137], [sx + 15, 147], [sx + 7, 137]], BRONZE, { lift: 0.25 });
+
+  }
 
   // ---- legs, bare, and the boots
   const leg = (x: number, d: number) => {
@@ -136,11 +126,22 @@ export function portrait(L: Looks, F: Life): Pic {
   // ---- tunic, mail, belts
   const hem = X - 20 - w * 0.4, hemR = X + 20 + w * 0.4;
   const folds = (x: number, y: number, i: number) => ((x * 3 + (y >> 4)) % 11 < 2 ? i - 1 : (x * 3 + (y >> 4)) % 11 === 5 ? i + 1 : i);
-  shape([[hem + 2, 100], [hemR - 2, 100], [hemR + 1, 126], [X + 8, 129], [X - 8, 129], [hem - 1, 126]], RED, { sharp: true, tex: folds, fall: 0.3 });
+  shape([[hem + 2, 100], [hemR - 2, 100], [hemR + 1, 126], [X + 8, 129], [X - 8, 129], [hem - 1, 126]], recruit ? WOOL : RED, { sharp: true, tex: folds, fall: 0.3 });
   const SH = 57, sh = 21 + w;
   const mail = (x: number, y: number, i: number) => ((x + (y & 1)) % 2 ? i : i - 1);
   // the neck, behind the collar
   shape([[X - 7 - w * 0.4 - thick, 38], [X + 7 + w * 0.4 + thick, 38], [X + 9 + w * 0.5 + thick, 56], [X - 9 - w * 0.5 - thick, 56]], skin, { sharp: true, lift: -0.35 });
+  if (recruit) {
+    // the tunic he walked in with: undyed wool, wide at the neck, bloused over a plain belt
+    const pleat = (x: number, y: number, i: number) => ((x * 5 + (y >> 3)) % 13 < 2 && y > 66 ? i - 1 : i);
+    shape([[X - sh, SH + 1], [X - 10, SH - 5], [X + 10, SH - 5], [X + sh, SH + 1], [X + sh - 1, 74], [X + 17 + w * 0.5 + belly, 92], [X + 19 + w * 0.5 + belly, 111], [X - 19 - w * 0.5 - belly, 111], [X - 17 - w * 0.5 - belly, 92], [X - sh + 1, 74]], WOOL, { sharp: true, tex: pleat, fall: 0.3 });
+    shape([[X - 10, 50], [X + 10, 50], [X + 7, 57], [X, 60], [X - 7, 57]], skin, { lift: -0.05, edge: false });
+    for (let i = -8; i <= 8; i++) put(X + i, 60 - Math.round((i * i) / 14), C.earthH);
+    const rw = 17 + w * 0.5 + belly;
+    shape([[X - rw - 1, 97], [X + rw + 1, 97], [X + rw + 1, 101], [X - rw - 1, 101]], LEATHER, { sharp: true });
+    shape([[X - 3, 96], [X + 3, 96], [X + 3, 102], [X - 3, 102]], BRONZE, { sharp: true }); put(X, 99, C.earthD);
+    for (let y = 102; y < 114; y++) { put(X + 4, y, C.earthL); put(X + 5, y, C.earthM); } // the belt's end, hanging
+  } else {
   shape([[X - sh, SH + 1], [X - 10, SH - 5], [X + 10, SH - 5], [X + sh, SH + 1], [X + sh - 1, 74], [X + 17 + w * 0.5 + belly, 92], [X + 19 + w * 0.5 + belly, 111], [X - 19 - w * 0.5 - belly, 111], [X - 17 - w * 0.5 - belly, 92], [X - sh + 1, 74]], officer ? SILVER.map((_, i) => IRON[i]!) : MAIL, { sharp: true, tex: mail, fall: 0.35, lift: 0.05 });
   for (let x = X - 18 - Math.round(w * 0.5 + belly); x < X + 19 + w * 0.5 + belly; x++) if (x % 3 === 0) put(x, 111, C.line); // the ragged edge of the rings
   // the neck-cloth, and the shoulder doubling with its hook
@@ -162,22 +163,37 @@ export function portrait(L: Looks, F: Life): Pic {
     for (const m of [-1, 0, 1]) seg(X + m * 10, 73, X + m * 10, 94, C.earthL); for (const y of [78, 89]) seg(X - 14, y, X + 14, y, C.earthL);
     discs.slice(0, F.decorations > 3 ? 6 : 3).forEach(([dx, y]) => { shape([[X + dx - 4, y], [X + dx - 2.8, y - 2.8], [X + dx, y - 4], [X + dx + 2.8, y - 2.8], [X + dx + 4, y], [X + dx + 2.8, y + 2.8], [X + dx, y + 4], [X + dx - 2.8, y + 2.8]], [C.ironD, C.ironM, C.ironL, C.ironH, C.steel]); put(X + dx, y, C.ironY); put(X + dx + 1, y, C.ironY); put(X + dx - 1, y - 2, C.chalk); });
   }
+  }
 
   // ---- the near arm (his right), bent, his helmet held against the hip; the sword behind it
   const ax = X - sh, rx = X + sh;
-  shape([[X - 24 - belly, 104], [X - 18 - belly, 104], [X - 19 - belly, 138], [X - 22 - belly, 143], [X - 25 - belly, 138]], LEATHER, { sharp: true });
-  for (const y of [107, 118, 134]) row(X - 24 - belly, y, 6, C.bronzeL);
-  shape([[ax + 6, 57], [ax + 1, 58], [ax - 3, 64], [ax - 4, 76], [ax + 8, 78], [ax + 9, 66]], officer ? IRON : MAIL, { tex: mail });
-  shape([[ax - 4, 74], [ax + 8, 75], [ax + 8, 82], [ax - 5, 81]], RED, { sharp: true });
+  const slv = recruit ? WOOL : officer ? IRON : MAIL, slt = recruit ? undefined : mail, cuff = recruit ? WOOL : RED;
+  if (!recruit) shape([[X - 24 - belly, 104], [X - 18 - belly, 104], [X - 19 - belly, 138], [X - 22 - belly, 143], [X - 25 - belly, 138]], LEATHER, { sharp: true });
+  if (!recruit) for (const y of [107, 118, 134]) row(X - 24 - belly, y, 6, C.bronzeL);
+  shape([[ax + 6, 57], [ax + 1, 58], [ax - 3, 64], [ax - 4, 76], [ax + 8, 78], [ax + 9, 66]], slv, { tex: slt });
+  shape([[ax - 4, 74], [ax + 8, 75], [ax + 8, 82], [ax - 5, 81]], cuff, { sharp: true });
+  // empty hands, hanging: he does not know yet what to do with them
+  const hang = (x: number, m: number, lift: number) => {
+    shape([[x - 5, 79], [x + 5, 79], [x + 5 + m, 92], [x + 3.5 + m, 108], [x - 3.5 + m, 108], [x - 5 + m, 92]], skin, { lift });
+    shape([[x - 4 + m, 106], [x + 4 + m, 106], [x + 5 + m, 113], [x + 3 + m, 121], [x - 2 + m, 121], [x - 4 + m, 114]], skin, { lift });
+    for (const i of [-1, 1.5]) seg(x + m + i, 114, x + m + i, 119, skin[1]!);
+  };
+  if (recruit) hang(ax + 1, -1, 0);
+  else {
   shape([[ax - 4, 80], [ax + 6, 81], [ax + 5, 90], [ax + 2, 97], [ax - 7, 95], [ax - 7, 88]], skin);
   shape([[ax - 7, 90], [ax + 1, 88], [ax + 6, 97], [ax + 17, 103], [ax + 14, 110], [ax + 2, 106], [ax - 6, 98]], skin);
+  }
   // ---- the far arm, down to the shield's rim
-  shape([[rx - 6, 57], [rx, 58], [rx + 4, 64], [rx + 5, 75], [rx - 7, 78], [rx - 8, 66]], officer ? IRON : MAIL, { tex: mail, lift: -0.1 });
-  shape([[rx - 7, 75], [rx + 5, 73], [rx + 7, 80], [rx - 6, 82]], RED, { sharp: true, lift: -0.1 });
+  shape([[rx - 6, 57], [rx, 58], [rx + 4, 64], [rx + 5, 75], [rx - 7, 78], [rx - 8, 66]], slv, { tex: slt, lift: -0.1 });
+  shape([[rx - 7, 75], [rx + 5, 73], [rx + 7, 80], [rx - 6, 82]], cuff, { sharp: true, lift: -0.1 });
+  if (recruit) hang(rx - 1, 1, -0.1);
+  else {
   // his hand is over the rim, so the forearm runs out to it
   shape([[rx - 4, 81], [rx + 6, 79], [rx + 12, 83], [101, 82], [103, 87], [97, 91], [rx + 10, 92], [rx - 1, 90]], skin, { lift: -0.05 });
   for (const x of [95, 98, 101]) seg(x, 85, x, 90, skin[1]!);
+  }
 
+  if (!recruit) {
   // ---- the helmet on his hip
   const hx = ax - 2, hy = 101, HM = officer ? IRON : BRONZE;
   if (officer) for (let i = -16; i <= 16; i++) { // the crest runs from side to side, a centurion's
@@ -185,19 +201,21 @@ export function portrait(L: Looks, F: Life): Pic {
     for (let r = 9; r < 18; r += 0.5) put(hx + sx0 * r, hy - 1 + cy0 * r, r < 10.5 ? C.bronzeL : r > 16.5 ? C.redM : i % 4 === 0 ? C.redM : i < -4 ? C.redH : i < 6 ? C.redL : C.red);
   }
   shape([[hx - 11, hy + 6], [hx - 10, hy - 4], [hx - 4, hy - 10], [hx + 4, hy - 10], [hx + 10, hy - 4], [hx + 11, hy + 6]], HM, { lift: 0.1 });
+  if (F.dress === 'optio') for (const m of [-1, 1]) shape([[hx + m * 9, hy - 2], [hx + m * 11, hy - 14], [hx + m * 13, hy - 22], [hx + m * 14, hy - 13], [hx + m * 12, hy - 2]], [C.stoneD, C.stone, C.stoneL, C.marble, C.chalk]);
   if (!officer) { put(hx, hy - 12, C.bronzeH); put(hx, hy - 11, C.bronzeL); put(hx + 1, hy - 11, C.bronzeM); }
   shape([[hx - 14, hy + 5], [hx + 13, hy + 5], [hx + 15, hy + 9], [hx - 16, hy + 9]], HM, { sharp: true, lift: 0.2 });
   for (const m of [-1, 1]) shape([[hx + m * 10, hy + 9], [hx + m * 4, hy + 9], [hx + m * 4, hy + 16], [hx + m * 7, hy + 21], [hx + m * 10, hy + 16]], HM, { sharp: true });
   shape([[hx + 4, hy + 4], [hx + 10, hy + 2], [hx + 15, hy + 5], [hx + 13, hy + 10], [hx + 5, hy + 11]], skin); // the hand over it
   for (const y of [4, 6, 8]) seg(hx + 5, hy + y, hx + 9, hy + y, skin[1]!);
   if (officer) { for (let y = 70; y < 134; y++) { if (y > 82 && y < 91) continue; const q = 99 + (y > 112 ? 1 : 0) + (y % 17 === 0 ? 1 : 0); put(q - 2, y, C.earthD); put(q - 1, y, C.ochreL); put(q, y, C.ochre); put(q + 1, y, C.earthD); } } // the vine stick
+  }
 
   // ---- the head
   const T = 12; // the crown
   const G = [{ j: 9, ch: 5, len: 1, cheek: 11 }, { j: 11, ch: 8, len: 0, cheek: 12 }, { j: 10.5, ch: 6, len: -1, cheek: 13 }, { j: 8.5, ch: 4.5, len: 0, cheek: 11 }][L.face]!;
   const soft = 1 - at(A, 17, 27); // a boy's round cheek, gone by 24
   const jowl = at(A, 33, 45), hollow = at(A, 27, 50) * (L.build === 2 ? 0.4 : 1);
-  const jw = G.j - soft * 1.2 + jowl * 1.2 + L.build * 0.5, cw = G.cheek + soft * 0.4, chin = T + 31.5 + G.len + grown * 2.5;
+  const jw = G.j - soft * 0.7 + jowl * 1.2 + L.build * 0.5, cw = G.cheek + soft * 0.4, chin = T + 31.5 + G.len + grown * 2.5;
   for (const m of [-1, 1]) { shape([[X + m * 12, T + 14], [X + m * 15, T + 13], [X + m * 15, T + 19], [X + m * 12, T + 22]], skin, { lift: m < 0 ? 0 : -0.3 }); }
   shape([[X - 7, T + 1], [X + 7, T + 1], [X + 12, T + 7], [X + cw, T + 17], [X + jw, T + 26], [X + G.ch, chin], [X - G.ch, chin], [X - jw, T + 26], [X - cw, T + 17], [X - 12, T + 7]], skin, { lift: 0.06, fall: 0.1 });
   const s0 = skin[0]!, s1 = skin[1]!, s2 = skin[2]!, s3 = skin[3]!, s4 = skin[4]!;
@@ -228,9 +246,11 @@ export function portrait(L: Looks, F: Life): Pic {
   const long = G.len > 0 ? 1 : 0, ny = ey + 7 + long, broken = F.scars > 2 ? 1 : 0;
   for (let y = ey - 1; y < ny; y++) { put(X - 1 + (broken && y > ey + 2 ? 1 : 0), y, s4); put(X + (broken && y > ey + 2 ? 1 : 0), y, s3); put(X + 1 + (broken && y > ey + 2 ? 1 : 0), y, s1); }
   row(X - 3, ny, 6, s3); put(X - 1, ny, s4); put(X - 3, ny + 1, s1); put(X - 2, ny + 1, s0); put(X - 1, ny + 1, s2); put(X, ny + 1, s2); put(X + 1, ny + 1, s0); put(X + 2, ny + 1, s1); put(X + 3, ny, s1);
+  if (soft > 0.35) for (const m of [-1, 1]) for (let j = 0; j < 2; j++) row(X + m * 8 - 1, ey + 5 + j, 3, m < 0 ? s4 : s3); // a boy's cheeks
   // the mouth
-  const my = ny + 5, lip = ['#a8604e', '#9a5644', '#6f3d30', '#4f2a22'][L.skin]!;
-  row(X - 4, my, 9, s0); row(X - 3, my + 1, 6, lip); row(X - 3, my - 1, 6, soft > 0.4 ? lip : s2); row(X - 2, my + 3, 5, s1);
+  const my = ny + 5, lip = LIPS[L.skin]!;
+  row(X - 4, my, 9, soft > 0.35 ? s1 : s0); row(X - 3, my, 7, s0); if (soft > 0.35) { put(X - 5, my - 1, s1); put(X + 5, my - 1, s1); }
+  row(X - 3, my + 1, 6, lip); row(X - 3, my - 1, 6, soft > 0.35 ? lip : s2); if (soft > 0.35) put(X, my - 1, s2); row(X - 2, my + 3, 5, s1);
   if (A > 32) { put(X - 5, my + 1, s1); put(X + 5, my + 1, s1); }
   // the folds from nose to mouth, the hollows under the cheekbone, the lines on the forehead
   const fold = at(A, 27, 52);
@@ -241,7 +261,7 @@ export function portrait(L: Looks, F: Life): Pic {
   if (A > 42) seg(X - 3, T + 8, X + 4, T + 8, s1);
 
   // the beard: a boy cannot grow one
-  const bd = Math.min(L.beard, A < 19 ? 0 : A < 21 ? 1 : 3);
+  const bd = Math.min(L.beard, A < BEARD.stubble ? 0 : A < BEARD.full ? 1 : 3);
   if (bd > 0) for (let y = ny + 2; y <= chin + (bd === 3 ? 4 : bd === 2 ? 1 : 0); y++) for (let x = X - 14; x <= X + 14; x++) {
     const v = (y - ny) / (chin - ny), u = Math.abs(x + 0.5 - X);
     const wide = y > chin - 5 ? jw * Math.sqrt(Math.max(0, 1 - ((y - chin + 5) / (bd === 3 ? 10 : 6)) ** 2)) + (bd === 3 ? 1 : 0) : jw + (T + 26 > y ? (cw - jw) * ((T + 26 - y) / 9) : 0);
@@ -254,29 +274,47 @@ export function portrait(L: Looks, F: Life): Pic {
 
   // the hair: the line creeps back at the temples from the middle thirties
   const back = at(A, 33, 56), cut = L.cut;
-  const top = T - (cut === 2 ? 4 : cut === 3 ? 0 : 2);
-  for (let y = top; y < T + 20; y++) for (let x = X - 15; x <= X + 15; x++) {
-    const u = (x + 0.5 - X) / (cut === 2 ? 14.5 : cut === 3 ? 12.6 : 13.4), v = (y + 0.5 - (T + 11)) / (T + 11 - top);
+  // curls stand up in knots; a combed head has a fringe of locks; a cropped one is close and even
+  const top = T - (cut === 2 ? 5 : cut === 1 ? 3 : cut === 3 ? 0 : 1), wide = cut === 2 ? 15 : cut === 1 ? 13.8 : cut === 3 ? 12.4 : 12.9;
+  // each curl is a small round lump, lit on its upper left; every other row is set half a curl along
+  const knot = (x: number, y: number) => {
+    const r = Math.floor(y / 4), cx = Math.floor((x + (r % 2) * 2.5) / 5), dx = x + (r % 2) * 2.5 - cx * 5 - 2 + (speck(cx, r) - 0.5) * 1.6, dy = y - r * 4 - 1.5 + (speck(r, cx) - 0.5);
+    const d = Math.hypot(dx * 0.85, dy); return d > 2.1 ? -2 : d > 1.5 ? -1 : dx + dy < 0 ? 1 : 0;
+  };
+  for (let y = top - 1; y < T + 20; y++) for (let x = X - 16; x <= X + 16; x++) {
+    const d = Math.abs(x + 0.5 - X), bump = cut === 2 ? (knot(x, y) < -1 ? -0.6 : 0.5) : 0;
+    const u = (x + 0.5 - X) / (wide + bump), v = (y + 0.5 - (T + 11)) / (T + 11 - top + bump);
     if (y < T + 11 && u * u + v * v > 1) continue;
-    if (y >= T + 11 && (Math.abs(x + 0.5 - X) > 13.4 || Math.abs(x + 0.5 - X) < 11.4 || y > T + 15)) continue;
-    const temple = Math.abs(Math.abs(x + 0.5 - X) - 7) < 3.5 ? 1 : 0;
-    const line = T + (cut === 1 ? 8 : cut === 2 ? 7 : 6) - back * (cut === 1 ? 2 : 2) - temple * back * 5 + (cut === 2 ? ((x * 5) % 7 > 3 ? 1 : 0) : cut === 1 ? ((x % 3) ? 1 : 0) : 0);
-    if (y > line && Math.abs(x + 0.5 - X) < 11.4 - (y > T + 9 ? 0 : 0)) continue;
+    if (y >= T + 11 && (d > wide + bump || d < 11.4 || y > T + (cut === 0 ? 14 : cut === 2 ? 17 : 16))) continue;
+    const temple = Math.abs(d - 7) < 3.5 ? 1 : 0, lock = Math.floor((x + 40) / 3) % 3;
+    const line = T + (cut === 1 ? 8 + (lock === 1 ? 2 : lock) : cut === 2 ? 7 + (knot(x, 0) < -1 ? -1 : 1) : 5) - back * (cut === 1 ? 3 : 2) - temple * back * 5;
+    if (y > line && d < 11.4) continue;
     if (cut === 3) { if ((x + y) % 2) put(x, y, hairAt(x, y, 2)); continue; }
-    const tuft = cut === 2 ? ((x * 7 + y * 5) % 9 < 3 ? -1 : (x * 7 + y * 5) % 9 === 5 ? 1 : 0) : ((x * 2 + y) % 5 === 0 ? -1 : (x * 2 + y * 3) % 7 === 0 ? 1 : 0);
+    // the locks run forward from the crown, so their shading follows them
+    const strand = Math.round(x - (x - X) * 0.35 * Math.max(0, (T + 6 - y) / 8));
+    const tuft = cut === 2 ? knot(x, y) : cut === 1 ? (strand % 3 === 0 ? -1 : strand % 3 === 1 && y % 5 < 3 ? 1 : 0) : (x + y * 2) % 4 === 0 ? -1 : 0;
     const lit = (x < X - 2 ? 3 : x < X + 6 ? 2 : 1) + (y < T + 2 && x < X + 3 ? 1 : 0);
-    if (back > 0.75 && y < T + 3 && Math.abs(x - X) < 8 && speck(x, y) < (back - 0.7)) { put(x, y, s3); continue; } // thinning on top
+    if (back > 0.75 && y < T + 3 && d < 8 && speck(x, y) < back - 0.7) { put(x, y, s3); continue; } // thinning on top
     put(x, y, hairAt(x, y, lit + tuft));
   }
 
   // his scars, in the order he took them
   if (F.scars > 0) { seg(X + 5, ey + 3, X + 9, ey + 10, s4); seg(X + 6, ey + 3, X + 10, ey + 10, s0); }
   if (F.scars > 1) { seg(X - 9, ey - 7, X - 6, ey - 2, s4); put(X - 8, ey - 4, s3); put(X - 7, ey - 4, s3); put(X - 7, ey - 5, s3); }
-  if (F.scars > 0) { seg(ax - 3, 84, ax + 3, 88, s4); seg(ax - 3, 85, ax + 3, 89, s1); }
+  if (F.scars > 0 && !recruit) { seg(ax - 3, 84, ax + 3, 88, s4); seg(ax - 3, 85, ax + 3, 89, s1); }
   if (F.scars > 2 && !officer) { seg(X - 14, 146, X - 9, 160, s4); seg(X - 13, 146, X - 8, 160, s1); }
+
+  // a wound still fresh this season: linen round the forearm
+  if (F.hurt && !recruit) for (let y = 82; y < 92; y++) for (let x = rx - 1; x < rx + 12; x++) { const i = y * PW + x; if (c[i] && skin.includes(c[i]!) && x > rx + 1 && x < rx + 9) put(x, y, (x + (y >> 1)) % 3 === 0 ? C.stone : C.marble); }
 
   // the outline, so he reads on any ground
   const o = c.slice();
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (!c[y * PW + x] && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as Pt[]).some(([i, j]) => x + i >= 0 && x + i < PW && y + j >= 0 && y + j < PH && c[(y + j) * PW + x + i])) o[y * PW + x] = C.line;
   return { w: PW, h: PH, c: o };
+}
+
+/** The strip's small man in the same colours: his skin (shadow, middle, light) and his beard. */
+export function smallOf(L: Looks, F: Life): { tone: [string, string, string]; beard?: string } {
+  const r = SKIN[L.skin]!;
+  return { tone: [r[1]!, r[2]!, r[3]!], ...(L.beard > 1 && F.age >= BEARD.full ? { beard: F.age > 42 ? C.ironL : HAIR[L.hair]![2]! } : {}) };
 }
