@@ -2065,6 +2065,25 @@ road gave 2.9 with the kit off and 3.1 with it on, so his true figure is about 3
 **A fault caught on the way.** A search-and-replace on the kit's numbers also changed Artaxata's mix of fights, and the first gate
 measured it. The check that the off switch reproduces the last rules found it; do that check for every rules change with a switch.
 
+### The three later named men arrive (2026-12-31; no rules)
+
+The author: "Go ahead", to an arrival scene each for Pudens, Fronto and Silvanus with no choice in it.
+
+- **The fault.** A man with a story of his own turned up as a new name in the Section list. Of 600 bot
+  careers Pudens joins in 441, Fronto in 254 and Silvanus in 57.
+- **`src/game/arrivals.ts`**: a scene each, naming no province (they join in all of them), with a line for
+  whichever of the first three has left the place he comes into, dead or deserted (`GONE`). What lies behind
+  each man is held back for what he asks later (owed.ts).
+- **How it is shown.** `GameState.arrivals` holds the names still to be met. The `career` effect fills it when
+  an answer brings one in, the route sends the player to `s_arrival` before the next question, and the one
+  choice there (`career: met`) takes the name off. `met` is not an answer: the career, its luck and the
+  golden set never hear of it. The field is optional, so older saves load as they were; a man who had
+  already joined in one is not introduced late.
+- `toldAt` marks that the last answer's keepsake and fight picture were shown above the arrival, or the next
+  screen would show them again.
+- Three new playtest points. Silvanus comes in about one career in ten, and finding one scene by scene ran past
+  a minute; `Jump.can` now asks the rules alone first (under 2 s for every ready-made man).
+
 ### What people ask of him, and the women after Velvinna (2026-12-31; no rules)
 
 The author: "Yes", to starting the writing list with the contact, the woman and the lad.

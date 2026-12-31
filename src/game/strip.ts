@@ -85,7 +85,7 @@ export function stripOf(p: Played, before: Played | null): Strip | null {
 export function stripFor(state: GameState, fresh: boolean): Strip | null {
   const c = state.career;
   const p = playedOf(c);
-  const before = fresh && c.answers.length ? playedOf({ ...c, answers: c.answers.slice(0, -1) }) : null;
+  const before = fresh && c.answers.length && state.toldAt !== c.answers.length ? playedOf({ ...c, answers: c.answers.slice(0, -1) }) : null;
   const s = stripOf(p, before);
   if (!s) return null;
   const q = p.pending;

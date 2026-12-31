@@ -79,7 +79,7 @@ export interface Pack { items: Keepsake[]; /** what the last answer added, by na
 /** His pack as the screens show it; `fresh` is told once, under the answer that brought it. */
 export function packOf(state: GameState): Pack {
   const c = state.career, items = keepsakesOf(playedOf(c).run);
-  if (!c.answers.length) return { items, fresh: [] };
+  if (!c.answers.length || state.toldAt === c.answers.length) return { items, fresh: [] };
   const had = new Set(keepsakesOf(playedOf({ ...c, answers: c.answers.slice(0, -1) }).run).map((k) => k.id));
   return { items, fresh: items.filter((k) => !had.has(k.id)).map((k) => k.name) };
 }

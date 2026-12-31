@@ -754,6 +754,18 @@
       effects: [ { career: "leave" } ]
       next: "@career"
 
+# How a later named man joins (arrivals.ts): nothing to decide, and no question of the career's.
+- id: s_arrival
+  chapter: career
+  title: "{arrival_title}"
+  text: |
+    {arrival_text}
+  choices:
+    - id: go
+      text: "{arrival_go}"
+      effects: [ { career: met } ]
+      next: "@career"
+
 - id: q_kit
   chapter: career
   title: "{kit_title}"

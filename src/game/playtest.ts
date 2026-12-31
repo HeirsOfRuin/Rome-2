@@ -22,7 +22,7 @@ type Played = ReturnType<typeof playedOf>;
 /** `by`: the last year it can come; a career past it without it is given up at once (a man who
  *  went down before the river never has its night), not played on to 69. `cand`: whom he
  *  backs in January 69, for a point only one road comes to (the bot stays on it). */
-export interface Jump { cand?: 'otho' | 'vespasian' | 'patron'; id: string; group: string; label: string; at: (s: GameState, p: Played) => boolean; by?: number }
+export interface Jump { cand?: 'otho' | 'vespasian' | 'patron'; id: string; group: string; label: string; at: (s: GameState, p: Played) => boolean; by?: number; /** for a rare point: whether the finished career comes to it */ can?: (r: Played['run']) => boolean }
 
 const q = (p: Played) => p.pending;
 const moment = (id: string) => (s: GameState, p: Played) => s.scene === 'q_moment' && q(p)?.q === 'moment' && (q(p) as { id: string }).id === id;
@@ -30,6 +30,10 @@ const asked = (kind: string, year?: number) => (s: GameState, p: Played) =>
   s.scene.startsWith('q_') && q(p)?.q === kind && (year === undefined || p.run.year === year);
 /** One thread beat: a want or a test, of a friend, a man, a woman or the rival patron. */
 const beat = (id: string) => (s: GameState, p: Played) => { const x = q(p); return s.scene.startsWith('q_') && x?.q === 'thread' && x.id === id; };
+/** Whether so many of the three later named men join at all: a career played by the rules alone. */
+const joined = (n: number) => (r: Played['run']) => r.namedJoined >= n;
+/** The scene in which a later named man joins. */
+const joins = (name: string) => (s: GameState) => s.scene === 's_arrival' && s.arrivals?.[0] === name;
 /** The first question of a year: a season's or a chapter's start. */
 const yearStart = (y: number) => (s: GameState, p: Played) => s.scene.startsWith('q_') && !!q(p) && p.run.year >= y;
 
@@ -57,6 +61,9 @@ export const JUMPS: Jump[] = [
   { id: 'woman2', group: 'Whenever they first come', label: 'A second woman met, in another place', at: (s, p) => asked('woman')(s, p) && p.run.year > 46 },
   { id: 'friend', group: 'Whenever they first come', label: 'A friend abroad asks for something', at: beat('contact_want') },
   { id: 'friendtest', group: 'Whenever they first come', label: 'A friend asks what he should not', at: beat('contact_test') },
+  { id: 'pudens', group: 'Whenever they first come', label: 'A new man: Pudens', at: joins('Pudens'), can: joined(1) },
+  { id: 'fronto', group: 'Whenever they first come', label: 'A new man: Fronto', at: joins('Fronto'), can: joined(2) },
+  { id: 'silvanus', group: 'Whenever they first come', label: 'A new man: Silvanus', at: joins('Silvanus'), can: joined(3) },
   { id: 'mate', group: 'Whenever they first come', label: 'A named man asks for something', at: beat('man_want') },
   { id: 'matetest', group: 'Whenever they first come', label: 'A named man in trouble', at: beat('man_test') },
   { id: 'hers', group: 'Whenever they first come', label: 'What she asks of him', at: beat('woman_want') },
@@ -140,8 +147,11 @@ export function playTo(content: ContentBundle, jump: Jump, who: Who, seed = who.
 export function jumpTo(content: ContentBundle, jumpId: string, who: Who, tries = 25): { state: GameState; seed: number; tries: number } | null {
   const jump = JUMPS.find((j) => j.id === jumpId);
   if (!jump) throw new Error(`unknown playtest point ${jumpId}`);
+  if (jump.can) tries *= 4; // the looking is quick
   for (let t = 0; t < tries; t++) {
     const seed = (who.seed + t) >>> 0;
+    // a rare point: ask the rules alone first whether this career comes to it, which is many times quicker
+    if (jump.can && !jump.can(C.playPolicy(seed, { background: who.background, policy: who.policy }, C.policySource(who.policy, true)))) continue;
     const state = playTo(content, jump, who, seed);
     if (state) return { state, seed, tries: t + 1 };
   }

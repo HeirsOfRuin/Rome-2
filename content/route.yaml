@@ -5,6 +5,8 @@ switch:
   - { if: "career.ending == killed", go: e_killed }
   - { if: "career.ending == broken", go: e_broken }
   - { if: "career.ending == disgraced", go: e_disgraced }
+  # a named man has just joined: his scene first, then the question
+  - { if: "career.arrival >= 1", go: s_arrival }
   - { if: "career.q == style", go: q_style }
   - { if: "career.q == move", go: q_move }
   - { if: "career.q == turn", go: q_turn }

@@ -67,6 +67,12 @@ describe('what he has kept', () => {
     let s = jumpTo(content, 'strait', PREMADES[4]!)!.state, had = packOf(s).items.map((k) => k.id), fresh = 0;
     for (let i = 0; i < 400 && !s.ended; i++) {
       const { run, pending } = playedOf(s.career);
+      if (s.scene === 's_arrival') { // a newcomer's scene: nothing new, and what came before it not told twice
+        s = choose(content, s, 'go').state;
+        expect(packOf(s)).toEqual({ items: packOf(s).items, fresh: [] });
+        expect(packOf(s).items.map((k) => k.id)).toEqual(had);
+        continue;
+      }
       s = choose(content, s, choiceIdFor(pending!, C.answerFor(C.POLICIES.moneymaker!, pending!, run, true))).state;
       const p = packOf(s), now = p.items.map((k) => k.id);
       expect(p.fresh.length).toBe(now.filter((k) => !had.includes(k)).length);

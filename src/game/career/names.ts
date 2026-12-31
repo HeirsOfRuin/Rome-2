@@ -12,7 +12,7 @@
 /** The named men: the three he starts with, then the three who may join after they fall.
  *  The first three and their parts are the author's (2026-12-15, SPEC decisions): Kaeso the
  *  friend (he was Rufus, a placeholder that shared a name with Verginius Rufus), Varro the rival,
- *  Celer the veteran (DESIGN 7.3's `mentor`). The last three are still placeholders. */
+ *  Celer the veteran (DESIGN 7.3's `mentor`). The last three have their arrivals in arrivals.ts and what they ask in owed.ts. */
 export const NAMED = ['Kaeso', 'Varro', 'Celer', 'Pudens', 'Fronto', 'Silvanus'] as const;
 /** Each first named man's part in the story (DESIGN 7.3: `friend.*`, `rival.*`, `mentor.*`).
  *  Words only: no rule reads it, and all six count alike in the rules (SPEC 2026-12-09). */

@@ -38,6 +38,7 @@ import { endingText } from './ending';
 import { CHAPTER6_WINTERS } from './chapter6nights';
 import { BRITAIN_WINTERS } from './threads1';
 import { takenLine } from './women';
+import { arrivalScene, joinedSince } from './arrivals';
 import { beatVar, BEAT_VARS, seasonVar, SEASON_VARS, planVar, PLAN_VARS, threadVar, THREAD_VARS, womanVar, WOMAN_VARS, told as toldOf } from './beats';
 
 const st = (s: CoreState) => s as GameState;
@@ -79,7 +80,7 @@ function syncClock(s: CoreState, c: CoreContent, changes: string[]) {
 
 // ---- paths -----------------------------------------------------------------------------------------
 
-const FIELDS = ['q', 'n', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'can'] as const;
+const FIELDS = ['q', 'n', 'ending', 'phase', 'year', 'ch', 'rank', 'fame_tier', 'lasting', 'lads', 'written', 'named', 'money', 'kind', 'read', 'household', 'arrival', 'can'] as const;
 const QS = ['none', 'kit', 'style', 'move', 'turn', 'cover', 'open', 'event', 'end', 'duty', 'camp', 'moment', 'extras', 'posting', 'way', 'brief', 'into', 'step', 'climax', 'after', 'thread', 'family', 'woman', 'follow', 'household', 'winter', 'service', 'bribe', 'buyin', 'candidate', 'switch', 'oath', 'seal'];
 const ENDINGS = ['none', 'alive', 'killed', 'broken', 'disgraced'];
 
@@ -103,6 +104,7 @@ function value(s: CoreState, path: string): string | number | boolean | undefine
     case 'kind': return pending && 'kind' in pending ? pending.kind : 'none';
     case 'read': return pending?.q === 'move' ? pending.read.how : 'none';
     case 'household': return run.household?.alive ? 1 : 0;
+    case 'arrival': return st(s).arrivals?.length ?? 0;
     case 'can': return !!pending && (pending.options as string[]).some((o) => answerId(o) === sub);
   }
   return undefined;
@@ -111,6 +113,7 @@ function value(s: CoreState, path: string): string | number | boolean | undefine
 // ---- text variables ----------------------------------------------------------------------------------
 
 /** 69's written screens (chapter7.ts, chapter7roads.ts) and the ending (ending.ts). */
+const ARRIVAL_VARS = ['arrival_title', 'arrival_text', 'arrival_go'];
 const YEAR_VARS = ['january_text', 'switch_text', 'oath_text', 'seal_text', 'seal_let', 'seal_ask', 'ending_text'];
 function yearVar(run: Run, q: Query | null, name: string): string {
   if (name === 'ending_text') return run.ending ? endingText(run) : '';
@@ -123,6 +126,7 @@ function yearVar(run: Run, q: Query | null, name: string): string {
 
 function textVar(name: string, s: CoreState): string | undefined {
   const { run, pending: q } = runOf(s);
+  if (ARRIVAL_VARS.includes(name)) { const who = st(s).arrivals?.[0]; return who ? arrivalScene(run, who)[name.slice(8) as 'title' | 'text' | 'go'] : ''; }
   if (name === 'place') return placeLine(run);
   if (name === 'rank_name') return rankName(run);
   if (name === 'rank_line') { const n = rankName(run); return `You are ${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}.`; } // "an immunis", not "a immunis"
@@ -177,7 +181,7 @@ const VARS = [
   'read_line', 'ex_line', 'temper', 'temper_line', 'trade_line', 'court_cost', 'savings', 'cover_lad', 'cover_bond', 'winter_line', 'rescue_line', 'first_winter', 'bribe_cost', 'switch_line', 'fight_last', 'posting_intro',
   ...ALL_KEYS.map((k) => `lv_${k}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`lad_${i}`, `bond_${i}`]),
   ...(['otho', 'vespasian', 'patron'] as const).map((c) => `band_${c}`), ...STYLES.map((x) => `fit_${x}`),
-  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS, ...SERVICE_VARS, ...KIT_VARS, ...YEAR_VARS,
+  'posting_a', 'posting_b', 'posting_a_name', 'posting_b_name', 'style_now', ...BEAT_VARS, ...SEASON_VARS, ...PLAN_VARS, ...THREAD_VARS, ...WOMAN_VARS, ...SERVICE_VARS, ...KIT_VARS, ...ARRIVAL_VARS, ...YEAR_VARS,
   'way_force', 'way_craft', 'way_people', 'way_place', 'rival_line', ...Object.keys(CONTACT_NAMES).map((c) => `write_${c}`),
 ];
 
@@ -223,11 +227,18 @@ export const module: GameModule = {
     career(s, c, e, ctx) {
       let a = (e as { career: string }).career;
       const g = st(s);
+      if (a === 'met') { // a newcomer's scene has been read: not an answer, and the career never hears of it
+        if (g.arrivals && g.arrivals.length > 1) g.arrivals = g.arrivals.slice(1); else delete g.arrivals;
+        g.toldAt = g.career.answers.length;
+        return;
+      }
       const before = playedOf(g.career);
       if (!before.pending) throw new Error(`career: "${a}" with no question pending`);
       if (/^#\d$/.test(a)) a = (before.pending.options as string[])[Number(a.slice(1)) - 1] ?? a; // a fight beat, by place
       g.career = answer(g.career, a);
       changesOf(before, playedOf(g.career), ctx.changes);
+      const joined = joinedSince(before.run, playedOf(g.career).run);
+      if (joined.length) g.arrivals = [...(g.arrivals ?? []), ...joined];
       syncClock(s, c, ctx.changes);
     },
   },

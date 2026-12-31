@@ -100,6 +100,7 @@ is checked. Every claim to check is listed in section 15.
 | 2026-12-31 | A picture of the soldier, edited by the player, who ages; equipment and an inventory. Equipment changes fights, slightly, each piece trading one thing for another; the full figure goes on a Soldier page, with his face at the top of the story page. Looks never touch the odds. Order: portrait, keepsakes, equipment | "Can we add a visual character on the page, as well as equipment and inventory? Editting the character and seeing him age would be really cool"; "Yes to both" |
 | 2026-12-31 | Keepsakes: a small pack on the Soldier page that fills with things from his story, each tied to something that happened. They never touch the odds | "Yes, go ahead with the keepsakes" |
 | 2026-12-31 | Equipment built (rules 28): six slots, the army's issue in each and two other pieces, each giving one thing in a fight and taking another; an armourer offers one slot a winter, twelve winters in all | "Yes to both"; "Go ahead" |
+| 2026-12-31 | Pudens, Fronto and Silvanus each arrive in a scene of their own, with nothing to decide in it, so the odds are untouched | "Go ahead" |
 
 ---
 
