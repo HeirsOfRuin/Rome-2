@@ -13,6 +13,7 @@ export default defineConfig({
   plugins: [preact()],
   resolve: { alias: { '@engine': here('./packages/engine/src'), '@tools': here('./packages/tools/src') } },
   // whole careers played screen by screen take 2 to 5 s each since rules 6 (more screens a
-  // career); 5 s timed out under a measurement run on the other cores
-  test: { include: ['tests/**/*.test.ts', 'packages/**/tests/*.test.ts'], testTimeout: 30000 },
+  // career). The limit is there to stop a hang, not to measure speed: at 5 s and again at 30 s
+  // sound tests of 13 to 16 s failed when the whole check shared four cores (2027-01-01)
+  test: { include: ['tests/**/*.test.ts', 'packages/**/tests/*.test.ts'], testTimeout: 120_000 },
 } as never);

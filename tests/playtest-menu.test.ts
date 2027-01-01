@@ -22,7 +22,7 @@ describe('the playtest menu', () => {
     const c = view(content, s).choices.find((x) => x.available);
     expect(c, j.id).toBeTruthy();
     choose(content, s, c!.id);
-  }, 60000);
+  });
   it('is an ordinary game: the same man at the same point is the same game, and it saves', () => {
     const a = jumpTo(content, 'river', PREMADES[1]!)!, b = jumpTo(content, 'river', PREMADES[1]!)!;
     expect(b.state).toEqual(a.state);

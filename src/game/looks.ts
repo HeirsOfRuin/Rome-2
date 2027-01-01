@@ -86,6 +86,10 @@ export function artFor(state: GameState): { key: string; alt: string; first?: bo
   if (q.q === 'style' && run.keyFight && FIGHT_ART[run.keyFight]) return { key: run.keyFight === 'river' ? 'medway' : run.keyFight, alt: FIGHT_ART[run.keyFight]!, first: true };
   if (q.q === 'moment' && q.id === 'strait') return { key: 'strait', alt: 'Legionaries climbing out of boats in the surf, below a shore full of warriors and torches' };
   if (q.q === 'moment' && q.id === 'refusal') return { key: 'channel_beach', alt: 'Soldiers standing on a beach beside the ships, refusing to board' };
+  if (q.q === 'moment' && q.id === 'road') return { key: 'road', alt: 'Soldiers marching in the rain with their kit on poles, one limping behind with a bandaged foot, and the column winding away over the hills' };
+  if (q.q === 'moment' && q.id === 'market') return { key: 'market', alt: 'A hide trader with a long moustache and tattooed arms, sitting by his hides in front of two soldiers, at the gate of a timber fort' };
+  // every winter in Judaea is at Caesarea (chapter4nights, chapter5nights)
+  if (q.q === 'winter' && q.a === 0 && ['cumanus', 'felix'].includes(run.where.mission ?? '')) return { key: 'caesarea', alt: 'Soldiers off duty on a roof, over dice and a sandal, above a white city and its round harbour' };
   // the snow and the thatch are the north's: not for winters in Judaea, Armenia, the Bosporus or Rome
   if (q.q === 'winter' && q.a === 0 && !SOUTH.has(run.where.mission ?? run.where.seg ?? '')) return { key: 'winter_camp', alt: 'Eight men in cloaks round a cooking fire between snowy huts' };
   return null;
@@ -95,6 +99,7 @@ const FIGHT_ART: Record<string, string> = {
   river: 'Four legionaries waist-deep in a brown river, shields up, with a line of Britons and a chariot on the far bank',
   mona: 'Legionaries stand in the shallows, facing a line of warriors, torches and a robed man with his arms raised',
   cremona: 'Two lines of legionaries, red shields and blue, meeting on a road under a full moon, with a stone-thrower behind them',
+  bedriacum: 'Three soldiers on a raised road waving to a column with blue shields, which comes on and does not wave back',
   queen: 'A chariot at full gallop in the rain, a painted man throwing a spear from it, in front of three soldiers behind their shields',
   raiders: 'Three legionaries hidden in the reeds, watching men with axes climb out of a boat on to the mud, and two more boats in the mist',
   battle: 'Four legionaries in the mouth of a gap, shields grounded, above a plain full of warriors, with a woman in a chariot in front of them',

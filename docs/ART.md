@@ -132,8 +132,33 @@ The two most-seen key fights without a picture (92% and 67% of 84 bot careers).
 
 **Used, the same day:** both at the first try, each on its key fight's first screen, with a playtest jump. In `queen`
 the soldiers wear greaves, which the prompt did not ask for and ordinary legionaries seldom had (memory, unchecked);
-at 400 × 160 they are a few grey pixels, and it stays. Still without a picture: `bedriacum` (68%), `olives` (46%),
+at 400 × 160 they are a few grey pixels, and it stays. Still without a picture after the fifth batch: `olives` (46%),
 `aorsi` (35%), `wall` (30%), `guardcamp` (7%).
+
+## Fifth batch: asked for by the author, 2027-01-01 ("the prompt for Bedriacum, and 3 more around non action scenes, like city, camp, or traveling")
+
+Seen in 68%, 100%, 99% and 68% of 84 bot careers.
+
+**`bedriacum`** (chapter 7, April 69)
+
+> *Two Roman armies meeting on a raised road near Cremona, northern Italy, April AD 69, historically accurate, bright mild spring daylight with soft haze, cinematic wide shot, 2:1 aspect, painterly realism. A straight earth road on a high bank runs from the foreground to the centre distance, with a water-filled ditch on each side and rows of young green vines strung between small trees beyond the ditches. In the foreground, seen from behind, three large figures of Roman legionaries standing at ease on the road: one has taken off his helmet and raises it in the air in greeting, one has lowered his shield to the ground, one waves. Coming toward them along the top of the bank, clear in the centre, a solid column of legionaries in the same armour, shields up, silent, not waving back, with one golden eagle standard above them. An abandoned two-wheeled baggage cart tilts at the roadside. Curved rectangular scutum shields, plain red on the near men and plain blue on the column, bronze bosses; Imperial Gallic helmets with cheek and neck guards, mail and segmented plate armour. Palette of spring green, limestone, ochre earth, bronze and Egyptian blue with small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no fighting, no blood, no plumes, no long red capes, no castles, no paved modern road, no wing or thunderbolt emblems*
+
+**`road`** (the crossing, spring 43: "The road to the sea")
+
+> *A Roman legion on the march through northern Gaul at the end of winter, AD 43, historically accurate, cold grey rain clearing with a pale break of light low in the sky, cinematic wide shot, 2:1 aspect, painterly realism. Seen from the roadside: four large figures of legionaries walk from left to right along a muddy road, leaning forward under their loads, each with a long pole over his shoulder carrying a pack, a bronze cooking pot and a rolled cloak, and his curved shield in a plain brown leather cover on his back. Three walk together; the last one, a young man, limps a few steps behind, his foot wrapped in cloth. A tired mule loaded with a rolled leather tent walks beside them. Behind them the column winds away over low bare hills as one long dark ribbon until it disappears. Leafless trees, puddles shining with sky. Soldiers in mail shirts, red-brown tunics, wool cloaks and hobnailed sandals, helmets hung on their chests. Palette of iron grey, wet ochre, limestone and bronze with Egyptian blue shadows and small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no fighting, no buildings, no horses with stirrups, no plumes, no long red capes, no modern backpacks, no shield emblems*
+
+**`market`** (chapter 1, 46: "The market at the gate")
+
+> *A small market outside the gate of a Roman timber fort in Britain, AD 44, historically accurate, fresh morning light after rain, cinematic wide shot, 2:1 aspect, painterly realism. In the centre, large and clear, a big British hide trader with a long drooping moustache and blue tattooed forearms sits on a stool beside a tall stack of brown cattle hides, arms folded, looking up with an unimpressed face at two Roman soldiers who stand over his goods, off duty in plain red-brown tunics, belts and cloaks, without armour or shields. A grinning boy leans on the hides. To the right, a woman in a checked wool cloak sells eels from a wicker basket; to the left, round clay pots and a small cart with a pony. Behind them, the fort: an earth rampart with a timber palisade and a square wooden gate tower, one sentry on top, thin cooking smoke rising beyond. Muddy trampled grass, green low hills. Palette of wet green, warm brown, ochre, limestone and bronze with Egyptian blue and small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no stone buildings, no fighting, no striped awnings, no glass, no stirrups, no medieval clothing, no horned helmets*
+
+**`caesarea`** (every winter in Judaea, 51 to 59)
+
+> *The harbour city of Caesarea in Judaea in winter, AD 51, historically accurate, mild golden late afternoon light, calm sea, cinematic wide shot, 2:1 aspect, painterly realism. In the foreground, on a flat barrack roof, a few large figures of off-duty Roman soldiers in plain red-brown tunics: two sit on the low wall playing dice, one leans on the parapet looking out to sea, one mends a sandal; a mail shirt and a plain bronze helmet lie beside them. Below, a simple sweep of pale flat-roofed houses runs down to a great round harbour enclosed by two long stone breakwaters, with a square stone lighthouse tower at the entrance and three broad merchant ships, each with one square sail. In the centre, on a raised platform facing the harbour, one white temple with columns. Deep blue sea to the horizon. Palette of limestone white, Egyptian blue, warm ochre and bronze with small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no domes, no minarets, no palm-tree resort look, no fighting, no plumes, no long red capes, no medieval ships, no modern buildings*
+
+**Used, the same day:** all four at the first try. `road` and `market` stand over their moments, `caesarea` over the first
+evening of each winter in Judaea, which had no picture, and `bedriacum` on its key fight's first screen. In `caesarea` the
+far ships are more like later ones, and the marching loads, the tattoos and the harbour's shape are from memory, unchecked.
+Next worth having: `londinium` (65%), the day the army leaves it.
 
 ## Delivery
 

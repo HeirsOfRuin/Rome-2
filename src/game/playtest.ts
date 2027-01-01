@@ -33,6 +33,8 @@ const asked = (kind: string, year?: number) => (s: GameState, p: Played) =>
 const beat = (id: string) => (s: GameState, p: Played) => { const x = q(p); return s.scene.startsWith('q_') && x?.q === 'thread' && x.id === id; };
 /** Whether so many of the three later named men join at all: a career played by the rules alone. */
 const joined = (n: number) => (r: Played['run']) => r.namedJoined >= n;
+/** The first winter evening spent at Caesarea. */
+const atCaesarea = (_: GameState, p: Played) => p.pending?.q === 'winter' && p.pending.a === 0 && p.run.where.mission === 'cumanus';
 /** Whether the career comes to a key fight that only one posting has. */
 const fought = (key: string) => (r: Played['run']) => r.told.some((t) => t.e === 'fight' && t.key === key);
 /** The scene in which a later named man joins. */
@@ -55,6 +57,7 @@ export const JUMPS: Jump[] = [
   { id: 'emperor', group: 'Chapter 1: Britannia, 43-46', label: 'Camulodunum', at: moment('emperor'), by: 43 },
   { id: 'winter43', group: 'Chapter 1: Britannia, 43-46', label: 'The first winter in Britain', at: asked('winter', 43), by: 43 },
   { id: 'duty44', group: 'Chapter 1: Britannia, 43-46', label: 'A duty in Britain, 44', at: asked('duty', 44), by: 44 },
+  { id: 'market', group: 'Chapter 1: Britannia, 43-46', label: 'The market at the gate, 46', at: moment('market'), by: 46 },
   { id: 'posting47', group: 'Chapter 2 on: the postings', label: 'The tribune asks: the first posting, 47', at: (s, p) => s.scene === 'q_posting' && p.run.year >= 47, by: 47 },
   { id: 'armourer', group: 'Chapter 1: Britannia, 43-46', label: 'The armourer, winter 45', at: asked('kit', 45), by: 45 },
   { id: 'service', group: 'Chapter 2 on: the postings', label: 'A man\'s time is up, 48 on', at: (s) => s.scene === 'q_service' },
@@ -76,6 +79,7 @@ export const JUMPS: Jump[] = [
   { id: 'ch3', group: 'Chapter 2 on: the postings', label: 'Chapter 3, AD 49', at: yearStart(49) },
   { id: 'ch4', group: 'Chapter 2 on: the postings', label: 'Chapter 4, AD 51', at: yearStart(51) },
   { id: 'cloisters', group: 'Chapter 2 on: the postings', label: 'Jerusalem, the Passover, AD 51', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'cloisters', by: 51, post: 'cumanus', can: fought('cloisters') },
+  { id: 'caesarea', group: 'Chapter 2 on: the postings', label: 'Winter at Caesarea, AD 51', at: atCaesarea, by: 51, post: 'cumanus', can: (r) => r.told.some((t) => t.e === 'mission' && t.id === 'cumanus') },
   { id: 'garrison', group: 'Chapter 2 on: the postings', label: 'The garrison years, AD 53', at: yearStart(53) },
   { id: 'ch5', group: 'Chapter 2 on: the postings', label: 'Chapter 5, AD 57', at: yearStart(57) },
   { id: 'queen', group: 'Chapter 2 on: the postings', label: 'The queen\'s war, AD 55', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'queen', by: 55, can: fought('queen') },

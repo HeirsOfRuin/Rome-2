@@ -81,7 +81,7 @@ describe('what he has kept', () => {
       fresh += p.fresh.length; had = now;
     }
     expect(fresh).toBeGreaterThan(0);
-  }, 60_000);
+  });
   it('is read by no rule', () => {
     for (const f of readdirSync('src/game/career')) expect(readFileSync(`src/game/career/${f}`, 'utf8'), f).not.toMatch(/keepsakes/);
   });

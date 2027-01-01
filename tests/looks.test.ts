@@ -71,10 +71,9 @@ describe('what he looks like', () => {
     for (let i = 0; i < 120 && !s.ended; i++) { const a = artFor(s); if (a) seen.add(a.key); if (a?.key === 'winter_camp') expect(s.scene).toBe('q_winter'); s = choose(content, s, view(content, s).choices.find((c) => c.available)!.id).state; }
     for (const k of ['winter_camp', 'channel_beach']) expect(seen).toContain(k);
   });
-  it('has a picture for every key fight and crossing that has one', () => {
-    for (const [jump, key, first] of [['river', 'medway', true], ['strait', 'strait', undefined], ['mona', 'mona', true], ['cremona', 'cremona', true], ['cloisters', 'cloisters', true], ['volandum', 'volandum', true], ['battle', 'battle', true], ['queen', 'queen', true], ['raiders', 'raiders', true]] as const) {
-      expect(artFor(jumpTo(content, jump, PREMADES[0]!)!.state), jump).toMatchObject({ key, ...(first ? { first } : {}) });
-      expect(existsSync(`src/art/${key}.png`), key).toBe(true);
-    }
-  }, 60_000);
+  it.each([['river', 'medway', true], ['strait', 'strait', undefined], ['mona', 'mona', true], ['cremona', 'cremona', true], ['cloisters', 'cloisters', true], ['volandum', 'volandum', true], ['battle', 'battle', true], ['queen', 'queen', true], ['raiders', 'raiders', true],
+      ['bedriacum', 'bedriacum', true], ['road', 'road', undefined], ['market', 'market', undefined], ['caesarea', 'caesarea', undefined]] as const)('has its picture: %s', (jump, key, first) => {
+    expect(artFor(jumpTo(content, jump, PREMADES[0]!)!.state), jump).toMatchObject({ key, ...(first ? { first } : {}) });
+    expect(existsSync(`src/art/${key}.png`), key).toBe(true);
+  });
 });

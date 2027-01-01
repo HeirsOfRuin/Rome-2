@@ -63,7 +63,7 @@ describe('the words of an ordinary fight', () => {
       });
     }
     expect(scenes).toBeGreaterThan(500); expect(turns).toBeGreaterThan(200);
-  }, 60_000);
+  });
   it('keeps what needs a foreigner out of Italy and Rome', () => {
     const run = C.playPolicy(3, { policy: 'mates', background: 'camp' }, C.policySource('mates', true));
     const beat = { e: 'beat', q: 'event', kind: 'close', id: 'begs', a: 'kill', grade: 'clean' } as const;
