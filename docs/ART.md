@@ -91,6 +91,28 @@ first screen) and a second image from the `mona` prompt, kept as `strait`. The f
 scene says the old men are in white and the men stand frozen, and it shows both. The second shows men landing from boats with
 the Druids in brown, so it goes on "The strait", the crossing before the fight.
 
+## Third batch: asked for by the author, 2027-01-01 ("Give me 3 more prompts for images")
+
+Chosen by how many careers see the fight (84 bot careers) and to get out of the grey north: `battle` 79%,
+`cloisters` 68%, `volandum` 45%. Each goes on its key fight's first screen (`looks.ts` `FIGHT_ART`). The `queen`
+(92%) and the `raiders` (67%) have no picture yet either; both are more mud and rain, so they wait.
+
+**`battle`** (chapter 6, AD 60: the last battle of the revolt)
+
+> *The last battle of the revolt in Britain, AD 60, historically accurate, bright cold morning under broken cloud, cinematic wide shot, 2:1 aspect, painterly realism. Seen from behind and slightly above: four large figures of Roman legionaries in the front rank, standing still, shoulder to shoulder, each with his tall curved rectangular shield grounded in front of him and one javelin upright in his right hand. They stand at the mouth of a narrow gap between two wooded slopes that frame the picture left and right. Before them the ground falls to a wide pale green plain, filled by one huge dark mass of British warriors. In front of that mass, small but clear in the centre, one light two-wheeled war chariot drawn by a pair of ponies, with a tall red-haired woman standing in it. Along the far edge of the plain, a long curved line of wooden wagons. Legionaries in Imperial Gallic helmets with neck guards, a mix of mail shirts and segmented plate armour, red tunics; shields plain red with bronze bosses. Palette of Egyptian blue, bronze, limestone, iron grey and ochre with small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no buildings, no stirrups, no plumes, no long red capes, no horned helmets, no scythes on the chariot wheels, no shield emblems*
+
+**`cloisters`** (chapter 4, the Passover under Cumanus: the roof, before the first stone)
+
+> *The Temple courts in Jerusalem at Passover, about AD 50, historically accurate, hot clear midday sun with hard blue shadows, cinematic wide shot, 2:1 aspect, painterly realism. Seen from the flat roof of a long colonnade: on the left, three large figures of Roman auxiliary soldiers stand in a row on the roof edge, seen from behind, looking down, with flat oval shields and spears. Below them a vast open paved court of pale limestone is filled from wall to wall by a calm crowd of pilgrims in cream, ochre and blue robes, painted as one simple mass of small shapes, not as separate people. Across the court, large and simple in the centre, the tall white stone front of the Temple with touches of gold, under a deep blue sky. A long row of tall white columns runs away down the right side. Soldiers in plain bronze helmets with cheek guards and mail shirts. Palette of limestone white, Egyptian blue, bronze and ochre with small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no domes, no minarets, no crosses, no fighting, no plumes, no long red capes, no rectangular shields, no shield emblems*
+
+**`volandum`** (chapter 5, AD 58: the fort taken in a day)
+
+> *Roman legionaries storming a hill fort in Armenia, AD 58, historically accurate, dry late summer, low golden afternoon light through smoke, cinematic wide shot, 2:1 aspect, painterly realism. In the centre, a tall rampart of rough stone and tan mud brick with one square tower. Two long wooden ladders lean against it with a few legionaries climbing, dark against the pale wall. At the foot of the wall on the left, one compact block of soldiers under locked shields, with a wall of curved red shields in front and a sloping roof of overlapping shields above. In the foreground on the right, two large figures of slingers in plain tunics, seen from behind, one with his sling arm raised. Orange fire and a broad column of grey smoke rise behind the wall. Bare brown hills and one far snow-capped mountain beyond. Legionaries in Imperial Gallic helmets with neck guards, mail shirts; curved rectangular shields plain red with bronze bosses. Palette of ochre, limestone, bronze and iron grey, with Egyptian blue sky and small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no medieval castle, no battlemented stone towers, no cannon, no plumes, no long red capes, no shield emblems*
+
+What to look for: in `battle`, the chariot must read as one shape at phone size. In `cloisters`, a busy crowd
+turns to speckle. In `volandum`, the shield roof is the risk, as it was in the first `medway`.
+The ground, the dress and the look of Volandum's walls are judgement or memory, not checked.
+
 ## Delivery
 
 Put files in `art/src/` named by key (for example `art/src/medway.png`), or send them in the
