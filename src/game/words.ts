@@ -116,7 +116,7 @@ export function marksLine(m: FightMarks | undefined) {
 
 const MOVE_WORD = { press: 'press', guard: 'guard', feint: 'feint', special: "style's own move" } as const;
 /** One exchange, as it fell: what met what, who was stronger, and where it leaves him. */
-export function exTold(t: Extract<Told, { e: 'ex' }>) {
+export function exTold(t: Extract<Told, { e: 'ex' }>, s?: Run) {
   const mine = t.mine === 'special' ? 'press' : t.mine;
   const r = rpsOf(mine, t.theirs);
   const met = r > 0 ? `your ${MOVE_WORD[t.mine]} beat his ${t.theirs}`
@@ -125,7 +125,7 @@ export function exTold(t: Extract<Told, { e: 'ex' }>) {
   const how = t.won
     ? `${r < 0 ? ', but you were the stronger' : r === 0 ? ', and you were the stronger' : ''}: ${t.big ? 'you drove him back two steps' : 'you gained a step'}`
     : `${r > 0 ? ', but he was the stronger' : r === 0 ? ', and he was the stronger' : ''}: you lost a step${t.saved ? ` and ${t.saved} took the blow meant for you` : t.big ? ' and took two wounds' : ' and took a wound'}`;
-  const image = fragment(t.kind, t.style, t.mine, t.theirs, t.won, t.big, t.saved !== null, pickBy, `${t.i}:${t.mine}:${t.theirs}:${t.footing}:${t.blood}`);
+  const image = fragment(t, s);
   return `${image ? `${image} ` : ''}**Exchange ${t.i + 1}: ${met}${how}.** Footing ${signed(t.footing)}, blood ${t.blood}, ${breathWord(t.breath)}.`;
 }
 /** What an outcome did, set in bold on the screen (`**`, src/ui/App.tsx `rich`): the author's

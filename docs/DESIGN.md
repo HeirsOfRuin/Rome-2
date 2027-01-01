@@ -2065,6 +2065,32 @@ road gave 2.9 with the kit off and 3.1 with it on, so his true figure is about 3
 **A fault caught on the way.** A search-and-replace on the kit's numbers also changed Artaxata's mix of fights, and the first gate
 measured it. The check that the off switch reproduces the last rules found it; do that check for every rules change with a switch.
 
+### Every exchange has its image (2027-01-01; no rules)
+
+The author: "Yes, go ahead with the exchanges".
+
+**The count** (168 bot careers): 121 exchanges a career, the line with the drill 34, close work 42, skirmish 27,
+single combat 13, mounted 5. Only the line with drill or spear had images (one for each way it could go), so
+about 87 exchanges showed the bare result.
+
+- **`src/game/fragments.ts`**: still two halves, his and yours, each true whatever the other did. His are by kind
+  of fight and move. Yours are dealt from the kind's own list (`ANY`, no weapon named, so every style has words
+  everywhere), the style's own where it is at home or much used (`MINE`), and each style's own move (`SPECIAL`).
+- **A blow a mate took** has words of its own (`SAVED`); it had none.
+- **A fight can turn** (data.ts TURNS). A line in an open field becomes close work, so the close lists have no
+  walls, doors or lamps. Close work becomes single combat, so a line with people watching is marked `@` and told
+  only where the fight was a single combat from the start. Tests hold both.
+- **A line that needs him to attack, or to hang back,** is marked (`^`, `~`) and not told against the other.
+  Reading a career in order showed "He holds still" followed by him wearing himself out on your shield.
+- **Taken in turn** through the career: of the lines that are true here, the one told least, then the longest
+  ago (`inTurn`). No stream is drawn.
+
+**After** (84 careers, 116 exchanges each): none bare. New to the career when read: your half 85%, his half 59%.
+The line met most often is met 3 times in the median career, 4 at the 90th percentile.
+
+**Thin:** the horse, the spear outside the line and the sling have fewer lines of their own. The bots seldom or
+never use them, so a player who lives by one of them will meet repeats sooner than these numbers say.
+
 ### Ordinary fights, told more than one way (2026-12-31; no rules)
 
 The author: "Let's do it!", to counting how often one career shows the same opening or event, and then
@@ -2089,7 +2115,7 @@ outcomes in all; 27 turns of events, many a single line; 14 broken enemies and 1
 jobs 93%, turns 73%, their outcomes 83%, the enemy breaking 75%, opening outcomes 61%, endings 57%. One telling
 is met at most 3 or 4 times in the median career, where the line's one paragraph was met about 14 times.
 
-**Not done:** the exchanges, about 120 a career. Only the line, for legion drill and spear, has images
+**Not done then (see the section above):** the exchanges, about 120 a career. Only the line, for legion drill and spear, has images
 (fragments.ts); the other kinds of fight show the bare result.
 
 ### The three later named men arrive (2026-12-31; no rules)

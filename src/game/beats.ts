@@ -13,7 +13,7 @@ import {
   OPENINGS, EVENTS, ENDINGS, DUTIES, NIGHTS, MOMENTS, SECTION, BRIEF, INTO, STEPS, EDGE, MISSIONS, SAFE_CITY, beatChance, shutWhy, latinHere, readsHere, bestStyle,
   type Run, type Kind, type Key, type Style, type Approach, type FightFx, type Reads, type Query, type Told, type Way, type ThreadKind, beatOf, type Grade, postOf, regionOf,
 } from './career/index';
-import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, chanceWord, strong } from './words';
+import { KIND_NAMES, KEY_NAMES, CONTACT_NAMES, PLACE_NAMES, pickBy, toldLine, exTold, chanceWord, strong } from './words';
 import { postingKind } from './career/postings';
 import { craftKeys } from './career/fight';
 import { CROSSING_WORDS, CROSSING_BG } from './crossing';
@@ -385,6 +385,7 @@ const YEAR_FIGHTS: Record<string, { opening: (s: Run) => string; exchange: (i: n
 export function told(t: Told, s?: Run): string {
   if (t.e === 'fight' || t.e === 'job') return ''; // marks for the words to count by (fights.ts)
   if (t.e === 'beat') return beatTold(t, s);
+  if (t.e === 'ex') return exTold(t, s);
   if (t.e === 'newman') return newmanTold(t);
   if (t.e === 'duty') return dutyTold(t);
   if (t.e === 'plan') return planTold(t);
