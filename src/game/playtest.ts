@@ -22,7 +22,8 @@ type Played = ReturnType<typeof playedOf>;
 /** `by`: the last year it can come; a career past it without it is given up at once (a man who
  *  went down before the river never has its night), not played on to 69. `cand`: whom he
  *  backs in January 69, for a point only one road comes to (the bot stays on it). */
-export interface Jump { cand?: 'otho' | 'vespasian' | 'patron'; id: string; group: string; label: string; at: (s: GameState, p: Played) => boolean; by?: number; /** for a rare point: whether the finished career comes to it */ can?: (r: Played['run']) => boolean }
+/** `post`: the posting he takes when it is offered, for a point only that posting comes to. */
+export interface Jump { post?: string; cand?: 'otho' | 'vespasian' | 'patron'; id: string; group: string; label: string; at: (s: GameState, p: Played) => boolean; by?: number; /** for a rare point: whether the finished career comes to it */ can?: (r: Played['run']) => boolean }
 
 const q = (p: Played) => p.pending;
 const moment = (id: string) => (s: GameState, p: Played) => s.scene === 'q_moment' && q(p)?.q === 'moment' && (q(p) as { id: string }).id === id;
@@ -32,6 +33,8 @@ const asked = (kind: string, year?: number) => (s: GameState, p: Played) =>
 const beat = (id: string) => (s: GameState, p: Played) => { const x = q(p); return s.scene.startsWith('q_') && x?.q === 'thread' && x.id === id; };
 /** Whether so many of the three later named men join at all: a career played by the rules alone. */
 const joined = (n: number) => (r: Played['run']) => r.namedJoined >= n;
+/** Whether the career comes to a key fight that only one posting has. */
+const fought = (key: string) => (r: Played['run']) => r.told.some((t) => t.e === 'fight' && t.key === key);
 /** The scene in which a later named man joins. */
 const joins = (name: string) => (s: GameState) => s.scene === 's_arrival' && s.arrivals?.[0] === name;
 /** The first question of a year: a season's or a chapter's start. */
@@ -71,11 +74,14 @@ export const JUMPS: Jump[] = [
   { id: 'rival', group: 'Whenever they first come', label: 'The rival patron\'s freedman', at: beat('rival_test') },
   { id: 'ch3', group: 'Chapter 2 on: the postings', label: 'Chapter 3, AD 49', at: yearStart(49) },
   { id: 'ch4', group: 'Chapter 2 on: the postings', label: 'Chapter 4, AD 51', at: yearStart(51) },
+  { id: 'cloisters', group: 'Chapter 2 on: the postings', label: 'Jerusalem, the Passover, AD 51', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'cloisters', by: 51, post: 'cumanus', can: fought('cloisters') },
   { id: 'garrison', group: 'Chapter 2 on: the postings', label: 'The garrison years, AD 53', at: yearStart(53) },
   { id: 'ch5', group: 'Chapter 2 on: the postings', label: 'Chapter 5, AD 57', at: yearStart(57) },
+  { id: 'volandum', group: 'Chapter 2 on: the postings', label: 'Volandum, AD 58', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'volandum', by: 58, post: 'artaxata', can: fought('volandum') },
   { id: 'revolt', group: 'The end of the story, 60-69', label: 'The revolt, AD 60', at: yearStart(60) },
   { id: 'strait', group: 'The end of the story, 60-69', label: 'The strait, AD 60', at: moment('strait'), by: 60 },
   { id: 'mona', group: 'The end of the story, 60-69', label: 'Mona, AD 60', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'mona', by: 60 },
+  { id: 'battle', group: 'The end of the story, 60-69', label: 'The last battle of the revolt, AD 60', at: (s, p) => s.scene === 'q_style' && p.run.keyFight === 'battle', by: 60, can: fought('battle') },
   { id: 'quiet', group: 'The end of the story, 60-69', label: 'The quiet years, AD 62', at: yearStart(62) },
   { id: 'letter65', group: 'The end of the story, 60-69', label: 'The letter, AD 65', at: moment('patronletter'), by: 65 },
   { id: 'leaving', group: 'The end of the story, 60-69', label: 'The last evening in Britain, AD 67', at: moment('evening'), by: 67 },
@@ -124,6 +130,12 @@ export function rollWho(content: ContentBundle, rand: () => number = Math.random
 export const whoLine = (content: ContentBundle, w: Who) =>
   `${w.name}, ${content.starts[w.background]?.label.toLowerCase() ?? w.background}, who ${STYLE_NAMES[w.policy] ?? w.policy}`;
 
+/** The posting this jump needs, if it is one of the two offered now. */
+function posted(jump: Jump, pending: C.Query): 'A' | 'B' | null {
+  const i = jump.post && pending.q === 'posting' ? pending.ids.indexOf(jump.post) : -1;
+  return i < 0 ? null : i === 0 ? 'A' : 'B';
+}
+
 /** Play `who`'s career scene by scene until `jump` is on screen. Null if he dies first. */
 export function playTo(content: ContentBundle, jump: Jump, who: Who, seed = who.seed, cap = 8000): GameState | null {
   const p = C.POLICIES[who.policy]!;
@@ -135,7 +147,7 @@ export function playTo(content: ContentBundle, jump: Jump, who: Who, seed = who.
     if (jump.by !== undefined && played.run.year > jump.by) return null; // past it: it will not come
     const { run, pending } = played;
     const id = s.scene.startsWith('q_') && pending
-      ? choiceIdFor(pending, jump.cand && pending.q === 'candidate' ? jump.cand : jump.cand && pending.q === 'switch' ? 'stay' : C.answerFor(p, pending, run, true))
+      ? choiceIdFor(pending, posted(jump, pending) ?? (jump.cand && pending.q === 'candidate' ? jump.cand : jump.cand && pending.q === 'switch' ? 'stay' : C.answerFor(p, pending, run, true)))
       : view(content, s).choices.find((c) => c.available)?.id;
     if (!id) return null;
     s = choose(content, s, id).state;
@@ -148,10 +160,11 @@ export function jumpTo(content: ContentBundle, jumpId: string, who: Who, tries =
   const jump = JUMPS.find((j) => j.id === jumpId);
   if (!jump) throw new Error(`unknown playtest point ${jumpId}`);
   if (jump.can) tries *= 4; // the looking is quick
+  const own = C.policySource(who.policy, true), source: typeof own = (asked, run) => posted(jump, asked) ?? own(asked, run);
   for (let t = 0; t < tries; t++) {
     const seed = (who.seed + t) >>> 0;
     // a rare point: ask the rules alone first whether this career comes to it, which is many times quicker
-    if (jump.can && !jump.can(C.playPolicy(seed, { background: who.background, policy: who.policy }, C.policySource(who.policy, true)))) continue;
+    if (jump.can && !jump.can(C.playPolicy(seed, { background: who.background, policy: who.policy }, source))) continue;
     const state = playTo(content, jump, who, seed);
     if (state) return { state, seed, tries: t + 1 };
   }

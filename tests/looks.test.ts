@@ -71,8 +71,8 @@ describe('what he looks like', () => {
     for (let i = 0; i < 120 && !s.ended; i++) { const a = artFor(s); if (a) seen.add(a.key); if (a?.key === 'winter_camp') expect(s.scene).toBe('q_winter'); s = choose(content, s, view(content, s).choices.find((c) => c.available)!.id).state; }
     for (const k of ['winter_camp', 'channel_beach']) expect(seen).toContain(k);
   });
-  it('has a picture for the four fights and crossings of the later chapters that have one', () => {
-    for (const [jump, key, first] of [['river', 'medway', true], ['strait', 'strait', undefined], ['mona', 'mona', true], ['cremona', 'cremona', true]] as const) {
+  it('has a picture for every key fight and crossing that has one', () => {
+    for (const [jump, key, first] of [['river', 'medway', true], ['strait', 'strait', undefined], ['mona', 'mona', true], ['cremona', 'cremona', true], ['cloisters', 'cloisters', true], ['volandum', 'volandum', true], ['battle', 'battle', true]] as const) {
       expect(artFor(jumpTo(content, jump, PREMADES[0]!)!.state), jump).toMatchObject({ key, ...(first ? { first } : {}) });
       expect(existsSync(`src/art/${key}.png`), key).toBe(true);
     }

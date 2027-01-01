@@ -113,6 +113,11 @@ What to look for: in `battle`, the chariot must read as one shape at phone size.
 turns to speckle. In `volandum`, the shield roof is the risk, as it was in the first `medway`.
 The ground, the dress and the look of Volandum's walls are judgement or memory, not checked.
 
+**Used, 2027-01-01, third batch:** `battle`, `cloisters` and `volandum`, all three at the first try, each on its key
+fight's first screen. The source of `cloisters` has a small dome on the skyline at the far left that Jerusalem did not
+have; at 400 × 160 it cannot be made out. The playtest menu goes straight to each (`playtest.ts`; a jump can now name
+the posting it needs, `post`, because most premade men never choose Armenia).
+
 ## Delivery
 
 Put files in `art/src/` named by key (for example `art/src/medway.png`), or send them in the

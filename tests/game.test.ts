@@ -33,8 +33,9 @@ describe('the content', () => {
 });
 
 describe('the policies through the story engine', () => {
-  it('end every career exactly where the career layer ends', () => {
-    for (const policy of Object.keys(C.POLICIES)) for (const bg of Object.keys(content.starts)) {
+  // one test a policy: all 28 careers under one limit ran out of time on a busy machine (2027-01-01)
+  it.each(Object.keys(C.POLICIES))('end every career exactly where the career layer ends: %s', (policy) => {
+    for (const bg of Object.keys(content.starts)) {
       const seed = 11 + policy.length * 31 + bg.length;
       const end = playThrough(content, bg, policy, seed);
       expect(end.error, `${policy}/${bg}`).toBeUndefined();
