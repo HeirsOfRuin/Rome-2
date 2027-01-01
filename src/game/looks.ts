@@ -95,6 +95,8 @@ const FIGHT_ART: Record<string, string> = {
   river: 'Four legionaries waist-deep in a brown river, shields up, with a line of Britons and a chariot on the far bank',
   mona: 'Legionaries stand in the shallows, facing a line of warriors, torches and a robed man with his arms raised',
   cremona: 'Two lines of legionaries, red shields and blue, meeting on a road under a full moon, with a stone-thrower behind them',
+  queen: 'A chariot at full gallop in the rain, a painted man throwing a spear from it, in front of three soldiers behind their shields',
+  raiders: 'Three legionaries hidden in the reeds, watching men with axes climb out of a boat on to the mud, and two more boats in the mist',
   battle: 'Four legionaries in the mouth of a gap, shields grounded, above a plain full of warriors, with a woman in a chariot in front of them',
   cloisters: 'Three soldiers on a roof, looking down at a crowd that fills the Temple courts',
   volandum: 'Legionaries under locked shields and on ladders at a mud-brick rampart, with fire behind it and two slingers in front',

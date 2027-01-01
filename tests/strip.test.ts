@@ -107,14 +107,17 @@ describe('the battle strip', () => {
   });
 
   it('paints in the master palette only', () => {
-    const master = new Set<string>(MASTER);
+    // the colours are gathered first and each checked once: an expect a pixel took 13 seconds
+    const master = new Set<string>(MASTER), used = new Set<string>();
     for (const c of STRIP_COLOURS) expect(master.has(c), c).toBe(true);
     for (const body of BODIES) for (const mark of ['you', 'kaeso', 'varro', 'celer', null] as const) for (let v = 0; v < 4; v++)
       for (const pose of ['stand', 'step', 'strike', 'block', 'hit', 'down'] as const) {
-        for (const c of chariot({ body, mark, v }, pose).c) if (c) expect(master.has(c), c).toBe(true);
+        for (const c of chariot({ body, mark, v }, pose).c) if (c) used.add(c);
         for (const extra of [{}, { ride: true }, { missile: true }, { ride: true, missile: true }])
-          for (const c of (('ride' in extra) ? rider : figure)({ body, mark, v, ...extra }, pose).c) if (c) expect(master.has(c), c).toBe(true);
+          for (const c of (('ride' in extra) ? rider : figure)({ body, mark, v, ...extra }, pose).c) if (c) used.add(c);
       }
+    expect(used.size).toBeGreaterThan(5);
+    for (const c of used) expect(master.has(c), c).toBe(true);
     const s = strip([{ t: 'ex', won: true, big: true, mine: 'press', theirs: 'guard', saved: null }, { t: 'end', result: 'decisive' }]);
     for (const g of ['field', 'river', 'reeds', 'mud', 'forest', 'street', 'town', 'hills', 'steppe'] as const) {
       const c = paint({ ...s, ground: g }, clip(s)[3]!);
@@ -124,50 +127,50 @@ describe('the battle strip', () => {
     }
   });
 
-  it('shows on every fight, with the set of the place, on its screens only, each event with a clip', () => {
+  // one test a career: all five under one limit ran out of time on a busy machine (2027-01-01)
+  const foes = new Set<string>();
+  it.each([[3, 'gaul', 'generalist'], [6, 'freedman', 'mates'], [5, 'camp', 'loneblade'], [1, 'farmer', 'climber'], [2, 'gaul', 'specialist']] as const)('shows on every fight, with the set of the place, on its screens only, each event with a clip: %i %s %s', (seed, bg, policy) => {
     const PLACE: Record<string, Strip['foe']> = {
       britannia: 'britons', garrison: 'britons', revolt: 'britons', quiet: 'britons', civilwar: 'legion', transit: 'legion', gannascus: 'germans', chatti: 'germans',
       messalina: 'toughs', cumanus: 'judaeans', felix: 'judaeans', gorneae: 'easterns', artaxata: 'easterns', bosporus: 'steppe',
     };
-    const foes = new Set<string>();
-    for (const [seed, bg, policy] of [[3, 'gaul', 'generalist'], [6, 'freedman', 'mates'], [5, 'camp', 'loneblade'], [1, 'farmer', 'climber'], [2, 'gaul', 'specialist']] as const) {
-      const p = C.POLICIES[policy]!;
-      let s: GameState = newGame(content, { start: bg, seed, name: 'Test' });
-      let shown = 0, river = 0, events = 0;
-      const kinds = new Set<string>();
-      for (let i = 0; i < 6000 && !s.ended; i++) {
-        const { run, pending } = playedOf(s.career);
-        const asked = s.scene.startsWith('q_') && pending ? pending.q : '';
-        const id = asked ? choiceIdFor(pending!, C.answerFor(p, pending!, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
-        const was = playedOf(s.career).run.where;
-        s = choose(content, s, id).state;
-        const st = stripFor(s, !!view(content, s).outcome);
-        const now = playedOf(s.career), q = now.pending;
-        const onFight = !!q && ['style', 'move', 'turn', 'cover', 'end', 'open', 'event'].includes(q.q);
-        const place = now.run.where.mission ?? now.run.where.seg ?? '';
-        if (onFight) { expect(st, `${seed} ${s.scene}`).not.toBeNull(); expect(st!.foe).toBe(PLACE[place]); }
-        else if (st) expect(st.events.length).toBeGreaterThan(0); // the screen after a fight acts out its end
-        if (st) {
-          // the set is the place's: where he is now, or where the fight that just ended was
-          expect([PLACE[place], PLACE[was.mission ?? was.seg ?? '']]).toContain(st.foe);
-          foes.add(st.foe);
-          shown++;
-          if (st.ground !== 'field') river++;
-          for (const e of st.events) { kinds.add(e.t); events++; }
-          const fs = clip(st);
-          let f = opening(st);
-          expect(f.filter((a) => a.look.body !== 'roman').every((a) => a.look.body === FOE_BODY[st.foe])).toBe(true);
-          for (const e of st.events) { const n = act(f, e); expect(n.length, e.t).toBeGreaterThan(0); f = last(n); }
-          // the clip is short: about a second and a half an event (FRAME section 3)
-          expect(fs.length).toBeLessThanOrEqual(1 + st.events.length * 6);
-        }
+    const p = C.POLICIES[policy]!;
+    let s: GameState = newGame(content, { start: bg, seed, name: 'Test' });
+    let shown = 0, river = 0, events = 0;
+    const kinds = new Set<string>();
+    for (let i = 0; i < 6000 && !s.ended; i++) {
+      const { run, pending } = playedOf(s.career);
+      const asked = s.scene.startsWith('q_') && pending ? pending.q : '';
+      const id = asked ? choiceIdFor(pending!, C.answerFor(p, pending!, run, true)) : view(content, s).choices.find((c) => c.available)!.id;
+      const was = playedOf(s.career).run.where;
+      s = choose(content, s, id).state;
+      const st = stripFor(s, !!view(content, s).outcome);
+      const now = playedOf(s.career), q = now.pending;
+      const onFight = !!q && ['style', 'move', 'turn', 'cover', 'end', 'open', 'event'].includes(q.q);
+      const place = now.run.where.mission ?? now.run.where.seg ?? '';
+      if (onFight) { expect(st, `${seed} ${s.scene}`).not.toBeNull(); expect(st!.foe).toBe(PLACE[place]); }
+      else if (st) expect(st.events.length).toBeGreaterThan(0); // the screen after a fight acts out its end
+      if (st) {
+        // the set is the place's: where he is now, or where the fight that just ended was
+        expect([PLACE[place], PLACE[was.mission ?? was.seg ?? '']]).toContain(st.foe);
+        foes.add(st.foe);
+        shown++;
+        if (st.ground !== 'field') river++;
+        for (const e of st.events) { kinds.add(e.t); events++; }
+        const fs = clip(st);
+        let f = opening(st);
+        expect(f.filter((a) => a.look.body !== 'roman').every((a) => a.look.body === FOE_BODY[st.foe])).toBe(true);
+        for (const e of st.events) { const n = act(f, e); expect(n.length, e.t).toBeGreaterThan(0); f = last(n); }
+        // the clip is short: about a second and a half an event (FRAME section 3)
+        expect(fs.length).toBeLessThanOrEqual(1 + st.events.length * 6);
       }
-      expect(shown).toBeGreaterThan(10);
-      expect(river).toBeGreaterThan(0);
-      expect(events).toBeGreaterThan(5);
-      expect(kinds.has('ex')).toBe(true);
     }
-    // the careers between them reach more than Britain
+    expect(shown).toBeGreaterThan(10);
+    expect(river).toBeGreaterThan(0);
+    expect(events).toBeGreaterThan(5);
+    expect(kinds.has('ex')).toBe(true);
+  });
+  it('reaches more than Britain between those careers', () => {
     expect(foes.size).toBeGreaterThan(2);
   });
 });

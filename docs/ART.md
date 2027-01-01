@@ -118,6 +118,23 @@ fight's first screen. The source of `cloisters` has a small dome on the skyline 
 have; at 400 × 160 it cannot be made out. The playtest menu goes straight to each (`playtest.ts`; a jump can now name
 the posting it needs, `post`, because most premade men never choose Armenia).
 
+## Fourth batch: asked for by the author, 2027-01-01 ("Give me the prompts for the queen's war and Rhine raiders")
+
+The two most-seen key fights without a picture (92% and 67% of 84 bot careers).
+
+**`queen`** (the garrison years, AD 55)
+
+> *A British war chariot charging along the front of a Roman shield line, northern Britain, AD 55, historically accurate, steady rain under low dark cloud with one band of pale light along the horizon, cinematic wide shot, 2:1 aspect, painterly realism. Seen from the side at ground level. In the centre, large and clear, one light two-wheeled war chariot with open sides, drawn at full gallop from right to left by a pair of small shaggy ponies, mud and water flying from the wheels; a crouching driver holds the reins, and a bare-chested warrior with blue painted patterns on his skin stands behind him with his arm drawn back to throw a spear. On the left, three large figures of Roman soldiers, shoulder to shoulder, braced behind tall curved rectangular shields, facing right toward the chariot. On the right in the distance, a dark mass of British warriors with long oval shields and long swords runs forward across the wet valley floor. Bare green moorland hills behind, half lost in rain. Roman soldiers in Imperial Gallic helmets with cheek and neck guards, mail shirts, red tunics; shields plain red with bronze bosses. Palette of wet green, iron grey, limestone and bronze, with Egyptian blue shadows and small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no trees, no buildings, no stirrups, no plumes, no long red capes, no horned helmets, no scythes on the chariot wheels, no four-wheeled wagon, no shield emblems*
+
+**`raiders`** (chapter 2, AD 47)
+
+> *Germanic sea raiders landing at dawn on a muddy creek near the mouth of the Rhine, AD 47, historically accurate, cold pewter dawn with thick white mist on the water and a pale yellow glow low in the sky, cinematic wide shot, 2:1 aspect, painterly realism. In the centre, one long low open wooden rowing boat, pointed at both ends, has just run up on the grey mud, and five raiders are climbing over its side into knee-deep water, short axes in their hands, round and oval wooden shields on their backs, in rough wool tunics and trousers, bareheaded. Behind it two more boats of the same kind come out of the mist as simple dark shapes, oars out. In the near foreground on the left, three large figures of Roman legionaries seen from behind, crouched low in tall tan reeds, curved rectangular shields held upright, short swords drawn, still hidden and about to rise. Flat empty mudbanks and shining pools to the horizon. Legionaries in Imperial Gallic helmets with neck guards, mail shirts, red tunics; shields plain red with bronze bosses. Palette of pewter grey, limestone mist and ochre reeds, with Egyptian blue shadows, bronze and small touches of madder red, strong silhouettes, clear simple shapes, few large figures. No text, no Viking ships, no dragon heads, no masts, no sails, no rows of shields on the boats, no horned helmets, no buildings, no hills, no plumes, no long red capes, no shield emblems*
+
+**Used, the same day:** both at the first try, each on its key fight's first screen, with a playtest jump. In `queen`
+the soldiers wear greaves, which the prompt did not ask for and ordinary legionaries seldom had (memory, unchecked);
+at 400 × 160 they are a few grey pixels, and it stays. Still without a picture: `bedriacum` (68%), `olives` (46%),
+`aorsi` (35%), `wall` (30%), `guardcamp` (7%).
+
 ## Delivery
 
 Put files in `art/src/` named by key (for example `art/src/medway.png`), or send them in the
